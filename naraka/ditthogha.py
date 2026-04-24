@@ -409,3 +409,182 @@ class AlgebraMathPurity(AuditGate):
                         "Toán học thô bỉ! Không được phép tính toán trực tiếp giới hạn (bounds/clamping) trong Samsara Yantra. Phải trừu tượng hóa thành hàm toán học tại zen_algebra.hpp!"
                     ))
         return violations
+
+
+class TickAxisFragmentationGate(AuditGate):
+    """
+    INV-H1-001: Phân Mảnh tick_axis_N (Trục Lực Căng Bị Xé Vụn)
+    Axiom: A45 (Entropy Zero) — Cấm phân kỳ đa hướng.
+    Nếu tick_axis_1..9 tái xuất hiện trong zen_tensor.hpp → MÁY CHÉM HẠ XUỐNG.
+    """
+    gate_id = "INV-H1-001"
+    name = "TickAxisFragmentation Gate (Phân Mảnh Trục Lực Căng)"
+    priority = 35
+
+    _tick_pattern = re.compile(r'inline\s+void\s+tick_axis_([1-9])\s*\(')
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        if 'zen_tensor.hpp' not in file_path:
+            return []
+        fragmented_axes = self._tick_pattern.findall(content)
+        if not fragmented_axes:
+            return []
+        axes_list = ', '.join(f'tick_axis_{n}' for n in fragmented_axes)
+        violations = []
+        for i, line in enumerate(content_lines, 1):
+            if self._tick_pattern.search(line):
+                n = self._tick_pattern.search(line).group(1)
+                violations.append(Violation(
+                    self.gate_id, "HOẠI TỬ", file_path, i,
+                    f"INV-H1-001: tick_axis_{n}() tái sinh — Phân mảnh A45 vi phạm! "
+                    f"Phải nén vào tick_generic(idx, delta, mask). "
+                    f"Tổng mảnh vỡ: {len(fragmented_axes)} hàm ({axes_list})."
+                ))
+        return violations
+
+
+class VitalSapChokepoint(AuditGate):
+    """
+    INV-H2-001: Chokepoint Nhựa Sống (vital_sap Mutation Gate)
+    Axiom: A45 (Entropy Zero) — Mọi đột biến vital_sap phải hội tụ về 1 điểm duy nhất.
+    (1) zen_tensor.hpp PHẢI định nghĩa dna_delta_vital_sap().
+    (2) apply_emotion_weight_delta KHÔNG được gọi dna_get_vital_sap() trực tiếp — phải qua chokepoint.
+    """
+    gate_id = "INV-H2-001"
+    name = "VitalSap Chokepoint Gate (Nhựa Sống Bị Phân Tán)"
+    priority = 35
+
+    _chokepoint_def   = re.compile(r'dna_delta_vital_sap\s*\(')
+    _bypass_pattern   = re.compile(r'apply_emotion_weight_delta')
+    _raw_get_in_apply = re.compile(r'dna_get_vital_sap\s*\(\s*\)')
+
+    def check_global(self, file_index: dict) -> List[Violation]:
+        violations = []
+        tensor = file_index.get("citta/zen_tensor.hpp", "")
+        engine = file_index.get("citta/zen_engine.hpp", "")
+
+        # [1] Kiểm tra Chokepoint tồn tại trong zen_tensor.hpp
+        if not self._chokepoint_def.search(tensor):
+            violations.append(Violation(
+                self.gate_id, "HOẠI TỬ", "citta/zen_tensor.hpp", 0,
+                "INV-H2-001: dna_delta_vital_sap() chưa tồn tại! "
+                "Chokepoint Nhựa Sống phải được định nghĩa trong zen_tensor.hpp::genome. "
+                "Đối xứng bắt buộc với tick_generic() cho tensor_axes."
+            ))
+
+        # [2] Kiểm tra apply_emotion_weight_delta không còn bypass chokepoint
+        engine_lines = engine.splitlines()
+        in_apply_fn = False
+        for i, line in enumerate(engine_lines, 1):
+            if self._bypass_pattern.search(line) and '{' in line:
+                in_apply_fn = True
+            if in_apply_fn and self._raw_get_in_apply.search(line):
+                violations.append(Violation(
+                    self.gate_id, "HOẠI TỬ", "citta/zen_engine.hpp", i,
+                    "INV-H2-001: apply_emotion_weight_delta() đang bypass Chokepoint — "
+                    "gọi dna_get_vital_sap() thủ công thay vì dùng genome::dna_delta_vital_sap(). "
+                    "Phải thu gọn thành 1 dòng gọi chokepoint."
+                ))
+                in_apply_fn = False
+            if in_apply_fn and '}' in line and 'inline' not in line:
+                in_apply_fn = False
+
+        return violations
+
+
+class MaskVitalSapChokepoint(AuditGate):
+    """
+    INV-H3-001: Tước Vũ Khí dna_set_vital_sap (Masked Reset Gate)
+    Axiom: A45 (Entropy Zero) — dna_set_vital_sap() là vũ khí nội bộ của genome.
+    (1) zen_tensor.hpp PHẢI định nghĩa dna_mask_vital_sap(int keep_mask).
+    (2) Chỉ zen_tensor.hpp được phép gọi dna_set_vital_sap() trực tiếp.
+         Mọi nơi khác PHẢI dùng dna_delta_vital_sap() hoặc dna_mask_vital_sap().
+    """
+    gate_id = "INV-H3-001"
+    name = "MaskVitalSap Chokepoint Gate (Tước Vũ Khí dna_set_vital_sap)"
+    priority = 35
+
+    _mask_def     = re.compile(r'dna_mask_vital_sap\s*\(')
+    _raw_set      = re.compile(r'genome::dna_set_vital_sap\s*\(')
+
+    def check_global(self, file_index: dict) -> List[Violation]:
+        violations = []
+        tensor = file_index.get("citta/zen_tensor.hpp", "")
+
+        # [1] dna_mask_vital_sap phải tồn tại trong zen_tensor.hpp
+        if not self._mask_def.search(tensor):
+            violations.append(Violation(
+                self.gate_id, "HOẠI TỬ", "citta/zen_tensor.hpp", 0,
+                "INV-H3-001: dna_mask_vital_sap(keep_mask) chưa tồn tại! "
+                "Chokepoint Zero-Reset phải được định nghĩa trong zen_tensor.hpp::genome."
+            ))
+
+        # [2] Không file nào ngoài zen_tensor.hpp được gọi dna_set_vital_sap trực tiếp
+        for path, content in file_index.items():
+            if 'zen_tensor.hpp' in path:
+                continue
+            if not path.startswith('citta/'):
+                continue
+            for i, line in enumerate(content.splitlines(), 1):
+                if line.strip().startswith('//'):
+                    continue
+                if self._raw_set.search(line):
+                    violations.append(Violation(
+                        self.gate_id, "HOẠI TỬ", path, i,
+                        "INV-H3-001: Gọi dna_set_vital_sap() trực tiếp — Vũ khí bị cấm! "
+                        "Dùng genome::dna_mask_vital_sap(!condition) cho zero-reset branchless."
+                    ))
+
+        return violations
+
+
+class TensionVoidChokepoint(AuditGate):
+    """
+    INV-H4-001: Chokepoint Lực Căng Apoptosis (VOID_OFFSET_TENSION)
+    Axiom: A45 (Entropy Zero) — shunyata_void[TENSION] phải hội tụ về 1 điểm mutation.
+    (1) zen_tensor.hpp PHẢI định nghĩa dna_punish_tension(int delta) và dna_mask_tension(int keep).
+    (2) zen_engine.hpp KHÔNG được += hoặc *= trực tiếp vào shunyata_void[VOID_OFFSET_TENSION].
+    """
+    gate_id = "INV-H4-001"
+    name = "TensionVoid Chokepoint Gate (Lực Căng Apoptosis Bị Phân Tán)"
+    priority = 35
+
+    _punish_def  = re.compile(r'dna_punish_tension\s*\(')
+    _mask_def    = re.compile(r'dna_mask_tension\s*\(')
+    _direct_write = re.compile(r'shunyata_void\[.*?OFFSET_TENSION.*?\]\s*(\+=|-=|\*=|=\s*[^=])')
+
+    def check_global(self, file_index: dict) -> List[Violation]:
+        violations = []
+        tensor = file_index.get("citta/zen_tensor.hpp", "")
+
+        # [1] Chokepoints phải tồn tại trong zen_tensor.hpp
+        if not self._punish_def.search(tensor):
+            violations.append(Violation(
+                self.gate_id, "HOẠI TỬ", "citta/zen_tensor.hpp", 0,
+                "INV-H4-001: dna_punish_tension() chưa tồn tại! "
+                "Chokepoint phạt Apoptosis phải được định nghĩa trong zen_tensor.hpp::genome."
+            ))
+        if not self._mask_def.search(tensor):
+            violations.append(Violation(
+                self.gate_id, "HOẠI TỬ", "citta/zen_tensor.hpp", 0,
+                "INV-H4-001: dna_mask_tension() chưa tồn tại! "
+                "Chokepoint reset Apoptosis phải được định nghĩa trong zen_tensor.hpp::genome."
+            ))
+
+        # [2] Không file nào ngoài zen_tensor.hpp được viết thẳng vào TENSION
+        for path, content in file_index.items():
+            if 'zen_tensor.hpp' in path:
+                continue
+            if not path.startswith('citta/'):
+                continue
+            for i, line in enumerate(content.splitlines(), 1):
+                if line.strip().startswith('//'):
+                    continue
+                if self._direct_write.search(line):
+                    violations.append(Violation(
+                        self.gate_id, "HOẠI TỬ", path, i,
+                        "INV-H4-001: Viết thẳng vào shunyata_void[TENSION] — Vũ khí bị cấm! "
+                        "Dùng genome::dna_punish_tension(delta) hoặc genome::dna_mask_tension(keep)."
+                    ))
+
+        return violations

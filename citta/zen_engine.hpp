@@ -132,12 +132,9 @@ namespace medulla::kriya {
     }
 
     inline void apply_emotion_weight_delta(Byte emotion_payload) {
-        const Weight current_weight = genome::dna_get_vital_sap();
-        const Weight delta = emotion_weight_delta(emotion_payload);
-        int candidate = static_cast<int>(current_weight) + static_cast<int>(delta);
-        candidate = citta_clamp(candidate, config::math::EMOTION_MIN, config::math::EMOTION_MAX);
-        genome::dna_set_vital_sap(static_cast<Weight>(candidate));
+        genome::dna_delta_vital_sap(static_cast<int>(emotion_weight_delta(emotion_payload)));
     }
+
 
     inline ShunyataAction kriya_manas_update(const Byte* payload, int /*mask*/) {
         const Byte manas_in  = payload[PL_CATEGORY];
@@ -146,8 +143,8 @@ namespace medulla::kriya {
         bool valid_manas = (manas_in >= 1) & (manas_in <= config::math::MANAS_STATES_COUNT);
         Byte safe_manas = citta_select(valid_manas, manas_in, config::math::MANAS_STATES_COUNT);
         
-        genome::current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION] += (!valid_manas);
-
+        // [INV-H4-001] Phạt lực căng apoptosis khi frame không hợp lệ
+        genome::dna_punish_tension(!valid_manas);
         const Byte idx = static_cast<Byte>(safe_manas - 1u);
         const Weight weight = genome::dna_get_vital_sap();
         const Byte weight_sign = (weight > 0);
@@ -163,15 +160,14 @@ namespace medulla::kriya {
         Axis& manas_drawer = genome::current_dna.indriya_drawers[config::math::MANAS_DRAWER_ID];
         manas_drawer = zen::tension::axis_clamp(static_cast<int>(manas_drawer) - config::math::TENSION_INC_MANAS);
 
-        short candidate = static_cast<short>(weight);
-        candidate = citta_clamp_s16(candidate, config::math::EMOTION_MIN, config::math::EMOTION_MAX);
-        genome::dna_set_vital_sap(static_cast<Weight>(candidate));
+        // [INV-H2-001] delta=0 → clamp vital_sap ke biên mà không thay đổi giá trị
+        genome::dna_delta_vital_sap(0);
 
-        const bool crossed_zero = citta_crossed_zero(weight, candidate);
+        const bool crossed_zero = citta_crossed_zero(weight, weight); // delta=0: no crossing
         bool temp_cap = (genome::current_dna.shunyata_void[config::math::VOID_OFFSET_GEN] < config::math::VOID_FILLED);
         genome::current_dna.shunyata_void[config::math::VOID_OFFSET_GEN] += (crossed_zero & temp_cap);
 
-        const short abs_weight = citta_abs(candidate);
+        const short abs_weight = citta_abs(weight);
         const Axis ax0 = genome::current_dna.tensor_axes[0];
         const short ax0_abs = citta_abs(ax0);
         const unsigned threshold = 32u + static_cast<unsigned>(ax0_abs) * 4u;
@@ -188,10 +184,11 @@ namespace medulla::kriya {
         
         bool is_living = genome::dna_has_vital_sap();
         bool reset_apop = is_reflect & is_living & discharge_cond;
-        genome::current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION] *= (!reset_apop);
+        // [INV-H4-001] Zero-reset lực căng apoptosis khi discharge
+        genome::dna_mask_tension(!reset_apop);
 
-        int nxt_vital_sap = candidate * (!discharge_cond);
-        genome::dna_set_vital_sap(nxt_vital_sap);
+        // [INV-H3-001] Zero-Reset Branchless qua chokepoint — giữ nếu không discharge,归零 nếu discharge.
+        genome::dna_mask_vital_sap(!discharge_cond);
         
         return final_act;
     }

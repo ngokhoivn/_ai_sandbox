@@ -101,6 +101,37 @@ namespace genome {
         current_dna.shunyata_void[config::math::VOID_OFFSET_EMO_WEIGHT] = static_cast<Byte>(w);
     }
 
+    // [A45: Entropy Zero] Chokepoint Nhựa Sống — đối xứng với tick_generic() cho tensor_axes.
+    // Mọi đột biến vital_sap PHẢI đi qua đây. Cấm gọi dna_get/set_vital_sap() rải rác.
+    inline void dna_delta_vital_sap(int delta) {
+        int candidate = static_cast<int>(dna_get_vital_sap()) + delta;
+        dna_set_vital_sap(static_cast<Weight>(citta_clamp(candidate,
+            config::math::EMOTION_MIN, config::math::EMOTION_MAX)));
+    }
+
+    // [A51: Samata / INV-H3-001] Zero-Reset Branchless — Discharge Pattern.
+    // keep_mask=1: giữ nguyên. keep_mask=0:归零 (归零 = discharge thải nhựa sống).
+    // Cấm gọi dna_set_vital_sap() ngoài zen_tensor.hpp.
+    inline void dna_mask_vital_sap(int keep_mask) {
+        dna_set_vital_sap(static_cast<Weight>(
+            static_cast<int>(dna_get_vital_sap()) * keep_mask
+        ));
+    }
+
+    // [A45: Entropy Zero / INV-H4-001] Chokepoints Lực Căng Apoptosis.
+    // dna_set/+= trực tiếp vào shunyata_void[TENSION] bị tước — chỉ zen_tensor.hpp được dùng thô.
+    inline void dna_punish_tension(int delta) {
+        int cur = static_cast<int>(current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION]);
+        int nxt = citta_clamp(cur + delta, 0, config::math::DEATH_APOPTOSIS_MAX);
+        current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION] = static_cast<Byte>(nxt);
+    }
+    inline void dna_mask_tension(int keep_mask) {
+        current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION] =
+            static_cast<Byte>(
+                static_cast<int>(current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION]) * keep_mask
+            );
+    }
+
     inline Byte dna_get_tensor(unsigned axis_id) {
         int valid = (axis_id < config::math::AXIS_COUNT);
         unsigned safe_idx = axis_id * valid;
@@ -130,12 +161,14 @@ namespace tension {
         return static_cast<Axis>(v);
     }
 
-    inline void tick_generic(Byte axis_index, int delta) {
+    // [A45: Entropy Zero] — 1 điểm thực thi duy nhất cho mọi trục lực căng đồng dạng.
+    inline void tick_generic(Byte axis_index, int delta, int mask = 1) {
         int valid = (axis_index < config::math::AXIS_COUNT);
         int safe_idx = axis_index * valid;
         Axis& ax = genome::current_dna.tensor_axes[safe_idx];
         int nxt_ax = axis_clamp(static_cast<int>(ax) + delta);
-        ax = static_cast<Axis>((nxt_ax * valid) + (ax * (!valid)));
+        int apply = valid & mask; // Hợp nhất bounds-check và dormancy-mask branchless (A51)
+        ax = static_cast<Axis>((nxt_ax * apply) + (ax * (!apply)));
     }
 
     inline void tick_axis_0(Weight emotional_weight) {
@@ -160,41 +193,7 @@ namespace tension {
         ax = static_cast<Axis>((clamp_ax_value * void_cond) + (ax * (!void_cond)));
     }
 
-    inline void tick_axis_1(bool frame_valid, int mask = 1) {
-        Axis& ax = genome::current_dna.tensor_axes[config::math::AXIS_ID_1];
-        int delta = (frame_valid * 1) + ((!frame_valid) * -1);
-        int nxt_ax = axis_clamp(static_cast<int>(ax) + delta);
-        ax = static_cast<Axis>((nxt_ax * mask) + (ax * (!mask)));
-    }
-
-    inline void tick_axis_2(bool handler_exists, int mask = 1) {
-        Axis& ax = genome::current_dna.tensor_axes[config::math::AXIS_ID_2];
-        int delta = (handler_exists * 1) + ((!handler_exists) * -1);
-        int nxt_ax = axis_clamp(static_cast<int>(ax) + delta);
-        ax = static_cast<Axis>((nxt_ax * mask) + (ax * (!mask)));
-    }
-
-    inline void tick_axis_3(bool pheromone_emitted, int mask = 1) {
-        Axis& ax = genome::current_dna.tensor_axes[config::math::AXIS_ID_3];
-        int delta = (pheromone_emitted * -1) + ((!pheromone_emitted) * 1);
-        int nxt_ax = axis_clamp(static_cast<int>(ax) + delta);
-        ax = static_cast<Axis>((nxt_ax * mask) + (ax * (!mask)));
-    }
-
-    inline void tick_axis_4(bool frame_aligned, int mask = 1) {
-        Axis& ax = genome::current_dna.tensor_axes[config::math::AXIS_ID_4];
-        int delta = (frame_aligned * -1) + ((!frame_aligned) * 1);
-        int nxt_ax = axis_clamp(static_cast<int>(ax) + delta);
-        ax = static_cast<Axis>((nxt_ax * mask) + (ax * (!mask)));
-    }
-
-    inline void tick_axis_5(int mask = 1) {
-        Axis& ax = genome::current_dna.tensor_axes[config::math::AXIS_ID_5];
-        const Byte gen_gravity = genome::dna_read_generation();
-        int pull = (gen_gravity > config::math::AXIS_THRESHOLD_HI);
-        int nxt_ax = axis_clamp(static_cast<int>(ax) + pull);
-        ax = static_cast<Axis>((nxt_ax * mask) + (ax * (!mask)));
-    }
+    // [ĐOẠN BỊ TIÊU DIỆT BỞI INV-H1-001] tick_axis_1..5 đã bị nén vào tick_generic.
 
     inline void tensor_trauma() {
         Axis& ax0 = genome::current_dna.tensor_axes[config::math::AXIS_ID_0];
@@ -203,34 +202,7 @@ namespace tension {
         ax5 = axis_clamp(static_cast<int>(ax5) - config::math::TRAUMA_DELTA);
     }
 
-    inline void tick_axis_6(bool handler_exists, bool is_suffocating, int mask = 1) {
-        Axis& ax = genome::current_dna.tensor_axes[config::math::AXIS_ID_6];
-        int delta = (handler_exists * 1 + (!handler_exists) * -1) + (is_suffocating * -1);
-        int nxt_ax = axis_clamp(static_cast<int>(ax) + delta);
-        ax = static_cast<Axis>((nxt_ax * mask) + (ax * (!mask)));
-    }
-
-    inline void tick_axis_7(bool frame_valid, bool is_suffocating, int mask = 1) {
-        Axis& ax = genome::current_dna.tensor_axes[config::math::AXIS_ID_7];
-        const bool loop_complete = frame_valid && !is_suffocating;
-        int delta = (loop_complete * 1) + ((!loop_complete) * -1);
-        int nxt_ax = axis_clamp(static_cast<int>(ax) + delta);
-        ax = static_cast<Axis>((nxt_ax * mask) + (ax * (!mask)));
-    }
-
-    inline void tick_axis_8(bool is_suffocating, int mask = 1) {
-        Axis& ax = genome::current_dna.tensor_axes[config::math::AXIS_ID_8];
-        int delta = (is_suffocating * -1) + ((!is_suffocating) * 1);
-        int nxt_ax = axis_clamp(static_cast<int>(ax) + delta);
-        ax = static_cast<Axis>((nxt_ax * mask) + (ax * (!mask)));
-    }
-
-    inline void tick_axis_9(bool is_context_clean, int mask = 1) {
-        Axis& ax = genome::current_dna.tensor_axes[config::math::AXIS_ID_9];
-        int delta = (is_context_clean * 1) + ((!is_context_clean) * -1);
-        int nxt_ax = axis_clamp(static_cast<int>(ax) + delta);
-        ax = static_cast<Axis>((nxt_ax * mask) + (ax * (!mask)));
-    }
+    // [ĐOẠN BỊ TIÊU DIỆT BỞI INV-H1-001] tick_axis_6..9 đã bị nén vào tick_generic.
 
     inline void sunyata_breathe() {
         Axis& sunyata = genome::current_dna.tensor_axes[config::math::AXIS_ID_9];
@@ -287,16 +259,33 @@ namespace tension {
 
         tick_axis_0(static_cast<Weight>(
             genome::current_dna.shunyata_void[config::math::VOID_OFFSET_EMO_WEIGHT]));
-        tick_axis_8(is_suffocating);
-        tick_axis_9(is_context_clean);
 
-        tick_axis_4(frame_valid, gate_awake);
-        tick_axis_3(handler_exists, isolate_awake);
-        tick_axis_7(frame_valid, is_suffocating, loop_awake);
-        tick_axis_1(frame_valid, determ_awake);
-        tick_axis_2(handler_exists, explicit_awake);
-        tick_axis_5(gravity_awake);
-        tick_axis_6(handler_exists, is_suffocating, mapping_awake);
+        // [A45: Entropy Zero] Delta tính trước, 1 điểm thực thi duy nhất qua tick_generic.
+        int d_frame     = (frame_valid * 1)     + ((!frame_valid) * -1);
+        int d_handler   = (handler_exists * 1)  + ((!handler_exists) * -1);
+        int d_phero     = (handler_exists * -1) + ((!handler_exists) * 1);
+        int d_align     = (frame_valid * -1)    + ((!frame_valid) * 1);
+        int d_suffocate = (is_suffocating * -1) + ((!is_suffocating) * 1);
+        int d_context   = (is_context_clean * 1)+ ((!is_context_clean) * -1);
+        // tick_axis_5: gen_gravity probe (không đồng dạng về input, đồng dạng về cấu trúc)
+        int pull = (genome::dna_read_generation() > config::math::AXIS_THRESHOLD_HI);
+        // tick_axis_6: delta tổng hợp từ 2 bool (A33: cấm &&, dùng &)
+        int d_6 = d_handler + (is_suffocating * -1);
+        // tick_axis_7: loop_complete = frame_valid AND NOT is_suffocating (A33: branchless)
+        int loop_ok = frame_valid & (!is_suffocating);
+        int d_7 = (loop_ok * 1) + ((!loop_ok) * -1);
+
+        // Trục Bản Năng (Instinct — luôn active, mask=1)
+        tick_generic(config::math::AXIS_ID_8, d_suffocate, 1);
+        tick_generic(config::math::AXIS_ID_9, d_context,   1);
+        // Trục Dormancy (thức dậy theo woken)
+        tick_generic(config::math::AXIS_ID_4, d_align,   gate_awake);
+        tick_generic(config::math::AXIS_ID_3, d_phero,   isolate_awake);
+        tick_generic(config::math::AXIS_ID_7, d_7,       loop_awake);
+        tick_generic(config::math::AXIS_ID_1, d_frame,   determ_awake);
+        tick_generic(config::math::AXIS_ID_2, d_handler, explicit_awake);
+        tick_generic(config::math::AXIS_ID_5, pull,      gravity_awake);
+        tick_generic(config::math::AXIS_ID_6, d_6,       mapping_awake);
 
         sunyata_breathe();
     }
