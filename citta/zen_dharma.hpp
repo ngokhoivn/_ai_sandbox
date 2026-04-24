@@ -16,6 +16,21 @@ inline constexpr int EEPROM_PATH_MAX_LEN = 64;
 inline constexpr unsigned long STREAM_BUFFER_SIZE_MAX = 64;
 inline constexpr int CHECKSUM_OFFSET = zen::matrix::topology::CHECKSUM_OFFSET;
 
+// ── LOCUS PROTOCOL OPCODES (Tọa Độ Căn Môn) ──
+namespace indriya {
+inline constexpr Byte JIVITA  = 0x01; // Mệnh Căn (जीवित) — Nhịp tim, Sinh mệnh
+inline constexpr Byte ALAYA   = 0x02; // A-lại-da Thức (आलय) — Tàng thức
+inline constexpr Byte VIJNANA = 0x03; // Thức (विज्ञान) — Vỏ Não
+inline constexpr Byte GHRANA  = 0x04; // Tỷ Căn (घ्राण) — Khứu giác / Pheromone
+inline constexpr Byte CAKSU   = 0x05; // Nhãn Căn (चक्षु) — Thị giác
+inline constexpr Byte SROTRA  = 0x06; // Nhĩ Căn (श्रोत्र) — Thính giác
+inline constexpr Byte KAYA    = 0x07; // Thân Căn (काय) — Xúc giác / Vận động
+inline constexpr Byte VEDANA  = 0x08; // Thọ Căn (वेदना) — Cảm thọ / Sinh lý
+inline constexpr Byte MANAS   = 0x09; // Ý Căn (मनस्) — Ý chí / Phản tư
+inline constexpr Byte VIKALPA = 0x0A; // Vọng Tưởng (विकल्प) — Phân Biệt Hình Sắc
+}
+
+
 // ── PROTOCOL OPCODES (Mã Giao Tiếp) ──
 namespace opcode {
 inline constexpr int SYSTEM_RESET_APOPTOSIS = 0x13;

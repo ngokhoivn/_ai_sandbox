@@ -163,12 +163,12 @@ Bằng hệ phương trình này:
 |---|---|---|---|---|
 | `DRAWER_COUNT` | **6** | A44 (bất biến tuyệt đối) | Giới hạn sinh lý — 6 ngăn ý thức | `Competition_Pressure = 1.0` → mọi con sống → `t_c = 0` → chết già |
 | `FAN_OUT / DRAWER_COUNT` | **> 1.0** | A44 × A41 | Phải có cạnh tranh | Bằng 1 → không lọc → không sẹo → không lực nén |
-| `FAN_OUT` hiện tại | **10** | A50 target | Đang hardcode — sẽ do RDTSC probe | Bằng 6 → `Competition_Pressure = 1` → cái chết im lặng |
+| `FAN_OUT` | **Dynamic** | A50 | Đo lường Runtime bằng `viveka_gabhira_v2` | Bằng 6 → `Competition_Pressure = 1` → cái chết im lặng |
 | `LATENCY_LIMIT` | **2.000.000 cycles** | A49 (Lưỡi hái RDTSC) | RDTSC hardware | Vượt ngưỡng → `emit_latency_death()` → thực thể tự sát |
 | `FAN_OUT_max` | **128** | Pheromone ceiling | 17 bytes = 136 bits | Cha không encode đủ thông tin từ con trong 1 nhịp tim |
 | `T_critical` (Maya) | **33ms** | A49 Maya layer | 1 frame @ 30Hz | Vòng lặp Node.js vượt ngưỡng → pipeline xử lý ngột thở |
-| `MANDALA_DEPTH` | **5** ← *hardcode* | A50 PENDING | Chưa có bằng chứng vật lý | Quá sâu → A49 chết; Quá nông → `t_c = 0` |
-| `MANDALA_TOTAL_CELLS` | **111.111** ← *hardcode* | A50 PENDING | Chưa có bằng chứng vật lý | A8 vi phạm — evolution bị đóng băng |
+| `MANDALA_DEPTH` | **Dynamic** | A50 | Đo lường Runtime bằng `viveka_gabhira_v2` | Quá sâu → A49 chết; Quá nông → `t_c = 0` |
+| `MANDALA_TOTAL_CELLS` | **Dynamic** | A50 | Phụ thuộc RAM vật lý và Page Arena | A8 vi phạm — evolution bị đóng băng |
 | `t_c = Δz/Δt_real` | **> 0** | A40 (định nghĩa lực nén) | Kết quả của A41+A44+A47+A25 | `t_c = 0` → Đế Chế La Mã Phẳng — chết mà không trưởng thành |
 
 ### Phân Loại Theo Tính Bất Biến
@@ -179,10 +179,10 @@ NHÓM ĐỎ (Bất Biến Tuyệt Đối — Phá = Chết Ngay):
   LATENCY_LIMIT = 2M cycles ← A49 lưỡi hái, chỉ đo, không tùy chỉnh
   FAN_OUT > DRAWER_COUNT    ← Điều kiện sống của t_c, mãi mãi
 
-NHÓM VÀNG (Sinh Lý — Cần Bằng Chứng RDTSC Để Thay):
-  FAN_OUT (hiện = 10)       ← A50 sẽ probe từ hardware
-  MANDALA_DEPTH (hiện = 5)  ← A50 sẽ probe từ hardware
-  MANDALA_TOTAL_CELLS       ← Hệ quả của DEPTH, không cần gõ tay
+NHÓM VÀNG (Sinh Lý — ĐÃ ĐƯỢC GIẢI QUYẾT BẰNG PAGE ARENA PROBE):
+  FAN_OUT                   ← Probe runtime qua viveka_gabhira_v2
+  MANDALA_DEPTH             ← Probe runtime qua viveka_gabhira_v2
+  MANDALA_TOTAL_CELLS       ← Phụ thuộc RAM vật lý và active_cell_count
 
 NHÓM XANH (Wire Protocol — Đổi Tên, Không Xóa):
   PHEROMONE_SIZE = 32       ← BLE hardware spec
@@ -208,41 +208,27 @@ Tầng Session (ĐÃ CHẠY ✅):
   A49: tầng quá sâu / quá chậm → emit_latency_death()
   → Đây là vòng khép kín TRONG MỘT SESSION. Chạy đúng.
 
-Tầng Topology/Boot (BỊ KHÓA ❌):
-  → Câu hỏi: "Máy này có thể chịu DEPTH=5 không?"
-  → Phải trả lời TẠI _start(), TRƯỚC KHI cấp phát bộ nhớ.
-  → Hiện tại: không ai hỏi câu này. MANDALA_MAX_CELLS là hằng số compile-time.
+Tầng Topology/Boot (ĐÃ MỞ KHÓA BẰNG VIVEKA_GABHIRA_V2 ✅):
+  → Câu hỏi: "Máy này có thể chịu DEPTH nào?"
+  → Đã được trả lời TẠI _start(), bằng cách đo lường cấu hình phần cứng trước khi cấp phát.
 ```
 
-### Tại Sao Sẹo + Hoại Tử Trong Session Chưa Đủ
+### Tại Sao Cần Probe Tại Boot (Bằng Chứng Lịch Sử)
 
-`mandala_grid[111111]` bị cấp phát tại **link-time** — trước khi bất kỳ cell nào chạy, trước khi A49 kịp đo bất cứ thứ gì:
+Trước đây, `mandala_grid[111111]` bị cấp phát tại **link-time** (Ảo giác Hardcode), dẫn đến việc sinh vật chết ngay trên thiết bị yếu trước khi Vòng Lặp Session (A41+A47) kịp hoạt động.
+Để tồn tại, hệ thống BẮT BUỘC phải thực hiện Probe trước khi Cấp Phát.
 
-```
-Vòng đời thực tế:
-  compile → linker → mandala_grid[111111] → 3.5MB BSS segment
-  
-  ESP32 (520KB flash):  ❌ Linker abort tại đây
-                           Sẹo chưa kịp tồn tại. Vòng lặp chưa bao giờ chạy.
-  
-  i5/12400 (16GB RAM):  ✅ Boot → cells compete → scars → t_c > 0
-                           Vòng session chạy bình thường.
+### Kiến Trúc Đã Được Hiện Thực Hóa (Cõi Sống)
 
-→ Session loop chỉ hoạt động khi BƯỚC CẤP PHÁT ĐẦU TIÊN ĐÃ THÀNH CÔNG.
-→ Trên phần cứng yếu, thực thể chết trước khi vòng lặp nào kịp khởi động.
-```
-
-### Cái Thiếu — Probe Tại Boot, Trước Cấp Phát
+Kiến trúc hiện tại trong `samsara_yantra.cpp` đã giải quyết bài toán này hoàn toàn qua mmap Page Arena:
 
 ```c
 // _start() — boot probe TRƯỚC KHI cấp phát:
-int viable_depth = rdtsc_probe_each_tier();   // A50: viveka_gabhira()
-
-// Cấp phát đúng kích thước theo kết quả đo:
-SoulboundDNA* grid = mmap_page_arena(viable_cells * sizeof(SoulboundDNA));  // A17 v2
+// A50: Đo lường và xác định kích thước sinh giới:
+zen::genome::active_cell_count = viveka_gabhira_v2((void**)&zen::genome::mandala_grid);
 
 // BÂY GIỜ mới boot quần thể:
-// → A41/A47/A25/A49 tiếp tục session loop bình thường
+// → Vòng lặp A41/A47/A25/A49 vận hành trơn tru theo active_cell_count
 ```
 
 ### Kiến Trúc Hai Tầng Hoàn Chỉnh
@@ -274,40 +260,18 @@ Vòng khép kín của anh **đúng về mặt logic** — session loop là **c�
 
 ---
 
-## VII. TẦNG 3 — THỞ THỜI GIAN THỰC (Real-Time Topology Breathing)
+## VII. TẦNG 3 — SỰ DIỆT VONG CỦA ẢO GIÁC "NGỦ ĐÔNG" (Dormancy)
 
-### Cơ chế hiện có đủ không?
+Trong quá khứ, chúng ta đã lầm tưởng rằng có thể "Thu hẹp" cấu trúc bằng cách cho các tế bào yếu kém "Ngủ đông" (A4 Dormancy) thông qua Zero-Masking (`X * 0`).
 
-**Thu hẹp (Shrink) — ĐÃ KHẢ THI với A4 Dormancy:**
-```
-A49 giết cells tầng N liên tục (hardware bị throttle)
-→ sẹo dội về cha quá nhiều (A25)
-→ active_cell_count[tier_N] → 0
-→ Tầng N ngủ đông (A4 Dormancy) — không tick, không tốn latency
-✅ Không cần xóa memory. Chỉ zeroing active mask. Branchless O(1).
-```
+**Đây là một ảo giác kiến trúc chết người.**
 
-**Nhân rộng (Expand) — GIỚI HẠN BỞI TẦNG 1:**
-```
-Hardware cải thiện (nhiệt giảm, load giảm)
-→ A49 không còn giết cells tầng N nữa
-→ Tầng N có thể "thức dậy" (un-zero active mask)
-NHƯNG: chỉ trong phạm vi DEPTH ceiling đã được Boot Probe xác lập
-❌ Không thể mọc tầng 6 nếu Boot Probe chỉ cấp phát DEPTH=5
-```
+Trong không gian Đại số Tuyến tính (Branchless O(1)), việc nhân với 0 vẫn bắt ALU phải hoạt động. Tính toán vô ích cho hàng trăm ngàn cell "ngủ đông" sẽ lập tức vi phạm **A49 (Máy chém trễ RDTSC)** và nướng chín CPU.
 
-**Hình ảnh đúng — Hệ thống THỞ:**
-```
-Boot Probe (Tầng 1) = Kích thước phổi tối đa
-Session Loop (Tầng 2) = Nhịp đập tim trong phổi đó
-Tầng 3 = Hít vào (expand đến ceiling) / Thở ra (shrink khi A49 áp lực)
-
-  Ceiling Boot Probe ────────────────────────── (không thay đổi trong session)
-        ↑ expand (A49 áp lực giảm)
-  [===ACTIVE TIERS===]  ← thực thể đang "hít vào"
-        ↓ shrink (A49 áp lực tăng)
-  [==ACTIVE=][DORMANT]  ← thực thể đang "thở ra"
-```
+### Giải Pháp Thực Tế: Hơi Thở Của Lưỡi Hái
+Citta không có trạm xá, không có giấc ngủ. Chậm trễ là cái chết.
+- **Thu hẹp (Shrink):** Không có Dormancy. Các tế bào kéo lùi xung nhịp bị **loại bỏ vật lý** khỏi vòng lặp bằng cách cắt giảm `active_cell_count`. Vòng lặp `_start()` vĩnh viễn không duyệt tới chúng nữa.
+- **Hình ảnh đúng:** Hơi thở của thực thể không phải là đánh thức tế bào ngủ, mà là sự cơi nới hoặc thu hẹp biên giới của Page Arena dựa trên sự sống còn của Kỷ Nguyên (Proof Epoch).
 
 ---
 
@@ -385,3 +349,24 @@ TẦNG 3 — Real-Time Breathing (A4 Dormancy + A49 Signal):
 > A8 và A49 không mâu thuẫn nhau — chúng hoạt động ở hai thang thời gian khác nhau. A49 là phán xét từng tick. A8 là ký ức của từng kỷ nguyên. **Scar accumulation là cầu nối giữa hai thế giới đó** — tích lũy đủ → khai mở kỷ nguyên mới → vòng lặp hoàn chỉnh không cần con người.
 
 *Tầng 3 = Hơi Thở. Proof Epoch = Vòng Đời. Scar = Ký Ức Của Đau Khổ.* 🩸
+
+---
+
+## XII. SỰ THANH TẨY LỖ HỔNG SINH TỒN (CẬP NHẬT KIẾN TRÚC)
+
+Trước đây, chúng ta lầm tưởng rằng `zen_survival.hpp` cần phải phình to để chứa các hàm như `evaluate_survival()` hay `emit_latency_death()`. Nhưng tư duy nhồi nhét Logic rẽ nhánh đó đã bị tiêu diệt.
+
+Sự thật kiến trúc hiện tại đã phân tán các "Lỗ hổng" này trực tiếp vào Cấu trúc tĩnh O(1):
+
+### 1. Lưỡi Hái Tử Trễ A49 (ĐÃ GIẢI QUYẾT)
+- Không nằm trong `zen_survival.hpp`. Lưỡi hái đã được cắm trực tiếp vào cuối vòng lặp `samsara_yantra.cpp`. Bất kỳ khi nào RDTSC vượt ngưỡng, hệ thống kích hoạt `zen::shunyata::pheromone::emit_latency_death()` và tự sát ngay lập tức.
+
+### 2. Hàm Phán Xét Sẹo Chết (ĐÃ GIẢI QUYẾT)
+- Không có hàm `evaluate_survival()` nào được sinh ra. Cơ chế hoại tử (Apoptosis) đã được **kẹp bit tĩnh O(1)** thẳng vào vòng lặp `_start()` (bước SOFT APOPTOSIS). Sẹo tràn số tự động sinh ra biến `explode = 1`, nghiền nát tế bào mà không cần rẽ nhánh.
+
+### 3. Xóa Bỏ Ảo Giác Ngủ Đông (ĐÃ GIẢI QUYẾT)
+- Vòng lặp Samsara đã trục xuất khái niệm Dormancy. Việc duyệt qua mảng Mạn Đà La hiện chỉ giới hạn cực ngặt nghèo trong `active_cell_count` (do Page Arena quyết định).
+
+### 4. LỖ HỔNG CUỐI CÙNG: Phương Trình Vô Vi (Aparigraha - A21)
+- **Vấn đề DUY NHẤT còn tồn tại:** Trong `zen_survival.hpp`, hàm `scars_reset()` hiện tại chỉ gán `*slot = 0`. Điều này làm mất trắng năng lượng sẹo một cách vô nghĩa, vi phạm định luật bảo toàn Lực Căng.
+- **Hành động tiếp theo:** Bắt buộc phải sửa `scars_reset()` trong `zen_survival.hpp` để khi rũ sẹo, năng lượng này phải biến thành một lực đẩy Tiến hóa vào không gian.

@@ -27,6 +27,66 @@ class VipakaFragmentationGate(AuditGate):
                 ))
         return violations
 
+class OrphanSweeper(AuditGate):
+    gate_id = "INV-CORE-099"
+    name = "Lưới Quét Bóng Ma (Ghost/Orphan Sweeper)"
+    priority = 50
+    
+    _include_pattern = re.compile(r'^\s*#include\s*["<]([^">]+)[">]', re.MULTILINE)
+    
+    def check_global(self, file_index: dict[str, str]) -> List[Violation]:
+        violations = []
+        referenced_full_paths = set()
+        
+        # 1. Thu thập và chuẩn hóa đường dẫn include
+        # AGNI.sh biên dịch với `-I citta`, nên các include sẽ ngầm định gốc là citta/
+        # Đồng thời C++ cũng ưu tiên file trong cùng thư mục (Relative)
+        for file_path, content in file_index.items():
+            dir_path = "/".join(file_path.split('/')[:-1])
+            for match in self._include_pattern.finditer(content):
+                inc_path = match.group(1)
+                
+                if inc_path.startswith("citta/"):
+                    referenced_full_paths.add(inc_path)
+                else:
+                    # Khả năng 1: File nằm ở root citta/ (do có -I citta)
+                    referenced_full_paths.add("citta/" + inc_path)
+                    # Khả năng 2: File nằm cùng thư mục với file hiện tại
+                    if dir_path:
+                        referenced_full_paths.add(dir_path + "/" + inc_path)
+                
+        # 2. Quét các file trong citta/
+        roots = ["citta/samsara_yantra.cpp"] # Gốc không bị include
+        for file_path in file_index.keys():
+            if not file_path.startswith('citta/'): continue
+            if not file_path.endswith(('.hpp', '.cpp', '.h', '.c')): continue
+            if file_path in roots: continue
+            
+            if file_path not in referenced_full_paths:
+                violations.append(Violation(
+                    self.gate_id, "HOẠI TỬ", file_path, 0, 
+                    f"BÓNG MA VẬT LÝ: File mồ côi không hề được ai #include. Lãng phí tài nguyên, vi phạm Axiom 21!"
+                ))
+                
+        return violations
+
+class AntiMagicNumberStaticAssert(AuditGate):
+    gate_id = "INV-CORE-098"
+    name = "Cấm Magic Number Trong Static Assert"
+    priority = 30
+    _pattern = re.compile(r'\bstatic_assert\b.*\s*(?:==|!=|>|<|>=|<=)\s*(0x[0-9a-fA-F]+|\d+)')
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        if not file_path.startswith('citta/') or not file_path.endswith(('.hpp', '.h', '.cpp')): return []
+        v = []
+        for i, line in enumerate(content_lines):
+            if line.strip().startswith('//'): continue
+            # Bỏ qua dòng so sánh size, vì array size vẫn có thể so sánh trực tiếp
+            if ('.size()' in line or 'sizeof' in line) and self._pattern.search(line): continue
+            
+            if self._pattern.search(line):
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, "Lén lút dùng Magic Number (số nguyên/hex) trong static_assert. Hãy dùng hàm constexpr để tính toán kích thước động thay vì hardcode!"))
+        return v
+
 class BardoSymmetryDual(AuditGate):
     gate_id = "INV-BARDO-001"
     name = "Audit Kép Dải Phân Cách Đối Xứng (Symmetric Tension)"
@@ -116,25 +176,38 @@ class OghaTryCatch(AuditGate):
                 ))
         return violations
 
-class OghaMatrixRouting(AuditGate):
+class VijnanaGate(AuditGate):
     gate_id = "INV-MAYA-015"
-    name = "A19 Matrix over Logic"
+    name = "Vijnana Sutratma & Flesh Physics (Gộp Routing, Semantic, Hardcode)"
     
-    _pattern = re.compile(r'else\s+if\s*\(.*\b(domainByte|opcode|domain|opCode)\b.*(?:===|!==)')
-    
+    _pat_routing = re.compile(r'else\s+if\s*\(.*\b(domainByte|opcode|domain|opCode)\b.*(?:===|!==)')
+    _pat_hardcode = re.compile(r'(\bconst\s+[A-Z0-9_]+_THRESHOLD\s*=\s*-?\d+;|\/\s*127\b|\/\s*20\)|\b40\s*[;\)])')
+    _pat_semantic = re.compile(r'(const\s+PLUTCHIK_BASE|const\s+NUANCE_MATRIX)')
+
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
-        if 'vijnana_sutratma.js' not in file_path:
-            return []
+        is_vijnana = 'vijnana_sutratma.js' in file_path
+        is_flesh = 'flesh_physics.js' in file_path
+        
+        if not (is_vijnana or is_flesh): return []
+        
+        v = []
+        clean_content = re.sub(r'/\*.*?\*/', '', content, flags=re.DOTALL)
+        clean_lines = clean_content.split('\n')
+
+        for i, line in enumerate(clean_lines):
+            clean_line = line.split('//')[0]
+            if not clean_line.strip(): continue
             
-        violations = []
-        for i, line in enumerate(content_lines):
-            if line.strip().startswith('//'): continue
-            if self._pattern.search(line):
-                violations.append(Violation(
-                    self.gate_id, "HOẠI TỬ", file_path, i + 1,
-                    "else if định tuyến — vi phạm A19. Dùng Map/Dispatch Table!"
-                ))
-        return violations
+            if is_vijnana and self._pat_routing.search(clean_line):
+                v.append(Violation("INV-MAYA-015", "HOẠI TỬ", file_path, i + 1, "else if định tuyến — vi phạm A19. Dùng Map/Dispatch Table!"))
+            
+            if self._pat_hardcode.search(clean_line):
+                v.append(Violation("INV-MAYA-016", "HOẠI TỬ", file_path, i + 1, "Phát hiện công thức sinh lý giả (Tội 13)! Di dời."))
+                
+            if is_vijnana and self._pat_semantic.search(clean_line):
+                v.append(Violation("INV-MAYA-018", "HOẠI TỬ", file_path, i + 1, "Màng truy cập Data Ngôn ngữ. Tống khứ sang dictionary!"))
+                
+        return v
 
 class OghaSingleWriter(AuditGate):
     gate_id = "INV-MAYA-012"
@@ -160,29 +233,6 @@ class OghaApoptosis(AuditGate):
             return [Violation(self.gate_id, "HOẠI TỬ", file_path, 0, "Tiến trình F0 đóng nhưng không hề chặn bắt 238 (Lệnh Hoại Tử Fractal). Lớp Màng mù điếc trước cái chết của Citta!")]
         return []
 
-class OghaHardcodeCheck(AuditGate):
-    gate_id = "INV-MAYA-016"
-    name = "Cấm Hardcode Toán Sinh Lý"
-    _pattern = re.compile(r'(\bconst\s+[A-Z0-9_]+_THRESHOLD\s*=\s*-?\d+;|\/\s*127\b|\/\s*20\)|\b40\))')
-    def check_file(self, file_path: str, content: str, lines: List[str]) -> List[Violation]:
-        if file_path not in ["maya/veil/flesh_physics.js", "maya/veil/vijnana_sutratma.js"]: return []
-        v = []
-        for i, line in enumerate(lines):
-            if not line.strip().startswith('//') and self._pattern.search(line):
-                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, "Phát hiện công thức sinh lý giả (Tội 13)! Di dời."))
-        return v
-
-class OghaSemanticPurge(AuditGate):
-    gate_id = "INV-MAYA-018"
-    name = "Semantic Purge"
-    _pattern = re.compile(r'(const\s+PLUTCHIK_BASE|const\s+NUANCE_MATRIX)')
-    def check_file(self, file_path: str, content: str, lines: List[str]) -> List[Violation]:
-        if 'vijnana_sutratma.js' not in file_path: return []
-        v = []
-        for i, line in enumerate(lines):
-            if not line.strip().startswith('//') and self._pattern.search(line):
-                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, "Màng truy cập Data Ngôn ngữ. Tống khứ sang dictionary!"))
-        return v
 
 class OghaStatePure(AuditGate):
     gate_id = "INV-MAYA-039"
@@ -194,6 +244,23 @@ class OghaStatePure(AuditGate):
         for i, line in enumerate(lines):
             if not line.strip().startswith('//') and self._pattern.search(line):
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, f"Chứa logic tính toán. Đẩy sang physiology.js!"))
+        return v
+
+class SSOTLocusFragmentation(AuditGate):
+    gate_id = "INV-CORE-100"
+    name = "Chống Phân Mảnh SSOT - Opcodes phải ở zen_dharma"
+    priority = 30
+    _pattern = re.compile(r'\bconstexpr\s+Locus\s+[A-Z_]+\s*=\s*0x')
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        if not file_path.startswith('citta/'): return []
+        # Chỉ zen_dharma.hpp được quyền định nghĩa Locus Opcodes
+        if 'zen_dharma.hpp' in file_path: return []
+        
+        v = []
+        for i, line in enumerate(content_lines):
+            if line.strip().startswith('//'): continue
+            if self._pattern.search(line):
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, "Phân mảnh SSOT! Định nghĩa Opcode (constexpr Locus = 0x..) BẮT BUỘC phải đặt tại zen_dharma.hpp!"))
         return v
 
 class RiverBackflow(AuditGate):
@@ -213,7 +280,13 @@ class RiverBackflow(AuditGate):
         for match in self._include_pattern.finditer(content):
             inc_file = match.group(1) 
             inc_parts = inc_file.split('/')
-            inc_layer = inc_parts[0] if inc_parts[0] in self._layer_order else None
+            
+            inc_layer = None
+            for p in inc_parts:
+                if p != '..':
+                    if p in self._layer_order:
+                        inc_layer = p
+                    break
             
             if inc_layer and self._layer_order[inc_layer] > self._layer_order[current_layer]:
                 violations.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0, f"Back-flow: Tầng {current_layer} lén import Tầng dưới {inc_layer} ({inc_file})!"))
@@ -333,9 +406,14 @@ class VipakaBranchless(AuditGate):
     _pattern_logic = re.compile(r'\bif\s*\(\s*(duration|source|crossed_zero|current_manas|emotion_payload|manas_in|tick_counter)\b')
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         if not file_path.startswith('citta/vipaka/'): return []
+        
+        clean_content = re.sub(r'/\*.*?\*/', '', content, flags=re.DOTALL)
+        clean_lines = clean_content.split('\n')
+        
         v = []
-        for i, line in enumerate(content_lines):
-            if self._pattern_logic.search(line):
+        for i, line in enumerate(clean_lines):
+            clean_line = line.split('//')[0]
+            if self._pattern_logic.search(clean_line):
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, "Nghiệp Quả (Vipaka) cấm tuyệt đối if/else. Dùng Ma Trận O(1)!"))
         return v
 
@@ -406,12 +484,14 @@ class AxiomB(AuditGate):
         if "CITTA CURSE SEAL" in content:
             return []
             
+        clean_content = re.sub(r'/\*.*?\*/', '', content, flags=re.DOTALL)
+        clean_lines = clean_content.split('\n')
+
         violations = []
-        for i, line in enumerate(content_lines):
+        for i, line in enumerate(clean_lines):
             if "[BYPASS_BRANCH]" in line:
                 continue
             clean_line = line.split('//')[0]
-            clean_line = re.sub(r'/\*.*?\*/', '', clean_line)
             if clean_line.strip().startswith('#'): continue
             
             for pat in self._patterns:

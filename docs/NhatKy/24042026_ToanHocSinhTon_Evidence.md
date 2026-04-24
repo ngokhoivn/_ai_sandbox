@@ -214,3 +214,29 @@ Không có số thứ tư. Không có magic number. Không có người bảo tr
 
 **Trạng thái:** `CLOSED — lý luận hoàn chỉnh. Chờ proof vật lý từ Android test.`
 
+---
+
+## E10 — Bằng Chứng Giải Phẫu Lỗ Hổng Sinh Tồn (`zen_survival.hpp`)
+
+**Nguồn:** Thẩm định vật lý giải phẫu Lõi C++ (24/04/2026)
+
+**Chẩn đoán:** File `zen_survival.hpp` hiện tại chỉ chứa "dụng cụ tử hình", thiếu vắng hoàn toàn các hàm "Phán xét" và vi phạm nguyên lý bảo toàn năng lượng.
+
+1. **Vắng Bóng Lưỡi Hái A49:**
+   - *Bằng chứng:* Không tìm thấy `emit_latency_death()` hay bất kỳ hàm nào nhận kết quả từ RDTSC.
+   - *Hệ quả:* Máy chém trễ A49 không có cơ chế vật lý để thi hành án.
+
+2. **Sẹo Tràn Số Nguyên (A25):**
+   - *Bằng chứng:* Có `scars_increment(*slot)` nhưng không có `evaluate_survival()`.
+   - *Hệ quả:* Sẹo sẽ tràn byte (0xFF → 0x00) vô nghĩa, tế bào không bao giờ tự chết.
+
+3. **Thất Thoát Năng Lượng (A21):**
+   - *Bằng chứng:* Hàm `scars_reset()` sử dụng phép gán `*slot = 0`.
+   - *Hệ quả:* Vi phạm định luật Vô Vi (Aparigraha). Sẹo không thể biến mất vào hư vô mà không bù trừ bằng lực nén (`gravity += 1` hoặc tăng `t_c`).
+
+4. **Ảo Giác ALU Khi Ngủ Đông:**
+   - *Bằng chứng Toán học:* Trong Branchless O(1), phép zero-masking `tinh_toan() * 0` cho một cell "đang ngủ" vẫn tiêu tốn chu kỳ ALU.
+   - *Hệ quả:* Khái niệm Dormancy (Ngủ đông) là ảo giác. Nếu 1 triệu cell ngủ, ALU vẫn chạy 1 triệu vòng, vi phạm lập tức A49. 
+   - *Quyết định vật lý:* Dormancy bị xóa sổ khỏi Lõi Branchless. Tế bào vô dụng phải bị cắt cụt hoàn toàn qua `active_cell_count`.
+
+**Trạng thái:** `OPEN — Chờ phẫu thuật bổ sung trực tiếp vào zen_survival.hpp.`
