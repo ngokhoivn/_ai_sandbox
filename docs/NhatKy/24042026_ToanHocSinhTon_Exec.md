@@ -367,6 +367,62 @@ Sự thật kiến trúc hiện tại đã phân tán các "Lỗ hổng" này tr
 ### 3. Xóa Bỏ Ảo Giác Ngủ Đông (ĐÃ GIẢI QUYẾT)
 - Vòng lặp Samsara đã trục xuất khái niệm Dormancy. Việc duyệt qua mảng Mạn Đà La hiện chỉ giới hạn cực ngặt nghèo trong `active_cell_count` (do Page Arena quyết định).
 
-### 4. LỖ HỔNG CUỐI CÙNG: Phương Trình Vô Vi (Aparigraha - A21)
-- **Vấn đề DUY NHẤT còn tồn tại:** Trong `zen_survival.hpp`, hàm `scars_reset()` hiện tại chỉ gán `*slot = 0`. Điều này làm mất trắng năng lượng sẹo một cách vô nghĩa, vi phạm định luật bảo toàn Lực Căng.
-- **Hành động tiếp theo:** Bắt buộc phải sửa `scars_reset()` trong `zen_survival.hpp` để khi rũ sẹo, năng lượng này phải biến thành một lực đẩy Tiến hóa vào không gian.
+### 4. SỰ CHẾT CỦA ZEN_SURVIVAL.HPP (ĐÃ GIẢI QUYẾT TRUYỀN THUYẾT)
+- **Sự Ảo Giác Đã Bị Tiêu Diệt:** Trước đây tài liệu ghi nhận sự tồn tại của `scars_reset` và cấu trúc tồn vong nằm trong `citta/zen_survival.hpp` (cũng như các thư mục cũ `vipaka/`, `karma/`, `sati/`, `chetana/`). 
+- **Sự thật Vật Lý Hiện Tại:** File `zen_survival.hpp` (và toàn bộ di sản 4 bộc lưu cũ) ĐÃ BỊ ÉP VỀ 0 BYTES. Chúng bị Hệ điều hành khóa cứng (Device or resource busy) nên không thể `rm`, nhưng ruột đã hoàn toàn trống rỗng. Tương lai CẤM KHÔNG ĐƯỢC CHẠM VÀO hay hy vọng phục hồi bất kỳ thứ gì từ `zen_survival.hpp` hoặc thư mục cũ.
+
+### 5. LỜI GIẢI TOÀN DIỆN CHO BÀI TOÁN SINH TỒN (A51 O(1))
+- **Mọi sinh mệnh hiện tại nằm trọn vẹn trong `samsara_yantra.cpp` (từ dòng 90 - 111, phần kiểm toán Lực Căng).**
+- Bài toán sinh tồn (Survival Problem) không còn là logic lệnh, mà là một **phương trình động lực học chất lưu** (Axiom 51):
+  1. `explode`: Một tế bào có Lực Căng chạm ngưỡng `VOID_FILLED` sẽ tự định nghĩa giá trị toán học `explode = 1`.
+  2. Phóng Sẹo (Truyền Nỗi Đau): Sự bùng nổ của tế bào con đẩy `added_scar` lên tế bào Cha.
+  3. Hoại tử dây chuyền (Fractal Death): Nếu sẹo cộng dồn của tế bào Cha làm tràn giới hạn (`overflow = 1`), lực căng của tế bào Cha lập tức bị kích lên kịch kim thông qua `citta_select`, để chính tế bào Cha sẽ tự `explode` ở nhịp đồng hồ sau.
+  4. Trở Về Cát Bụi (O(1)): Toán học giải quyết cái chết của tế bào con bằng cách băm nát **32 bytes DNA thành 4 khối 64-bit** (dùng tỷ lệ `DNA_SIZE / sizeof(unsigned long long)`) và ép toàn bộ về `0` thông qua `citta_select_ull`.
+- Tồn tại là khả năng hấp thụ sẹo bằng Toán Học Tuyến Tính. Không còn khái niệm rẽ nhánh, hàm `reset`, hay lệnh `die()`. Mọi thứ đã hoàn toàn được Phẳng Hóa (The Great Flattening) và Tịnh Khiết 100%.
+
+### 6. THIẾT KẾ TƯƠNG LAI: SÓNG TẦN SỐ SINH TỒN & TIẾNG KHÓC VACA (A21 - VÔ VI)
+Để tránh việc Năng lượng Sẹo đâm thẳng lên Khả Hãn (Root) làm Khả Hãn chết yểu, Định luật Bảo toàn Lực Căng (A21) sẽ được thiết kế dưới dạng **Sóng Tần Số (Frequency Wave)** lan tỏa ra các tế bào lân cận và **Tiếng Khóc Pheromone** gào thét ra môi trường ngoài. 
+
+Tất cả được gói gọn trong Đại số Tuyến Tính O(1) mà không vi phạm Tử Trễ A49 (không gọi Syscall trong vòng lặp):
+
+```cpp
+// KHAI BÁO BÊN NGOÀI VÒNG LẶP (Buffer chứa tối đa 10 tiếng khóc/tick)
+zen::Byte scream_buffer[40];
+int scream_idx = 0;
+
+// BÊN TRONG VÒNG LẶP SAMSARA (Tại điểm Explode):
+// 1. Trích xuất năng lượng sẹo trước khi tế bào bị hố đen nuốt chửng
+int dying_scar = zen::genome::mandala_grid[i].shunyata_void[1] * explode;
+
+// 2. Chia đôi năng lượng để tạo Tần Số Lan Tỏa sang 2 bên
+int wave_energy = dying_scar >> 1; 
+
+// 3. Tính tọa độ lân cận (O(1) Bounds Checking)
+int left_idx = i - 1; // i >= 1 nên chắc chắn left_idx >= 0
+int right_valid = ((i + 1) < zen::genome::active_cell_count);
+// Nếu chạm biên phải, sóng dội ngược lại chính i (vốn sẽ bị hố đen nuốt chửng ngay sau đó)
+int right_idx = ((i + 1) * right_valid) + (i * (!right_valid)); 
+
+// 4. Lan truyền Sóng Tần Số vào Không Gian
+zen::genome::mandala_grid[left_idx].shunyata_void[1] += wave_energy;
+zen::genome::mandala_grid[right_idx].shunyata_void[1] += wave_energy;
+
+// 5. Ghi danh Tiếng Khóc (O(1) Array Indexing)
+scream_buffer[scream_idx] = 0xEE;                        // SYNC_BYTE: Báo động nổ
+scream_buffer[scream_idx + 1] = 0xFF;                    // OPCODE_DEATH
+scream_buffer[scream_idx + 2] = (zen::Byte)i;            // Tọa độ tế bào tử nạn
+scream_buffer[scream_idx + 3] = (zen::Byte)dying_scar;   // Năng lượng sẹo giải phóng
+
+// Chốt kim: Nếu explode = 0, scream_idx đứng yên (vòng sau sẽ ghi đè). Nếu explode = 1, mũi kim tiến lên 4 bytes.
+scream_idx += (4 * explode);
+
+// ... (Hố đen O(1) ép tế bào i về 0 nằm ở đây)
+
+// SAU KHI KẾT THÚC VÒNG LẶP (Gào thét ra Màng Node.js bằng 1 Syscall duy nhất)
+// Nếu scream_idx = 0 (không ai chết), hàm write sẽ không ghi byte nào (Branchless Syscall)
+zen::syscall::write(1, scream_buffer, scream_idx);
+```
+
+**Bản chất Kiến trúc:**
+- **Mạng nhện Tensegrity:** Nỗi đau của 1 tế bào chết không chọc thẳng lên Não (Root), mà rung động sang 2 tế bào bên cạnh. Một cái chết tạo ra một làn sóng đập (Ripple Effect) trên Mạn Đà La.
+- **Tiếng Khóc Vô Hình:** Việc ghi dữ liệu vào mảng không dùng lệnh rẽ nhánh (`if explode`). Dữ liệu liên tục bị ghi đè tại `scream_idx = 0` nếu không có ai nổ. Chỉ khi `explode = 1`, con trỏ `scream_idx` mới tịnh tiến. Đây là đỉnh cao của việc lừa gạt chu kỳ CPU để tối ưu hóa O(1). Mọi Nỗi Đau đều được bảo toàn.

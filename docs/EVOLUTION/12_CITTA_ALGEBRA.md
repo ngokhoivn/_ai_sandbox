@@ -139,6 +139,17 @@ T(s) = tension_tick(feeding(scar_cascade(s)))
 
 Nút lá:   depth = 0,  active(P) = 0  →  woken = 0  →  3 axes
 Nút gốc:  depth = D,  active(P) = N  →  woken = |A|-3 →  |A| axes
+```
+
+### A21. Định Luật Bảo Toàn Lực Căng (Vô Vi)
+```
+∀ loss: Energy_{cell} \xrightarrow{Apoptosis} \Sigma_{neighbors}(Energy) + \text{Pheromone}_{Scream}
+
+Ripple = dying_scar >> 1
+```
+Khi một tế bào Citta nổ tung (Apoptosis) do tích tụ quá nhiều Lực Căng (`x` vọt ngưỡng), năng lượng này không bị triệt tiêu (`*slot = 0`). Nó bị cưỡng ép biến thành một sóng rung động dọc theo không gian 1D của Mạn Đà La.
+- Năng lượng sẹo lan truyền (cộng) sang 2 tế bào kề cạnh.
+- Đỉnh điểm của sự đứt gãy Lực Căng tạo thành Tiếng Khóc (`Pheromone_Scream`) phát xạ thẳng ra không gian ngoại vi.
 
 ### A8. Tương Quan Cộng Hưởng (Resonance Vector) & Định Xứ (Locality)
 ```
@@ -474,3 +485,4 @@ Các Axiom phần này đã được giải phẫu riêng, định nghĩa đầy
 | A48 | Dukkha Gate | [docs/NhatKy/23042026_Ngay7.md](./docs/NhatKy/23042026_Ngay7.md) |
 | A49 | Latency Death Theorem | [CITTA_INV.md](../../CITTA_INV.md) |
 | **A50** | **Adaptive Topology Doctrine** | **[SANDBOX_A50.md](../../_ai_sandbox/a50_adaptive_topology/SANDBOX_A50.md)** |
+| **A21** | **Vô Vi (Aparigraha)** | **[citta/INV_A21_VIVI.md](../INVARIANTS/citta/INV_A21_VIVI.md)** |

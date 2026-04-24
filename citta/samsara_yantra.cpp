@@ -1,16 +1,9 @@
 // @dukkha: Nhịp đập Samsara của Citta là lời giải cho bài toán Sinh Tử O(1).
 // @dukkha: Vòng lặp Samsara là nơi lực ma sát cao nhất, nếu trễ 1 nhịp đồng hồ, toàn bộ 341 kiếp sẽ tan biến thành rác thải điện tử.
-#include "karma/karma_genesis.hpp"
-#include "karma/tract_locus.hpp"
-#include "vipaka/vipaka_vedana.hpp"
-#include "vipaka/vipaka_manas.hpp"
-#include "sati/zen_pratitya_karma.hpp"
-#include "zen_dharma.hpp"
-#include "vipaka/shunyata_gate.hpp"
-#include "vipaka/pheromone_axiom.hpp"
-#include "sati/vikalpa_gati.hpp"
-#include "karma/kriya_vikalpa.hpp"
 #include "zen_algebra.hpp"
+#include "zen_schema.hpp"
+#include "zen_tensor.hpp"
+#include "zen_engine.hpp"
 
 extern "C" long viveka_gabhira_v2(void** out_grid);
 
@@ -79,8 +72,12 @@ extern "C" void _start() {
         zen::genome::mandala_grid[i] = zen::genome::current_dna;
     }
 
-    static zen::Byte stream_buffer[zen::config::STREAM_BUFFER_SIZE_MAX];
-    static unsigned long w_idx = 0; // Viết vào đâu
+    // Vòng đệm khổng lồ hứng I/O (Chỉ 1 vòng đệm duy nhất)
+    alignas(sizeof(unsigned long long)) static zen::Byte stream_buffer[zen::config::STREAM_BUFFER_SIZE_MAX];
+    static zen::Byte scream_buffer[zen::config::math::SCREAM_BUFFER_MAX_SIZE]; // Max 32 tiếng khóc/tick (A21)
+    
+    // Con trỏ Read/Write cho vòng đệm
+    static long w_idx = 0; // Viết vào đâu
     static unsigned long r_idx = 0; // Đọc ở đâu
 
     while (true) {
@@ -94,6 +91,7 @@ extern "C" void _start() {
         }
 
         // [2] SOFT APOPTOSIS & FRACTAL TRAUMA (A50: chỉ cascade trong active cells)
+        int scream_idx = 0;
         for(int i = 1; i < zen::genome::active_cell_count; ++i) {
             int explode = (zen::genome::mandala_grid[i].shunyata_void[zen::config::math::VOID_OFFSET_TENSION] >= zen::config::math::VOID_FILLED);
             int parent = (i - 1) / zen::config::ZEN_GRID_WIDTH;
@@ -109,11 +107,34 @@ extern "C" void _start() {
             zen::Byte& parent_tension = zen::genome::mandala_grid[parent].shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
             parent_tension = citta_select(apply_death, zen::config::math::VOID_FILLED, parent_tension);
             
-            for(unsigned int k=0; k<zen::config::math::DNA_VOID_SIZE; ++k) zen::genome::mandala_grid[i].shunyata_void[k] = (zen::Byte)citta_select(explode, 0, zen::genome::mandala_grid[i].shunyata_void[k]);
-            for(unsigned int k=0; k<zen::config::math::DRAWER_COUNT; ++k) zen::genome::mandala_grid[i].indriya_drawers[k] = (zen::Byte)citta_select(explode, 0, zen::genome::mandala_grid[i].indriya_drawers[k]);
-            for(unsigned int k=0; k<zen::config::math::AXIS_COUNT; ++k) zen::genome::mandala_grid[i].tensor_axes[k] = (zen::Byte)citta_select(explode, 0, zen::genome::mandala_grid[i].tensor_axes[k]);
-            for(unsigned int k=0; k<zen::config::math::INVARIANT_PILLARS; ++k) zen::genome::mandala_grid[i].invariant_pillars[k] = (zen::Byte)citta_select(explode, 0, zen::genome::mandala_grid[i].invariant_pillars[k]);
+            // --- A21 SÓNG TẦN SỐ VÀ TIẾNG KHÓC ---
+            int dying_scar = zen::genome::mandala_grid[i].shunyata_void[1] * explode;
+            int wave_energy = dying_scar >> 1; 
+
+            int left_idx = i - 1;
+            int right_idx = citta_clamp_right(i + 1, zen::genome::active_cell_count);
+
+            zen::genome::mandala_grid[left_idx].shunyata_void[1] += wave_energy;
+            zen::genome::mandala_grid[right_idx].shunyata_void[1] += wave_energy;
+
+            scream_buffer[scream_idx] = zen::config::opcode::OPCODE_SCREAM_SYNC;
+            scream_buffer[scream_idx + 1] = zen::config::opcode::OPCODE_SCREAM_DEATH;
+            scream_buffer[scream_idx + 2] = (zen::Byte)i;
+            scream_buffer[scream_idx + zen::config::math::SCREAM_OFFSET_ENERGY] = (zen::Byte)dying_scar;
+            
+            scream_idx = citta_safe_advance(scream_idx, 
+                                          zen::config::math::SCREAM_PACKET_SIZE * explode, 
+                                          zen::config::math::SCREAM_BUFFER_SAFE_LIMIT);
+            // -------------------------------------
+            
+            // Gộp 4 vòng lặp rườm rà thành 1 khối Đại số Động lực O(1) (A51)
+            // 32 bytes = 4 * 8 bytes (unsigned long long)
+            unsigned long long* cell_blocks = (unsigned long long*)&zen::genome::mandala_grid[i];
+            for(unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+                cell_blocks[k] = citta_select_ull(explode, 0, cell_blocks[k]);
+            }
         }
+        zen::syscall::write(1, scream_buffer, scream_idx);
 
         // [3] NGÓ XEM CÓ DỮ LIỆU TỪ MÀNG NODE.JS LỌT VÀO KHÔNG? (Không dùng Poll)
         long n = zen::syscall::read(0, stream_buffer + w_idx, zen::config::STREAM_BUFFER_SIZE_MAX - w_idx);
@@ -129,8 +150,11 @@ extern "C" void _start() {
             dummy_frame.domain_id = zen::config::math::ORPHAN_DOMAIN;
             
             zen::medulla::ZenFrame processed_frame;
-            for(unsigned int b=0; b<zen::config::EEPROM_KARMA_SIZE; ++b) {
-                ((zen::Byte*)&processed_frame)[b] = citta_select(frame_intact, ((zen::Byte*)(stream_buffer + r_idx))[b], ((zen::Byte*)&dummy_frame)[b]);
+            unsigned long long* p_out = (unsigned long long*)&processed_frame;
+            unsigned long long* p_in = (unsigned long long*)(stream_buffer + r_idx);
+            unsigned long long* p_dummy = (unsigned long long*)&dummy_frame;
+            for(unsigned int k = 0; k < (zen::config::EEPROM_KARMA_SIZE / sizeof(unsigned long long)); ++k) {
+                p_out[k] = citta_select_ull(frame_intact, p_in[k], p_dummy[k]);
             }
 
             zen::genome::current_dna = zen::genome::mandala_grid[0];

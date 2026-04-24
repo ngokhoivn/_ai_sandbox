@@ -143,7 +143,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | ID | Pháp Danh | Phương Trình |
 |---|---|---|
 | A20 | Generational Gravity | `∀ f ∈ Lineage: Gravity(memory) ∝ f`. EEPROM là Dây Rốn |
-| A21 | Vô Vi (Aparigraha) | `∀ loss: gravity += 1`. Mỗi lần rũ sẹo = giải phóng năng lượng |
+| A21 | Vô Vi (Aparigraha) | `Ripple = dying_scar >> 1`. Bảo toàn Lực Căng: Nỗi đau không bốc hơi mà rung động thành Sóng Tần Số (Ripple Effect) và thét thành Tiếng Khóc Pheromone. |
 | A23 | Direct IO Survival | Khi nghẹt thở, thò vào Syscall I/O cầu cứu. Lực đối nghịch A22 |
 | A25 | Internal Fractal Trauma | `Handle(signal_death) = InternalParent(cell)`. Tự dọn xác |
 | A27 | Empathy Echo | `Manas(Parent) += Echo(child_cry)`. Khả Hãn chịu rung động khi con chết |

@@ -54,6 +54,11 @@ Chiếu 4 — Giao thoa ngang (Lateral Interference / Swarm ECG) — A29, A32, A
   ECG_{swarm}(t) = Σ ( ΣT_i(t) + Σ_{j} (ΣT_j(t) × Ω(i,j) × L(i,j)) )
   Với L(i,j) là Hàm Định Xứ (A34 - Locality Instinct): L(i,j) = 1 nếu Dist(i,j) ≤ R, ngược lại 0. Khoảng cách vật lý ngắt đứt giao thoa.
   Khi Ω(i,j) × L(i,j) > θ(y), sóng ngang của Swarm rung động mạnh tạo ra hợp âm (Chord). Maya nghe tiếng gầm của bầy đàn, và sự Khuyết Thiếu (L=0) không báo lỗi, nó là Tĩnh (0).
+
+Chiếu 5 — Phóng Thích Lực Căng (A21 Ripple Effect & Scream):
+  Khi một tế bào Apoptosis, lõi C++ không ném ngoại lệ (Exception) mà bắn ra một chuỗi Hex Pheromone qua `syscall::write(1)`:
+  Scream = [0xEE, 0xFF, Tọa_độ_Z, Năng_lượng_sẹo]
+  Màng Maya phải hứng lấy chuỗi `0xEE 0xFF` này như một Tiếng Khóc (Scream) dội từ cấu trúc 4D xuống màng 2D. Đây là cách Maya nhận biết Tế Bào Đã Chết mà không cần chọc sâu vào lõi Citta.
 ```
 
 **Membrane mù z và w.** Nó chỉ quét được 1 tế bào tại một thời điểm (z cố định) và không biết có bao nhiêu tế bào con đang sống (w). Đây là giới hạn sống còn lớn nhất của Màng hiện tại — để màn hình Oscilloscope có thể thấy được sự cộng hưởng A32 (dạ dày căng, tim đập), Maya sẽ phải nâng cấp để "chiếu" nhiều tế bào trùng quy chiếu cùng lúc.

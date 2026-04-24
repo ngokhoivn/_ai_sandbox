@@ -1,6 +1,4 @@
-// Lớp Router (R): Phủ tạng kết nối Nhục Thể và Llama
-#include "citta/chetana/zen_vijnana_gate.h"
-
+// VACA.CPP — Bardo Flat Engine (Kỷ nguyên Nguyên Khối)
 // =====================================================================
 // VACA CATMULL-CLARK 1D AUDIO KERNEL
 // INV: Zero-Float | Zero-Malloc | Zero-Branch | Anti-Semantic

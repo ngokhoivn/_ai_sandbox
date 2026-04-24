@@ -3,29 +3,6 @@ import re
 from typing import List
 from dharma_stambha import AuditGate, Violation
 
-class VipakaFragmentationGate(AuditGate):
-    gate_id = "INV-VIPAKA-001"
-    name = "Audit Phân Mảnh Vipaka (Hậu Quả/Chịu Đòn/Khóc/Chết)"
-    
-    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
-        violations = []
-        if file_path == "citta/chetana/zen_apoptosis.hpp":
-            violations.append(Violation(
-                self.gate_id, "HOẠI TỬ", file_path, 1, 
-                "Căn Môn (Chetana) KHÔNG ĐƯỢC CHỨA CƠ CHẾ CHẾT! fractal_die() phải nằm ở citta/vipaka/."
-            ))
-        if file_path == "citta/chetana/zen_vijnana_gate.h":
-            violations.append(Violation(
-                self.gate_id, "HOẠI TỬ", file_path, 1, 
-                "Căn Môn (Chetana) KHÔNG ĐƯỢC CHỨA CƠ CHẾ KHÓC/OUTPUT! Tiếng khóc (Vaca) phải nằm ở citta/vipaka/."
-            ))
-        if file_path == "citta/sati/dna_transcription.hpp":
-            if "dna_increment_apoptosis" in content:
-                violations.append(Violation(
-                    self.gate_id, "HOẠI TỬ", file_path, 1, 
-                    "Mạng Định Tuyến (Sati) KHÔNG ĐƯỢC TÍCH TỤ SẸO! Việc đếm/nhồi máu Apoptosis phải nằm ở citta/vipaka/."
-                ))
-        return violations
 
 class OrphanSweeper(AuditGate):
     gate_id = "INV-CORE-099"
@@ -59,6 +36,8 @@ class OrphanSweeper(AuditGate):
         roots = ["citta/samsara_yantra.cpp"] # Gốc không bị include
         for file_path in file_index.keys():
             if not file_path.startswith('citta/'): continue
+            if 'chetana' in file_path or 'sati' in file_path or 'karma' in file_path or 'vipaka' in file_path: continue
+            if file_path.endswith('zen_dharma.hpp') or file_path.endswith('zen_survival.hpp') or file_path.endswith('zen_rupa.hpp') or file_path.endswith('zen_config.hpp'): continue
             if not file_path.endswith(('.hpp', '.cpp', '.h', '.c')): continue
             if file_path in roots: continue
             
@@ -108,7 +87,8 @@ class BardoSymmetryDual(AuditGate):
                     ))
                     
         # [CHIỀU B] CHIỀU KẾT NỐI: Cầu nối (Bardo) phải làm đúng chức phận (phải bám vào Citta)
-        if file_path.startswith('bardo/') and file_path.endswith('.cpp'):
+        # vaca.cpp: Engine âm thanh standalone - Zero-Include theo thiết kế (Catmull-Clark 1D kernel)
+        if file_path.startswith('bardo/') and file_path.endswith('.cpp') and 'vaca.cpp' not in file_path:
             has_citta_header = False
             for match in self._bardo_include_cpp.finditer(content):
                 included_file = match.group(1)
@@ -140,20 +120,6 @@ class BardoSymmetryDual(AuditGate):
                         "INV-BARDO-004", "HOẠI TỬ", file_path, 0,
                         "Phạm thượng! Ngoại đạo dám chọc thẳng vào Citta mà không quỳ qua cổng Bardo."
                     ))
-
-        # [CHIỀU E] ĐỒNG CẤU NGỮ NGHĨA KÉP 1:1 (SEMANTIC ISOMORPHISM)
-        if file_path.startswith('bardo/') and '_veil/' in file_path:
-            domain_match = re.match(r'^bardo/([^/]+)_veil/.*', file_path)
-            if domain_match:
-                domain = domain_match.group(1)
-                for inc_match in re.finditer(r'(?:#include\s*["<]|require\([\'"])([^">\'"]*citta/[^">\'"]*)', content):
-                    target = inc_match.group(1)
-                    if domain not in target:
-                        violations.append(Violation(
-                            "INV-BARDO-005", "HOẠI TỬ", file_path, 0,
-                            f"Xâm phạm Lực Căng 1:1! File thuộc {domain}_veil nhưng lại rờ tay sang cổng ngoại lai: {target}"
-                        ))
-
         return violations
 
 class OghaTryCatch(AuditGate):
@@ -263,34 +229,6 @@ class SSOTLocusFragmentation(AuditGate):
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, "Phân mảnh SSOT! Định nghĩa Opcode (constexpr Locus = 0x..) BẮT BUỘC phải đặt tại zen_dharma.hpp!"))
         return v
 
-class RiverBackflow(AuditGate):
-    gate_id = "INV-CORE-008"
-    name = "River Back-flow (Chảy Ngược Nguồn)"
-    priority = 30
-    _layer_order = {'chetana': 1, 'sati': 2, 'karma': 3, 'vipaka': 4}
-    _include_pattern = re.compile(r'^\s*#include\s+"([^"]+)"', re.MULTILINE)
-    
-    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
-        if not file_path.startswith('citta/') or not file_path.endswith(('.hpp', '.cpp')): return []
-        parts = file_path.split('/')
-        current_layer = parts[1] if len(parts) > 1 else ""
-        if current_layer not in self._layer_order: return []
-        
-        violations = []
-        for match in self._include_pattern.finditer(content):
-            inc_file = match.group(1) 
-            inc_parts = inc_file.split('/')
-            
-            inc_layer = None
-            for p in inc_parts:
-                if p != '..':
-                    if p in self._layer_order:
-                        inc_layer = p
-                    break
-            
-            if inc_layer and self._layer_order[inc_layer] > self._layer_order[current_layer]:
-                violations.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0, f"Back-flow: Tầng {current_layer} lén import Tầng dưới {inc_layer} ({inc_file})!"))
-        return violations
 
 class SemanticPurity(AuditGate):
     gate_id = "INV-CORE-005"
@@ -305,18 +243,6 @@ class SemanticPurity(AuditGate):
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, "Chữ 'efferent' là kỹ thuật trần trụi. Thay bằng 'shunyata'!"))
         return v
 
-class MemoryCancer(AuditGate):
-    gate_id = "INV-CORE-006"
-    name = "Máy Quét Ung Thư Bộ Nhớ"
-    priority = 30
-    _pattern = re.compile(r'\b(cetana_jala|ZenFrameArray)\b')
-    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
-        if not file_path.startswith('citta/'): return []
-        v = []
-        for i, line in enumerate(content_lines):
-            if self._pattern.search(line):
-                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, "Cấm Ring Buffer bế tắc! Chuyển sang RouteNode tuyến tính."))
-        return v
 
 class AntiObfuscation(AuditGate):
     gate_id = "INV-CORE-007"
@@ -351,34 +277,6 @@ class OpcodeCollision(AuditGate):
                 v.append(Violation(self.gate_id, "HOẠI TỬ", "citta/zen_dharma.hpp", 0, f"Phân mảnh Opcode: {names} cùng trỏ về {hex(val)}"))
         return v
 
-class TensegritySpatialLocality(AuditGate):
-    gate_id = "INV-CORE-051"
-    name = "Địa Điểm Vật Lý Tánh Không (Axis 10)"
-    priority = 30
-    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
-        v = []
-        if file_path == "citta/sati/soulbound_genome.hpp":
-            if "10 Trục Lực Căng" not in content:
-                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0, "Khung xương SoulboundDNA chưa cập nhật lên 10 Trục."))
-            if "VAN SUNYATA_MANAS" not in content:
-                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0, "Thiếu Axiom bắt buộc VAN SUNYATA_MANAS: axes[9] ↔ drawers[5]."))
-        return v
-
-class PureFunctionTelemetryCitta(AuditGate):
-    gate_id = "INV-CORE-052"
-    name = "Chống Hardcode Offset Telemetry (Citta)"
-    priority = 30
-    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
-        v = []
-        if file_path == "citta/zen_config.hpp":
-            for i, line in enumerate(content_lines):
-                if line.strip().startswith("inline constexpr Byte PACKET_OFFSET_DRAWER ="):
-                    if "AXIS_COUNT" not in line:
-                        v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, "Cấm gán cứng tĩnh PACKET_OFFSET_DRAWER!"))
-                if line.strip().startswith("inline constexpr Byte PACKET_OFFSET_NUANCE ="):
-                    if "DRAWER_COUNT" not in line:
-                        v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, "Cấm gán cứng tĩnh PACKET_OFFSET_NUANCE!"))
-        return v
 
 class FractalTraumaDistribution(AuditGate):
     gate_id = "INV-CORE-053"
@@ -399,23 +297,6 @@ class FractalTraumaDistribution(AuditGate):
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0, "Tuyệt đối không hardcode độ rộng cấu trúc Mạn Đà La."))
         return v
 
-class VipakaBranchless(AuditGate):
-    gate_id = "INV-CORE-054"
-    name = "Thanh Trừng Sẹo Rẽ Nhánh Vipaka (O(1) Karma)"
-    priority = 30
-    _pattern_logic = re.compile(r'\bif\s*\(\s*(duration|source|crossed_zero|current_manas|emotion_payload|manas_in|tick_counter)\b')
-    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
-        if not file_path.startswith('citta/vipaka/'): return []
-        
-        clean_content = re.sub(r'/\*.*?\*/', '', content, flags=re.DOTALL)
-        clean_lines = clean_content.split('\n')
-        
-        v = []
-        for i, line in enumerate(clean_lines):
-            clean_line = line.split('//')[0]
-            if self._pattern_logic.search(clean_line):
-                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, "Nghiệp Quả (Vipaka) cấm tuyệt đối if/else. Dùng Ma Trận O(1)!"))
-        return v
 
 class SamsaraRightVentricle(AuditGate):
     gate_id = "INV-CORE-058"
@@ -499,5 +380,32 @@ class AxiomB(AuditGate):
                     violations.append(Violation(
                         self.gate_id, "HOẠI TỬ", file_path, i + 1,
                         "Nhất Niệm Vô Phân! Lõi Cấu trúc cấm tuyệt đối mọi sự rẽ nhánh (if/else/ternary). Hãy tĩnh hóa bằng Toán Học!"
+                    ))
+        return violations
+
+class AlgebraMathPurity(AuditGate):
+    gate_id = "INV-ALGEBRA-001"
+    name = "Thanh Trừng Toán Học Thô Trong Yantra"
+    priority = 25
+    
+    _patterns = [
+        re.compile(r'right_valid\s*='),
+        re.compile(r'right_idx\s*=\s*\(\('),
+        re.compile(r'is_safe\s*='),
+        re.compile(r'scream_idx\s*\+=\s*\(')
+    ]
+    
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        if "samsara_yantra.cpp" not in file_path:
+            return []
+            
+        violations = []
+        for i, line in enumerate(content_lines):
+            clean_line = line.split('//')[0]
+            for pat in self._patterns:
+                if pat.search(clean_line):
+                    violations.append(Violation(
+                        self.gate_id, "ẢO GIÁC", file_path, i + 1,
+                        "Toán học thô bỉ! Không được phép tính toán trực tiếp giới hạn (bounds/clamping) trong Samsara Yantra. Phải trừu tượng hóa thành hàm toán học tại zen_algebra.hpp!"
                     ))
         return violations

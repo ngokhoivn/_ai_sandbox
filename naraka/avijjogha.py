@@ -11,21 +11,7 @@ class Axiom45Config(AuditGate):
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         violations = []
         
-        # 1. Các File JSON Lậu/Đạo Nhái
-        if file_path == 'maya/bija/citta_config.json':
-            violations.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
-                "Axiom 45 Bị Xé Nát: Lớp Maya chứa Config Đạo Nhái (citta_config.json). Phải dồn về Root!"))
-                
-        if file_path == 'docs/ARCHITECTURE/SAMSARA_MATRIX.json':
-            violations.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
-                "Axiom 45 Bị Xé Nát: Tài liệu chứa Config Cũ (SAMSARA_MATRIX.json). Đẩy ra Root!"))
-                
-        # 2. Xóa Ký Ức Vọng Tưởng (Vi phạm Pure Function)
-        if file_path == 'citta/sati/vikalpa_jala.hpp':
-            violations.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
-                "Vi Phạm Pure Function Đỉnh Điểm: Lưu trữ 214 Rupa Ngôn ngữ (Ký Ức Magika). Phải bị Đốt Sạch!"))
-                
-        # 3. Trạm Gắt Màng Maya Không được gọi citta_config
+        # Màng Maya không được gọi citta_config (tệp bóng ma)
         if file_path.endswith('.js'):
             for i, line in enumerate(content_lines):
                 if 'citta_config.json' in line:
@@ -40,7 +26,7 @@ class MagicNumber(AuditGate):
     priority = 10
     
     _pattern = re.compile(r'\b(0x[0-9A-Fa-f]+|[3-9]|[1-9][0-9]+)\b')
-    _exempt_files = {"zen_dharma.hpp", "zen_mandala.hpp", "zen_rupa.hpp", "chetana_vessel.hpp", "zen_survival.hpp", "tract_locus.hpp", "zen_pratitya_rupa.hpp"}
+    _exempt_files = {"zen_schema.hpp", "zen_tensor.hpp", "zen_engine.hpp", "zen_mandala.hpp", "zen_rupa.hpp", "zen_pratitya_rupa.hpp"}
     
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         if not (file_path.endswith('.hpp') or file_path.endswith('.cpp')) or not file_path.startswith('citta/'):

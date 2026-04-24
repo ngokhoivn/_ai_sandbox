@@ -96,27 +96,12 @@ graph TD
 
 ## II. TÂM VƯƠNG (CITTA CORE)
 
-### `citta/` (Lõi Tánh Không)
+### `citta/` (Lõi Tánh Không - Nguyên Khối)
 - **Cluster**: Core / Mind
-- **Files**: `zen_dharma.hpp`, `zen_mandala.hpp`, `samsara_yantra.cpp`
-- **INV**: Zero-Dependency, Tĩnh, O(1), Zero-Branching.
+- **Files**: `samsara_yantra.cpp`, `zen_algebra.hpp`, `zen_schema.hpp`, `zen_engine.hpp`, `zen_tensor.hpp`, `zen_mandala.hpp`, `zen_abi.h`
+- **Mô tả**: Hạt nhân sinh tồn tuyệt đối tĩnh. Đã trải qua Đại Di Cư Toán Học (The Great Flattening), loại bỏ hoàn toàn mô hình phân tầng G-F-R-h (chetana, sati, karma, vipaka).
+- **INV**: Zero-Dependency, Tĩnh, O(1), Zero-Branching, Thuần Đại Số.
 - **outbound**: `kaya/` (Phát động phản xạ).
-
-### `citta/chetana/` (Ý Chí)
-- **Files**: `chetana_vessel.hpp`, `zen_apoptosis.hpp`
-- **Mô tả**: Cấu trúc hình thể và quy trình tự hủy (Apoptosis).
-
-### `citta/karma/` (Nghiệp)
-- **Files**: `karma_genesis.hpp`, `tract_locus.hpp`
-- **Mô tả**: Quỹ đạo tạo tác và xử lý dị nguyên.
-
-### `citta/sati/` (Ký Ức/DNA)
-- **Files**: `soulbound_genome.hpp`, `dna_transcription.hpp`
-- **Mô tả**: Lưu trữ DNA và chuỗi lý duyên khởi.
-
-### `citta/vipaka/` (Quả Báo/Cảm Thọ)
-- **Files**: `vipaka_manas.hpp`, `pheromone_axiom.hpp`
-- **Mô tả**: Sinh ra phản xạ Vedana và phát tín hiệu Pheromone.
 
 ---
 
@@ -141,10 +126,11 @@ graph TD
 
 ## IV. CÕI TRUNG ẤM (BARDO)
 
-### `bardo/` (Transition & Weaver)
+### `bardo/` (Cõi Trung Ấm - Nguyên Khối)
 - **Cluster**: Daemon / Scripts
-- **Files**: `mandala_weaver.py`, `vijnana_veil/vaca.cpp`
-- **Mô tả**: Script thêu dệt hằng số build-time và xử lý luồng thức ngoại vi (Vaca).
+- **Files**: `mandala_weaver.py`, `zen_math_bridge.h`, `vaca.cpp`, `viveka_gabhira_v2.c`, `runner.c`, `audit_runner.py`
+- **Mô tả**: Không gian đệm phẳng, không còn phân tầng `vijnana_veil/` hay `viveka_probe/`. Thêu dệt hằng số build-time, Engine âm thanh Vaca (Catmull-Clark 1D), và Probe đo đạt phần cứng thích nghi (A50).
+- **outbound**: `citta/` (qua `zen_math_bridge.h`).
 
 ---
 

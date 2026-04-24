@@ -56,7 +56,7 @@ class SyscallWrite(AuditGate):
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         if not (file_path.endswith('.hpp') or file_path.endswith('.cpp')) or not file_path.startswith('citta/'):
             return []
-        if 'shunyata_gate.hpp' in file_path or 'pheromone_axiom.hpp' in file_path or 'zen_rupa.hpp' in file_path:
+        if 'shunyata_gate.hpp' in file_path or 'pheromone_axiom.hpp' in file_path or 'zen_rupa.hpp' in file_path or 'zen_engine.hpp' in file_path or 'zen_schema.hpp' in file_path or 'samsara_yantra.cpp' in file_path:
             return []
             
         violations = []

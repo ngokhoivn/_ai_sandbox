@@ -19,17 +19,13 @@ typedef signed char int8_t;
 #define SYNC_0 0x5a
 #define SYNC_1 0x6b
 
-/* ⛩️ Legacy Action Matrix (Physical Bones)
- * Layout: {A, B, C, D, E, F}
- * Values: 1 (FWD), -1 (REV), 0 (STOP)
+/* ⛩️ Tensegrity Kinematics (A51)
+ * Đã băm nát mảng ACTION_MATRIX thành phương trình đại số:
+ * idx = {0:FWD, 1:BWD, 2:LEFT, 3:RIGHT, 4:STOP}
+ * A = C = active * (1 - 2 * (((idx >> 1) ^ idx) & 1))
+ * B = D = active * (1 - 2 * (idx & 1))
+ * E = F = 0
  */
-static const int8_t ACTION_MATRIX[5][6] = {
-    {1, 1, 1, 1, 0, 0},     // FORWARD
-    {-1, -1, -1, -1, 0, 0}, // BACKWARD
-    {-1, 1, -1, 1, 0, 0},   // LEFT
-    {1, -1, 1, -1, 0, 0},   // RIGHT
-    {0, 0, 0, 0, 0, 0}      // STOP
-};
 
 typedef struct {
   uint8_t ab;
@@ -63,11 +59,20 @@ void vata_ignite(uint8_t action_idx, const int8_t *inverts, VataPacket *out) {
   uint8_t mask_invalid = (uint8_t)(-(uint8_t)is_invalid);
   uint8_t idx = (action_idx & mask_valid) | (4 & mask_invalid);
 
+  int8_t active = (idx < 4);
+  int8_t raw[6];
+  raw[0] = active * (1 - 2 * (((idx >> 1) ^ idx) & 1)); // Lực Motor Trái (A)
+  raw[1] = active * (1 - 2 * (idx & 1));                // Lực Motor Phải (B)
+  raw[2] = raw[0];                                      // C đồng pha A
+  raw[3] = raw[1];                                      // D đồng pha B
+  raw[4] = 0;                                           // E (Độc lập)
+  raw[5] = 0;                                           // F (Độc lập)
+
   int8_t d[6];
   for (uint8_t i = 0; i < 6; i++) {
     // d[i] = raw * (invert ? -1 : 1)
     int8_t factor = (int8_t)(1 - 2 * (inverts[i] != 0));
-    d[i] = (int8_t)(ACTION_MATRIX[idx][i] * factor);
+    d[i] = (int8_t)(raw[i] * factor);
   }
 
   out->ab = citta_motor_mask(d[0], d[1]);

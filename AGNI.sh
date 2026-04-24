@@ -36,12 +36,8 @@ g++ -std=c++2b -nostdlib -static -O2 -mno-sse -s \
     -Wall -Wextra \
     -I . \
     -I citta \
-    -I citta/chetana \
-    -I citta/sati \
-    -I citta/karma \
-    -I citta/vipaka \
     citta/samsara_yantra.cpp \
-    bardo/viveka_probe/viveka_gabhira_v2.c \
+    bardo/viveka_gabhira_v2.c \
     -o build/f0
 
 if [ $? -eq 0 ]; then

@@ -2,7 +2,6 @@
 #ifndef ZEN_ALGEBRA_HPP
 #define ZEN_ALGEBRA_HPP
 
-#include "zen_dharma.hpp"
 
 #ifdef __cplusplus
 extern "C" {
@@ -55,6 +54,18 @@ static inline int32_t citta_safe_bound_idx(int32_t raw_idx, int32_t is_valid) {
 // [Kỳ Quan 5] Lấp Vùng Chết Ký Ức (MaxPool Masking)
 static inline int32_t citta_mask_invalid(int32_t is_valid, int32_t raw_val, int32_t death_val) {
     return citta_select(is_valid, raw_val, death_val);
+}
+
+// [Kỳ Quan 5b] Chặn Biên Phải (A21 Ripple Effect O(1) Clamping)
+static inline int32_t citta_clamp_right(int32_t idx, int32_t max_idx) {
+    int32_t valid = (idx < max_idx);
+    return (idx * valid) + ((idx - 1) * (!valid));
+}
+
+// [Kỳ Quan 5c] Dịch Chuyển Trượt An Toàn (Lossy Advance)
+static inline int32_t citta_safe_advance(int32_t current_idx, int32_t increment, int32_t limit) {
+    int32_t is_safe = (current_idx < limit);
+    return current_idx + (increment * is_safe);
 }
 
 // [Kỳ Quan 6] Trị Tuyệt Đối & Kẹp Biên
