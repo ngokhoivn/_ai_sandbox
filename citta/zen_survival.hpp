@@ -18,12 +18,12 @@
 // Sinh thêm khi sắp chết = chết oan hàng loạt (Fractal Death).
 // ================================================================
 namespace zen::medulla {
-    struct ShunyataAction {
-        bool emit_heartbeat  = false;  // Lệnh: hạn chế đi tầng ngang
-        bool emit_firewall   = false;  // Lệnh: kích hoạt tường lửa bảo vệ
-        zen::Byte firewall_opcode  = 0;
-        zen::Byte firewall_payload = 0;
-    };
+struct ShunyataAction {
+  bool emit_heartbeat = false; // Lệnh: hạn chế đi tầng ngang
+  bool emit_firewall = false;  // Lệnh: kích hoạt tường lửa bảo vệ
+  zen::Byte firewall_opcode = 0;
+  zen::Byte firewall_payload = 0;
+};
 } // namespace zen::medulla
 
 // ================================================================
@@ -34,11 +34,11 @@ namespace zen::medulla {
 // Mã lỗi: 0xEE00 | reason_code. Byte thấp = reason.
 // ================================================================
 namespace zen::apoptosis {
-    constexpr int FRACTAL_DEATH_PREFIX = 0xEE00;
+constexpr int FRACTAL_DEATH_PREFIX = 0xEE00;
 
-    [[noreturn]] inline void fractal_die(zen::Byte reason_code) {
-        zen::syscall::exit(static_cast<int>(FRACTAL_DEATH_PREFIX | reason_code));
-    }
+[[noreturn]] inline void fractal_die(zen::Byte reason_code) {
+  zen::syscall::exit(static_cast<int>(FRACTAL_DEATH_PREFIX | reason_code));
+}
 } // namespace zen::apoptosis
 
 // ================================================================
@@ -48,12 +48,10 @@ namespace zen::apoptosis {
 // Tầng Sati chỉ được định tuyến, không được tích tụ sẹo.
 // ================================================================
 namespace zen::vipaka {
-    inline void scars_increment(zen::Byte* slot, int mask) {
-        *slot += (zen::Byte)mask;
-    }
-    inline void scars_reset(zen::Byte* slot) {
-        *slot = 0;
-    }
+inline void scars_increment(zen::Byte *slot, int mask) {
+  *slot += (zen::Byte)mask;
+}
+inline void scars_reset(zen::Byte *slot) { *slot = 0; }
 } // namespace zen::vipaka
 
 // ================================================================
@@ -72,7 +70,8 @@ extern "C" {
 /// @param out_buffer  Mảng ký tự thô nhận tiếng phản hồi
 /// @param max_len  Giới hạn bộ đệm tránh tràn RAM
 /// @return Kích thước thực tế của âm thanh (bytes)
-int zen_vijnana_emit_vaca(int pain_x, int pain_y, char* out_buffer, int max_len);
+int zen_vijnana_emit_vaca(int pain_x, int pain_y, char *out_buffer,
+                          int max_len);
 
 #ifdef __cplusplus
 }
