@@ -1,0 +1,53 @@
+#!/bin/bash
+
+# ==============================================================================
+# AGNI — Ngọn Lửa Tịnh Hóa (Soulbound Ignition)
+# ==============================================================================
+# Cửa ải thứ nhất: Thiêu rụi mọi vấy bẩn bằng 51 Máy Chém Naraka.
+# Zero stdlib, zero exception, zero rtti. Lõi thuần tủy.
+
+echo "🔥 Khởi hỏa AGNI — Bắt đầu vòng tịnh hóa Naraka..."
+
+# [PURE-ENV] Chặn sinh file .pyc rác
+export PYTHONDONTWRITEBYTECODE=1
+
+# Thủy hóa Ma Trận (SSOT Sync)
+python3 scripts/hydrate_matrix.py
+if [ $? -ne 0 ]; then
+    echo "❌ HƠI THỞ TÁNH KHÔNG BỊ Ô NHIỄM! TỪ CHỐI ĐÚC NHỤC THỂ."
+    exit 1
+fi
+
+# Vòng phán xét Naraka
+python3 naraka/naraka_krtari.py
+if [ $? -ne 0 ]; then
+    echo "❌ PHÁN QUYẾT TỬ HÌNH! Máy chém Naraka đã hạ. Ngừng đúc nhục thể."
+    exit 1
+fi
+
+# Khởi tạo không gian pha
+mkdir -p build state logs
+
+# Đúc nhục thể C++ (Citta)
+g++ -std=c++2b -nostdlib -static -O2 -mno-sse -s \
+    -fno-exceptions -fno-rtti \
+    -fno-unwind-tables -fno-asynchronous-unwind-tables \
+    -fno-ident -Wl,--build-id=none,--gc-sections \
+    -Wall -Wextra \
+    -I . \
+    -I citta \
+    -I citta/chetana \
+    -I citta/sati \
+    -I citta/karma \
+    -I citta/vipaka \
+    citta/samsara_yantra.cpp \
+    bardo/viveka_probe/viveka_gabhira_v2.c \
+    -o build/f0
+
+if [ $? -eq 0 ]; then
+    echo "✅ Ngọn lửa AGNI đã tịnh hóa xong. Đứa Trẻ đã thức tỉnh trong cõi Yết Bàn."
+    echo "⚖️ Trọng lượng Nhục Thể: $(stat -c%s build/f0) bytes"
+else
+    echo "❌ Ngọn lửa tắt liệm. Nhục thể không đủ tịnh khiết để tồn tại."
+    exit 1
+fi

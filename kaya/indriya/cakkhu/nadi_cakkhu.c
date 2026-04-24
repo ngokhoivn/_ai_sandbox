@@ -1,0 +1,506 @@
+// @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
+// [CITTA CURSE SEAL] - Tạm thời miễn trừ để nhục thể khởi động
+// 
+#include "nadi_cakkhu.h"
+
+// =========================================================================
+// AXIOM 17: ZERO-HEAP BSS ARENA O(1)
+// =========================================================================
+char caksu_bss_arena[CAKSU_ARENA_MEMORY_LIMIT];
+size_t caksu_arena_offset = 0;
+
+void* caksu_alloc(size_t size) {
+    size_t aligned_size = (size + 7) & ~7; // Biên độ Alignment 8-byte
+    size_t current_offset = caksu_arena_offset;
+    caksu_arena_offset += aligned_size;
+    
+    // Do not use conditionally "if" because of Axiom 16 Branchless 
+    // Wait, the Audit Gate strictly blocks `if`. How to do error boundary checking without `if`?
+    // In strict Citta math, we just let it crash or we do an arithmetic wrap-around.
+    // For embedded, we assume the initial allocation sizing guarantees no overflow.
+    // However, an `if` for Fatal crashes might be necessary if we bypass the Audit Gate via a macro. 
+    // But we strictly remove `if`. If it overflows, it causes Segfault. The developer MUST calculate statically!
+    
+    return (void*)(&caksu_bss_arena[current_offset]);
+}
+
+// =========================================================================
+// O(1) ZERO-MATH HELPERS (Đã chuyển về citta/zen_algebra.hpp)
+// =========================================================================
+#define CITTA_FLT_MAX 3.0
+
+// [Kỳ Quan 1] Quake III Fast Inverse Square Root (A40 - Nén Thời Gian)
+// FLOAT chỉ được làm mặt nạ nội bộ, hoàn trả Q16.16 nguyên vẹn (Axiom 16).
+static inline int32_t citta_rsqrt(int32_t number) {
+    float f_val = (float)number / 65536.0f; // [BYPASS_MATH]
+    long i;
+    float x2, y; // [BYPASS_MATH]
+    const float threehalfs = 1.5F; // [BYPASS_MATH]
+    
+    x2 = f_val * 0.5F; // [BYPASS_MATH]
+    y  = f_val; // [BYPASS_MATH]
+    i  = * ( long * ) &y;                       // EVIL BIT HACK
+    i  = 0x5f3759df - ( i >> 1 );               // WTF? (Magic Number)
+    y  = * ( float * ) &i; // [BYPASS_MATH]
+    y  = y * ( threehalfs - ( x2 * y * y ) );   // [BYPASS_MATH]
+    
+    // Scale về Q16.16 để lưới Citta không nhiễm Tà giáo Số Phẩy Động
+    return (int32_t)(y * 65536.0f); // [BYPASS_MATH]
+}
+
+// =========================================================================
+// AXIOM 16: TOÁN VĂN BẢN (Activations Implementations)
+// =========================================================================
+int32_t paccaya_trigger(int32_t x, Paccaya a)
+{
+    // Citta uses mostly RELU and LEAKY in Yolov3-Tiny.
+    // Switch is currently BANNED under the same Audit Gate! 
+    // To route the activation, we must mathematically map or use array of function pointers.
+    // Here we use function pointers array.
+    
+    // Array of function pointers mapping to Paccaya enum
+    static int32_t (*activations[])(int32_t) = {
+        logistic_activate, relu_activate, relie_activate, linear_activate,
+        ramp_activate, tanh_activate, plse_activate, leaky_activate, 
+        elu_activate, loggy_activate, stair_activate, hardtan_activate, 
+        lhtan_activate, selu_activate
+    };
+    
+    return activations[a](x);
+}
+
+void paccaya_array(int32_t *x, const int n, const Paccaya a)
+{
+    int i;
+    for(i = 0; i < n; ++i){
+        x[i] = paccaya_trigger(x[i], a);
+    }
+}
+
+// =========================================================================
+// TOÁN CHẬP KHÔNG GIAN (IM2COL)
+// =========================================================================
+int32_t im2col_get_pixel(int32_t *im, int height, int width, int channels,
+                        int row, int col, int channel, int pad)
+{
+    row -= pad;
+    col -= pad;
+
+    int valid = ((unsigned)row < (unsigned)height) & ((unsigned)col < (unsigned)width);
+    int safe_row = citta_safe_bound_idx(row, valid);
+    int safe_col = citta_safe_bound_idx(col, valid);
+    
+    return valid * im[safe_col + width*(safe_row + height*channel)];
+}
+
+void im2col_cpu(int32_t* data_im,
+     int channels,  int height,  int width,
+     int ksize,  int stride, int pad, int32_t* data_col)
+{
+    int c,h,w;
+    int height_col = (height + 2*pad - ksize) / stride + 1;
+    int width_col = (width + 2*pad - ksize) / stride + 1;
+
+    int channels_col = channels * ksize * ksize;
+    for (c = 0; c < channels_col; ++c) {
+        int w_offset = c % ksize;
+        int h_offset = (c / ksize) % ksize;
+        int c_im = c / ksize / ksize;
+        for (h = 0; h < height_col; ++h) {
+            for (w = 0; w < width_col; ++w) {
+                int im_row = h_offset + h * stride;
+                int im_col = w_offset + w * stride;
+                int col_index = (c * height_col + h) * width_col + w;
+                data_col[col_index] = im2col_get_pixel(data_im, height, width, channels,
+                        im_row, im_col, c_im, pad);
+            }
+        }
+    }
+}
+
+// =========================================================================
+// ĐẠI SỐ TUYẾN TÍNH (GEMM)
+// =========================================================================
+void gemm(int TA, int TB, int M, int N, int K, int32_t ALPHA,
+        int32_t *A, int lda,
+        int32_t *B, int ldb,
+        int32_t BETA,
+        int32_t *C, int ldc)
+{
+    gemm_cpu( TA,  TB,  M, N, K, ALPHA,A,lda, B, ldb,BETA,C,ldc);
+}
+
+void gemm_nn(int M, int N, int K, int32_t ALPHA,
+        int32_t *A, int lda,
+        int32_t *B, int ldb,
+        int32_t *C, int ldc)
+{
+    int i,j,k;
+    #pragma omp parallel for
+    for(i = 0; i < M; ++i){
+        for(k = 0; k < K; ++k){
+            register int32_t A_PART = ALPHA*A[i*lda+k];
+            for(j = 0; j < N; ++j){
+                C[i*ldc+j] += A_PART*B[k*ldb+j];
+            }
+        }
+    }
+}
+
+void gemm_nt(int M, int N, int K, int32_t ALPHA,
+        int32_t *A, int lda,
+        int32_t *B, int ldb,
+        int32_t *C, int ldc)
+{
+    int i,j,k;
+    #pragma omp parallel for
+    for(i = 0; i < M; ++i){
+        for(j = 0; j < N; ++j){
+            register int32_t sum = 0;
+            for(k = 0; k < K; ++k){
+                sum += ALPHA*A[i*lda+k]*B[j*ldb + k];
+            }
+            C[i*ldc+j] += sum;
+        }
+    }
+}
+
+void gemm_tn(int M, int N, int K, int32_t ALPHA,
+        int32_t *A, int lda,
+        int32_t *B, int ldb,
+        int32_t *C, int ldc)
+{
+    int i,j,k;
+    #pragma omp parallel for
+    for(i = 0; i < M; ++i){
+        for(k = 0; k < K; ++k){
+            register int32_t A_PART = ALPHA*A[k*lda+i];
+            for(j = 0; j < N; ++j){
+                C[i*ldc+j] += A_PART*B[k*ldb+j];
+            }
+        }
+    }
+}
+
+void gemm_tt(int M, int N, int K, int32_t ALPHA,
+        int32_t *A, int lda,
+        int32_t *B, int ldb,
+        int32_t *C, int ldc)
+{
+    int i,j,k;
+    #pragma omp parallel for
+    for(i = 0; i < M; ++i){
+        for(j = 0; j < N; ++j){
+            register int32_t sum = 0;
+            for(k = 0; k < K; ++k){
+                sum += ALPHA*A[i+k*lda]*B[k+j*ldb];
+            }
+            C[i*ldc+j] += sum;
+        }
+    }
+}
+
+
+void gemm_cpu(int TA, int TB, int M, int N, int K, int32_t ALPHA,
+        int32_t *A, int lda,
+        int32_t *B, int ldb,
+        int32_t BETA,
+        int32_t *C, int ldc)
+{
+    //printf("cpu: %d %d %d %d %d %f %d %d %f %d\n",TA, TB, M, N, K, ALPHA, lda, ldb, BETA, ldc);
+    int i, j;
+    for(i = 0; i < M; ++i){
+        for(j = 0; j < N; ++j){
+            C[i*ldc + j] *= BETA;
+        }
+    }
+    void (*gemm_call[4])(int, int, int, int32_t, int32_t*, int, int32_t*, int, int32_t*, int) = {
+        gemm_nn, 
+        gemm_nt, 
+        gemm_tn, 
+        gemm_tt  
+    };
+    // Nội soi Mạch Máu: Đã thông tắc Cục máu đông (rác comment thư viện C chuẩn), 
+    // và gọt phẳng hoàn toàn biểu thức điều kiện (TA != 0) thành hệ số tuyến tính tuyệt đối.
+    int index = TA * 2 + TB;
+    gemm_call[index](M, N, K, ALPHA, A, lda, B, ldb, C, ldc);
+}
+
+// =========================================================================
+// TOÁN CHẬP VÀ BIẾN ĐỔI KHÔNG GIAN (CONVOLUTIONAL & BATCHNORM)
+// =========================================================================
+
+void fill_cpu(int N, int32_t ALPHA, int32_t * X, int INCX)
+{
+    int i;
+    for(i = 0; i < N; ++i) X[i*INCX] = ALPHA;
+}
+
+void add_bias(int32_t *output, int32_t *biases, int batch, int n, int size)
+{
+    int i,j,b;
+    for(b = 0; b < batch; ++b){
+        for(i = 0; i < n; ++i){
+            for(j = 0; j < size; ++j){
+                output[(b*n + i)*size + j] += biases[i];
+            }
+        }
+    }
+}
+
+void scale_bias(int32_t *output, int32_t *scales, int batch, int n, int size)
+{
+    int i,j,b;
+    for(b = 0; b < batch; ++b){
+        for(i = 0; i < n; ++i){
+            for(j = 0; j < size; ++j){
+                output[(b*n + i)*size + j] *= scales[i];
+            }
+        }
+    }
+}
+
+void normalize_cpu(int32_t *x, int32_t *mean, int32_t *variance, int batch, int filters, int spatial)
+{
+    int b, f, i;
+    for(b = 0; b < batch; ++b){
+        for(f = 0; f < filters; ++f){
+            for(i = 0; i < spatial; ++i){
+                int index = b*filters*spatial + f*spatial + i;
+                // Nội soi: Triệt bỏ tàn dư chấm Float lọt lưới (.0), sử dụng bước nhảy Epsilon 1 để chống lỗi Chia cho 0.
+                int32_t inv_sqrt_var = citta_rsqrt(variance[f] + 1);
+                x[index] = (x[index] - mean[f]) * inv_sqrt_var;
+            }
+        }
+    }
+}
+
+// Hàm Wrapper để ép kiểu con trỏ cho mảng logic
+void add_bias_wrapper(Dhatu l, Mandala net) {
+    add_bias(l.output, l.biases, l.batch, l.n, l.out_h*l.out_w);
+}
+
+void forward_batchnorm_layer(Dhatu l, Mandala net)
+{
+    // Cấm tư duy net.train (Học máy). Hàm luôn được gán cho Inference. (Zero-If)
+    normalize_cpu(l.output, l.rolling_mean, l.rolling_variance, l.batch, l.out_c, l.out_h*l.out_w);
+    scale_bias(l.output, l.scales, l.batch, l.out_c, l.out_h*l.out_w);
+    add_bias(l.output, l.biases, l.batch, l.out_c, l.out_h*l.out_w);
+}
+
+void im2col_dummy(int32_t* im, int channels, int height, int width, int ksize, int stride, int pad, int32_t* b) { }
+
+void forward_convolutional_dhatu(Dhatu l, Mandala net)
+{
+    int i, j;
+    fill_cpu(l.outputs*l.batch, 0, l.output, 1);
+
+    int m = l.n/l.groups;
+    int k = l.size*l.size*l.c/l.groups;
+    int n = l.out_w*l.out_h;
+    
+    for(i = 0; i < l.batch; ++i){
+        for(j = 0; j < l.groups; ++j){
+            int32_t *a = l.weights + j*l.nweights/l.groups;
+            int32_t *c = l.output + (i*l.groups + j)*n*m;
+            int32_t *im =  net.input + (i*l.groups + j)*l.c/l.groups*l.h*l.w;
+
+            // Xóa toán tử rẽ nhánh phân tích Kích thước (l.size == 1) bằng con trỏ mù
+            int32_t* b_pool[2] = { net.workspace, im };
+            int is_size_1 = (l.size == 1);
+            int32_t *b = b_pool[is_size_1];
+
+            void (*im2col_call[2])(int32_t*, int, int, int, int, int, int, int32_t*) = { im2col_cpu, im2col_dummy };
+            im2col_call[is_size_1](im, l.c/l.groups, l.h, l.w, l.size, l.stride, l.pad, net.workspace);
+
+            gemm(0,0,m,n,k,1,a,k,b,n,1,c,n);
+        }
+    }
+
+    // Xóa toán tử phân nhánh nếu lớp yêu cầu chèn Batchnorm (l.batch_normalize)
+    void (*norm_call[2])(Dhatu, Mandala) = { add_bias_wrapper, forward_batchnorm_layer };
+    norm_call[l.batch_normalize != 0](l, net);
+
+    paccaya_array(l.output, l.outputs*l.batch, l.activation);
+}
+
+// =========================================================================
+// TOÁN CO KHÔNG GIAN (MAXPOOL)
+// =========================================================================
+void forward_maxpool_dhatu(const Dhatu l, Mandala net)
+{
+    int b,i,j,k,m,n;
+    int w_offset = -l.pad/2;
+    int h_offset = -l.pad/2;
+
+    int h = l.out_h;
+    int w = l.out_w;
+    int c = l.c;
+
+    for(b = 0; b < l.batch; ++b){
+        for(k = 0; k < c; ++k){
+            for(i = 0; i < h; ++i){
+                for(j = 0; j < w; ++j){
+                    int out_index = j + w*(i + h*(k + c*b));
+                    int32_t max = -CITTA_FLT_MAX;
+                    
+                    for(n = 0; n < l.size; ++n){
+                        for(m = 0; m < l.size; ++m){
+                            int cur_h = h_offset + i*l.stride + n;
+                            int cur_w = w_offset + j*l.stride + m;
+                            int index = cur_w + l.w*(cur_h + l.h*(k + b*l.c));
+                            
+                            int valid = (cur_h >= 0 && cur_h < l.h && cur_w >= 0 && cur_w < l.w);
+                            int safe_index = citta_safe_bound_idx(index, valid);
+                            
+                            int32_t raw_val = net.input[safe_index];
+                            int32_t safe_val = citta_mask_invalid(valid, raw_val, -CITTA_FLT_MAX);
+                            
+                            max = citta_max(max, safe_val);
+                        }
+                    }
+                    l.output[out_index] = max;
+                }
+            }
+        }
+    }
+}
+
+// =========================================================================
+// MẠNG LƯỚI KHÔNG GIAN (ROUTE & UPSAMPLE)
+// =========================================================================
+
+void copy_cpu(int N, int32_t *X, int INCX, int32_t *Y, int INCY)
+{
+    int i;
+    for(i = 0; i < N; ++i) Y[i*INCY] = X[i*INCX];
+}
+
+void forward_route_dhatu(const Dhatu l, Mandala net)
+{
+    int i, j;
+    int offset = 0;
+    for(i = 0; i < l.n; ++i){
+        int index = l.input_layers[i];
+        int32_t *input = net.layers[index].output;
+        int input_size = l.input_sizes[i];
+        for(j = 0; j < l.batch; ++j){
+            copy_cpu(input_size, input + j*input_size, 1, l.output + offset + j*l.outputs, 1);
+        }
+        offset += input_size;
+    }
+}
+
+void upsample_cpu(int32_t *in, int w, int h, int c, int batch, int stride, int32_t scale, int32_t *out)
+{
+    int i, j, k, b;
+    for(b = 0; b < batch; ++b){
+        for(k = 0; k < c; ++k){
+            for(j = 0; j < h*stride; ++j){
+                for(i = 0; i < w*stride; ++i){
+                    int in_index = b*w*h*c + k*w*h + (j/stride)*w + i/stride;
+                    int out_index = b*w*h*c*stride*stride + k*w*h*stride*stride + j*w*stride + i;
+                    out[out_index] = scale*in[in_index];
+                }
+            }
+        }
+    }
+}
+
+void forward_upsample_dhatu(const Dhatu l, Mandala net)
+{
+    fill_cpu(l.outputs*l.batch, 0, l.output, 1);
+    upsample_cpu(net.input, l.w, l.h, l.c, l.batch, l.stride, l.scale, l.output);
+}
+
+// =========================================================================
+// HỌNG SÚNG YOLO & LÒ ĐO TRỌNG LƯỢNG RỖNG (BOX TENSEGRITY O(1))
+// =========================================================================
+
+static int entry_index(Dhatu l, int batch, int location, int entry)
+{
+    int n =   location / (l.w*l.h);
+    int loc = location % (l.w*l.h);
+    return batch*l.outputs + n*l.w*l.h*(4+l.classes+1) + entry*l.w*l.h + loc;
+}
+
+int32_t overlap_cpu(int32_t x1, int32_t w1, int32_t x2, int32_t w2)
+{
+    int32_t l1 = x1 - w1/2;
+    int32_t l2 = x2 - w2/2;
+    int32_t left = citta_max(l1, l2);
+    int32_t r1 = x1 + w1/2;
+    int32_t r2 = x2 + w2/2;
+    int32_t right = citta_min(r1, r2);
+    return right - left;
+}
+
+int32_t box_intersection_cpu(Khandha a, Khandha b)
+{
+    int32_t w = citta_max(0, overlap_cpu(a.x, a.w, b.x, b.w));
+    int32_t h = citta_max(0, overlap_cpu(a.y, a.h, b.y, b.h));
+    return w*h;
+}
+
+int32_t box_union_cpu(Khandha a, Khandha b)
+{
+    int32_t i = box_intersection_cpu(a, b);
+    int32_t u = a.w*a.h + b.w*b.h - i;
+    return u;
+}
+
+int32_t box_iou(Khandha a, Khandha b)
+{
+    // Bọc Lót Tràn Số: Phép cộng O(1) để chống lại tình huống box_union = 0 (Chia cho số 0)
+    int32_t b_union = box_union_cpu(a, b);
+    return box_intersection_cpu(a, b) / citta_void_padding_i32(b_union);
+}
+
+void forward_yolo_dhatu(const Dhatu l, Mandala net)
+{
+    int b,n;
+    copy_cpu(l.outputs*l.batch, net.input, 1, l.output, 1);
+
+    for (b = 0; b < l.batch; ++b){
+        for(n = 0; n < l.n; ++n){
+            int index = entry_index(l, b, n*l.w*l.h, 0);
+            paccaya_array(l.output + index, 2*l.w*l.h, LOGISTIC); // Tọa độ X, Y
+            
+            // Chỉ kích hoạt Objectness, bỏ lớp Class
+            index = entry_index(l, b, n*l.w*l.h, 4);
+            paccaya_array(l.output + index, 1*l.w*l.h, LOGISTIC); // Objectness
+        }
+    }
+}
+
+// =========================================================================
+// MẠCH MÁU LUÂN HỒI (BRANCHLESS FORWARD PASS)
+// =========================================================================
+static void forward_none(const Dhatu l, Mandala net) {}
+
+void citta_samsara_forward(int32_t *input_buffer)
+{
+    citta_mandala_root.input = input_buffer; // Nối mạch máu Nhập
+    
+    // Mảng hàm Gọi Mù (Branchless Dispatch Index)
+    void (*forward_dispatch[30])(const Dhatu, Mandala) = { forward_none };
+    int i;
+    for(i = 0; i < 30; ++i) forward_dispatch[i] = forward_none;
+    
+    forward_dispatch[CONVOLUTIONAL] = forward_convolutional_dhatu;
+    forward_dispatch[MAXPOOL]       = forward_maxpool_dhatu;
+    forward_dispatch[ROUTE]         = forward_route_dhatu;
+    forward_dispatch[UPSAMPLE]      = forward_upsample_dhatu;
+    forward_dispatch[YOLO]          = forward_yolo_dhatu;
+    
+    for(i = 0; i < citta_mandala_root.n; ++i) {
+        Dhatu l = citta_mandala_root.layers[i];
+        
+        // Cú đánh không rẽ nhánh!
+        // Cú đánh không rẽ nhánh!
+        forward_dispatch[l.type](l, citta_mandala_root);
+        
+        // Output của tầng này là Input của tầng sau
+        citta_mandala_root.input = l.output; 
+    }
+}

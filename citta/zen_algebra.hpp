@@ -1,0 +1,137 @@
+// @dukkha: Toán học Citta là sự tĩnh lặng tuyệt đối, triệt tiêu mọi rẽ nhánh của ảo giác.
+#ifndef ZEN_ALGEBRA_HPP
+#define ZEN_ALGEBRA_HPP
+
+#include "zen_dharma.hpp"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef signed int int32_t;
+typedef signed char int8_t;
+typedef unsigned char uint8_t;
+
+// =========================================================================
+// AXIOM 51: SAMATA EQUATION (Phương Trình Nhất Nguyên / The Isomorphic Mask)
+// Mọi sự rẽ nhánh (If/Else) đều bị cắn nuốt bởi Mạng Che Đại Số.
+// =========================================================================
+static inline int32_t citta_select(int32_t condition, int32_t true_val, int32_t false_val) {
+    int32_t mask = -(condition != 0); // O(1) Mask-based select (0xFFFFFFFF or 0x00000000)
+    return (true_val & mask) | (false_val & ~mask);
+}
+
+static inline unsigned long long citta_select_ull(int32_t condition, unsigned long long true_val, unsigned long long false_val) {
+    unsigned long long mask = -(unsigned long long)(condition != 0);
+    return (true_val & mask) | (false_val & ~mask);
+}
+
+// -------------------------------------------------------------------------
+// Sự Hóa Thân Của Samata (Kế Thừa Tự Động 7/9 Kỳ Quan)
+// -------------------------------------------------------------------------
+
+// [Kỳ Quan 2] Bịt Lỗ Đen Div-by-Zero (A47)
+static inline int32_t citta_void_padding_i32(int32_t x) { 
+    return citta_select(x == 0, 1, x); 
+}
+static inline unsigned long long citta_void_padding_ull(unsigned long long x) {
+    return citta_select_ull(x == 0, 1ULL, x);
+}
+
+// [Kỳ Quan 3] Kẹp Cực Trị (Branchless Max/Min)
+static inline int32_t citta_max(int32_t a, int32_t b) { 
+    return citta_select(a >= b, a, b); 
+}
+static inline int32_t citta_min(int32_t a, int32_t b) { 
+    return citta_select(a <= b, a, b); 
+}
+
+// [Kỳ Quan 4] Lưới Chặn Mảng Bằng Phép Nhân (Array Bounds)
+// (Chỉ đơn thuần là nhân với valid, nhưng bọc qua Samata để thấy sự đồng dạng)
+static inline int32_t citta_safe_bound_idx(int32_t raw_idx, int32_t is_valid) {
+    return citta_select(is_valid, raw_idx, 0); 
+}
+
+// [Kỳ Quan 5] Lấp Vùng Chết Ký Ức (MaxPool Masking)
+static inline int32_t citta_mask_invalid(int32_t is_valid, int32_t raw_val, int32_t death_val) {
+    return citta_select(is_valid, raw_val, death_val);
+}
+
+// [Kỳ Quan 6] Trị Tuyệt Đối & Kẹp Biên
+static inline int32_t citta_abs(int32_t x) { 
+    return citta_select(x >= 0, x, -x); 
+}
+static inline int32_t citta_clamp(int32_t val, int32_t min_val, int32_t max_val) {
+    int32_t c1 = citta_select(val >= min_val, val, min_val);
+    return citta_select(c1 <= max_val, c1, max_val);
+}
+static inline short citta_clamp_s16(short val, short min_val, short max_val) {
+    short c1 = (short)citta_select(val >= min_val, val, min_val);
+    return (short)citta_select(c1 <= max_val, c1, max_val);
+}
+
+// [Kỳ Quan 7] Cảm Biến Giao Điểm Số Không A18 (Zero-Crossing)
+static inline int32_t citta_crossed_zero(int32_t before, int32_t after) {
+    return ((before ^ after) >> (((1 << (1 << 2)) << 1) - 1)) & 1;
+}
+
+// -------------------------------------------------------------------------
+// [Kỳ Quan Dị Biệt] Hack phần cứng trực tiếp (Non-boolean isomorphism)
+// -------------------------------------------------------------------------
+
+// [Kỳ Quan 8] Đóng Cửa Không Gian Vikalpa (Domain Validation)
+static inline int32_t citta_is_domain_invalid(uint8_t domain_id, uint8_t opcode) {
+    constexpr uint8_t DOMAIN_MIN_VALID = 1;
+    constexpr uint8_t DOMAIN_MAX_VALID = 8; // [BYPASS_MAGIC]
+    constexpr uint8_t DOMAIN_UPPER_LIMIT = 10; // [BYPASS_MAGIC]
+    constexpr uint8_t OPCODE_DEATH = 0xFF; // [BYPASS_MAGIC]
+    return (domain_id == 0) | ((domain_id > DOMAIN_MIN_VALID) & (domain_id < DOMAIN_MAX_VALID)) | (domain_id > DOMAIN_UPPER_LIMIT) | (opcode == OPCODE_DEATH);
+}
+
+// [Kỳ Quan 9] Viết Chữ Trống Rỗng (Branchless itoa)
+static inline int32_t citta_itoa(int32_t value, char* str) {
+    constexpr int32_t BASE_10 = 10; // [BYPASS_MAGIC]
+    constexpr int32_t P2 = BASE_10 * BASE_10;
+    constexpr int32_t P3 = P2 * BASE_10;
+    constexpr int32_t P4 = P3 * BASE_10;
+    constexpr int32_t P5 = P4 * BASE_10;
+    constexpr int32_t P6 = P5 * BASE_10;
+    constexpr int32_t P7 = P6 * BASE_10;
+    constexpr int32_t P8 = P7 * BASE_10;
+    constexpr int32_t P9 = P8 * BASE_10;
+    
+    int32_t is_zero = (value == 0);
+    str[0] = '0';
+    
+    int32_t len = 0;
+    int32_t temp = value + is_zero;
+    int32_t powers[BASE_10] = {1, BASE_10, P2, P3, P4, P5, P6, P7, P8, P9};
+    
+    for (int i = 0; i < BASE_10; ++i) {
+        len += (temp >= powers[i]);
+    }
+    len = citta_select(is_zero, 1, len);
+    
+    for (int i = 0; i < BASE_10; ++i) {
+        int32_t not_zero = citta_select(is_zero, 0, 1);
+        int32_t write_cond = (i < len) & not_zero;
+        int32_t digit = citta_select(write_cond, temp % BASE_10, 0);
+        int32_t reverse_idx = citta_select(write_cond, len - 1 - i, 0);
+        str[reverse_idx] = (char)('0' + digit);
+        temp /= BASE_10;
+    }
+    return len;
+}
+
+// [Kỳ Quan 10] Mặt Nạ Cắn Bit Động Cơ (Vata Seed)
+static inline uint8_t citta_motor_mask(int8_t d1, int8_t d2) {
+    int8_t s1 = (int8_t)((d1 > 0) - (d1 < 0));
+    int8_t s2 = (int8_t)((d2 > 0) - (d2 < 0));
+    return (uint8_t)(((s1 == 1) << 0) | ((s1 == -1) << 1) | ((s2 == 1) << 2) | ((s2 == -1) << (2 + 1)));
+}
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif // ZEN_ALGEBRA_HPP

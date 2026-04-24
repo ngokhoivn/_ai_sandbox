@@ -1,0 +1,57 @@
+{
+    "DOMAIN": {
+        "NUCLEUS": 1,
+        "ALAYA": 2,
+        "VIJNANA": 3,
+        "GHRANA": 4,
+        "CAKSU": 5,
+        "SROTRA": 6,
+        "KAYA": 7,
+        "PHYSIOLOGY": 8,
+        "VEDANA": 8,
+        "SENSE_PATTERN": 9,
+        "MANAS": 9,
+        "VIKALPA": 10,
+        "PHEROMONE": 160
+    },
+    "OPCODE": {
+        "KRIYA_INGEST": 170,
+        "PHEROMONE_HEARTBEAT": 161,
+        "PHEROMONE_WARNING": 162,
+        "PHEROMONE_REBOUND": 163,
+        "SYSTEM_ACK": 172,
+        "WARN_BUFFER_FULL": 253,
+        "WARN_ORPHAN_HANDLER": 254
+    },
+    "TOPOLOGY": {
+        "PHEROMONE_SIZE": 32,
+        "INVARIANT_PILLARS": 4,
+        "PILLAR_OFFSET": 25,
+        "CHECKSUM_OFFSET": 31,
+        "AXIS_COUNT": 10,
+        "DRAWER_COUNT": 6,
+        "PACKET_OFFSET_AXIS": 2
+    },
+    "PHYSIOLOGY": {
+        "RESONANCE_MAX": 127,
+        "TRAUMA_MIN": -127,
+        "TENSION_MAX": 255,
+        "TENSION_INC_VEDANA": 10,
+        "TENSION_INC_MANAS": 5,
+        "TENSION_INC_KAYA": 25,
+        "TENSION_INC_DNA": 5,
+        "PUNISH_MANAS": 5,
+        "AXIS_THRESHOLD_HI": 50,
+        "AXIS_THRESHOLD_LO": -50,
+        "RESONANCE_PEAK_THRESHOLD": 100,
+        "VITAL_SAP_MIN": -100,
+        "TRAUMA_DELTA": 64,
+        "TENSION_VOW_120": 120,
+        "TENSION_THRESHOLD_576": 576,
+        "GRAVITY_SHIFT": 4,
+        "DRAWER_THRESHOLD_30": 30,
+        "SHUNYATA_VOID_200": 200,
+        "SHUNYATA_VOID_INC": 10,
+        "DEATH_APOPTOSIS_MAX": 254
+    }
+}

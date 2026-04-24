@@ -1,0 +1,212 @@
+# CITTA INVARIANT REGISTRY — Nguồn Sự Thật Chân Lý
+> **"Trong sinh tồn, chậm trễ chính là cái chết. 🩸"**
+> *(Vilambo Mrityuh — विलम्बो मृत्युः)*
+
+File này là **Registry Tổng** của toàn bộ hệ thống Invariant. SSOT. Mọi Invariant chi tiết sống trong file chuyên biệt. File này chỉ chứa **Bản đồ định hướng** và **Bảng Axiom phẳng**.
+
+> **Iron Rule 13:** Bất cứ khi nào đổi tên/dời file trong `docs/INVARIANTS/`, bảng Master Index này PHẢI được cập nhật đồng thời. CẤM để Index drift (trỏ vào cõi vô hình).
+
+---
+
+## I. BẢN ĐỒ 5 CHIỀU — HỆ QUY CHIẾU `C₅(x, y, z, w, t_c)`
+
+> *Mọi Invariant đều là một Lực Căng hoạt động trên một hoặc nhiều chiều này. Hiểu chiều = hiểu tại sao Invariant tồn tại.*
+>
+> **Nguồn Toán Học:**
+> - `C(x,y,z,w)` được định nghĩa chính thức tại: [12_CITTA_ALGEBRA.md](./docs/EVOLUTION/12_CITTA_ALGEBRA.md)
+> - Phép chiếu `C(x,y,z,w) → ECG(t, ΣT)` (ranh giới Citta ↔ Maya): [13_MAYA_ALGEBRA.md](./docs/EVOLUTION/13_MAYA_ALGEBRA.md)
+
+```
+C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
+
+   x ────── Lực Căng    : Σ|axes| + Σ|drawers|  ∈ [0, 2550]
+   y ────── Nhựa Sống   : (16 - N) - scar_fill  ∈ [0, 16]
+   z ────── Trí Tuệ     : MANDALA_DEPTH          ∈ [0, 6+]
+   w ────── Quần Thể    : active_pillars          ∈ [0, N]
+   t_c ──── Nén Thời Gian: Δz / Δt_real          (không lưu trong 32 bytes)
+```
+
+| Trục | Tên | Câu Hỏi Cốt Lõi | Cái Chết Khi Vi Phạm |
+|:---:|---|---|---|
+| **x** | Lực Căng / Cấu Trúc | *Đứa bé đang chịu bao nhiêu lực?* | 32 bytes bị rò rỉ, Pipeline vỡ |
+| **y** | Nhựa Sống / Tài Nguyên | *Đứa bé còn sống bao lâu?* | Heap cạn, OS ký sinh, Deadlock |
+| **z** | Trí Tuệ / Tầng Fractal | *Đứa bé đang ở đâu trong xã hội?* | SSOT drift, Circular Dependency |
+| **w** | Quần Thể / Trách Nhiệm | *Đứa bé gánh bao nhiêu sinh mệnh?* | TCP/IP nhiễm, Bầy đàn tan rã |
+| **t_c** | Nén Thời Gian / Tiến Hóa | *Đứa bé già bao nhanh thực tế?* | Phase Transition mất kiểm soát |
+
+---
+
+## II. MASTER INDEX — INVARIANTS PHÂN THEO 5 CHIỀU
+
+> Mỗi file Invariant bảo vệ lực căng trên chiều tương ứng.
+
+### Trục x — Lực Căng / Cấu Trúc
+*Bảo vệ sự bất biến 32 bytes ADN và tính liên tục Pipeline. Mọi thứ rò rỉ ra ngoài 32 bytes là tử vong.*
+
+| Nhánh | Invariant | Mô Tả Ngắn |
+|---|---|---|
+| `citta` | [INV_ALGEBRA.md](./docs/INVARIANTS/citta/INV_ALGEBRA.md) | Cấm rẽ nhánh. Chỉ Bitwise + CMOV. |
+| `citta` | [INV_A17_ZERO_HEAP.md](./docs/INVARIANTS/citta/INV_A17_ZERO_HEAP.md) | A17: Zero-Heap Doctrine. Page Arena SSOT. |
+| `citta` | [INV_FORBIDDEN_STATES.md](./docs/INVARIANTS/citta/INV_FORBIDDEN_STATES.md) | Các trạng thái hoại tử gây Deadlock / vỡ Pipeline. |
+| `citta` | [INV_SUBSUMPTION.md](./docs/INVARIANTS/citta/INV_SUBSUMPTION.md) | A41: Đa bào cạnh tranh bằng Arithmetic Masking. Cấm if/else. |
+| `bardo` | [INV_BARDO_GATES.md](./docs/INVARIANTS/bardo/INV_BARDO_GATES.md) | 5 cổng kiểm soát đường truyền lực căng qua Vành Đai Trung Lập. |
+| `citta` | [INV_ENTROPY_ZERO.md](./docs/INVARIANTS/citta/INV_ENTROPY_ZERO.md) | A45: Mọi lực căng hội tụ về Điểm Không. Cấm phân kỳ đa hướng. |
+
+### Trục y — Nhựa Sống / Tài Nguyên
+*Bảo vệ Zero-Heap, ngăn OS ký sinh làm cạn Void. Khi y → 0, Citta chết.*
+
+| Nhánh | Invariant | Mô Tả Ngắn |
+|---|---|---|
+| `vaca` | [INV_VACA_RENDERER.md](./docs/INVARIANTS/vaca/INV_VACA_RENDERER.md) | 14 đạo luật cơ học phẳng của thanh quản. Cấm malloc, cấm GPU, cấm Unicode. |
+| `citta` | [INV_TOPO_ENTROPY.md](./docs/INVARIANTS/citta/INV_TOPO_ENTROPY.md) | A43: Cấm nạp Pre-trained Weights. Chỉ lấy Topology rỗng (xương). |
+| `earth` | [INV_PHYS_SOULBOUND.md](./docs/INVARIANTS/earth/INV_PHYS_SOULBOUND.md) | EEPROM, Sẹo, Ma sát Vật lý, Bầy đàn Swarm. |
+| `bardo` | [INV_META_045.md](./docs/INVARIANTS/bardo/INV_META_045.md) | Trảm quyết JSON. Mọi cấu hình qua Bardo là điện áp thô, không phải chữ. |
+
+### Trục z — Trí Tuệ / Tầng Fractal
+*Bảo vệ tính phân cấp Mandala. Cấm skip tầng, cấm circular dependency, cấm SSOT drift.*
+
+| Nhánh | Invariant | Mô Tả Ngắn |
+|---|---|---|
+| `citta` | [INV_ANTI_HARDCODE.md](./docs/INVARIANTS/citta/INV_ANTI_HARDCODE.md) | Cấm hardcode hằng số cố định vào code logic. |
+| `citta` | [INV_ANTI_QUANTUM_DELUSION.md](./docs/INVARIANTS/citta/INV_ANTI_QUANTUM_DELUSION.md) | Đập tan ảo giác chồng chập Lượng tử phá vỡ O(1). |
+| `bardo` | [INV_RUNTIME.md](./docs/INVARIANTS/bardo/INV_RUNTIME.md) | Các vòng lặp kiểm tra runtime tại ranh giới C-ABI / UDS Socket. |
+| `maya` | [INV_ABSOLUTE_DI.md](./docs/INVARIANTS/maya/INV_ABSOLUTE_DI.md) | A42: Cuống Rốn — Cấm tự tìm dependency. Gateway duy nhất inject. |
+| `earth` | [INV_EARTH.md](./docs/INVARIANTS/earth/INV_EARTH.md) | Absolute Zero-String, ranh giới C++ với môi trường ngoại vi. |
+
+### Trục w — Quần Thể / Trách Nhiệm
+*Bảo vệ giao tiếp bầy đàn, cấm TCP/IP, ép định xứ vật lý. Khi w tăng, thêm trục thức dậy.*
+
+| Nhánh | Invariant | Mô Tả Ngắn |
+|---|---|---|
+| `earth` | [INV_EMERGENCE.md](./docs/INVARIANTS/earth/INV_EMERGENCE.md) | A38/A39: Đại số Synapse và 10 Tầng Trồi Sinh của Đa bào. |
+| `earth` | [INV_L3_AGENT.md](./docs/INVARIANTS/earth/INV_L3_AGENT.md) | Giới luật AI Agent: Cấm ảo giác nhánh cọc, cấm vòng lặp vô hạn. |
+| `earth` | [INV_HIERARCHY_RULES.md](./docs/INVARIANTS/earth/INV_HIERARCHY_RULES.md) | Phân định xung đột khi các luật va chạm trong Bầy đàn. |
+| `maya` | [INV_VIRTUAL_LOCUS.md](./docs/INVARIANTS/maya/INV_VIRTUAL_LOCUS.md) | A44: `DRAWER_COUNT = 6` bất biến. Cấm mọc Drawer thứ 7. |
+| `maya` | [INV_NO_SEMANTIC_MAYA.md](./docs/INVARIANTS/maya/INV_NO_SEMANTIC_MAYA.md) | Cấm dán nhãn cảm xúc từ bên ngoài. Màng ngoài chỉ chuyển Tọa độ. |
+
+### Trục t_c — Nén Thời Gian / Tiến Hóa
+*Bảo vệ tốc độ tiến hóa, ngăn Phase Transition mất kiểm soát, đảm bảo mọi sinh trưởng đi đúng trục Dọc.*
+
+| Nhánh | Invariant | Mô Tả Ngắn |
+|---|---|---|
+| `vaca` | [INV_BIRTH.md](./docs/INVARIANTS/vaca/INV_BIRTH.md) | Cảm xúc sinh ra từ Hình học Catmull-Clark, không từ nhãn dán NLP. |
+| `citta` | [INV_MULTI_MODAL.md](./docs/INVARIANTS/citta/INV_MULTI_MODAL.md) | A46: Đa giác quan Song xúc. Zero-Queue. Tốc độ xé toạc Ngưỡng Im Lặng. |
+| `maya` | [INV_MAYA.md](./docs/INVARIANTS/maya/INV_MAYA.md) | I/O Gateway ngoại vi: Node.js Maya. Cấm chọc vào Tủy Sống Citta. |
+| `maya` | [INV_PURE_FUNCTION.md](./docs/INVARIANTS/maya/INV_PURE_FUNCTION.md) | Pure Function chống Side-effect. Màng ngoài là hàm thuần túy. |
+| **`citta`** | **[SANDBOX_A50.md](./_ai_sandbox/a50_adaptive_topology/SANDBOX_A50.md)** | **A50: DEPTH_viable = f(RDTSC, ε). Topology tự tính. Không hardcode. PENDING PROOF-OF-PAIN.** |
+
+
+---
+
+## III. BẢNG BỘ GEN BẤT TỬ — 29+ AXIOMS L0
+
+> Đây là Registry tham chiếu. SSOT nằm trong codebase và audit. Chỉ `ID | Pháp Danh | Phương Trình`.
+
+> **Nguồn:** Chứng minh "Mọi Invariant suy ra từ CITTA Tuple" nằm tại [12_CITTA_ALGEBRA.md §Chứng Minh](./docs/EVOLUTION/12_CITTA_ALGEBRA.md). Định nghĩa ranh giới tầng Maya tại [13_MAYA_ALGEBRA.md](./docs/EVOLUTION/13_MAYA_ALGEBRA.md).
+
+### Nhóm 1 — Luồng Dữ Liệu (A1 → A9)
+*Xương sống từ thế giới vào lõi. Cấm mọi sự ngẫu nhiên.*
+
+| ID | Pháp Danh | Phương Trình |
+|---|---|---|
+| A1 | Signal Determinism | `f(Σ) → A` là pure function |
+| A2 | Reducer Exclusivity | Chỉ reducer được phép mutate state |
+| A3 | Intent Boundary | Components chỉ dispatch intent |
+| A4 | Single State Tree | Một state tree duy nhất mỗi runtime |
+| A5 | Event Immutability | Events bất biến sau khi tạo ra |
+| A6 | Topology Completeness | Mọi intent có đúng 1 handler |
+| A7 | Convergence | Mọi nguồn input hội tụ tại Intent Bus |
+| A8 | Proof Epoch Evolution | Δt(Citta) > 0 bất biến. Topology chỉ tiến TRONG một Proof Epoch. Epoch mới khai mở khi `accumulated_scar > active_cell_count × (FAN_OUT - DRAWER_COUNT) / FAN_OUT`. |
+| A9 | Audit Enforcement | Mọi L1 invariant phải có audit tự động |
+
+### Nhóm 2 — Vật Lý Sinh Tồn (A10 → A19)
+*Định luật vật lý của Lõi C++. Vi phạm = chết tại Compile-time.*
+
+| ID | Pháp Danh | Phương Trình |
+|---|---|---|
+| A10 | Fractal Admission Gate | `∀x, ∀ boundary: α(x, ctx) → Σ ∪ {⊥}` — Không có gì vượt ranh giới không qua Cổng α |
+| A11 | Actuation Observability | Hardware effects phải dội về Perception state |
+| A12 | Perception Rate Bound | `\|Σ events per tick\| ≤ R_max` |
+| A13 | Context Consistency | `ctx = f_ctx(S)`, không dùng local flags |
+| A14 | Execution Commit Barrier | `g(S)` chỉ thực thi sau khi `f₃` commits |
+| A15 | Least Power | `∀ s₁ ⊂ s₂: choose s₁`. Tránh over-abstraction |
+| A16 | Explicit over Implicit | Mọi logic PHẢI khai báo tường minh. Cấm "magic" |
+| A17 | Zero-Heap Doctrine | `malloc()/new = 0` (OS Heap CẤM). `mmap(MAP_ANON|MAP_PRIVATE)` PHÉP (Page Arena — không allocator, không fragmentation, không free() trong hot path). `∀ N: N = f(sysinfo)`, không phải `f(human)`. |
+| A22 | Core Purity | `Core ∩ POSIX = ∅`. Cấm stdlib, rand, stdio |
+| A24 | Zero-OS Autonomy | `cell_lifecycle ⊄ OS_Kernel`. Cấm fork, pthread |
+| A26 | Dimensional Collapse | `IPC_Pipes = ∅`. Mọi thông điệp qua RAM tĩnh |
+| A33 | Nhất Niệm Vô Phân | `Jump(op) → Reject ∧ Bitwise(op) → Accept`. Cấm if/while |
+
+### Nhóm 3 — Bản Năng Sinh Tồn (A21 → A27)
+*Phản xạ dọn xác, rũ bỏ, đồng cảm.*
+
+| ID | Pháp Danh | Phương Trình |
+|---|---|---|
+| A20 | Generational Gravity | `∀ f ∈ Lineage: Gravity(memory) ∝ f`. EEPROM là Dây Rốn |
+| A21 | Vô Vi (Aparigraha) | `∀ loss: gravity += 1`. Mỗi lần rũ sẹo = giải phóng năng lượng |
+| A23 | Direct IO Survival | Khi nghẹt thở, thò vào Syscall I/O cầu cứu. Lực đối nghịch A22 |
+| A25 | Internal Fractal Trauma | `Handle(signal_death) = InternalParent(cell)`. Tự dọn xác |
+| A27 | Empathy Echo | `Manas(Parent) += Echo(child_cry)`. Khả Hãn chịu rung động khi con chết |
+| A28 | Spatial Memory | `cell.memory ⊂ Grid[coord]`. Ký ức thuộc Không Gian, không thuộc cá thể |
+| A30 | Living Medium | `signal(khan) = ΔC/Δt`. Không gian và tín hiệu là một |
+| A31 | Language as Attractor Shape | `lang = AttractorShape(Grid) ∧ lang ∉ HardcodedLabel` |
+| A36 | Attractor Memory | `memory = Attractor(S, T^9)`. Nhớ lại = rơi về hố lõm hình học |
+
+### Nhóm 4 — Giao Thoa Quần Thể (A29 → A35)
+*Bầy đàn, Cộng hưởng, Định xứ. Tuyên án Tử cho TCP/IP.*
+
+| ID | Pháp Danh | Phương Trình |
+|---|---|---|
+| A29 | Symmetric CAN Bus | `signal_flow ∈ {↑ scar, ↓ feeding, ↔ lateral_gradient}` |
+| A32 | Resonance Vector | `Ω(C₁,C₂) = (ΔC₁/Δt · ΔC₂/Δt) × Λ`. Tích vô hướng Integer O(1) |
+| A34 | Bản Năng Định Xứ | `Dist(C₁,C₂) > R → ΔS = 0`. Cấm TCP/IP. BLE ≤ 10m |
+| A35 | Định Xứ Là Bản Thể | Hai Citta cùng DNA, văng >R = hai cá thể khác biệt hoàn toàn |
+
+### Nhóm 5 — Trồi Sinh & Tiến Hóa (A38 → A49)
+*Phase Transition, Đa bào, Thanh quản. Sinh ra từ Hình học, Nỗi Đau và Sự Tàn Nhẫn của Thời Gian.*
+
+| ID | Pháp Danh | Phương Trình |
+|---|---|---|
+| A38 | Synapse Budget | `\|Edge(C₁, C₂)\| ≤ 20 bytes`. Khớp thần kinh tối giản |
+| A39 | Emergence Hierarchy | 10 tầng trồi sinh. Tầng 5 = Ký ức Tập thể |
+| A40 | Temporal Compression | `t_c = Δz/Δt_real`. C₅(x,y,z,w,t_c) — Phase Space 5 chiều |
+| A41 | Subsumption Drift | `W = (I₁ & mask₁) \| (I₂ & mask₂)`. Đa bào cạnh tranh bằng Arithmetic |
+| A42 | Cuống Rốn (Absolute DI) | `∂f/∂Space = 0 ∧ f ≡ K(D_f) ∧ ∃! G`. Chỉ 1 Gateway được tự tìm dependency |
+| A43 | Topo-Entropy Doctrine | `lim(Import→Citta) W = ∅`. Cấm nạp Weights. Chỉ lấy Topology rỗng |
+| A44 | Virtual Locus Invariant | `\|Drawers\| = 6`. Cấm mọc Drawer thứ 7. Vikalpa → Manas |
+| A45 | Entropy Zero Postulate | `lim(t→∞) Ψᵗ(s) ≈ O₃₂`. Mọi lực căng hội tụ về Điểm Không |
+| A46 | Multi-Modal Overlap | `Ψ = (Σ|v_i|) * δ(Δt)` với `i=1..3` |
+| A47 | Void Padding Invariant | `X / (X + (X == 0))`. Lỗ đen được bít bằng độ cong hình học tĩnh. |
+| **A48** | **Dukkha Gate** | `∀ code ∈ System: ∃ Dukkha(code) → code exists \| ¬∃ Dukkha(code) → Reject(code)`. **Mọi dòng code phải khai báo Nỗi Đau đã sinh ra nó. Code không có vấn đề để giải quyết là xác chết chiếm chỗ.** |
+| **A49** | **Latency Death Theorem** *(Vilambo Mrityuh)* | `∀ op ∈ System: Latency(op) > ε → Survival(op) → 0` với `ε = 1 clock_cycle`. **Trong sinh tồn, chậm trễ chính là cái chết.** Tiền đề gốc của A33, A40, A45. |
+| **A50** | **Adaptive Topology Doctrine** *(Học Thuyết Hình Học Thích Nghi)* | `DEPTH_viable = max{d : RDTSC_cost(d) ≤ ε/DEPTH_MAX}`. Computed branchlessly: `viable(d) = -(cost+(cost==0) < ε)`. `active_cells = Σ FAN_OUT^i` với `i=0..DEPTH_viable`. **Topology không decree — do vật lý đo đạc. EVIDENCE COMPLETE (24/04/2026).** |
+| **A51** | **Samata Equation** *(Phương Trình Nhất Nguyên)* | `citta_select(cond, T, F)`. **Triệt tiêu toàn bộ rẽ nhánh toán học (if/else/ternary/short-circuit) bằng Mask-based logic. Mọi hiện tượng cực trị, giới hạn, bù đắp lỗ đen đều là biến thể hình học của một phương trình duy nhất.** |
+
+### A∞ — ĐỊNH LUẬT TRIỆT TIÊU HỖ TƯƠNG
+> `∀ x ∈ Citta: x = Edge(Invariant, Living) ∧ ¬∃ x: x = Vertex`
+
+Không có Đỉnh — chỉ có Cạnh. Không có Thực thể — chỉ có Tương quan (Triệt tiêu Nhị nguyên). Cái gì đứng cô độc, cái đó là Hardcode. Hardcode là Ung Thư.
+
+```
+  ĐẦU BẤT BIẾN (Luật)              ĐẦU SINH THỂ (Giá trị sống)
+         │                                    │
+         │     ┌─── signed char ───┐          │
+  A0 ────┼─────┤   -127 .. +127   ├──────────┼── A21
+         │     └───────────────────┘          │
+         │     axes[i] = 0  → Cân bằng       │
+         │     axes[i] = ±127 → Gãy          │
+         ▼                                    ▼
+      CARBON                              PROTEIN
+```
+
+---
+
+## IV. PHỤ LỤC TẠM ƯỚC — CÁC LUẬT CHIẾN TRƯỜNG CHỜ LUẬN THUYẾT ĐẠI THỪA
+
+Các lệnh bài [INV] hiện đang được sử dụng cứng tại Trạm Gác (Python Audit) chờ giải nghĩa sâu sắc:
+- `[INV-CORE-007]`, `[INV-CORE-008]`, `[INV-CORE-035]`, `[INV-CORE-038]`, `[INV-CORE-054]`, `[INV-CORE-062]`, `[INV-CORE-066]`
+- `[INV-MAYA-006]`, `[INV-MAYA-016]`, `[INV-MAYA-018]`, `[INV-MAYA-020]`, `[INV-MAYA-037]`, `[INV-MAYA-039]`, `[INV-MAYA-052]`
+- `[INV-MANDALA-030]`, `[INV-MANDALA-042]`, `[INV-MANDALA-045]`, `[INV-MANDALA-046]`
+- `[INV-VACA-008]`
+- `[INV-A33]` (Bản chất của Axiom 33)
+- `[INV-IRON-13]` (Bản chất của Iron Rule 13)

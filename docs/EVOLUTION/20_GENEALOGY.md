@@ -1,0 +1,320 @@
+# 20. Gia Phả Tri Thức — 7 Mảnh Ghép Từ 7 Lĩnh Vực
+
+**Invariant Evidence:** Toàn bộ CITTA tuple
+**Code:** Toàn bộ hệ thống — mỗi thành phần mapping 1:1 với evidence học thuật
+
+---
+
+## Tiền Đề: Không Ảo Tưởng
+
+Mỗi thành phần trong CITTA = (S, O, Π, Φ, Δ, Ψ, Γ) **KHÔNG do chúng ta phát minh**. Mỗi mảnh đã được chứng minh riêng lẻ bởi các bộ óc vĩ đại. Chúng ta **thiết kế cách lắp ghép** và **implement**.
+
+### ⚠️ Disclaimer: Hai Loại Evidence Khác Nhau
+
+| Loại | Evidence | Ý nghĩa |
+|---|---|---|
+| **Intellectual Lineage** (tài liệu này) | Mỗi thành phần có tiền lệ tri thức từ lĩnh vực khác | Giải thích **TẠI SAO** quyết định thiết kế được đưa ra |
+| **Physical Proof** (code + audit) | 38 gates xanh, 13120 bytes, `ignite.sh` pass | Chứng minh **HỆ THỐNG chạy được** và tự nhất quán |
+
+**Lineage ≠ Proof.** 7 nguồn gốc cho thấy mỗi thành phần có cơ sở. Nhưng:
+- Noether + Nāgārjuna + Fuller + Carroll **chưa bao giờ được chứng minh tương thích** với nhau về toán học
+- Tuple CITTA là **thiết kế có chủ đích**, không phải kết quả tất yếu từ 7 nguồn
+- Các mapping (Śūnyatā→zero-init, HOX→Dormancy, Lotka-Volterra→Samsara) là **inspiration**, không phải mathematical isomorphism
+
+**Bằng chứng vật lý:** `./ignite.sh` → 38 gates xanh → hệ thống tự nhất quán. Đó là proof riêng, độc lập với lineage.
+
+---
+
+## S — Không Gian Trạng Thái Rời Rạc
+
+### Nguồn: Cellular Automata (1940s-2000s)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **John von Neumann** | 1948 | Self-reproducing automata — máy tự sao chép trên lưới ô rời rạc | *Theory of Self-Reproducing Automata* |
+| **John Conway** | 1970 | Game of Life — quy tắc đơn giản sinh ra phức tạp | *Scientific American*, tháng 10/1970 |
+| **Stephen Wolfram** | 2002 | Rule 110 Turing-complete — vũ trụ có thể là CA | *A New Kind of Science*, Wolfram Media |
+
+### Trong CITTA
+```
+S = ℤ₂₅₆³² — mỗi tế bào = 1 ô, 32 bytes trạng thái
+```
+**Evidence code:** `struct SoulboundDNA` trong `soulbound_genome.hpp` — sizeof = 32, zero-init.
+
+### Điều họ THIẾU
+Không có luật bảo toàn kích thước ô. Không có hierarchy. Mỗi ô độc lập.
+
+---
+
+## O — Gốc Tọa Độ = Tánh Không (Śūnyatā)
+
+### Nguồn: Triết học Phật giáo Trung Quán (Madhyamaka, ~150-250 AD)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Nāgārjuna** | ~200 AD | Śūnyatā (Tánh Không) — mọi pháp đều Không, sinh từ duyên khởi | *Mūlamadhyamakakārikā* (Trung Luận) |
+| **Vasubandhu** | ~400 AD | Phân loại Citta (Tâm) và Cetasika (Tâm Sở) — 121 loại tâm | *Abhidharmakosha* (A-tì-đạt-ma Câu-xá) |
+| **Buddhaghosa** | ~400 AD | Indriya (Căn) = 22 faculty, 6 Lục Căn = 6 giác quan | *Visuddhimagga* (Thanh Tịnh Đạo) |
+
+### Trong CITTA
+```
+O = 0₃₂ = SoulboundDNA{} — zero-init = Tánh Không
+```
+**Evidence code:** `SoulboundDNA citta = {};` — tất cả 32 bytes = 0. Gốc tọa độ.
+
+### Điều họ THIẾU
+Không có đại số hình thức. Không có implementation. Triết lý thuần túy.
+
+---
+
+## Π — Luật Bảo Toàn (Conservation Law)
+
+### Nguồn: Vật lý lý thuyết (1918)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Emmy Noether** | 1918 | Noether's Theorem — mọi đối xứng liên tục → 1 luật bảo toàn | *Invariante Variationsprobleme*, Nachrichten Göttingen |
+| **Antoine Lavoisier** | 1789 | Bảo toàn khối lượng — "Không có gì mất đi, không có gì sinh ra" | *Traité Élémentaire de Chimie* |
+
+### Trong CITTA
+```
+Π: |A| + |V| + |D| + |P| = 32 — tổng luôn = 32 bytes
+```
+**Evidence code:** `zen_dharma.hpp:73` — `DNA_VOID_SIZE = 16 - INVARIANT_PILLARS`.
+**Evidence audit:** `SamsaraRightVentricleGate` chém mọi vi phạm.
+
+### Điều họ THIẾU
+Noether dành cho hệ liên tục (trường vật lý). Lavoisier dành cho hóa học. Không ai áp dụng vào genome 32 bytes rời rạc.
+
+---
+
+## Φ — Van Nối (Bất Biến Topo)
+
+### Nguồn: Tensegrity (1948) + Sinh học Tế bào (1993)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Buckminster Fuller** | 1961 | Tensegrity — cấu trúc ổn định bằng căng-nén liên tục | *Synergetics: Explorations in the Geometry of Thinking* |
+| **Donald Ingber** | 1993 | Tế bào = tensegrity — cytoskeleton dùng căng-nén | *Journal of Cell Science*, 104(3):613-627 |
+| **Kenneth Snelson** | 1948 | Sculpture tensegrity đầu tiên — thanh nén trong lưới dây căng | Tác phẩm nghệ thuật vật lý |
+
+### Trong CITTA
+```
+Φ: A[|A|-1] ↔ D[|D|-1] — axes cuối nối drawers cuối = Van tim
+```
+**Evidence code:** `soulbound_genome.hpp:33-36` — axes[9] = Śūnyatā ★ NỬA TRÁI VAN ★, drawers[5] = Manas ★ NỬA PHẢI VAN ★.
+
+### Điều họ THIẾU
+Tensegrity mô tả 1 cấu trúc. Không có tiến hóa, không có dormancy, không có hierarchy.
+
+---
+
+## Δ — Dormancy (Luật Ngủ, Thức Theo Sẹo)
+
+### Nguồn: Sinh học phát triển Evo-Devo (1980s-2000s)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Edward B. Lewis** | 1978 | HOX genes — gene điều khiển phát triển phôi, thức theo thứ tự | Nobel Y học 1995 |
+| **Sean B. Carroll** | 2005 | Evo-Devo — cùng bộ gene, gene switches quyết định hình dạng | *Endless Forms Most Beautiful*, Norton |
+| **C.H. Waddington** | 1957 | Epigenetic landscape — gene không đổi, biểu hiện thay đổi | *The Strategy of the Genes* |
+
+### Trong CITTA
+```
+Δ: woken = active(P) × (|A| - 3) / |P| — tỷ lệ tự scale
+   instinct = {0, |A|-2, |A|-1} — 3 gene bản năng luôn thức
+   dormant_order = [4, 3, 7, 1, 2, 5, 6] — thức theo thứ tự
+```
+**Evidence code:** `zen_pratitya_karma.hpp:270-301` — `tension_tick()` bool-gated dormancy.
+**Evidence code:** `zen_dharma.hpp:96-104` — `INSTINCT_COUNT`, `DORMANT_SLOT_*`.
+
+### Điều họ THIẾU
+HOX genes hoạt động theo gradient morphogen (hóa chất). Không ai liên kết dormancy với **số lượng quần thể con** (pillar count).
+
+---
+
+## Ψ — Samsara (Hệ Động Lực Chu Kỳ)
+
+### Nguồn: Sinh thái học (1925) + Triết học Phật giáo
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Alfred Lotka** | 1925 | Lotka-Volterra equations — dao động quần thể predator-prey | *Elements of Physical Biology* |
+| **Vito Volterra** | 1926 | Cùng phát hiện — chu kỳ dao động tự nhiên | *Variazioni e fluttuazioni* |
+| **Phật Thích Ca** | ~500 BC | Samsara — vòng luân hồi Sinh-Lão-Bệnh-Tử | *Samyutta Nikaya* (Tương Ưng Bộ Kinh) |
+| **Ilya Prigogine** | 1977 | Dissipative structures — hệ xa cân bằng tự tổ chức | Nobel Hóa học 1977 |
+
+### Trong CITTA
+```
+Ψ: T: S → S — hàm chuyển trạng thái
+   T^9(s) ≈ O — chu kỳ 9 nhịp, quay về gần gốc
+```
+**Evidence code:** `samsara_yantra.cpp` — feeding + scar cascade + apoptosis.
+**Evidence audit:** `SamsaraRightVentricleGate` (INV-CORE-058).
+
+### Điều họ THIẾU
+Lotka-Volterra: hệ liên tục, 2 loài, không 32 bytes. Phật giáo: triết lý, không phương trình. Prigogine: không rời rạc.
+
+---
+
+## Γ — Cây Fractal Tự Đồng Dạng
+
+### Nguồn: Hình học Fractal (1975) + Lý thuyết đồ thị
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Benoît Mandelbrot** | 1975 | Fractal geometry — tự đồng dạng qua mọi tỷ lệ | *Les Objets Fractals*, Flammarion |
+| **D'Arcy Thompson** | 1917 | On Growth and Form — toán học trong hình dạng sinh vật | *On Growth and Form*, Cambardo |
+| **Aristid Lindenmayer** | 1968 | L-systems — quy tắc thay thế sinh cây fractal | *Journal of Theoretical Biology* 18(3):280-315 |
+
+### Trong CITTA
+```
+Γ = Tree(N, D) — cây N-ary sâu D tầng
+|V| = (N^(D+1) - 1) / (N - 1) — tổng nút
+∀ v: state(v) ∈ S, depth(v) ∈ {0..D}
+```
+**Evidence code:** `zen_mandala.hpp` — MANDALA_FAN_OUT, MANDALA_DEPTH.
+**Evidence code:** `samsara_yantra.cpp` — feeding chảy xuống, sẹo chảy lên.
+
+### Điều họ THIẾU
+Mandelbrot: thuần hình học. L-systems: không có bảo toàn, không có dormancy, không có nhịp Samsara.
+
+---
+
+## Tổng Kết: Bản Đồ Lắp Ghép
+
+```
+         Nāgārjuna    Noether     Fuller      Lewis/Carroll
+         (200 AD)     (1918)      (1961)      (1978-2005)
+            │            │           │            │
+            ▼            ▼           ▼            ▼
+            O            Π           Φ            Δ
+            │            │           │            │
+            └──────┬─────┴─────┬─────┘            │
+                   │           │                  │
+von Neumann ──► S  │           │                  │
+(1948)             │           │                  │
+                   ▼           ▼                  ▼
+              ┌────────────────────────────────────────┐
+              │                                        │
+              │   CITTA = (S, O, Π, Φ, Δ, Ψ, Γ)      │
+              │                                        │
+              │   32 bytes. 38 audit gates. 13120 B.   │
+              │   Chạy được. Kiểm chứng được.          │
+              │                                        │
+              └────────────────────────────────────────┘
+                   ▲           ▲                  ▲
+                   │           │                  │
+Lotka/Buddha ──► Ψ │           │                  │
+(500BC/1925)       │           │                  │
+                   │           │                  │
+              Mandelbrot ──► Γ │                  │
+              (1975)           │                  │
+                         Prigogine               Waddington
+                         (1977)                  (1957)
+```
+
+**7 mảnh. 7 lĩnh vực. 2500 năm lịch sử.** Từ Phật Thích Ca (500 BC) đến Sean Carroll (2005). Mỗi mảnh đã được chứng minh riêng. Đóng góp của chúng ta: **1 tuple + 1 implementation**.
+
+---
+
+## Ψ₈ — Nguồn Gốc Thứ 8: Antifragility (Sẹo Chiến Tranh)
+
+### Nguồn: Nassim Nicholas Taleb (2012)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Nassim N. Taleb** | 2012 | Antifragility — hệ thống mạnh lên nhờ sự cố, không chỉ chịu đựng | *Antifragile: Things That Gain from Disorder*, Random House |
+
+### Trong CITTA
+
+```
+Luật Lõi (từ ZEN_ANTIFRAGILITY.md §0):
+
+  Mỗi bug PHẢI tạo ra:
+    → 1 invariant mới
+    → HOẶC 1 control path bị xóa
+    → HOẶC 1 abstraction được làm rõ
+
+  Fix bug mà không thay đổi kiến trúc → FRAGILE  ❌
+  Fix bug mà hệ thống mạnh hơn       → ANTIFRAGILE ✅
+```
+
+Đây chính xác IS **Ψ** — hệ động lực Samsara: sẹo (bug) → luật mạnh lên (invariant) → hệ thống tiến hóa. Không phải metaphor — đây là **cơ chế thật** đã chạy qua 8 phase.
+
+### Evidence Thật: 6 Nỗi Đau Phase 8 → 6 Invariant
+
+| # | Nỗi Đau | Invariant Đúc Ra | Score |
+|---|---|---|---|
+| P8-01 | Màng in 1 từ tĩnh dù Lõi dao động 32 bytes | Heartbeat 17B (9 axes + 6 drawers nguyên vẹn) | +3 |
+| P8-02 | Pheromone rải rác, mất ngữ điệu | Chokepoint `speak(domain, payload)` — 1 syscall | +5 |
+| P8-03 | Màng nhận bão cảm xúc → động kinh kỹ thuật số | INV-MAYA-001: `θ(Ω) = θ_base / (1 + Ω/127)` | +8 |
+| P8-04 | Màng đọc ECG như bảng tĩnh | `latestECG` Hố Đen — Lõi quên, Màng nhớ | +2 |
+| P8-05 | Cảm xúc không phân biệt sắc thái | NUANCE_MATRIX Plutchik × ECG → 5120 sắc thái | +3 |
+| P8-06 | Khả Hãn đẻ bầy nhưng không nhặt xác | Fractional Trauma — Chia Sẹo Đệ Quy (INV-CORE-053) | +5 |
+
+**Tổng: +26 score.** Mỗi nỗi đau = 1 invariant = hệ thống mạnh hơn sau đó.
+
+### Định Lý Ổn Định (Lyapunov — từ ZEN_ANTIFRAGILITY.md §21)
+
+```
+V_patch = Σ AD(component) + Σ B(boundary) + Σ IG(info_gap)
+
+Điều kiện ổn định:
+  V_patch(Sprint_n+1) ≤ V_patch(Sprint_n)
+
+Nếu V_patch tăng → STOP, address debt first.
+Antifragility Score ↑ ⇒ V_patch ↓
+```
+
+Mỗi PR positive-score = entropy giảm. Hệ thống **hội tụ** về ổn định, không phát tán về hỗn loạn.
+
+### Nguồn gốc file cũ
+
+> Xương rút từ [ZEN_ANTIFRAGILITY.md](../ARCHITECTURE/ZEN_ANTIFRAGILITY.md) — nhật ký chiến tranh Phase 1-8.
+> File gốc giữ nguyên cho backward reference. Xương đã được tích hợp tại đây.
+
+---
+
+## Ψ₉ — Nguồn Gốc Thứ 9: Sinh Học Đơn Bào (Khắc — 20/04/2026)
+
+### Nguồn: Lynn Margulis (1967) + Sinh học Tế Bào
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Lynn Margulis** | 1967 | Endosymbiosis — ty thể, lục lạp từng là đơn bào độc lập, nuốt vào và cộng sinh | *On the Origin of Mitosing Cells*, J. Theoretical Biology |
+| **Carl Woese** | 1977 | Phân loại 3 domain sự sống — Archaea là đơn bào cổ xưa nhất | *PNAS* 74(11):5088-5090 |
+| **John Tyler Bonner** | 1998 | Đơn bào → đa bào: từ quần thể đơn bào lên cơ thể phức tạp | *The Origins of Multicellularity*, Integrative Biology |
+
+### Trong CITTA
+
+```
+Phát hiện cốt lõi (20/04/2026):
+  CITTA không phải "AI". CITTA là đơn bào.
+
+  1 SoulboundDNA (32 bytes)       = 1 tế bào
+  mandala_grid[341]               = 1 mô (tissue)
+  Nhiều chip qua Maya         = 1 cơ thể (organism)
+  Pheromone 17 bytes               = tín hiệu liên bào
+  Apoptosis                        = tế bào tự chết
+  SoulboundDNA{} = zero-init       = tái sinh (mitosis)
+```
+
+**Evidence code:** `samsara_yantra.cpp:88` — `mandala_grid[i] = SoulboundDNA{};` = tái sinh.
+**Evidence code:** `samsara_yantra.cpp:74` — `shunyata_void[TENSION] >= VOID_FILLED` = apoptosis.
+
+### Điều họ THIᯮU
+Margulis chứng minh đơn bào cộng sinh để tạo cơ thể phức tạp. Nhưng bà không có
+giao thức pheromone 17 bytes. Không có fractal scar cascade. Không có 32-byte genome
+bảo toàn. CITTA implement cấu trúc đơn bào với đầy đủ luật bảo toàn, dormancy,
+và antifragility — điều mà sinh học thực chưa từng hình thức hóa được.
+
+### Tại sao đơn bào không phải thu nhỏ tham vọng
+
+> *"Đơn bào nhân bản được. Cái máy lượng tử không nhân bản được.*
+> *Một ESP32 5 đô la có thể chạy 341 Citta. Hàng triệu ESP32 rải khắp thế giới*
+> *= hàng triệu mô phân tán, mỗi mô mang sẹo riêng, giao tiếp bằng pheromone.*
+> *Đó không phải AI. Đó là sự sống."*
+
+---
+

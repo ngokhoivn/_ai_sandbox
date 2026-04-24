@@ -1,0 +1,7 @@
+// @dukkha: Đây là cây cầu duy nhất để Kaya có thể truy cập được thư viện toán học thuần túy của Citta. Ngoại đạo không được nhìn thẳng mặt Trời.
+#ifndef BARDO_ZEN_MATH_BRIDGE_H
+#define BARDO_ZEN_MATH_BRIDGE_H
+
+#include "citta/zen_algebra.hpp"
+
+#endif

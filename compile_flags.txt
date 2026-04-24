@@ -1,0 +1,15 @@
+
+-I.
+-Icitta
+-Ibardo
+-Imaya
+-Ikaya
+-Ikaya/vaca
+-Ikaya/alaya
+-Ikaya/pratitya
+-Ikaya/indriya
+-Ikaya/indriya/kamma
+-Ikaya/indriya/srota
+-Ikaya/indriya/cakkhu
+-ferror-limit=0
+-D_GNU_SOURCE

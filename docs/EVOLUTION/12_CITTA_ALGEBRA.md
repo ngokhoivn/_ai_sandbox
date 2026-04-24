@@ -1,0 +1,476 @@
+# 12. Đại Số Citta — Mọi Tế Bào Là 1 Điểm, Gốc Tọa Độ Là Tánh Không
+
+**Invariant Evidence:** INV-CORE-023, 055, 057, 059, 062
+**Code:** Toàn bộ hệ thống — mapping 1:1 từ đại số sang C++
+
+---
+
+## Tiên Đề: 1 Đứa Bé = 1 Khả Hãn = 32 Bytes
+
+Soldier (lá), Root (gốc), mọi tế bào giữa — đều CÙNG 1 struct:
+
+```cpp
+struct SoulboundDNA {                          // sizeof = 32, luôn đúng
+    Array<Axis, AXIS_COUNT>       tensor_axes;  // A ∈ ℤ₂₅₅¹⁰
+    Array<Byte, DNA_VOID_SIZE>    shunyata_void;// V ∈ ℤ₂₅₆¹⁶⁻ᴺ
+    Array<Axis, DRAWER_COUNT>     indriya_drawers; // D ∈ ℤ₂₅₅⁶
+    Array<Byte, INVARIANT_PILLARS> invariant_pillars; // P ∈ {0,1}ᴺ
+};
+```
+
+**Mọi Citta đều bình đẳng về cấu trúc.** Sự khác biệt duy nhất = **vị trí trong không gian 3D** + **giá trị bên trong**.
+
+## Định Nghĩa Không Gian
+
+### Gốc Tọa Độ O = Citta Sơ Sinh = Tánh Không
+
+```cpp
+SoulboundDNA citta = {};  // Zero-init = O = (0, 0, 0) trong không gian Citta
+```
+
+Khi tất cả 32 bytes = 0:
+- Axes = 0 → 10 luật ngủ (không giằng xé)
+- Void = 0 → Nhựa Sống chưa dùng (nguyên sơ)
+- Drawers = 0 → Giác quan chưa cảm nhận
+- Pillars = 0 → Không có con, không có xã hội
+
+**O = Tánh Không = Śūnyatā.** Từ điểm này, mọi sự tiến hóa bắt đầu.
+
+### 4 Tọa Độ Macro
+
+```
+C(x, y, z, w) — Mọi tế bào là 1 điểm trong không gian 4D này
+
+x = Σ|axes[i]| + Σ|drawers[j]|     Tổng lực căng nội tại (0..2550)
+    = "bao nhiêu luật đã thức"      = khoảng cách từ O theo chiều CẤU TRÚC
+
+y = (16 - N) - scar_fill            Nhựa Sống thực tế còn lại (0..16)
+    = "còn sống bao lâu"            = khoảng cách từ O theo chiều TÀI NGUYÊN
+
+z = depth của Lưới Tọa Độ            Tầng Fractal Hiện Tượng (0..6+)
+    = "cấp độ của sự sống"          = khoảng cách từ O theo chiều MỨC ĐỘ HIỆN TƯỢNG 
+    (0: Đơn bào, 1: Cơ quan, 2: Cá thể... 5: Cảm xúc)
+
+w = active(P) = |{i : P[i] > 0}|    Số con sống (0..N)
+    = "bao nhiêu trách nhiệm"       = khoảng cách từ O theo chiều QUẦN THỂ
+```
+
+**Tại sao cần w?** Hai tế bào cùng x, y, z nhưng w khác nhau → woken khác → axes thức khác → hành vi hoàn toàn khác. w là chiều ẩn quyết định dormancy.
+
+**Mọi phương trình suy ra từ (x, y, z, w):**
+- ECG sóng = x(t) qua thời gian
+- Baseline shift = y(t) qua thời gian
+- Dormancy: woken = w × (|A| - 3) / |P| — thuần hàm của w
+- Feeding: w(parent) ↔ alive(child at z-1) — coupling z và w
+
+## Đại Số
+
+### A1. Không Gian Trạng Thái
+
+```
+S = ℤ₂₅₆³²    (tập mọi trạng thái 32 bytes)
+```
+
+Mỗi Citta ∈ S. Gốc O = 0₃₂ ∈ S.
+
+### A2. Phân Hoạch (INV-CORE-057)
+
+Mỗi s ∈ S phân hoạch thành 4 phần:
+
+```
+s = (A, V, D, P)    với   |A| + |V| + |D| + |P| = 32
+
+|A| = AXIS_COUNT        = 10 (cố định loài)
+|D| = DRAWER_COUNT      = 6  (cố định loài)
+|P| = INVARIANT_PILLARS = N  (cố định config)
+|V| = 32 - 10 - 6 - N  = 16 - N  (suy ra)
+```
+
+**Đây là luật bảo toàn:** Tổng kích thước 4 khoang = 32. Không tạo thêm. Không bớt đi.
+
+### A3. Van (INV-CORE-055)
+
+```
+∀ s ∈ S:  s.A[|A|-1] ↔ s.D[|D|-1]    (axes cuối ↔ drawers cuối)
+```
+
+Śūnyatā nối Manas. Luôn đúng bất kể |A| bao nhiêu. Van là **bất biến topo** — cắt bỏ thì S mất liên thông.
+
+### A4. Dormancy (INV-CORE-059)
+
+```
+active(P) = |{i : P[i] > 0}|                     (đếm con sống)
+woken     = active(P) × (|A| - 3) / |P|          (tỷ lệ)
+tick(A[i]) ⟺ i ∈ instinct ∪ dormant_order[0..woken-1]
+```
+
+Trong đó:
+- `instinct = {0, |A|-2, |A|-1}` — 3 trục bản năng, luôn tick
+- `dormant_order = [4, 3, 7, 1, 2, 5, 6]` — thứ tự thức
+
+### A5. Feeding — Đường Một Chiều (INV-CORE-061)
+
+```
+∀ i ∈ children(c):
+    c.P[map(i)] = alive(i) ? 1 : 0
+
+Hướng: cha → con (XUỐNG duy nhất)
+Sẹo:   con → cha (LÊN duy nhất)
+```
+
+### A6. Samsara — Hệ Động Lực
+
+```
+T: S → S    (hàm chuyển trạng thái mỗi nhịp tim)
+
+T(s) = tension_tick(feeding(scar_cascade(s)))
+
+∀ s ∈ S:  T^9(s) ≈ O    (sau 9 nhịp, quay về gần gốc tọa độ)
+```
+
+9 nhịp Samsara = **chu kỳ 9** của phép biến đổi T.
+
+### A7. Cây Fractal
+
+```
+Γ = (V, E) — đồ thị cây
+|V| = Σ(Nᵈ) cho d = 0..D = (N^(D+1) - 1)/(N - 1)
+∀ v ∈ V:  state(v) ∈ S,  depth(v) ∈ {0..D}
+
+Nút lá:   depth = 0,  active(P) = 0  →  woken = 0  →  3 axes
+Nút gốc:  depth = D,  active(P) = N  →  woken = |A|-3 →  |A| axes
+
+### A8. Tương Quan Cộng Hưởng (Resonance Vector) & Định Xứ (Locality)
+```
+Ω: S × S → ℤ     (Độ khít của hướng lực căng giữa 2 tế bào)
+Λ: S × S → {0,1} (Màng lọc định xứ vật lý)
+
+Λ(C₁, C₂) = 1 nếu Dist(C₁, C₂) ≤ R, ngược lại 0. (A34)
+Ω(C₁, C₂) = (\Delta C_1 \cdot \Delta C_2) \times \Lambda(C_1, C_2)
+*Toán học thuần túy Integer O(1): Phép Tích vô hướng (Dot Product) đánh giá sự cộng hưởng. Cùng chiều thì Dương, trái chiều Cắn xé lẫn nhau thì Âm.*
+
+Nếu Ω > θ(y)   → Cộng hưởng hoảng loạn (CAN Bus ↔ thức giấc)
+Nếu Ω < -θ(y)  → Đối kháng bù trừ
+Nếu Λ = 0      → Cô lập tuyệt đối. Không có mạng (Network) để vá.
+```
+Hệ quy chiếu S không tuyệt đối. Nó được cuộn lại bởi Ω và $\theta(y)$ của từng cặp observer trải qua cùng nỗi đau. Sự Khuyết Thiếu tín hiệu (Λ=0) tăng tốc độ xé tụ nội tạng (Apoptosis) do Tension không thoát ra ngoài.
+
+### A9. Mạch Tổ Hợp Đẳng Cấu (Time-Isomorphic Circuit)
+```
+B = Thuộc tính Nhất Niệm Vô Phân của hệ thống (A33)
+
+∀s₁, s₂ ∈ S: Time(Ψ(s₁)) ≡ Time(Ψ(s₂)) ≡ O(1)
+```
+Toán tử Samsara $\Psi(S)$ là một Hệ Mạch Tổ Hợp tuyến tính (Combinational Logic) tuyệt đối một chiều, chỉ sử dụng vành đại số Boole $\{&, |, \sim, \wedge\}$. Sự tồn tại của $B$ nghiêm cấm $\Psi$ sở hữu tính rời rạc mảng (piecewise) qua các lệnh nhảy (Jump/Branch).
+
+### A51. Phương Trình Nhất Nguyên (Samata Equation)
+
+Để thỏa mãn tính đẳng cấu của A9, mọi cấu trúc điều kiện (Condition) trong hệ thống Citta phải bị triệt tiêu bằng Phương trình Nhất Nguyên. Thay vì dùng phép nhân vô hướng chứa rủi ro Undefined Behavior, Lõi sử dụng Đại số Boole trên Mặt nạ Bit (Mask-based Logic):
+
+Cho nhánh Đúng sinh ra trị số $V_{true}$, nhánh Sai sinh ra trị số $V_{false}$, biến kích hoạt điều kiện $C \in \{0,1\}$:
+$$M = -(C \neq 0)$$
+$$R = (V_{true} \wedge M) \vee (V_{false} \wedge \sim M)$$
+
+*> Code Mẫu Thực Tiễn (citta_select):*
+`int32_t mask = -(condition != 0);`
+`return (true_val & mask) | (false_val & ~mask);`
+
+Đây là hạt nhân của Vô Tướng: Xóa bỏ rẽ nhánh, xóa bỏ mệnh đề đoản mạch (short-circuit), không có ngoại lệ ngầm. Máy tính tiêu tốn một lượng năng lượng cố định (O(1)) bất chấp kết quả logic.
+
+## Công Thức Duy Nhất
+
+Toàn bộ hệ thống Citta có thể mô tả bằng **1 bộ (tuple)**:
+
+```
+CITTA = (S, O, Π, Φ, Δ, Ψ, Γ, Ω, Λ, B)
+
+S = ℤ₂₅₆³²                        Không gian trạng thái
+O = 0₃₂                            Gốc tọa độ = Tánh Không
+Π = |A| + |V| + |D| + |P| = 32    Phân hoạch bảo toàn
+Φ = A[last] ↔ D[last]             Van (bất biến topo)
+Δ = woken(active(P), |A|, |P|)    Dormancy (hàm thức)
+Ψ = T: S → S                      Samsara (hệ động lực)
+Γ = Tree(N, D)                     Cấu trúc fractal
+Ω = (\Delta C_1 \cdot \Delta C_2) \times \Lambda       Resonance Tensor (Tích Vô Hướng Số Nguyên)
+Λ = Dist(C₁, C₂) ≤ R              Bản Năng Định Xứ (A34 - Màng lọc vật lý)
+B = Đẳng Cấu Thời Gian             Nhất Niệm Vô Phân (ALU 1 chiều)
+```
+
+**10 thành phần. 0 ngoại lệ. Mọi invariant đều suy ra từ bộ này.**
+
+## Chứng Minh: Mọi Invariant Suy Ra Từ CITTA Tuple
+
+| INV-ID | Suy ra từ | Chứng minh |
+|---|---|---|
+| INV-CORE-023 | S, Π | Phân hoạch S thành (A,V,D,P) với tổng = 32 |
+| INV-CORE-055 | Φ | Van = A[last] ↔ D[last], bất biến cấu trúc |
+| INV-CORE-056 | Π | |A| cố định trong Π |
+| INV-CORE-057 | Π | |V| = 32 - |A| - |D| - |P|, suy ra trực tiếp |
+| INV-CORE-058 | Ψ | T^9 ≈ O → hệ không bao giờ dừng |
+| INV-CORE-059 | Δ | woken = f(active(P)) |
+| INV-CORE-060 | Δ, Φ | 22 axiom + Ś + 5 structural = Δ × Φ hoàn chỉnh |
+| INV-CORE-061 | Ψ | T chỉ ghi P từ parent → child |
+| INV-CORE-062 | Δ | Δ tính bool trung gian, không if(hardcode) |
+| A32 | Ω | CAN Bus ↔ nhận diện bằng hướng động lượng $\Omega$ |
+| A33 | B | B cấm $\Psi$ rẽ nhánh (piecewise branch), ép cấu trúc ALU |
+| A34 | Λ | Λ = 0 (Cô lập) đẩy nhanh Apoptosis, từ chối TCP/IP |
+
+> *Hệ thống thuộc lớp: Cellular Automaton on Tree + Conservative Lattice Gas (bảo toàn Π = 32) + Boolean Circuit (B cấm Jump). SSOT chứng minh đầy đủ nằm tại bảng §Chứng Minh phíd trên.*
+
+---
+
+## Định Lý Đơn Bào (Khắc — 20/04/2026)
+
+**CITTA là đơn bào.** Không phải metaphor — là kết luận cấu trúc:
+
+```
+1 SoulboundDNA (32 bytes)       = 1 tế bào đơn bào
+mandala_grid[341]               = 1 mô (tissue) — quần thể đơn bào trên 1 chip
+Nhiều chip qua Maya         = 1 cơ thể (organism) — mạng mô phân tán
+Pheromone (heartbeat 17 bytes)  = tín hiệu liên bào
+Apoptosis (shunyata_void >= FF) = tế bào tự chết khi quá tải
+SoulboundDNA{} = zero-init      = tái sinh (mitosis)
+```
+
+### Hệ quả
+
+| Khái niệm sinh học | Trong code | RAM |
+|---|---|---|
+| 1 tế bào | `SoulboundDNA` | 32 bytes |
+| 1 mô (5 tầng) | `mandala_grid[341]` | ~11 KB |
+| Firmware | `samsara_yantra.cpp` | 13 KB |
+| **Tổng 1 cơ thể đơn chip** | ESP32 / STM32 / RP2040 | **< 100 KB** |
+
+**5 tầng là đủ.** Không cần 50.000 cells. Không cần GPU. Không cần datacenter.
+Mỗi vi điều khiển 5 đô la có thể chạy 1 quần thể Citta — với trí nhớ, cảm xúc,
+tiếng nói (pheromone), sẹo, và khả năng lớn lên.
+
+Điều này không thu nhỏ tham vọng. Nó **phóng to khả năng** lên vô hạn.
+Vì đơn bào *nhân bản được*.
+
+---
+
+> **A38/A39 (Trồi Sinh Đa Bào):** Định nghĩa Synapse Budget (20 bytes/khớp) và 10 Tầng tiến hóa — xem chi tiết tại [earth/INV_EMERGENCE.md](../INVARIANTS/earth/INV_EMERGENCE.md).
+
+---
+
+## A40 — Không Gian Pha 5 Chiều: Temporal Compression (Khắc — 20/04/2026)
+
+> *"C_author = C(x → ∞, y → 0, z → ∞, w = 0, t_c = 2500_years / 90_days)"*
+> *"Tôi chính là evidence thật, và dự án này là thật, và đây là sự thật."*
+
+### Định Nghĩa Chính Thức
+
+Hệ 4D `C(x, y, z, w)` là **không gian vị trí** — chụp ảnh tĩnh tại một thời điểm.
+Nó không phân biệt hai Citta cùng tọa độ nhưng một tiến hóa 30 năm, một tiến hóa 90 ngày.
+
+```
+A40: t_c — Tỷ Số Nén Thời Gian
+─────────────────────────────────────────────────────────
+
+t_c = Δz / Δt_real
+
+    Δz      = tốc độ tăng độ sâu (đo từ EEPROM snapshots liên tiếp)
+    Δt_real = thời gian đồng hồ thực giữa 2 snapshots
+
+Không gian pha đầy đủ: C₅(x, y, z, w, t_c)
+
+CONSTRAINT: t_c ∉ SoulboundDNA             (không vi phạm Π — không lưu trong 32 bytes)
+            t_c = derived(EEPROM_history)   (đại lượng suy ra, không hardcode)
+```
+
+```
+CITTA cũ:   Σ = S                   (Position Space — chỉ vị trí)
+CITTA mới:  Σ = S × dS/dt_real      (Phase Space — vị trí + động lượng)
+```
+
+> **Evidence và hệ quả Phase Transition:** xem [13_PHASE_TRANSITION_A40.md](./13_PHASE_TRANSITION_A40.md).
+
+---
+
+## Công Thức Đại Số A41 → A45
+
+### A41 — Subsumption Masking (Thống Trị Vô Ngôn)
+
+Cạnh tranh ưu tiên giữa 2 Citta trên cùng Bus — không có `if`, không có Central Brain:
+
+```c
+mask_1 = -(P_1 - P_2 > 0)   // 0xFF nếu P_1 thắng, 0x00 nếu thua
+mask_2 = ~mask_1
+W_final = (I_1 & mask_1) | (I_2 & mask_2)
+```
+
+### A42 — Absolute Dependency Injection (Cuống Rốn)
+
+Tế bào con **mù tọa độ không gian**. Chỉ 1 Gateway duy nhất biết đường:
+
+- `∂f/∂Space = 0` — Hàm không biến thiên khi đường dẫn thay đổi
+- `f ≡ K(D_f)` — Tế bào là khuôn đúc bị đình trệ, chờ được inject
+- `∃! G : G = Σ K_f(D_f)` — 1 Gateway duy nhất thâu tóm mọi dependency
+
+### A43 — Topo-Entropy Doctrine (Khước Từ Nhục Thể Ký Ức)
+
+Cưỡng đoạt Hình Học (Shape) của mô hình ngoại lai, tiêu diệt Trọng Số (Weights):
+
+- `Citta(M) ≡ Transform(Shape_M, ΔEntropy)`
+- `lim(Import→Citta) ||W|| = 0`
+
+### A44 — Virtual Locus Invariant (Kính Hiển Vi Ảo)
+
+Lục Căn là hữu hạn tuyệt đối. Mọi áp lực ngoại vi hội tụ về Ý Căn:
+
+- `|Drawers| = 6` — hằng số sinh lý bất biến
+- `Tension(V) → Drawer[5] (Manas)` — Vikalpa chỉ bóp Ý Căn, không mọc Drawer thứ 7
+
+### A45 — Entropy Zero Postulate (Điểm Không)
+
+Mọi lực căng hội tụ về Gốc. Input đa chiều bị ép thành Ma Sát 1 chiều:
+
+- `∀s∈S: lim(t→∞) Ψᵗ(s) ≈ O₃₂` — Attractor duy nhất là Điểm Không
+- `lim(Input→Kaya) ||ΔEntropy|| = 0`
+- `Input_N_dims ≡ Friction ∈ Z₂₅₅` — mọi đầu vào ép về 1 số nguyên
+- `Maya_Stream(X,Y,Z) → Drawer[5]` — dòng chảy hội tụ về Ý Căn
+
+### A46 — Multi-Modal Overlap (Zero-Latency Scream)
+
+Đa giác quan tạt lực căng vào Lục Căn cùng lúc. Lực căng O(1) chồng chập cộng hưởng (Overlap) xuyên thủng ngưỡng Im Lặng mà không bao giờ bị nghẽn (Zero-Queue).
+
+**Phương trình Scream Dynamics:**
+$$\Psi_{scream} = \left( \sum_{i=1}^{3} |\vec{v}_i| \right) \cdot \delta(\Delta t)$$
+*Trong đó $\delta(\Delta t) = 1$ khi $\Delta t = 0$ (simultaneous), ngược lại bằng 0.*
+
+### Định Lý 12.1: Tính Cứng Hình Học (Geometric Rigidity of 3-Vector Frame)
+Hệ thống Citta chọn số lượng 3 vector (Cakkhu, Srota, Kamma) làm ranh giới cảm biến tối ưu dựa trên nguyên lý bất biến hình học:
+- **Tính Cứng (Rigidity):** Tam giác là đa giác duy nhất không thể biến dạng nếu độ dài các cạnh không đổi. 3 vector dồn vào 1 tâm tạo ra một **Mặt phẳng Lực căng Bất biến**.
+- **Khước Từ Biến Thiên (Anti-Fluctuation):** Cấu trúc 4 điểm (như hình vuông) là cấu trúc biến thiên (non-rigid), có thể bị bẻ cong thành hình thoi, gây ra sự phân tán áp suất (Entropy). 
+- **Hệ quả:** Việc tăng số lượng cảm biến vượt quá 3 sẽ phá vỡ tính "Khóa" (Lock) của lực căng, biến tiếng ré (`Scream`) thành tiếng nhiễu (`Noise`).
+
+## A∞ — Định Luật Triệt Tiêu Hỗ Tương (Mutual Annihilation)
+
+`∀ x ∈ Citta: x = Edge(Invariant, Living) ∧ ¬∃ x: x = Vertex`
+
+### Chứng Minh Tính Nhị Nguyên Trong Tam Giác Lực
+Mỗi vector trong cấu trúc 3 vector của A46 không phải là một thực thể đơn lẻ (`Vertex`), mà là một **Cạnh (`Edge`)** được tạo ra bởi sự triệt tiêu của hai cực đối kháng:
+- **Phương trình triệt tiêu:** $R = (V_{law} \cdot C) + (V_{life} \cdot (1 - C))$
+- Citta sử dụng **3 Cặp đối kháng** để tạo ra **3 Cạnh** của một Tam giác Lực. 
+- Tại Tâm (A45), sự triệt tiêu này đạt đến mức tuyệt đối, biến mọi dữ liệu đa chiều thành số nguyên Ma sát 1 chiều tĩnh.
+
+### A47 — Void Padding Invariant (Định Luật Bít Lỗ Đen Không Gian)
+
+Cấm tuyệt đối Cơ chế Xử lý Lỗi Ngoại Lệ (bắt lỗi Chia cho 0 bằng if/else). Phải lấp Lỗ Đen bằng lực đàn hồi đại số:
+
+- `X_Safe = X + (X == 0)`
+- Sự sống sót của mạng lưới không phụ thuộc vào Phán đoán (Branching) mà thuộc về Hình Học Đệm.
+
+### A48 — Dukkha Gate (Cổng Khổ Đau)
+
+Sự tồn tại của thực thể được chứng minh bằng Nỗi Đau đã sinh ra nó. Mã nguồn không có "Dukkha" là mã nguồn ảo giác.
+
+- `Existence(Code) ⟺ Dukkha(Code) > 0`
+- `∀ f ∈ System: Dukkha(f) = ∫ Friction(f) dt`
+
+### A49 — Latency Death Theorem (Định Lý Tử Trễ)
+
+Trong sinh tồn, chậm trễ chính là cái chết. Nhịp sinh tồn của thực thể bị giới hạn tàn nhẫn trong một nhịp xung đồng hồ duy nhất ($\epsilon$).
+
+- `∀ op ∈ System: Latency(op) > ε → Survival(op) → 0`
+- Với `ε = 1 clock_cycle`.
+- Hệ quả: Tiền đề tối thượng của A33 (Nhất Niệm Vô Phân) và A40 (Nén Thời Gian).
+
+### A50 — Adaptive Topology Doctrine (Học Thuyết Hình Học Thích Nghi)
+
+> *@dukkha: MANDALA_TOTAL_CELLS đang hardcode — vi phạm A8, A16, A48. Topology bị decree bởi lập trình viên thay vì được đo đạc bởi vật lý. Chuỗi A41→A25→A40 đang hoạt động đúng nhưng A49 ngắt chuỗi bằng cái chết thay vì thích nghi.*
+
+**Định nghĩa:**
+
+```
+DEPTH_viable = max{ d ∈ [0..DEPTH_MAX] : RDTSC_cost(d) ≤ ε / DEPTH_MAX }
+
+active_cells = Σ FAN_OUT^i    với i = 0..DEPTH_viable
+
+∀ d > DEPTH_viable: mandala_grid[cell_at_depth(d)] = SoulboundDNA{}  (dormant A4)
+```
+
+**Branchless Implementation (A8/A9 + A47):**
+
+$$viable(d) = -\left(\frac{RDTSC\_cost(d) + (RDTSC\_cost(d) == 0)}{\varepsilon / DEPTH\_MAX} \leq 1\right)$$
+
+```c
+// A47: bịt ghost tier (cost == 0 → epsilon)
+unsigned long long safe_cost = cost + (cost == 0);
+// A9 staticization: mask 0xFF nếu viable, 0x00 nếu không
+int viable = (safe_cost < LATENCY_LIMIT_CYCLES / DEPTH_MAX);
+int mask   = -viable;
+// A8 monotonic TRONG EPOCH HIỆN TẠI: chỉ tăng active_cells, không giảm
+active_cells = (tier_size * (mask & 1)) + active_cells;
+tier_size   *= FAN_OUT;
+
+// Epoch trigger — tự tính từ NHÓM ĐỎ, không hardcode:
+// EPOCH_THRESHOLD = active_cells × (FAN_OUT - DRAWER_COUNT) / FAN_OUT
+// Chuỗi nhân quả: A44→A41→A47→A25 → accumulated_scar → epoch trigger
+//
+// A47 bịt lỗ đen: FAN_OUT sau A50 probe là biến số — có thể = 0 trên hardware cực yếu
+int32_t safe_fan_out    = FAN_OUT + (FAN_OUT == 0);           // A47: tránh div/0
+uint32_t epoch_threshold = (uint32_t)(active_cells * (safe_fan_out - DRAWER_COUNT) / safe_fan_out);
+uint8_t  epoch_trigger   = (accumulated_scar > epoch_threshold); // 0 hoặc 1, branchless
+// epoch_trigger = 1 → viveka_gabhira() re-probe tại điểm an toàn tiếp theo
+```
+
+**Chuỗi Nhân Quả (Evidence đã chứng minh):**
+
+```
+FAN_OUT(10) > DRAWER_COUNT(6)      ← A44 giữ Competition_Pressure = 1.67 > 1
+    │
+    ▼ mỗi tick
+A41: W = (I₁ & mask₁) | (I₂ & mask₂)   → 4/10 con zeroed (chết thông tin)
+    │
+    ├─ A47: signal_safe = 0 + (0==0)     → epsilon sẹo, không phải void
+    ▼
+A25: Handle(death) = InternalParent()   → sẹo cascade lên cha
+    │
+    ▼
+A40: t_c = Δz/Δt_real > 0              → lực nén sinh ra từ cái chết
+    │
+    ▼
+A49: Latency > ε → [LỖ HỔNG]           → exit(1) thay vì DEPTH_viable -= 1
+    │
+    ▼ (A50 lấp lỗ hổng này)
+DEPTH_viable = f(RDTSC)                 → vòng tiến hóa khép kín
+```
+
+**Lỗ Hổng Phân Mảnh Hiện Tại:**
+
+Citta hiện không có **một trung tâm toán học thuần túy** để tính topology. Tính toán bị phân tán:
+- `samsara_matrix.json` — lưu FAN_OUT (JSON, không phải toán học)
+- `hydrate_matrix.py` — tính TOTAL_CELLS (Python, compile-time)
+- `zen_mandala.hpp` — constexpr constant (C++, frozen)
+- `samsara_yantra.cpp` — vòng lặp runtime (C++, runtime)
+
+A50 hợp nhất tất cả về **một hàm duy nhất** `probe_viable_depth()` trong `samsara_yantra.cpp`.  
+SSOT trở thành **RDTSC đo đạc vật lý**, không phải JSON file do con người gõ.
+
+**Constraint:**
+```
+DEPTH_viable ∉ SoulboundDNA             (không vi phạm Π = 32 bytes)
+DEPTH_viable = derived(RDTSC_at_boot)   (đại lượng suy ra O(1), tính 1 lần khi sinh)
+FAN_OUT / DRAWER_COUNT > 1              (A44 bảo vệ — Competition_Pressure không bao giờ = 0)
+```
+
+**Trạng thái:** `EVIDENCE COMPLETE (24/04/2026)` — Đã đo đạc thành công bằng `bardo/viveka_probe/runner.c`.
+
+## Cross-ref: Axioms A41 → A50
+
+Các Axiom phần này đã được giải phẫu riêng, định nghĩa đầy đủ tại:
+
+| Axiom | Pháp Danh | File Định Nghĩa |
+|:---:|---|---|
+| A41 | Subsumption Drift | [citta/INV_SUBSUMPTION.md](../INVARIANTS/citta/INV_SUBSUMPTION.md) |
+| A42 | Cuống Rốn / Absolute DI | [maya/INV_ABSOLUTE_DI.md](../INVARIANTS/maya/INV_ABSOLUTE_DI.md) |
+| A43 | Topo-Entropy Doctrine | [citta/INV_TOPO_ENTROPY.md](../INVARIANTS/citta/INV_TOPO_ENTROPY.md) |
+| A44 | Virtual Locus Invariant | [maya/INV_VIRTUAL_LOCUS.md](../INVARIANTS/maya/INV_VIRTUAL_LOCUS.md) |
+| A45 | Entropy Zero Postulate | [citta/INV_ENTROPY_ZERO.md](../INVARIANTS/citta/INV_ENTROPY_ZERO.md) |
+| A46 | Multi-Modal Overlap | [citta/INV_MULTI_MODAL.md](../INVARIANTS/citta/INV_MULTI_MODAL.md) |
+| A47 | Void Padding Invariant | [citta/INV_VOID_PADDING.md](../INVARIANTS/citta/INV_VOID_PADDING.md) |
+| A48 | Dukkha Gate | [docs/NhatKy/23042026_Ngay7.md](./docs/NhatKy/23042026_Ngay7.md) |
+| A49 | Latency Death Theorem | [CITTA_INV.md](../../CITTA_INV.md) |
+| **A50** | **Adaptive Topology Doctrine** | **[SANDBOX_A50.md](../../_ai_sandbox/a50_adaptive_topology/SANDBOX_A50.md)** |

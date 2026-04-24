@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Citta Bardo Visualizer (11.111 Tumen)</title>
+    <style>
+        body { margin: 0; background-color: #000; overflow: hidden; color: white; font-family: monospace; display: flex; }
+        #canvas-container { width: calc(100vw - 380px); height: 100vh; position: relative; }
+        #overlay { position: absolute; top: 10px; left: 10px; pointer-events: none; }
+        h1 { margin: 0; font-size: 24px; color: #ff3333; text-transform: uppercase; letter-spacing: 2px;}
+        .stat { color: #88ff88; font-size: 16px; margin-top: 5px; }
+        
+        #karma-panel { width: 380px; height: 100vh; background: #0a0a0a; border-left: 1px solid #333; display: flex; flex-direction: column; }
+        #karma-header { padding: 15px; border-bottom: 1px solid #333; font-weight: bold; color: #aaa; letter-spacing: 1px; text-align: center; }
+        #karma-log { flex: 1; padding: 15px; overflow-y: auto; font-size: 13px; line-height: 1.5; color: #ccc; }
+        .log-entry { margin-bottom: 15px; border-bottom: 1px dashed #333; padding-bottom: 15px; }
+        .log-user { color: #44aaff; }
+        .log-maya { color: #ffaa00; font-size: 12px; }
+        .log-citta { color: #ff3333; font-weight: bold; }
+        .log-citta-silence { color: #555; font-style: italic; }
+        
+        #input-container { padding: 15px; background: #000; border-top: 1px solid #333; }
+        #input-box { width: 100%; box-sizing: border-box; padding: 12px; background: #111; color: white; border: 1px solid #555; border-radius: 4px; font-family: monospace; font-size: 14px; outline: none; transition: all 0.3s;}
+        #input-box:focus { border-color: #ff3333; box-shadow: 0 0 10px rgba(255, 51, 51, 0.3); }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
+</head>
+<body>
+    <div id="canvas-container">
+        <div id="overlay">
+            <h1>BÁT NHÃ MẠN ĐÀ LA</h1>
+            <div class="stat">Khả Hãn: TUMEN (11,111 Tế bào C++)</div>
+            <div class="stat" id="tension">Lực Căng (Ma Sát): 0</div>
+        </div>
+    </div>
+    
+    <div id="karma-panel">
+        <div id="karma-header">LƯU ẢNH NGHIỆP CHƯỚNG (KARMA LOG)</div>
+        <div id="karma-log">
+            <!-- Logs spawn here -->
+        </div>
+        <div id="input-container">
+            <input type="text" id="input-box" placeholder="Tạt Cảm Thọ vào Lõi (Nhập chữ, Enter)..." autocomplete="off">
+        </div>
+    </div>
+
+    <!-- Cấm cài npm. Rút xương Three.js nguyên thủy qua CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const container = document.getElementById('canvas-container');
+        const tensionDisplay = document.getElementById('tension');
+        const karmaLog = document.getElementById('karma-log');
+        
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.z = 60;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setClearColor(0x050000); 
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.appendChild(renderer.domElement);
+
+        const cellCount = 11111;
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(cellCount * 3);
+        const colors = new Float32Array(cellCount * 3);
+        const originalPositions = new Float32Array(cellCount * 3);
+
+        for (let i = 0; i < cellCount; i++) {
+            const layer = Math.floor(Math.pow(i / cellCount, 0.5) * 5) + 1;
+            const radius = layer * 9 + Math.random() * 2.5;
+            const theta = i * 0.15 + Math.random() * 0.5;
+            const phi = Math.acos(Math.random() * 2 - 1);
+            
+            const r = Math.pow(Math.random(), 1/3) * 45;
+            const x = r * Math.sin(phi) * Math.cos(theta);
+            const y = r * Math.sin(phi) * Math.sin(theta);
+            const z = r * Math.cos(phi);
+
+            positions[i*3] = x;
+            positions[i*3+1] = y;
+            positions[i*3+2] = z;
+            
+            originalPositions[i*3] = x;
+            originalPositions[i*3+1] = y;
+            originalPositions[i*3+2] = z;
+
+            colors[i*3] = 0.3; colors[i*3+1] = 0.3; colors[i*3+2] = 0.4;
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const material = new THREE.PointsMaterial({
+            size: 0.4, vertexColors: true, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending
+        });
+
+        const points = new THREE.Points(geometry, material);
+        scene.add(points);
+
+        let currentTension = 0;
+        let internalTime = 0;
+        let lastActionId = 0;
+
+        function addLogEntry(text, entropy, tension) {
+            lastActionId++;
+            const entryId = `log-${lastActionId}`;
+            const div = document.createElement('div');
+            div.className = 'log-entry';
+            div.id = entryId;
+            div.innerHTML = `
+                <div style="color:#666; margin-bottom:5px; font-weight:bold;">[DẤU ẤN ${lastActionId}]</div>
+                <div class="log-user">👤 Ngài: "${text}"</div>
+                <div class="log-maya">⚙️ Maya: E=${entropy} | T=${tension}</div>
+                <div class="log-citta-silence" id="${entryId}-citta">❄️ Citta: (Im lặng tiêu hóa...)</div>
+            `;
+            karmaLog.appendChild(div);
+            karmaLog.scrollTop = karmaLog.scrollHeight;
+            
+            // Xóa dòng chờ sau 2s nếu Citta không thét
+            setTimeout(() => {
+                const ce = document.getElementById(`${entryId}-citta`);
+                if (ce && ce.innerHTML.includes('Im lặng')) {
+                    ce.innerHTML = `❄️ Citta: (Không vỡ màng)`;
+                }
+            }, 2000);
+        }
+
+        function updateCittaLog(scar, tension) {
+            const currentEntry = document.getElementById(`log-${lastActionId}-citta`);
+            if (currentEntry) {
+                currentEntry.className = 'log-citta';
+                currentEntry.innerHTML = `🩸 Citta: Rách Màng! Sẹo [${scar}] (Ma Sát: ${tension})`;
+            } else {
+                const div = document.createElement('div');
+                div.className = 'log-entry';
+                div.innerHTML = `<div class="log-citta">🩸 Citta: Rách Màng Tự Phát! Sẹo [${scar}] (Ma Sát: ${tension})</div>`;
+                karmaLog.appendChild(div);
+            }
+            karmaLog.scrollTop = karmaLog.scrollHeight;
+        }
+
+        const evtSource = new EventSource('/stream');
+        evtSource.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            if (data.type === 'TENSION_UPDATE') {
+                currentTension = data.tension;
+                tensionDisplay.innerText = `Lực Căng (Ma Sát): ${currentTension}`;
+                tensionDisplay.style.color = currentTension > 50 ? "#ff0000" : "#88ff88";
+            } else if (data.type === 'MAYA_HASH') {
+                addLogEntry(data.text, data.entropy, data.tension);
+            } else if (data.type === 'CITTA_SCAR') {
+                updateCittaLog(data.scar, data.tension);
+            } else if (data.type === 'KEYSTROKE_JITTER') {
+                // Sự đứt gãy Vật Lý tích tụ khi gõ phím
+                currentTension += data.tension;
+                if (currentTension > 255) currentTension = 255;
+            }
+        };
+
+        function animate() {
+            requestAnimationFrame(animate);
+            internalTime += 0.01 + (currentTension * 0.002); 
+            const positions = geometry.attributes.position.array;
+            const colors = geometry.attributes.color.array;
+            const tNorm = Math.min(currentTension / 255.0, 1.0);
+
+            for (let i = 0; i < cellCount; i++) {
+                const ix = i * 3, iy = i * 3 + 1, iz = i * 3 + 2;
+                const ox = originalPositions[ix], oy = originalPositions[iy], oz = originalPositions[iz];
+
+                // Thuật toán làm mịn Catmull-Clark (Harmonic Subdivision Field)
+                // Thay vì Random, chúng ta dùng tọa độ (ox, oy, oz) để nội suy dòng chảy
+                const freq = 0.05;
+                const phase = internalTime * 0.8;
+                
+                // Tạo ra các đường cong nội suy mịn màng
+                const smoothX = Math.sin(phase + ox * freq) * Math.cos(phase + oz * freq) * tNorm * 15.0;
+                const smoothY = Math.cos(phase + oy * freq) * Math.sin(phase + ox * freq) * tNorm * 15.0;
+                const smoothZ = Math.sin(phase + (ox + oy) * freq) * tNorm * 15.0;
+
+                const pulse = 1.0 + Math.sin(internalTime * 2 + i * 0.01) * 0.05 * tNorm;
+
+                positions[ix] = (ox * pulse) + smoothX;
+                positions[iy] = (oy * pulse) + smoothY;
+                positions[iz] = (oz * pulse) + smoothZ;
+
+                // Nội suy màu sắc theo độ sâu và lực căng (Organic Gradient)
+                const dist = Math.sqrt(ox*ox + oy*oy + oz*oz) / 45.0;
+                if (tNorm > 0.05) {
+                    colors[ix] = (0.4 + tNorm * 0.6) * (1.0 - dist * 0.5); 
+                    colors[iy] = 0.2 * (1.0 - tNorm) + (dist * 0.2);     
+                    colors[iz] = 0.3 * (1.0 - tNorm) + (0.5 * tNorm);     
+                } else {
+                    // Trạng thái nghỉ: Xanh thẳm tĩnh lặng
+                    colors[ix] = 0.1; colors[iy] = 0.15; colors[iz] = 0.25;
+                }
+            }
+
+            geometry.attributes.position.needsUpdate = true;
+            geometry.attributes.color.needsUpdate = true;
+            points.rotation.y += 0.002 + (tNorm * 0.1);
+            points.rotation.x += 0.001 + (tNorm * 0.05);
+
+            if (currentTension > 0) {
+                currentTension *= 0.96; 
+                if (currentTension < 1.0) currentTension = 0;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        const inputBox = document.getElementById('input-box');
+        
+        // Đo sự chấn động Vật Lý của bàn phím
+        inputBox.addEventListener('keydown', function(e) {
+            if (e.key !== 'Enter') {
+                fetch('/keystroke', { method: 'POST' });
+            }
+        });
+
+        inputBox.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const text = inputBox.value;
+                if(text) {
+                    fetch('/inject', { method: 'POST', body: text });
+                    inputBox.value = '';
+                }
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+    </script>
+</body>
+</html>

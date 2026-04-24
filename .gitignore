@@ -1,0 +1,22 @@
+# CMake & Build Artifacts
+build/
+bin/
+lib/
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+compile_commands.json
+
+# IDEs & Tọa độ sinh tĩnh
+.vscode/
+.clangd/
+*.swp
+*.suo
+*.user
+
+# VS / OS
+.DS_Store
+Thumbs.db
+
+# Kho lưu trữ Nội Tạng dơ bẩn (Chưa bị rút xương)
+_ai_sandbox/
