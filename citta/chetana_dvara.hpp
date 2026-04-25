@@ -20,6 +20,15 @@ namespace shunyata::pheromone {
             packet[config::opcode::PACKET_OFFSET_DRAWER + i] = genome::current_dna.indriya_drawers[i];
         }
         packet[config::opcode::PACKET_OFFSET_NUANCE] = genome::evaluate_nuance_state();
+        
+        // [A40] Đo lường 5D pha (Tick-to-calm)
+        static unsigned int tick_counter = 0;
+        tick_counter++;
+        packet[config::EEPROM_KARMA_SIZE - 5] = static_cast<Byte>((tick_counter >> 24) & 0xFF);
+        packet[config::EEPROM_KARMA_SIZE - 4] = static_cast<Byte>((tick_counter >> 16) & 0xFF);
+        packet[config::EEPROM_KARMA_SIZE - 3] = static_cast<Byte>((tick_counter >> 8) & 0xFF);
+        packet[config::EEPROM_KARMA_SIZE - 2] = static_cast<Byte>(tick_counter & 0xFF);
+        
         syscall::write(1, packet, config::EEPROM_KARMA_SIZE);
     }
 

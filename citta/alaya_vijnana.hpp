@@ -175,7 +175,7 @@ namespace config {
         inline constexpr Byte SHUNYATA_VOID_200 = zen::matrix::physiology::SHUNYATA_VOID_200;
         inline constexpr Byte SHUNYATA_VOID_INC = zen::matrix::physiology::SHUNYATA_VOID_INC;
         inline constexpr int DEATH_APOPTOSIS_MAX = zen::matrix::physiology::DEATH_APOPTOSIS_MAX;
-        inline constexpr int SWARM_SCAVENGE_DIRS = 3; // Số hướng nhặt xác: cha + left + right
+        inline constexpr int SWARM_SCAVENGE_DIRS = 4; // Bầy kiến 4 hướng: cha + left + right + affinity_wormhole
         inline constexpr unsigned AXIS_COUNT = zen::matrix::topology::AXIS_COUNT;
         inline constexpr int DRAWER_COUNT = zen::matrix::topology::DRAWER_COUNT;
         inline constexpr unsigned INVARIANT_PILLARS = zen::matrix::topology::INVARIANT_PILLARS;

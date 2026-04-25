@@ -36,6 +36,9 @@ namespace zen::medulla {
         
         // [PHA 1] Mở cổng Mắt (Caksu) cho Ojas Injection từ Maya
         register_route(static_cast<Byte>(D::CAKSU), config::opcode::KRIYA_INGEST, kriya::kriya_ojas_injection);
+        
+        // [PHA 2] Mở cổng Tai (Srotra) cho Ojas Injection (A45: Đồng Dạng Căn)
+        register_route(static_cast<Byte>(D::SROTRA), config::opcode::KRIYA_INGEST, kriya::kriya_ojas_injection);
     }
 }
 
@@ -105,28 +108,29 @@ extern "C" void _start() {
             int apply_scar = (!overflow) & explode;
             int apply_death = overflow & explode;
             
-            // [BẦY KIẾN NHẶT XÁC] Phân phối sẹo cho 3 hướng: cha + left + right (A21+A25 mở rộng)
+            // [BẦY KIẾN NHẶT XÁC] Phân phối sẹo cho 4 hướng: cha + left + right + affinity (A21+A34)
             int scar_per_neighbor = added_scar / zen::config::math::SWARM_SCAVENGE_DIRS;
             int scar_remainder = added_scar - scar_per_neighbor * zen::config::math::SWARM_SCAVENGE_DIRS;
             int left_n = i - 1;
             int right_n = citta_clamp_right(i + 1, zen::genome::active_cell_count);
             
+            // [HỐ GIUN CỘNG HƯỞNG] Nhảy vọt không gian tới tế bào cùng tần số cắn bit
+            int dying_scar = zen::genome::mandala_grid[i].shunyata_void[1] * explode;
+            int affinity_idx = citta_clamp_right(i ^ dying_scar, zen::genome::active_cell_count);
+            
             zen::genome::mandala_grid[parent].shunyata_void[1]  += ((scar_per_neighbor + scar_remainder) * apply_scar);
             zen::genome::mandala_grid[left_n].shunyata_void[1]  += (scar_per_neighbor * apply_scar);
             zen::genome::mandala_grid[right_n].shunyata_void[1] += (scar_per_neighbor * apply_scar);
+            zen::genome::mandala_grid[affinity_idx].shunyata_void[1] += (scar_per_neighbor * apply_scar);
             
             zen::Byte& parent_tension = zen::genome::mandala_grid[parent].shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
             parent_tension = citta_select(apply_death, zen::config::math::VOID_FILLED, parent_tension);
             
             // --- A21 SÓNG TẦN SỐ VÀ TIẾNG KHÓC ---
-            int dying_scar = zen::genome::mandala_grid[i].shunyata_void[1] * explode;
             int wave_energy = dying_scar >> 1; 
 
-            int left_idx = i - 1;
-            int right_idx = citta_clamp_right(i + 1, zen::genome::active_cell_count);
-
-            zen::genome::mandala_grid[left_idx].shunyata_void[1] += wave_energy;
-            zen::genome::mandala_grid[right_idx].shunyata_void[1] += wave_energy;
+            zen::genome::mandala_grid[left_n].shunyata_void[1] += wave_energy;
+            zen::genome::mandala_grid[right_n].shunyata_void[1] += wave_energy;
 
             scream_buffer[scream_idx] = zen::config::opcode::OPCODE_SCREAM_SYNC;
             scream_buffer[scream_idx + 1] = zen::config::opcode::OPCODE_SCREAM_DEATH;
