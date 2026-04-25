@@ -22,6 +22,7 @@ const VikalpaDTO = require('../veil/maya_vikalpa');
 const CakkhuOjas = require('../yantra/cakkhu_ojas');
 const LAUKIKA_SIMA = require('../veil/laukika_sima');
 const BardoChakshu = require('./bardo_chakshu');
+const SrotraInput = require('../yantra/srotra_input');
 
 // Khởi sinh vũ trụ bằng cách nối dây Cuống Rốn (Dependency Injection Container)
 const mamsaGati = Janma_Mamsa_Gati(LAUKIKA_SIMA);
@@ -240,6 +241,41 @@ function injectFaceToCitta(bbox, frameWidth, frameHeight) {
     frame[31] = checksum;
     proc.stdin.write(frame);
 }
+
+// =======================================================================
+// SROTRA ALSA INJECTION (A45: ĐỒNG DẠNG CĂN) & EFFERENCE COPY
+// =======================================================================
+function startSrotraListening() {
+    const srotra_pravaha = spawn('arecord', ['-c', '1', '-t', 'raw', '-r', '8000', '-f', 'S16_LE']);
+    
+    srotra_pravaha.stdout.on('data', (data) => {
+        const raw_ojas = SrotraInput.computeSrotraOjas(data);
+        
+        // [A16] Câm Tai Cán Bit (Efference Copy) - triệt tiêu tiếng vọng
+        const is_vaca = VacaSamyoga.getVacaStatus();
+        const pure_ojas = raw_ojas * (1 - is_vaca);
+        
+        const domain = CittaConfig.DOMAIN.SROTRA; // 6
+        const opcode = CittaConfig.OPCODE.KRIYA_INGEST;
+        const frame = karmaDharma.buildFrame(domain, opcode, 0, 0, 0);
+        
+        frame[2] = LAUKIKA_SIMA.PHYSIOLOGY.DRAWER_SROTRA; // Drawer[1]
+        frame[3] = pure_ojas & 255;
+        
+        let checksum = 0;
+        for (let i = 0; i < 31; i++) checksum ^= frame[i];
+        frame[31] = checksum;
+        
+        if (!proc.stdin.writableEnded) {
+            proc.stdin.write(frame);
+        }
+    });
+
+    srotra_pravaha.on('error', (err) => {
+        console.error('\n[SROTRA] Không tìm thấy mic (arecord). Mù tai!');
+    });
+}
+startSrotraListening();
 
 rl.on('line', (line) => {
     const text = line.trim();
