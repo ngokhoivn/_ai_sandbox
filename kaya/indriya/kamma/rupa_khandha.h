@@ -4,7 +4,6 @@
 #define RUPA_KHANDHA_H
 
 // ☸️ CẮT ĐỨT STD LỤC CĂN (BARE METAL TYPEDEFS)
-typedef int int32_t;
 
 // ☸️ TRẠNG THÁI TỬ VONG (THAY THẾ EXIT/PRINTF)
 #define KAYA_FATAL_OOM 1

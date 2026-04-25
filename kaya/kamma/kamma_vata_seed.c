@@ -9,7 +9,6 @@
  */
 
 /* ⛩️ Manual Type Definitions (Axiom 22) */
-typedef signed char int8_t;
 
 #include "bardo/zen_math_bridge.h"
 

@@ -12,7 +12,6 @@
 extern "C" {
 #endif
 
-typedef int int32_t;
 
 // Token Types (Friction types, not semantic types anymore)
 #define TENSION_UNDEFINED 0
