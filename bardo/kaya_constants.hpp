@@ -20,6 +20,12 @@ typedef unsigned long size_t;
 typedef long intptr_t;
 typedef unsigned long uintptr_t;
 
+#ifndef __cplusplus
+typedef int32_t bool;
+#define true 1
+#define false 0
+#endif
+
 // ============================================================================
 // TRỤ CỘT 1: SSOT HẰNG SỐ KHÔNG GIAN (THE SPATIAL CONSTANTS)
 // ============================================================================

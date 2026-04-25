@@ -163,7 +163,7 @@ class ZeroTypedefDuplication(AuditGate):
     name = "Lưỡi Hái Trùng Lặp Khai Báo Kiểu"
     priority = 10
     
-    _pattern = re.compile(r'typedef\s+.*?\b(u?int(?:8|16|32|64)_t|size_t|u?intptr_t)\s*;')
+    _pattern = re.compile(r'typedef\s+.*?\b(u?int(?:8|16|32|64)_t|size_t|u?intptr_t|bool)\s*;')
     
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         if file_path == "bardo/kaya_constants.hpp":

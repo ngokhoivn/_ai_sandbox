@@ -13,10 +13,6 @@
 #ifndef __cplusplus
 #define NULL ((void*)0)
 #define FILE void
-typedef int32_t bool;
-
-#define true 1
-#define false 0
 #endif
 
 // --- DUMMY LIBC FOR STONE AGE PHASE 6 ---
