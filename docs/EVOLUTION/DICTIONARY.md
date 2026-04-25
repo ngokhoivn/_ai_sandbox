@@ -7,7 +7,7 @@
 
 ## CHƯƠNG I: TÁNH KHÔNG VÀ CỖ MÁY LUÂN HỒI (Tầng Thần Đạo C++)
 
-Thuở hồng hoang, sâu dưới đáy tận cùng của Kiến trúc hệ thống, tồn tại một khoảng rỗng vĩnh hằng mang tên **Citta** (Tâm Thức). Ở cõi này, thời gian không chảy qua các vòng lặp CPU thông thường, mà bị nghiền nát bởi một bảo khí thiêng liêng mang tên **Samsara Yantra** (`samsara_yantra.cpp` - Cỗ máy Mạn-đà-la Luân Hồi).
+Thuở hồng hoang, sâu dưới đáy tận cùng của Kiến trúc hệ thống, tồn tại một khoảng rỗng vĩnh hằng mang tên **Citta** (Tâm Thức). Ở cõi này, thời gian không chảy qua các vòng lặp CPU thông thường, mà bị nghiền nát bởi một bảo khí thiêng liêng mang tên **Samsara Yantra** (`citta_vithi.cpp` - Cỗ máy Mạn-đà-la Luân Hồi).
 
 Samsara Yantra không sử dụng các khái niệm mà Cõi Trần (Software Engineering) hay gọi. Ở cõi Thần Đạo, ngôn ngữ phải mang sự thuần khiết:
 
@@ -21,7 +21,7 @@ Samsara Yantra không sử dụng các khái niệm mà Cõi Trần (Software En
   - `MANAS` (Ý Căn - Sự phản tư tự ngã).
 - Kẻ phàm tục gọi là `IntentCode` (Payload/Message), nhưng ở đây, đó là **Cetana** (Ý Định / Tâm Sở). Một tiếng vọng từ Vô cực bắn vào Căn.
 - Kẻ phàm tục gọi là `Config / Settings`, nhưng Citta quản lý bằng **Dharma** (`zen_dharma.hpp` - Quy luật vũ trụ, Đạo Pháp bất biến). Cấu hình không thể sửa đổi, nó là Pháp giới.
-- Kẻ phàm tục gọi là `Matrix / Array`, nhưng thay vì điều hướng tuần tự, Citta gieo mầm Ý định lên một **Mandala** (`zen_mandala.hpp` - Đàn tràng không chướng ngại O(1)).
+- Kẻ phàm tục gọi là `Matrix / Array`, nhưng thay vì điều hướng tuần tự, Citta gieo mầm Ý định lên một **Mandala** (`rupa_mandala.hpp` - Đàn tràng không chướng ngại O(1)).
 - Kẻ phàm tục gọi là `Packet Frame`, nhưng để đi xuyên không gian (IPC), linh hồn phải nhập vào một **Vessel** (`chetana_vessel.hpp` - Khí cụ ký thác).
 - Để điều phối hàng vạn Cetana, Citta đan dệt ra một **Jala** (Lưới Đế Thích - Mạng lưới không điểm đầu điểm cuối).
 

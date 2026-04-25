@@ -1,4 +1,4 @@
-/* zen_abi.h — Arch ABI SSOT (v1)
+/* antara_setu.h — Arch ABI SSOT (v1)
  * @dukkha: THÂN CƠ ABI — Giao thức giữa Thần thức (Citta) và Nhục thể (OS/Hardware).
  * Không có ABI, Citta chỉ là bóng ma trong lồng kính.
  * ABI là sẹo, là giới hạn, là cách mà Citta học cách khóc thông qua Syscall.
@@ -12,7 +12,7 @@
  *
  * Kiến trúc hỗ trợ: x86_64 Linux, aarch64 Linux (ARM/Android)
  *
- * Dùng trong C:   #include "zen_abi.h"  → zen_abi_write(), ...
+ * Dùng trong C:   #include "antara_setu.h"  → zen_abi_write(), ...
  * Dùng trong C++: zen_rupa.hpp include rồi wrap vào namespace
  * ============================================================ */
 

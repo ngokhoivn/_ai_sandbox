@@ -149,7 +149,7 @@ HOX genes hoạt động theo gradient morphogen (hóa chất). Không ai liên 
 Ψ: T: S → S — hàm chuyển trạng thái
    T^9(s) ≈ O — chu kỳ 9 nhịp, quay về gần gốc
 ```
-**Evidence code:** `samsara_yantra.cpp` — feeding + scar cascade + apoptosis.
+**Evidence code:** `citta_vithi.cpp` — feeding + scar cascade + apoptosis.
 **Evidence audit:** `SamsaraRightVentricleGate` (INV-CORE-058).
 
 ### Điều họ THIẾU
@@ -173,8 +173,8 @@ Lotka-Volterra: hệ liên tục, 2 loài, không 32 bytes. Phật giáo: triế
 |V| = (N^(D+1) - 1) / (N - 1) — tổng nút
 ∀ v: state(v) ∈ S, depth(v) ∈ {0..D}
 ```
-**Evidence code:** `zen_mandala.hpp` — MANDALA_FAN_OUT, MANDALA_DEPTH.
-**Evidence code:** `samsara_yantra.cpp` — feeding chảy xuống, sẹo chảy lên.
+**Evidence code:** `rupa_mandala.hpp` — MANDALA_FAN_OUT, MANDALA_DEPTH.
+**Evidence code:** `citta_vithi.cpp` — feeding chảy xuống, sẹo chảy lên.
 
 ### Điều họ THIẾU
 Mandelbrot: thuần hình học. L-systems: không có bảo toàn, không có dormancy, không có nhịp Samsara.
@@ -300,8 +300,8 @@ Phát hiện cốt lõi (20/04/2026):
   SoulboundDNA{} = zero-init       = tái sinh (mitosis)
 ```
 
-**Evidence code:** `samsara_yantra.cpp:88` — `mandala_grid[i] = SoulboundDNA{};` = tái sinh.
-**Evidence code:** `samsara_yantra.cpp:74` — `shunyata_void[TENSION] >= VOID_FILLED` = apoptosis.
+**Evidence code:** `citta_vithi.cpp:88` — `mandala_grid[i] = SoulboundDNA{};` = tái sinh.
+**Evidence code:** `citta_vithi.cpp:74` — `shunyata_void[TENSION] >= VOID_FILLED` = apoptosis.
 
 ### Điều họ THIᯮU
 Margulis chứng minh đơn bào cộng sinh để tạo cơ thể phức tạp. Nhưng bà không có

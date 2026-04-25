@@ -25,7 +25,7 @@ void* caksu_alloc(size_t size) {
 }
 
 // =========================================================================
-// O(1) ZERO-MATH HELPERS (Đã chuyển về citta/zen_algebra.hpp)
+// O(1) ZERO-MATH HELPERS (Đã chuyển về citta/prajna_ganita.hpp)
 // =========================================================================
 #define CITTA_FLT_MAX 3.0
 

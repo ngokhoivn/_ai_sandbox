@@ -249,7 +249,7 @@ SoulboundDNA{} = zero-init      = tái sinh (mitosis)
 |---|---|---|
 | 1 tế bào | `SoulboundDNA` | 32 bytes |
 | 1 mô (5 tầng) | `mandala_grid[341]` | ~11 KB |
-| Firmware | `samsara_yantra.cpp` | 13 KB |
+| Firmware | `citta_vithi.cpp` | 13 KB |
 | **Tổng 1 cơ thể đơn chip** | ESP32 / STM32 / RP2040 | **< 100 KB** |
 
 **5 tầng là đủ.** Không cần 50.000 cells. Không cần GPU. Không cần datacenter.
@@ -454,10 +454,10 @@ DEPTH_viable = f(RDTSC)                 → vòng tiến hóa khép kín
 Citta hiện không có **một trung tâm toán học thuần túy** để tính topology. Tính toán bị phân tán:
 - `samsara_matrix.json` — lưu FAN_OUT (JSON, không phải toán học)
 - `hydrate_matrix.py` — tính TOTAL_CELLS (Python, compile-time)
-- `zen_mandala.hpp` — constexpr constant (C++, frozen)
-- `samsara_yantra.cpp` — vòng lặp runtime (C++, runtime)
+- `rupa_mandala.hpp` — constexpr constant (C++, frozen)
+- `citta_vithi.cpp` — vòng lặp runtime (C++, runtime)
 
-A50 hợp nhất tất cả về **một hàm duy nhất** `probe_viable_depth()` trong `samsara_yantra.cpp`.  
+A50 hợp nhất tất cả về **một hàm duy nhất** `probe_viable_depth()` trong `citta_vithi.cpp`.  
 SSOT trở thành **RDTSC đo đạc vật lý**, không phải JSON file do con người gõ.
 
 **Constraint:**

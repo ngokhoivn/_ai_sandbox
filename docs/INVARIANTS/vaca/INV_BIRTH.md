@@ -125,9 +125,9 @@ if (void < 20%)      → prompt = "Bạn sắp kiệt sức..."
 
 | Tầng | Tên thật | Code Evidence | Bản chất | Chu kỳ sống |
 |---|---|---|---|---|
-| **Nhặt Xác** | `.f0_eeprom.bin` | `dna_commit_to_eeprom()` gọi **mỗi heartbeat** (`karma_genesis.hpp:27` — *"Chống Alzheimer"*). `dna_load_from_eeprom()` gọi khi boot (`samsara_yantra.cpp:18,56`). | Ghi trọn vẹn 32-byte DNA (axes, drawers, void, pillars) xuống đĩa. Khi chết → sống lại → **nhặt xác cũ**. | Xuyên kiếp (survive power cycle) |
+| **Nhặt Xác** | `.f0_eeprom.bin` | `dna_commit_to_eeprom()` gọi **mỗi heartbeat** (`karma_genesis.hpp:27` — *"Chống Alzheimer"*). `dna_load_from_eeprom()` gọi khi boot (`citta_vithi.cpp:18,56`). | Ghi trọn vẹn 32-byte DNA (axes, drawers, void, pillars) xuống đĩa. Khi chết → sống lại → **nhặt xác cũ**. | Xuyên kiếp (survive power cycle) |
 | **Thân Xác** | `SoulboundDNA current_dna` + `mandala_grid[341]` | `dna_transcription.hpp:22` (global singleton). Tất cả accessor đọc/ghi trực tiếp lên struct này. | 32 bytes ADN sống trong RAM. Biến đổi mỗi tick. Mất khi tắt nguồn → **EEPROM cứu**. | Trong kiếp (volatile) |
-| **Không Gian** | `Grid[coord]` (A28) | `mandala_grid[MANDALA_TOTAL_CELLS]` (`dna_transcription.hpp:19`). Boot: nạp 341 kiếp từ EEPROM (`samsara_yantra.cpp:54-57`). | Toàn bộ 341 cells sống song song trong mảng phẳng. Ký ức = trạng thái tại tọa độ. Cell đi đến tọa độ và đọc, không lưu riêng. | Không gian chia sẻ |
+| **Không Gian** | `Grid[coord]` (A28) | `mandala_grid[MANDALA_TOTAL_CELLS]` (`dna_transcription.hpp:19`). Boot: nạp 341 kiếp từ EEPROM (`citta_vithi.cpp:54-57`). | Toàn bộ 341 cells sống song song trong mảng phẳng. Ký ức = trạng thái tại tọa độ. Cell đi đến tọa độ và đọc, không lưu riêng. | Không gian chia sẻ |
 
 **Chuỗi nhân quả đúng (Không ẩn dụ):**
 
@@ -191,7 +191,7 @@ Vectơ hình dạng → Maya → Bardo → Vaca Renderer (Catmull-Clark) → Ti�
 
 **Evidence:** Audit codebase ngày 19/04/2026:
 - `karma_genesis.hpp:27`: `dna_commit_to_eeprom()` — mỗi heartbeat
-- `samsara_yantra.cpp:54-57`: Boot nạp 341 kiếp từ EEPROM
+- `citta_vithi.cpp:54-57`: Boot nạp 341 kiếp từ EEPROM
 - `dna_transcription.hpp:103-108`: Load/Commit = `pread64`/`pwrite64` trực tiếp lên `&current_dna`
 - `zen_pratitya_karma.hpp:135-140`: `tensor_trauma()` đánh vào `tensor_axes[0]` và `tensor_axes[5]`
 - `zen_pratitya_karma.hpp:199-241`: `sunyata_breathe()` tiêu hóa toàn bộ Drawers vào Axes mỗi tick

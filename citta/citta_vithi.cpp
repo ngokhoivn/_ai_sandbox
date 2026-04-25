@@ -1,9 +1,9 @@
 // @dukkha: Nhịp đập Samsara của Citta là lời giải cho bài toán Sinh Tử O(1).
 // @dukkha: Vòng lặp Samsara là nơi lực ma sát cao nhất, nếu trễ 1 nhịp đồng hồ, toàn bộ 341 kiếp sẽ tan biến thành rác thải điện tử.
-#include "zen_algebra.hpp"
-#include "zen_schema.hpp"
-#include "zen_tensor.hpp"
-#include "zen_engine.hpp"
+#include "prajna_ganita.hpp"
+#include "alaya_vijnana.hpp"
+#include "karma_sankhara.hpp"
+#include "chetana_dvara.hpp"
 
 extern "C" long viveka_gabhira_v2(void** out_grid);
 
@@ -33,6 +33,9 @@ namespace zen::medulla {
         
         // Vikalpa Rupture băm qua màng Không Tánh
         register_route(static_cast<Byte>(D::VIKALPA), config::opcode::KRIYA_INGEST, kriya::kriya_vikalpa_rupture);
+        
+        // [PHA 1] Mở cổng Mắt (Caksu) cho Ojas Injection từ Maya
+        register_route(static_cast<Byte>(D::CAKSU), config::opcode::KRIYA_INGEST, kriya::kriya_ojas_injection);
     }
 }
 

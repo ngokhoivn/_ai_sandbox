@@ -1,7 +1,7 @@
 # 10. Tim Là Không Gian, Quần Thể Là Nhịp Đập, Void Là Màng Bơm
 
 **Invariant Evidence:** INV-CORE-023, 055, 057, 058, 059, 060
-**Code:** Toàn bộ hệ thống — `soulbound_genome.hpp`, `zen_pratitya_karma.hpp`, `samsara_yantra.cpp`
+**Code:** Toàn bộ hệ thống — `soulbound_genome.hpp`, `zen_pratitya_karma.hpp`, `citta_vithi.cpp`
 
 ---
 

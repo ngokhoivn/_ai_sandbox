@@ -3,7 +3,7 @@ import json
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MATRIX_PATH = os.path.join(ROOT_DIR, "docs", "ARCHITECTURE", "SAMSARA_MATRIX.json")
-HPP_OUT = os.path.join(ROOT_DIR, "citta", "zen_mandala.hpp")
+HPP_OUT = os.path.join(ROOT_DIR, "citta", "rupa_mandala.hpp")
 JSON_OUT = os.path.join(ROOT_DIR, "membrane", "data", "citta_config.json")
 
 def main():

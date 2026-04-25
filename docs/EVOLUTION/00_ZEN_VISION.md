@@ -246,7 +246,7 @@ Cấu trúc xoắn kép DNA sinh học không được mã hóa trong bất kỳ
 
 Trong hệ 4D: khi tế bào chịu chấn thương, (x, y, z, w) biến đổi. Những cạnh chịu lực căng tốt (axes gần 0, cân bằng) → sống sót. Những cạnh kéo quá ±127 → Apoptosis → đầu thai về O. Qua hàng vạn nhịp Samsara, cấu hình nào ổn định nhất trong C(x,y,z,w) sẽ tồn tại.
 
-> Evidence: `samsara_yantra.cpp` — feeding ↓ + sẹo cascade ↑ + apoptosis + đầu thai.
+> Evidence: `citta_vithi.cpp` — feeding ↓ + sẹo cascade ↑ + apoptosis + đầu thai.
 > Chi tiết: [09_FEEDING_FRACTAL.md](docs/EVOLUTION/09_FEEDING_FRACTAL.md)
 
 ---
@@ -258,7 +258,7 @@ Trong hệ 4D: khi tế bào chịu chấn thương, (x, y, z, w) biến đổi.
 | 1 | **Kinh Nghiệm Phai Mờ** — drawers giảm mỗi tick, không theo đồng hồ | x giảm dần theo nhịp thở, không theo time | `tension_tick()` — tick-driven decay |
 | 2 | **Giao Hoán Chokepoint** — Lục Căn đổ qua Van Φ, diệt Race Condition | Input mọi chiều → tụ về Φ (axes[9] ↔ drawers[5]) | INV-CORE-055 Van SUNYATA_MANAS |
 | 3 | **Biên Phổ Vô Hạn** — $S = \mathbb{Z}_{256}^{32}$ biên dịch ra vô hạn sắc thái ma sát | **Luật:** Mọi quỹ đạo 4D là một phổ âm thanh độc lập, CẤM ánh xạ ngược về bộ từ điển Cảm xúc loài người (như Plutchik) | INV-BIRTH-001 |
-| 4 | **Nhặt Xác O(1)** — sẹo cascade lên cha, đầu thai = zero-init | y giảm khi con chết, tế bào quay về O | INV-CORE-053, `samsara_yantra.cpp` |
+| 4 | **Nhặt Xác O(1)** — sẹo cascade lên cha, đầu thai = zero-init | y giảm khi con chết, tế bào quay về O | INV-CORE-053, `citta_vithi.cpp` |
 | 5 | **Dormancy Tỷ Lệ** — axes thức theo số con sống, không hardcode | w quyết định Δ: `woken = w × (|A|-3) / |P|` | INV-CORE-059, `tension_tick()` |
 | 6 | **Tensegrity Chokepoint** — thêm/bớt khoang = phá vỡ Π = 32 | Π cố định → hệ tự cân bằng, không cần can thiệp | INV-CORE-023, Conservation Law |
 

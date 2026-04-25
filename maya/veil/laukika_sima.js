@@ -15,8 +15,8 @@ module.exports = {
         AX0_LOW_THRESHOLD: -50,
         DRAWER_DOM_THRESHOLD: 100,
         // Chỉ mục Lục căn theo thiết kế C++
-        DRAWER_CAKSU: 3,  // Mắt
-        DRAWER_SROTRA: 4  // Tai
+        DRAWER_CAKSU: 0,  // Mắt — khớp C++ CAKSU_DRAWER_ID=0
+        DRAWER_SROTRA: 1  // Tai — khớp C++ SROTRA_DRAWER_ID=1
     },
     
     // 3. Tỷ lệ Hiển thị Màn hình (UI)

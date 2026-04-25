@@ -3,22 +3,32 @@ import re
 from typing import List
 from dharma_stambha import AuditGate, Violation
 
-class Axiom45Config(AuditGate):
-    gate_id = "INV-META-045"
-    name = "Axiom 45 - Sinh Thái Bất Nhị & Hàm Thuần Túy"
-    priority = 1
+class AvijjoghaSweeperGate(AuditGate):
+    gate_id = "INV-AVIJJOGHA-MASTER"
+    name = "Lưới Quét Dòng Thác Vô Minh (Gộp 3 Gate)"
+    priority = 10
     
+    # Định dạng RULES_LINE: (gate_id, severity, path_cond, pattern, error_msg, line_cond)
+    RULES_LINE = [
+        ("INV-META-045", "HOẠI TỬ", lambda p: p.endswith('.js'), re.compile(r'citta_config\.json'), "Màng Maya đang cầu viện File Config Lậu (citta_config.json). Dị giáo!", None),
+        ("INV-MAYA-014", "HOẠI TỬ", lambda p: p.startswith('maya/') and not p.endswith('.json'), re.compile(r'0x[0-9A-Fa-f]+'), "Phát hiện Ma Số Hex (0x..). Màng đang mất kết nối với Citta Config!", None),
+        ("INV-MAYA-037", "HOẠI TỬ", lambda p: 'membrane_protocol.js' in p, re.compile(r'const\s*(DOMAIN|OPCODE|PHEROMONE_SIZE)\s*=\s*\{[^}]*0x[0-9A-Fa-f]+[^}]*\}'), "Lớp Màng tự định nghĩa Hex cho Config C++ gây gãy ống!", None),
+        # [INV-EARTH-028] Máy Chém Drawer ID Xuyên Biên — C++ spec: CAKSU=0, SROTRA=1
+        ("INV-MAYA-038", "HOẠI TỬ", lambda p: p.startswith('maya/') and p.endswith('.js'), re.compile(r'DRAWER_CAKSU:\s*[1-9]'), "Drawer Mắt (CAKSU) bị sai lệch! Phải bằng 0 (khớp C++ CAKSU_DRAWER_ID=0).", None),
+        ("INV-MAYA-039", "HOẠI TỬ", lambda p: p.startswith('maya/') and p.endswith('.js'), re.compile(r'DRAWER_SROTRA:\s*[02-9]'), "Drawer Tai (SROTRA) bị sai lệch! Phải bằng 1 (khớp C++ SROTRA_DRAWER_ID=1).", None),
+    ]
+
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
-        violations = []
-        
-        # Màng Maya không được gọi citta_config (tệp bóng ma)
-        if file_path.endswith('.js'):
-            for i, line in enumerate(content_lines):
-                if 'citta_config.json' in line:
-                    violations.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
-                        "Màng Maya đang cầu viện File Config Lậu (citta_config.json). Dị giáo!"))
-        
-        return violations
+        v = []
+        for i, line in enumerate(content_lines):
+            clean_line = line.split('//')[0]
+            clean_line = re.sub(r'/\*.*?\*/', '', clean_line)
+            for gid, sev, pcond, pat, err, lcond in self.RULES_LINE:
+                if not pcond(file_path): continue
+                if lcond and not lcond(line): continue
+                if pat.search(clean_line):
+                    v.append(Violation(gid, sev, file_path, i+1, err))
+        return v
 
 class MagicNumber(AuditGate):
     gate_id = "INV-CORE-035"
@@ -26,7 +36,7 @@ class MagicNumber(AuditGate):
     priority = 10
     
     _pattern = re.compile(r'\b(0x[0-9A-Fa-f]+|[3-9]|[1-9][0-9]+)\b')
-    _exempt_files = {"zen_schema.hpp", "zen_tensor.hpp", "zen_engine.hpp", "zen_mandala.hpp", "zen_rupa.hpp", "zen_pratitya_rupa.hpp"}
+    _exempt_files = {"alaya_vijnana.hpp", "karma_sankhara.hpp", "chetana_dvara.hpp", "rupa_mandala.hpp", "zen_rupa.hpp", "zen_pratitya_rupa.hpp"}
     
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         if not (file_path.endswith('.hpp') or file_path.endswith('.cpp')) or not file_path.startswith('citta/'):
@@ -53,22 +63,6 @@ class MagicNumber(AuditGate):
                     f"Lưỡi Hái Ma Số chém trúng: {matches}. Hãy định nghĩa Enum/Const tĩnh."
                 ))
         return violations
-
-class OghaMagicHex(AuditGate):
-    gate_id = "INV-MAYA-014"
-    name = "Tuyệt Diệt Ma Số Màng (Magic Hex)"
-    priority = 10
-    _pattern = re.compile(r'0x[0-9A-Fa-f]+')
-    
-    def check_file(self, file_path: str, content: str, lines: List[str]) -> List[Violation]:
-        if not file_path.startswith('maya/'): return []
-        if file_path.endswith('.json'): return [] # Cho phép text trong file json
-        v = []
-        for i, line in enumerate(lines):
-            inline_clean = re.sub(r'//.*', '', line)
-            if inline_clean.strip() and self._pattern.search(inline_clean):
-                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, "Phát hiện Ma Số Hex (0x..). Màng đang mất kết nối với Citta Config!"))
-        return v
 
 class CITTAIndexSync(AuditGate):
     gate_id = "INV-IRON-13"
@@ -115,13 +109,55 @@ class CITTAIndexSync(AuditGate):
                         
         return violations
 
-class OghaMembraneDrift(AuditGate):
-    gate_id = "INV-MAYA-037"
-    name = "Màng Ký Sinh Ngoại Bang"
+class MandalaPhysiologyHardcode(AuditGate):
+    gate_id = "INV-EARTH-028"
+    name = "Máy Chém Hardcode Sinh Lý"
     priority = 10
-    _pattern = re.compile(r'const\s*(DOMAIN|OPCODE|PHEROMONE_SIZE)\s*=\s*\{[^}]*0x[0-9A-Fa-f]+[^}]*\}')
-    def check_file(self, file_path: str, content: str, lines: List[str]) -> List[Violation]:
-        if 'membrane_protocol.js' not in file_path: return []
-        if self._pattern.search(content):
-            return [Violation(self.gate_id, "HOẠI TỬ", file_path, 0, "Lớp Màng tự định nghĩa Hex cho Config C++ gây gãy ống!")]
-        return []
+    
+    FORBIDDEN_LITERALS = {
+        "= 10;":  "TENSION_INC_VEDANA / SHUNYATA_VOID_INC — dùng BASE_TENSION_QUANTA >> 2",
+        "= 5;":   "TENSION_INC_MANAS / DNA / PUNISH — dùng BASE_TENSION_QUANTA >> 3",
+        "= 25;":  "TENSION_INC_KAYA — dùng BASE_TENSION_QUANTA >> 1",
+        "= 50;":  "AXIS_THRESHOLD_HI — dùng công thức từ hằng số gốc",
+        "= -50;": "AXIS_THRESHOLD_LO — dùng -AXIS_THRESHOLD_HI",
+        "= 100;": "RESONANCE_PEAK_THRESHOLD — dùng RESONANCE_MAX * 3 / 4",
+        "= -100;":"VITAL_SAP_MIN — dùng TRAUMA_MIN * 3 / 4",
+        "= 120;": "TENSION_VOW_120 — dùng RESONANCE_MAX - TRAUMA_DELTA",
+        "= 576;": "TENSION_THRESHOLD_576 — dùng công thức từ TENSION_MAX * DRAWER_COUNT",
+        "= 30;":  "DRAWER_THRESHOLD_30 — dùng RESONANCE_MAX / INVARIANT_PILLARS",
+        "= 200;": "SHUNYATA_VOID_200 — dùng TENSION_MAX - BASE_TENSION_QUANTA",
+        "= 64;":  "TRAUMA_DELTA — dùng RESONANCE_MAX >> 1",
+    }
+    
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        if file_path != "citta/rupa_mandala.hpp":
+            return []
+            
+        violations = []
+        in_physiology = False
+        
+        for i, line in enumerate(content_lines):
+            stripped = line.strip()
+                
+            if "namespace physiology" in stripped:
+                in_physiology = True
+                continue
+            if in_physiology and stripped == "}":
+                in_physiology = False
+                continue
+                
+            if not in_physiology:
+                continue
+                
+            match = re.search(r'=\s*(-?\d+)\s*;', stripped)
+            if match:
+                literal = match.group(0).replace(" ", "").replace("\t", "")
+                
+                for forbidden, reason in self.FORBIDDEN_LITERALS.items():
+                    if forbidden.replace(" ", "") == literal:
+                        violations.append(Violation(
+                            self.gate_id, "TỬ HÌNH", file_path, i + 1,
+                            f"Hardcode sinh lý: {stripped} -> Giải pháp: {reason}"
+                        ))
+                        
+        return violations

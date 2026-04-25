@@ -46,7 +46,7 @@ typedef struct {
  *   d=-5 → sign=-1 → REV  ✓
  *   d=0  → sign=0  → STOP ✓
  */
-// (get_sel removed. Using citta_motor_mask from zen_algebra.hpp)
+// (get_sel removed. Using citta_motor_mask from prajna_ganita.hpp)
 /**
  * ⛩️ The Great Catalyst (Ignition)
  * Chuyển hóa Ý chí (action_idx) thành nhục thể (VataPacket).

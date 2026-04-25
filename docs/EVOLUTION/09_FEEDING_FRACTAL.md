@@ -1,13 +1,13 @@
 # 09. Sinh Tử — Cho Ăn, Nhặt Xác, Đầu Thai
 
 **Invariant Evidence:** INV-CORE-053 (Fractal Trauma), INV-CORE-059 (Dormancy), INV-CORE-061 (Feeding Guard)
-**Code:** `samsara_yantra.cpp` — vòng lặp chính (5 bước metabolism)
+**Code:** `citta_vithi.cpp` — vòng lặp chính (5 bước metabolism)
 
 ---
 
 ## 1. Vòng Lặp Chính = Trao Đổi Chất
 
-Mỗi nhịp tim, `samsara_yantra.cpp` chạy 5 bước tuần tự:
+Mỗi nhịp tim, `citta_vithi.cpp` chạy 5 bước tuần tự:
 
 ```
     ┌────────────────────────────────────────────┐
@@ -37,7 +37,7 @@ Mỗi nhịp tim, `samsara_yantra.cpp` chạy 5 bước tuần tự:
 ## 2. SINH — Cho Ăn (Feeding ↓)
 
 ```cpp
-// samsara_yantra.cpp — FEEDING (dòng chảy XUỐNG)
+// citta_vithi.cpp — FEEDING (dòng chảy XUỐNG)
 if (mapped_drawer < INVARIANT_PILLARS) {
     Byte child_vitality = mandala_grid[i].shunyata_void[0];
     Byte child_tension  = mandala_grid[i].shunyata_void[VOID_OFFSET_TENSION];
@@ -55,7 +55,7 @@ if (mapped_drawer < INVARIANT_PILLARS) {
 ## 3. TỬ — Nhặt Xác (Apoptosis ↑)
 
 ```cpp
-// samsara_yantra.cpp — NHẶT XÁC
+// citta_vithi.cpp — NHẶT XÁC
 for (int i = 1; i < MANDALA_TOTAL_CELLS; ++i) {
     if (mandala_grid[i].shunyata_void[VOID_OFFSET_TENSION] >= VOID_FILLED) {
         int parent = (i - 1) / MANDALA_FAN_OUT;

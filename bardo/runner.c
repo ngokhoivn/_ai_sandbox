@@ -1,6 +1,6 @@
 /* runner.c — Citta viveka_gabhira() Probe v3
  * ============================================================
- * Dùng zen_abi.h làm SSOT cho toàn bộ syscall layer.
+ * Dùng antara_setu.h làm SSOT cho toàn bộ syscall layer.
  * Không còn local asm — cùng pattern với zen_rupa.hpp.
  *
  * Build x86_64:   gcc runner.c -o runner_x86 -O2 -static-pie -I../../citta/chetana
@@ -13,7 +13,7 @@
  * Location: bardo/viveka_probe/ (boot-time hardware topology probe)
  * ============================================================ */
 
-#include "zen_abi.h"
+#include "antara_setu.h"
 
 /* ─── Local type aliases (thin layer over zen_abi types) ─────────────── */
 typedef zen_u64 u64;

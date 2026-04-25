@@ -15,7 +15,7 @@
 1. **N = f(Hardware):** Kích thước Arena được tính toán từ RAM thực tế (`sysinfo`) tại thời điểm Boot, không phải do con người gõ vào config.
 2. **Static-Equivalent:** Sau khi đã `mmap` tại Boot, vùng nhớ này được coi là TĨNH. Cấm `munmap()` trong Hot Path. Cấm thay đổi kích thước (No resize).
 3. **Zero Allocator:** Không có Heap Header, không có Metadata trên từng block. Bộ nhớ là một mảng phẳng (Flat Array) liên tục.
-4. **ABI Purity:** Chỉ được gọi `mmap` thông qua `zen_abi.h` (raw syscall), không qua `libc`.
+4. **ABI Purity:** Chỉ được gọi `mmap` thông qua `antara_setu.h` (raw syscall), không qua `libc`.
 
 ---
 
@@ -52,6 +52,6 @@ Nếu `ptr points to {OS_Heap}` → **TỬ HÌNH (EXIT 1).**
 
 - [x] **Static Audit:** `grep "malloc\|new " citta/` → Phải trống.
 - [x] **Runtime Audit:** `runner.c` xác nhận RAM thực tế đủ cho Arena.
-- [x] **ABI Audit:** `zen_abi.h` chứa đủ syscall cho mmap.
+- [x] **ABI Audit:** `antara_setu.h` chứa đủ syscall cho mmap.
 
 *Trạng thái: [INVARIANT ACTIVE] - Đã đủ bằng chứng nâng cấp.* 🩸

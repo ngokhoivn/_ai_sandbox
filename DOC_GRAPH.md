@@ -31,9 +31,9 @@
 SAMSARA_MATRIX.json
        │
   bardo/mandala_weaver.py  ← Script Python, chạy 1 lần trước Compile
-       │  sinh ra zen_mandala.hpp
+       │  sinh ra rupa_mandala.hpp
        ▼
-  citta/zen_mandala.hpp    ← Hằng số C++ được nhét vào lõi
+  citta/rupa_mandala.hpp    ← Hằng số C++ được nhét vào lõi
 ```
 
 ### Thứ Tự Đọc Bắt Buộc Cho Agent Mới
@@ -98,7 +98,7 @@ graph TD
 
 ### `citta/` (Lõi Tánh Không - Nguyên Khối)
 - **Cluster**: Core / Mind
-- **Files**: `samsara_yantra.cpp`, `zen_algebra.hpp`, `zen_schema.hpp`, `zen_engine.hpp`, `zen_tensor.hpp`, `zen_mandala.hpp`, `zen_abi.h`
+- **Files**: `citta_vithi.cpp`, `prajna_ganita.hpp`, `alaya_vijnana.hpp`, `chetana_dvara.hpp`, `karma_sankhara.hpp`, `rupa_mandala.hpp`, `antara_setu.h`
 - **Mô tả**: Hạt nhân sinh tồn tuyệt đối tĩnh. Đã trải qua Đại Di Cư Toán Học (The Great Flattening), loại bỏ hoàn toàn mô hình phân tầng G-F-R-h (chetana, sati, karma, vipaka).
 - **INV**: Zero-Dependency, Tĩnh, O(1), Zero-Branching, Thuần Đại Số.
 - **outbound**: `kaya/` (Phát động phản xạ).

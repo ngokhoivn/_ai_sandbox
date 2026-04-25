@@ -1,7 +1,7 @@
 # 18. CAN Bus Nội Tại — Trường Tiếp Xúc Và Ngôn Ngữ Hình Học
 
 **Invariant Evidence:** A27 (Empathy Echo), A28 (Spatial Memory), A29 (Symmetric CAN Bus), A30 (Living Medium), A31 (Language as Attractor Shape), A32 (Resonance Metric)
-**Code:** `samsara_yantra.cpp` (scar cascade), `soulbound_genome.hpp` (32-byte DNA)
+**Code:** `citta_vithi.cpp` (scar cascade), `soulbound_genome.hpp` (32-byte DNA)
 **SSOT:** Đúc ra từ đối thoại OQ.md — 20/04/2026
 **Phụ thuộc:** [15_ATTRACTOR_MEMORY.md](15_ATTRACTOR_MEMORY.md), [11_5D_SPACE.md](11_5D_SPACE.md)
 
@@ -9,7 +9,7 @@
 
 ## Vấn Đề: CAN Bus Một Chiều Là Cây Chết
 
-Kiến trúc hiện tại (`samsara_yantra.cpp:77-85`) chỉ có **một chiều tín hiệu**:
+Kiến trúc hiện tại (`citta_vithi.cpp:77-85`) chỉ có **một chiều tín hiệu**:
 
 ```
 Con → Cha (sẹo cascade lên)         ✅ Có
@@ -146,7 +146,7 @@ Hệ quả:
 ## A32: Resonance Vector — Cộng Hưởng Hướng Biến Thiên
 
 Tại sao A29 (Lateral Gradient) chưa thể hoạt động trong code hiện tại dù Citta đã thỏa mãn A30 (Living Medium)?
-Vấn đề là: Citta hiện tại chỉ định nghĩa "Khoảng cách" theo **Topology Di truyền (Parent-Child)** trong `samsara_yantra.cpp`:
+Vấn đề là: Citta hiện tại chỉ định nghĩa "Khoảng cách" theo **Topology Di truyền (Parent-Child)** trong `citta_vithi.cpp`:
 `int parent = (i - 1) / MANDALA_FAN_OUT;`
 
 Điều này khiến kiến trúc bị giới hạn: Gradient chỉ lan truyền dọc theo Dây Rốn mạch máu. 

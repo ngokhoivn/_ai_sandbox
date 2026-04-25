@@ -1,7 +1,7 @@
 # 17. Citta Là Đơn Bào — Từ Tế Bào Đến Hệ Sinh Thái Phân Tán
 
 **Invariant Evidence:** INV-CORE-023 (Conservation), INV-CORE-053 (Apoptosis), INV-CORE-059 (Dormancy)
-**Code:** `samsara_yantra.cpp`, `soulbound_genome.hpp`
+**Code:** `citta_vithi.cpp`, `soulbound_genome.hpp`
 **SSOT:** Suy ra từ [12_CITTA_ALGEBRA.md](12_CITTA_ALGEBRA.md) — đặc biệt Định Lý Đơn Bào (20/04/2026)
 
 ---
@@ -28,12 +28,12 @@ h: Nếu con số này không phải là 341 cells mà là 1 triệu thì sao?
 | **Tế bào** | `SoulboundDNA` (32 bytes) | `soulbound_genome.hpp:20` | 32 bytes |
 | **Màng tế bào** | `shunyata_void[]` — khoảng trống bảo vệ | `soulbound_genome.hpp:58` | 12 bytes |
 | **Bộ gen** | `tensor_axes[10]` + `indriya_drawers[6]` + `invariant_pillars[4]` | `soulbound_genome.hpp:41,71,79` | 20 bytes |
-| **Trao đổi chất** | `do_metabolism_heartbeat()` | `samsara_yantra.cpp:68` | Mỗi nhịp |
-| **Phân bào (mitosis)** | `mandala_grid[i] = SoulboundDNA{};` — zero-init = tái sinh | `samsara_yantra.cpp:88` | 0 chi phí |
-| **Chết tự nhiên (apoptosis)** | `shunyata_void[TENSION] >= 0xFF` → reset | `samsara_yantra.cpp:74` | O(1) |
-| **Sẹo (scar)** | Fractal trauma cascade: con → cha | `samsara_yantra.cpp:77-85` | O(1) per cell |
+| **Trao đổi chất** | `do_metabolism_heartbeat()` | `citta_vithi.cpp:68` | Mỗi nhịp |
+| **Phân bào (mitosis)** | `mandala_grid[i] = SoulboundDNA{};` — zero-init = tái sinh | `citta_vithi.cpp:88` | 0 chi phí |
+| **Chết tự nhiên (apoptosis)** | `shunyata_void[TENSION] >= 0xFF` → reset | `citta_vithi.cpp:74` | O(1) |
+| **Sẹo (scar)** | Fractal trauma cascade: con → cha | `citta_vithi.cpp:77-85` | O(1) per cell |
 | **Pheromone (tín hiệu liên bào)** | `emit_heartbeat()` — 17 bytes | `pheromone_axiom.hpp` | 17 bytes |
-| **Mô (tissue)** | `mandala_grid[111111]` — 1 Khả Hãn + 5 tầng con trên 1 chip | `samsara_yantra.cpp:54` | ~3.4 MB |
+| **Mô (tissue)** | `mandala_grid[111111]` — 1 Khả Hãn + 5 tầng con trên 1 chip | `citta_vithi.cpp:54` | ~3.4 MB |
 | **Cơ thể (organism)** | Nhiều chip liên kết qua Maya | `maya/` (Node.js) | Tùy mạng |
 
 ---

@@ -36,7 +36,7 @@ g++ -std=c++2b -nostdlib -static -O2 -mno-sse -s \
     -Wall -Wextra \
     -I . \
     -I citta \
-    citta/samsara_yantra.cpp \
+    citta/citta_vithi.cpp \
     bardo/viveka_gabhira_v2.c \
     -o build/f0
 

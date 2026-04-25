@@ -1,9 +1,9 @@
 // @dukkha: Nhịp đập Samsara của Citta là lời giải cho bài toán Sinh Tử O(1).
 #pragma once
 
-#include "zen_algebra.hpp"
-#include "zen_abi.h"
-#include "zen_mandala.hpp" // For CHECKSUM_OFFSET, etc.
+#include "prajna_ganita.hpp"
+#include "antara_setu.h"
+#include "rupa_mandala.hpp" // For CHECKSUM_OFFSET, etc.
 
 #define PROTOCOL_VERSION 3
 

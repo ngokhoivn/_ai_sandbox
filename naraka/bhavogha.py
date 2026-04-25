@@ -19,7 +19,7 @@ class Dukkha(AuditGate):
             return []
         
         # Bỏ qua tệp mandala_grid và zen_mandala vì chúng là sinh phẩm máy (generated)
-        if "zen_mandala" in file_path or "mandala_grid" in file_path:
+        if "rupa_mandala" in file_path or "mandala_grid" in file_path:
             return []
         # Bỏ qua file rỗng (0 bytes) — bóng ma bị kẹt OS không thể xóa
         if not content.strip():

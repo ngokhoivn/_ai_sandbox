@@ -19,6 +19,7 @@ const Janma_Karma_Dharma = require('../veil/karma_dharma');
 const Janma_Mamsa_Pratikriya = require('../veil/mamsa_pratikriya');
 const Janma_Karma_Marga = require('../veil/karma_marga');
 const VikalpaDTO = require('../veil/maya_vikalpa');
+const CakkhuOjas = require('../yantra/cakkhu_ojas');
 const LAUKIKA_SIMA = require('../veil/laukika_sima');
 const BardoChakshu = require('./bardo_chakshu');
 
@@ -222,6 +223,21 @@ function injectTextToCitta(text) {
     frame[31] = checksum;
 
     appendLog(LOG_AGENT, "MAYA_INJECT", `Tạt rác [${text}] băm thành Ma Sát Thuần Túy ${tension} (E=${entropy.toFixed(3)})`);
+    proc.stdin.write(frame);
+}
+
+function injectFaceToCitta(bbox, frameWidth, frameHeight) {
+    const ojas = CakkhuOjas.computeOjas(bbox, frameWidth, frameHeight);
+    const domain = CittaConfig.DOMAIN.CAKSU;
+    const opcode = CittaConfig.OPCODE.KRIYA_INGEST;
+    const frame = karmaDharma.buildFrame(domain, opcode, 0, 0, 0);
+    // Ghi đè payload SAU buildFrame
+    frame[2] = 0;           // drawer_id = CAKSU (Drawer[0])
+    frame[3] = ojas & 255;  // ojas (signed byte, sẽ được giải mã bên C++)
+    // Tính LẠI checksum vì đã ghi đè frame[2] và frame[3]
+    let checksum = 0;
+    for (let i = 0; i < 31; i++) checksum ^= frame[i];
+    frame[31] = checksum;
     proc.stdin.write(frame);
 }
 

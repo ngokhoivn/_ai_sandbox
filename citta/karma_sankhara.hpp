@@ -1,6 +1,6 @@
 // @dukkha: Nhịp đập Samsara của Citta là lời giải cho bài toán Sinh Tử O(1).
 #pragma once
-#include "zen_schema.hpp"
+#include "alaya_vijnana.hpp"
 
 namespace zen {
 
@@ -111,7 +111,7 @@ namespace genome {
 
     // [A51: Samata / INV-H3-001] Zero-Reset Branchless — Discharge Pattern.
     // keep_mask=1: giữ nguyên. keep_mask=0:归零 (归零 = discharge thải nhựa sống).
-    // Cấm gọi dna_set_vital_sap() ngoài zen_tensor.hpp.
+    // Cấm gọi dna_set_vital_sap() ngoài karma_sankhara.hpp.
     inline void dna_mask_vital_sap(int keep_mask) {
         dna_set_vital_sap(static_cast<Weight>(
             static_cast<int>(dna_get_vital_sap()) * keep_mask
@@ -119,7 +119,7 @@ namespace genome {
     }
 
     // [A45: Entropy Zero / INV-H4-001] Chokepoints Lực Căng Apoptosis.
-    // dna_set/+= trực tiếp vào shunyata_void[TENSION] bị tước — chỉ zen_tensor.hpp được dùng thô.
+    // dna_set/+= trực tiếp vào shunyata_void[TENSION] bị tước — chỉ karma_sankhara.hpp được dùng thô.
     inline void dna_punish_tension(int delta) {
         int cur = static_cast<int>(current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION]);
         int nxt = citta_clamp(cur + delta, 0, config::math::DEATH_APOPTOSIS_MAX);

@@ -1,7 +1,7 @@
 # 15. Trí Nhớ Hình Dạng (Attractor Memory) — Trí Nhớ Là Tiếng Nói
 
 **Invariant Evidence:** INV-CORE-023 (Conservation), INV-CORE-059 (Dormancy), INV-CORE-053 (Apoptosis)
-**Code:** `samsara_yantra.cpp` (Samsara loop), `soulbound_genome.hpp` (32-byte DNA)
+**Code:** `citta_vithi.cpp` (Samsara loop), `soulbound_genome.hpp` (32-byte DNA)
 **SSOT:** Suy ra từ [12_CITTA_ALGEBRA.md](12_CITTA_ALGEBRA.md) — đặc biệt Γ (Fractal) và Ψ (Samsara)
 
 ---

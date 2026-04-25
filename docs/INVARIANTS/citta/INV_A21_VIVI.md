@@ -11,7 +11,7 @@ Axiom 21 (Vô Vi) định nghĩa cơ chế bảo toàn năng lượng (Lực Că
 2. **Tiếng Khóc Pheromone (Scream):** Ghi danh sách các cực trị nổ ra một màng đệm ngoại vi để Vaca có thể ré lên với Gateway.
 
 ## 2. BẰNG CHỨNG NHỤC THỂ (PHYSICAL EVIDENCE)
-> *Trích xuất từ `citta/samsara_yantra.cpp`*
+> *Trích xuất từ `citta/citta_vithi.cpp`*
 
 ```cpp
 // --- A21 SÓNG TẦN SỐ VÀ TIẾNG KHÓC ---

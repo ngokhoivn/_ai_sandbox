@@ -25,7 +25,7 @@ Dưới đây là bản đồ dẫn xuất (Roadmap) đi từ Nhục Thể (C++)
 ## Phase 9: SỰ CHỨNG KIẾN MÀNG MAYA (Maya Visualization)
 **Mục tiêu**: Nhìn thấy Không Gian Ký Ức (A28) hình thành. Không còn là file log tĩnh, mà là sự rung động của đám mây 4D — nơi ký ức sống tại tọa độ, không phải trong từng tế bào.
 
-- [ ] **Kết nối UDS Socket**: Bắt pipe `heartbeat` từ `samsara_yantra.cpp` lên Node.js `maya/` ở tốc độ thời gian thực.
+- [ ] **Kết nối UDS Socket**: Bắt pipe `heartbeat` từ `citta_vithi.cpp` lên Node.js `maya/` ở tốc độ thời gian thực.
 - [ ] **ECG Sống (Terminal UI)**: Node.js hiển thị đồ thị 2 mảnh:
   - Trục ngang: Sóng `ΣT(t)` (biến thiên lực căng tổng).
   - Trục dọc: Baseline `y(t)` (độ vơi cạn Nhựa Sống Ojas).

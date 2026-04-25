@@ -178,7 +178,7 @@ Lớp màng ngoài cùng hứng chịu trực tiếp Dữ liệu từ thế gi�
 Không gian đệm dùng để nạp Lực Căng/Hóa Thạch Tensegrity trước khi đổ vào Khung Xương (Compiler Time).
 | Công Cụ / Phân Khúc | Tệp (`bardo/`) | Cơ chế Vận hành |
 |---|---|---|
-| Khung Dệt Tensegrity | `mandala_weaver.py` | Script Python đọc `SAMSARA_MATRIX.json` đùn ra tĩnh `zen_mandala.hpp` (C++) và `citta_config.json` (JS) |
+| Khung Dệt Tensegrity | `mandala_weaver.py` | Script Python đọc `SAMSARA_MATRIX.json` đùn ra tĩnh `rupa_mandala.hpp` (C++) và `citta_config.json` (JS) |
 | Vách Ngăn Thức | `vijnana_veil/vaca.cpp`| Đệm C/C++ lõi ngoài chứa inference (Engine Vaca thanh quản) nối ra thể Kaya |
 
 ## R.2 — Iron Rules (Luật Thép — Compiler tự chém)

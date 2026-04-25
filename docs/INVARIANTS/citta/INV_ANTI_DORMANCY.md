@@ -60,7 +60,7 @@ Cell ngủ đông chiếm slot Arena mà không cạnh tranh → giảm áp lự
 
 ---
 
-## Cơ Chế Hợp Lệ Duy Nhất (Đã Implement Trong samsara_yantra.cpp)
+## Cơ Chế Hợp Lệ Duy Nhất (Đã Implement Trong citta_vithi.cpp)
 
 ```
 Khi cell không theo kịp nhịp tim:
@@ -103,7 +103,7 @@ Expand/Shrink (Epoch): accumulated_scar > ε_epoch → re-probe → active_cell_
 
 ## Nguồn Chứng Minh
 
-- **Code vật lý:** `citta/samsara_yantra.cpp:90-120` (SOFT APOPTOSIS + Sóng A21)
+- **Code vật lý:** `citta/citta_vithi.cpp:90-120` (SOFT APOPTOSIS + Sóng A21)
 - **Axiom chain:** A49 → A47 → A21 → A41 → A45
 - **Ngày phán quyết:** 24/04/2026 — Người Đào Kênh + Agent
 - **SSOT cập nhật:** `CITTA_INV.md` Trục x + IV Phụ Lục chờ giải nghĩa → đã giải nghĩa

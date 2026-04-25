@@ -2,6 +2,6 @@
 #ifndef BARDO_ZEN_MATH_BRIDGE_H
 #define BARDO_ZEN_MATH_BRIDGE_H
 
-#include "citta/zen_algebra.hpp"
+#include "citta/prajna_ganita.hpp"
 
 #endif

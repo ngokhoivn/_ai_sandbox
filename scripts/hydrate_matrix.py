@@ -46,10 +46,10 @@ namespace config {{
 #endif // SOULBOUND_ZEN_MANDALA_HPP
 """
 
-    with open('citta/zen_mandala.hpp', 'w') as f:
+    with open('citta/rupa_mandala.hpp', 'w') as f:
         f.write(hpp_content)
 
-    print(f"✅ GHI THÀNH CÔNG: Đã dệt zen_mandala.hpp với toàn bộ Cấu trúc và {total_cells} Tế bào. (FAN_OUT={fan_out}, DEPTH={depth}, 1 Khả Hãn)")
+    print(f"✅ GHI THÀNH CÔNG: Đã dệt rupa_mandala.hpp với toàn bộ Cấu trúc và {total_cells} Tế bào. (FAN_OUT={fan_out}, DEPTH={depth}, 1 Khả Hãn)")
 
 if __name__ == "__main__":
     hydrate()
