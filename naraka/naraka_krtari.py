@@ -52,18 +52,18 @@ def main():
     print("=" * 70)
     print("🌊 SROTA AGNI: स्रोतः अग्नि (Khai hỏa Dòng suối Chân lý từ CITTA_INV.md)...")
     
-    # [INTERNAL AUDIT] Kiểm tra sự bành trướng của Naraka (CHỈ CHẤP NHẬN 6 FILE SSOT)
-    valid_naraka_files = ["naraka_krtari.py", "dharma_stambha.py", "kamogha.py", "bhavogha.py", "ditthogha.py", "avijjogha.py"]
+    # [INTERNAL AUDIT] Kiểm tra sự bành trướng của Naraka (CHỈ CHẤP NHẬN 7 FILE SSOT)
+    valid_naraka_files = ["naraka_krtari.py", "dharma_stambha.py", "kamogha.py", "bhavogha.py", "ditthogha.py", "avijjogha.py", "arupogha.py"]
     # Bỏ qua mọi file khác kể cả bóng ma kamogha_a17.py
     naraka_files = [f for f in NARAKA_DIR.glob("*.py") if f.name in valid_naraka_files]
     
-    # Nếu có file rác không nằm trong whitelist nhưng vẫn là .py, ta cảnh báo nhưng không trảm (nếu tổng whitelist đủ 6)
+    # Nếu có file rác không nằm trong whitelist nhưng vẫn là .py, ta cảnh báo nhưng không trảm (nếu tổng whitelist đủ 7)
     all_py_files = [f for f in NARAKA_DIR.glob("*.py") if not f.name.startswith(".")]
-    if len(all_py_files) > 6:
+    if len(all_py_files) > 7:
         print(f"⚠️ CẢNH BÁO: Phát hiện tàn dư rác trong Naraka. Đang tịnh hóa bộ nhớ đệm...")
         # Ta chỉ đếm các file thực sự tham gia vào Audit
-        if len(naraka_files) > 6:
-             print(f"❌ TRỌNG TỘI: Naraka bị ô nhiễm thực sự! (Giới hạn: 6).")
+        if len(naraka_files) > 7:
+             print(f"❌ TRỌNG TỘI: Naraka bị ô nhiễm thực sự! (Giới hạn: 7).")
              sys.exit(1)
     
     # 1. Impure Shell: Đọc toàn bộ bộ nhớ (Read Phase)
