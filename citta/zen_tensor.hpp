@@ -171,11 +171,38 @@ namespace tension {
         ax = static_cast<Axis>((nxt_ax * apply) + (ax * (!apply)));
     }
 
+    // [A21+A34+A45] neighbor_density_probe() — Van Tim Động
+    // Trả về áp lực mật độ [0..255]. KHÔNG quét mandala (O(N) = A49 death).
+    // Dùng scar_pressure (Materialized View) làm proxy: nhiều hàng xóm sống
+    // → nhiều sẹo cascade nhận → pressure tăng tự nhiên (bầy kiến ngửi pheromone).
+    inline Byte neighbor_density_probe() {
+        // A21: scar_pressure tích lũy từ sẹo cascade của hàng xóm.
+        const Byte scar_pressure = genome::current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION];
+        // A34: Locality — cell cô lập (Λ=0) → scar_pressure = 0 tự nhiên.
+        // A45: Nén generation depth (z) + scar thành 1 giá trị duy nhất.
+        const Byte gen = genome::dna_read_generation();
+        const int density = static_cast<int>(scar_pressure) + static_cast<int>(gen);
+        // A51: Branchless clamp [0..255]
+        return static_cast<Byte>(citta_select(density > config::math::TENSION_MAX, config::math::TENSION_MAX, density));
+    }
+
+    // [A44+A45] feed_ojas() — Cho ăn ngoại lực đồng dạng cho mọi Căn
+    // ojas > 0 = được ăn (khớp tần số). ojas < 0 = đói (lệch pha).
+    // Drawer 0-4: Ngũ Căn (Mắt/Tai/Mũi/Lưỡi/Thân). Drawer 5: Vọng Căn (Ý).
+    inline void feed_ojas(Byte drawer_id, int ojas) {
+        int valid = (drawer_id < config::math::DRAWER_COUNT);
+        Byte safe_id = drawer_id * valid;
+        Axis& d = genome::current_dna.indriya_drawers[safe_id];
+        d = axis_clamp(static_cast<int>(d) + (ojas * valid));
+    }
+
     inline void tick_axis_0(Weight emotional_weight) {
         Axis& ax = genome::current_dna.tensor_axes[config::math::AXIS_ID_0];
         const Byte gen_grav = genome::dna_read_generation();
         const int a20_nudge = (gen_grav > config::math::AXIS_THRESHOLD_HI);
-        int next = static_cast<int>(ax) + static_cast<int>(emotional_weight) / config::math::MATRIX_ACTS / config::math::MATRIX_ACTS + a20_nudge;
+        // [VAN TIM ĐỘNG] Áp lực mật độ quần thể đè lên Tâm thất trái (A21+A34+A41)
+        const int density_pressure = static_cast<int>(neighbor_density_probe()) >> 2; // [0..63]
+        int next = static_cast<int>(ax) + static_cast<int>(emotional_weight) / config::math::MATRIX_ACTS / config::math::MATRIX_ACTS + a20_nudge - density_pressure;
         ax = axis_clamp(next);
 
         int ax_cut_cond = (ax > static_cast<Axis>(config::math::TENSION_VOW_120)) & (emotional_weight < static_cast<Weight>(-config::math::TRAUMA_DELTA));
@@ -300,6 +327,7 @@ namespace tension {
         unsigned safe_clamped = (unsigned)citta_select_ull(total <= config::math::TENSION_MAX, total, config::math::TENSION_MAX);
         return static_cast<Byte>(safe_clamped);
     }
+
 
     inline void on_birth() {
         for (Byte i = 0; i < config::math::AXIS_COUNT; ++i) {

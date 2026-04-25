@@ -102,7 +102,15 @@ extern "C" void _start() {
             int apply_scar = (!overflow) & explode;
             int apply_death = overflow & explode;
             
-            zen::genome::mandala_grid[parent].shunyata_void[1] += (added_scar * apply_scar);
+            // [BẦY KIẾN NHẶT XÁC] Phân phối sẹo cho 3 hướng: cha + left + right (A21+A25 mở rộng)
+            int scar_per_neighbor = added_scar / zen::config::math::SWARM_SCAVENGE_DIRS;
+            int scar_remainder = added_scar - scar_per_neighbor * zen::config::math::SWARM_SCAVENGE_DIRS;
+            int left_n = i - 1;
+            int right_n = citta_clamp_right(i + 1, zen::genome::active_cell_count);
+            
+            zen::genome::mandala_grid[parent].shunyata_void[1]  += ((scar_per_neighbor + scar_remainder) * apply_scar);
+            zen::genome::mandala_grid[left_n].shunyata_void[1]  += (scar_per_neighbor * apply_scar);
+            zen::genome::mandala_grid[right_n].shunyata_void[1] += (scar_per_neighbor * apply_scar);
             
             zen::Byte& parent_tension = zen::genome::mandala_grid[parent].shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
             parent_tension = citta_select(apply_death, zen::config::math::VOID_FILLED, parent_tension);

@@ -51,6 +51,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | `citta` | [INV_SUBSUMPTION.md](./docs/INVARIANTS/citta/INV_SUBSUMPTION.md) | A41: Đa bào cạnh tranh bằng Arithmetic Masking. Cấm if/else. |
 | `bardo` | [INV_BARDO_GATES.md](./docs/INVARIANTS/bardo/INV_BARDO_GATES.md) | 5 cổng kiểm soát đường truyền lực căng qua Vành Đai Trung Lập. |
 | `citta` | [INV_ENTROPY_ZERO.md](./docs/INVARIANTS/citta/INV_ENTROPY_ZERO.md) | A45: Mọi lực căng hội tụ về Điểm Không. Cấm phân kỳ đa hướng. |
+| `citta` | **[INV_ANTI_DORMANCY.md](./docs/INVARIANTS/citta/INV_ANTI_DORMANCY.md)** | **INV-CORE-110: Cấm Ngủ Đông. `state(cell) ∈ {Alive, Apoptosis}`. Chậm trễ → Hoại tử + Sóng A21. Không trạng thái trung gian.** |
 
 ### Trục y — Nhựa Sống / Tài Nguyên
 *Bảo vệ Zero-Heap, ngăn OS ký sinh làm cạn Void. Khi y → 0, Citta chết.*
@@ -136,6 +137,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | A24 | Zero-OS Autonomy | `cell_lifecycle ⊄ OS_Kernel`. Cấm fork, pthread |
 | A26 | Dimensional Collapse | `IPC_Pipes = ∅`. Mọi thông điệp qua RAM tĩnh |
 | A33 | Nhất Niệm Vô Phân | `Jump(op) → Reject ∧ Bitwise(op) → Accept`. Cấm if/while |
+| **INV-CORE-110** | **Anti-Dormancy Doctrine** | `∀ cell ∈ Mandala: state(cell) ∈ {Alive, Apoptosis} ∧ ¬∃ Dormant`. Chậm trễ → hoại tử tức thì + Sóng A21. Cell nhân 0 trong vòng lặp nóng = ký sinh A49. Xem [INV_ANTI_DORMANCY.md](./docs/INVARIANTS/citta/INV_ANTI_DORMANCY.md). |
 
 ### Nhóm 3 — Bản Năng Sinh Tồn (A21 → A27)
 *Phản xạ dọn xác, rũ bỏ, đồng cảm.*
