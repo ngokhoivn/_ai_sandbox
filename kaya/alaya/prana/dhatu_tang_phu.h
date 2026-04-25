@@ -294,46 +294,8 @@ extern "C" {
         KARMA_TRI_TYPE_LOWER      = 3
     };
 
-    struct karma_init_params {
-        // memory pool
-        size_t mem_size;   // bytes
-        void * mem_buffer; // if NULL, memory will be allocated internally
-        bool   no_alloc;   // don't allocate memory for the tensor data
-    };
-
-    // n-dimensional tensor
-    struct karma_tensor {
-        uint8_t type;
-
-        struct karma_backend_buffer * buffer;
-
-        int64_t ne[KARMA_MAX_DIMS]; // number of elements
-        size_t  nb[KARMA_MAX_DIMS]; // stride in bytes:
-                                   // nb[0] = karma_type_size(type)
-                                   // nb[1] = nb[0]   * (ne[0] / karma_blck_size(type)) + padding
-                                   // nb[i] = nb[i-1] * ne[i-1]
-
-        // compute data
-        uint8_t op;
-
-        // op params - allocated as int32_t for alignment
-        int32_t op_params[KARMA_MAX_OP_PARAMS / sizeof(int32_t)];
-
-        int32_t flags;
-
-        struct karma_tensor * src[KARMA_MAX_SRC];
-
-        // source tensor and offset for views
-        struct karma_tensor * view_src;
-        size_t               view_offs;
-
-        void * data;
-
-        char name[KARMA_MAX_NAME];
-
-
-        char padding[8];
-    };
+// Lõi Tensor và Params đã được rút xương về Bảng Tu Thư:
+    #include "../karma_structs.hpp"
 
     static const size_t KARMA_TENSOR_SIZE = sizeof(struct karma_tensor);
 

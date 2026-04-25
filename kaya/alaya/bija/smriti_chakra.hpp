@@ -25,12 +25,8 @@ public:
     static constexpr uint32_t CACHE_MAX = 8; // Kích thước Cache hạn mức (32KB RAM)
     static constexpr uint32_t FLASH_PAGES = 1024; // Giả lập 4MB EEPROM Vật lý
 
-    struct DbPage {
-        uint32_t pgno;           // Số thứ tự trang (Tọa độ EEPROM)
-        uint8_t aData[PAGE_SIZE];// Dải tĩnh chứa mảnh Sẹo Lực Căng
-        bool isDirty;            // Cờ Vết thương rỉ máu
-        uint16_t nRef;           // Bộ đếm niêm phong (Thay thế Mutex)
-    };
+// Khung xương DbPage đã được hợp nhất tại Bảng Tu Thư SSOT nội bộ:
+#include "../karma_structs.hpp"
 
 private:
     // Trục Duyên Khởi: Ký ức Thực (Flash) và Ký ức Nháp (RAM Cache)

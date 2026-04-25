@@ -1,0 +1,55 @@
+// @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
+#pragma once
+
+#ifndef KAYA_CONSTANTS_HPP
+#define KAYA_CONSTANTS_HPP
+
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
+
+// ============================================================================
+// TRỤ CỘT 1: SSOT HẰNG SỐ KHÔNG GIAN (THE SPATIAL CONSTANTS)
+// ============================================================================
+// AXIOM 43: TOPO-ENTROPY DOCTRINE (KHÔNG CẤU HÌNH ĐỘNG, MỌI KÍCH THƯỚC LÀ TĨNH)
+// Lưu ý: Tuyệt đối CẤM chứa Logic/Macro tính toán tại đây. Chỉ định nghĩa hằng số.
+
+// --- 1. CHIỀU KÍCH TENSOR (TENSOR DIMENSIONS) ---
+#define KARMA_MAX_DIMS           4
+#define KARMA_MAX_PARAMS         2048
+#define KARMA_MAX_SRC            10
+#define KARMA_MAX_OP_PARAMS      64
+
+// --- 2. CHIỀU KÍCH ĐỒ THỊ (GRAPH DIMENSIONS) ---
+#define KARMA_DEFAULT_GRAPH_SIZE 2048
+#define KARMA_MAX_NODES          4096
+#define KARMA_MAX_CONTEXTS       64
+#define KARMA_MAX_TENSORS        256
+
+// --- 3. BỘ NHỚ VÀ TIẾN TRÌNH (MEMORY & THREADS) ---
+#define KARMA_MEM_ALIGN          16
+#define KARMA_MAX_N_THREADS      512
+#define KARMA_DEFAULT_N_THREADS  4
+
+// --- 4. HẰNG SỐ TOÁN HỌC TĨNH (FIXED-POINT Q16.16) ---
+#define KARMA_Q16_ONE            65536
+#define KARMA_Q16_HALF           32768
+#define KARMA_PI                 205887 // approx 3.14159265 * 65536
+#define KARMA_TWO_PI             411775
+
+// --- 5. HỆ THỐNG TRUYỀN ĐỘNG (MOTOR CONSTANTS) ---
+#define MAX_MOTORS               4
+
+// --- 6. MÃ LỖI VÀ ĐỊNH DANH (ERROR CODES & MAGIC) ---
+#define KARMA_EXIT_SUCCESS       0
+#define KARMA_EXIT_ABORTED       1
+#define KARMA_FILE_MAGIC         0x67676d6c // "karma"
+#define KARMA_FILE_VERSION       2
+#define KARMA_HASHSET_FULL             ((size_t)-1)
+#define KARMA_HASHSET_ALREADY_EXISTS   ((size_t)-2)
+#define KARMA_MAX_PROBE          16
+
+// --- 7. CÔNG TẮC GỠ LỖI (DEBUGGING) ---
+#define KARMA_DEBUG              0
+
+#endif // KAYA_CONSTANTS_HPP

@@ -25,20 +25,8 @@ typedef unsigned long size_t;
 #define TENSION_STRING 4
 #define TENSION_PRIMITIVE 8
 
-// Phase 4: Bóp nghẹt String thành tọa độ Hình học Citta. Khai sinh SatiTensionNode
-typedef struct SatiTensionNode {
-    uint32_t type;
-    int32_t start;
-    int32_t end;
-    int32_t size;
-    int32_t parent;
-} SatiTensionNode;
-
-typedef struct jsmn_parser {
-    uint32_t pos;
-    uint32_t toknext;
-    int32_t toksuper;
-} jsmn_parser;
+// Toàn bộ xương tủy (Structs) đã được quy về Bảng Tu Thư SSOT nội bộ:
+#include "../karma_structs.hpp"
 
 static inline void jsmn_init(jsmn_parser *parser) {
     parser->pos = 0;

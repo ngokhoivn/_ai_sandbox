@@ -20,42 +20,9 @@ namespace cakkhu {
         return (f ^ mask) - mask;
     }
 
-    // ── HÌNH THỂ: CPLANE O(1) ──
-    // Định hình Mặt Phẳng cắt vách ( BSP Plane )
-    // Loại bỏ con trỏ, ép struct rườm rà thành hệ số Tĩnh
-    struct cplane_t {
-        int normal[3];    // Vector Pháp tuyến (Chuẩn Q16.16)
-        int dist;         // Khoảng cách cắt trục
-        int type;         // Trục (0,1,2 = axial, 3 = nonaxial)
-        int signbits;     // signx + (signy<<1) + (signz<<2)
-        int pad[2];       // Đóng gói 32 byte Alignment (Lấp đầy Cache line)
-    };
-
-    // ── HÌNH THỂ: VỆT THƯƠNG TÍCH RAYTRACING O(1) ──
-    // Định hình kết quả trả về của 1 tia Dò hạt
-    struct trace_t {
-        int allsolid;     // 1 = Bị đè hoàn toàn, 0 = Khép hợp lệ
-        int startsolid;   // 1 = Sinh ra đã bị đâm, 0 = Sinh ra ở Không gian trống
-        int fraction;     // Tỉ lệ Hoàn thành (Q16.16: 65536 = 1.0 = Không chạm gì)
-        int endpos[3];    // Tọa độ Điểm chết
-        cplane_t plane;   // Mặt phẳng va đập
-        int surfaceFlags; // Bề mặt chất liệu
-        int contents;     // Chất chứa bên trong
-        int entityNum;    // Entity bị đâm (Chỉ số Mạn-đà-la)
-    };
-
-    // ── TRACE WORKSPACE O(1) ──
-    // Thông tin nội bộ không được lọt ra ngoài, chỉ lưu nén trong Stack Memory
-    struct traceWork_t {
-        int start[3];
-        int end[3];
-        int size[2][3];      // [0]=mins, [1]=maxs
-        int bounds[2][3];
-        int sphere_use;      // 0 = Cục, 1 = Hình Cầu Tròn (Q16.16)
-        int sphere_radius;
-        int sphere_offset[3];
-        trace_t trace;       // Tích tụ Quả báo (Karma/Result) vào trong
-    };
+    // ── HÌNH THỂ VÀ BỘ NHỚ TRUY QUANG O(1) ──
+    // Toàn bộ xương tủy (Structs) đã được quy về Bảng Tu Thư SSOT nội bộ:
+    #include "../cakkhu_structs.hpp"
 
     // ── KIẾM QUANG: TÍNH TOÁN VỎ BỌC (Bounds Masking) ──
     // Nguyên mẫu CM_Trace bounds computation (Line 1240-1279, Quake 3)

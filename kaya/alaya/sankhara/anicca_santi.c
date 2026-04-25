@@ -9,11 +9,7 @@ typedef signed long long int64_t;
  * Duy trì sự trú ngụ của Thức (Vijnana Thiti) thông qua Tapas.
  */
 
-typedef struct {
-    int32_t vijnana_thiti; // Thức trú (Last Value)
-    int32_t tapas;         // Hệ số khổ hạnh (Alpha Q16.16)
-    int32_t is_arisen;     // Trạng thái khởi sinh (Mask)
-} AniccaSanti;
+#include "../karma_structs.hpp"
 
 /**
  * Khởi tạo sự tĩnh lặng

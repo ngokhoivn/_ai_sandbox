@@ -4,4 +4,8 @@
 
 #include "citta/prajna_ganita.hpp"
 
+// BARDO PROXY: Ánh xạ tàn dư C Stdlib về Toán học Citta O(1)
+#define memcmp citta_memcmp
+#define strcmp citta_strcmp
+
 #endif

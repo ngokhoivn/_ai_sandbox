@@ -7,11 +7,7 @@ typedef signed int int32_t;
  * Quy trình Sankhara trích xuất RupaKalapa tối thắng (Agga) từ đại dương dữ liệu.
  */
 
-typedef struct {
-    int32_t pathavi_min; // Biên địa dưới
-    int32_t pathavi_max; // Biên địa trên
-    int32_t bala;        // Lực lượng (Mass)
-} RupaKalapa;
+#include "../karma_structs.hpp"
 
 /**
  * Lõi nội suy Tapas (Nhiệt năng/Hệ số) không rẽ nhánh

@@ -18,25 +18,13 @@ typedef int int32_t;
 namespace kaya {
 namespace alaya {
 
-// Đạo cụ Cố định Kích thước - Xóa bỏ Variable Length / Overflow Page
-struct SatiTensionNode {
-    uint32_t key;            // Trục thời gian / Lực căng (4 bytes)
-    uint8_t payload[28];     // Vết sẹo đính kèm (28 bytes)
-}; // Tổng vừa vặn 32 bytes
+// Cấu trúc SatiTensionNode và MemPage đã được hợp nhất tại Bảng Tu Thư SSOT nội bộ:
+#include "../karma_structs.hpp"
 
 class BodhiTaru {
 public:
     static constexpr uint16_t CELL_SIZE = sizeof(SatiTensionNode); // 32
-    static constexpr uint16_t MAX_CELLS_PER_PAGE = SmritiChakra::PAGE_SIZE / CELL_SIZE - 1; 
-
-    // Cấu trúc mô phỏng MemPage của SQLite nhưng Tĩnh
-    struct MemPage {
-        uint32_t pgno;
-        uint16_t nCell;                  // Số hạt Sẹo trong trang
-        SatiTensionNode aCell[MAX_CELLS_PER_PAGE]; // Không cấp phát rời rạc nữa
-        uint32_t rightChild;             // Nhánh phải (nếu là Node nhánh)
-        bool isLeaf;
-    };
+    static constexpr uint16_t MAX_CELLS_PER_PAGE = 4096 / CELL_SIZE - 1; 
 
 private:
     SmritiChakra* pPager;
