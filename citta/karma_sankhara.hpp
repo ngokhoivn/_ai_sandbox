@@ -201,8 +201,12 @@ namespace tension {
         const Byte gen_grav = genome::dna_read_generation();
         const int a20_nudge = (gen_grav > config::math::AXIS_THRESHOLD_HI);
         // [VAN TIM ĐỘNG] Áp lực mật độ quần thể đè lên Tâm thất trái (A21+A34+A41)
-        const int density_pressure = static_cast<int>(neighbor_density_probe()) >> 2; // [0..63]
-        int next = static_cast<int>(ax) + static_cast<int>(emotional_weight) / config::math::MATRIX_ACTS / config::math::MATRIX_ACTS + a20_nudge - density_pressure;
+        // Nỗi Sợ Cô Độc (A8+A41): Đứt vòng = hoại tử ngay lập tức
+        const Byte density = neighbor_density_probe();
+        const int density_pressure = static_cast<int>(density) >> 2; // [0..63]
+        const int isolation_panic = citta_select(density == 0, config::math::DEATH_APOPTOSIS_MAX, 0);
+        
+        int next = static_cast<int>(ax) + static_cast<int>(emotional_weight) / config::math::MATRIX_ACTS / config::math::MATRIX_ACTS + a20_nudge + density_pressure + isolation_panic;
         ax = axis_clamp(next);
 
         int ax_cut_cond = (ax > static_cast<Axis>(config::math::TENSION_VOW_120)) & (emotional_weight < static_cast<Weight>(-config::math::TRAUMA_DELTA));

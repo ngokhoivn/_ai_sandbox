@@ -111,8 +111,13 @@ extern "C" void _start() {
             // [BẦY KIẾN NHẶT XÁC] Phân phối sẹo cho 4 hướng: cha + left + right + affinity (A21+A34)
             int scar_per_neighbor = added_scar / zen::config::math::SWARM_SCAVENGE_DIRS;
             int scar_remainder = added_scar - scar_per_neighbor * zen::config::math::SWARM_SCAVENGE_DIRS;
-            int left_n = i - 1;
-            int right_n = citta_clamp_right(i + 1, zen::genome::active_cell_count);
+            
+            // [OUROBOROS RING] Bỏ qua 0 (Khả Hãn), vòng kiến thợ từ 1 đến N-1 khép vòng
+            int is_first_ant = (i == 1);
+            int left_n = (i - 1) * (!is_first_ant) + (zen::genome::active_cell_count - 1) * is_first_ant;
+            
+            int is_last = (i == zen::genome::active_cell_count - 1);
+            int right_n = (i + 1) * (!is_last) + 1 * is_last;
             
             // [HỐ GIUN CỘNG HƯỞNG] Nhảy vọt không gian tới tế bào cùng tần số cắn bit
             int dying_scar = zen::genome::mandala_grid[i].shunyata_void[1] * explode;
