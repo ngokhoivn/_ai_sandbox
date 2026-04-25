@@ -114,20 +114,18 @@ graph TD
 
 ## III. MÀNG ẢO ẢNH (MAYA)
 
-### `maya/` (Lục Trần / Membrane)
+### `maya/` (Lục Trần / Membrane - Đã Phẳng Hóa / Flattened)
 - **Cluster**: Membrane / I/O
-- **Phân khu Lục Trần**:
-    - `ayatana/` (Thụ Thể / Lục Nhập): Cổng giao tiếp ngoại vi (Gateways). Đón nhận tín hiệu thô (UI, Socket) đưa vào màng lọc.
-    - `bija/` (Hạt Giống / Căn Tính): Lưu trữ SSOT cấu hình, hằng số không gian và từ điển quy đổi ngữ nghĩa.
-    - `yantra/` (Cỗ Máy / Xử Lý): "Bộ não toán học" - Xử lý tín hiệu (DSP), tính toán Lực căng (Tension) và động năng.
-    - `veil/` (Tấm Màn / Trạng Thái): Quản lý trạng thái, tích lũy Nghiệp (Experience), ghi sẹo và điều phối luồng Vaca.
-- **Core Files (Purified)**:
-    - `maya/ayatana/bardo_chakshu.js` (Chakshu - Nhãn Căn Gateway)
-    - `maya/veil/vaca_samyoga.js` (Samyoga - Voice Synthesis Flow)
-    - `maya/ayatana/ayatana_mula.js` (Root Membrane Ignition)
-    - `maya/veil/martya_vrana.js` (Vrana - Experience/Scar Engine)
-- **Mô tả**: Lớp giao tiếp Unix Socket, băm nát ngữ nghĩa thế giới ngoài thành Ma sát/Lực căng.
-- **outbound**: `kaya/indriya/` (Tiêm dữ liệu vào Giác quan).
+- **Trạng thái**: Hoàn toàn mù chữ (Zero-Semantic) và Tĩnh (Flat). Không còn bất kỳ thư mục con nào. Tước bỏ triệt để OOP, Dependency Injection và Dictionary.
+- **Tại sao lại cần 5 file này?**: CittaCore là hệ thống C++ thuần túy không giao tiếp với thiết bị ngoại vi của loài người. Lớp Maya này đóng vai trò như "Da thịt" để hứng đòn (Mic, Phím, Camera) và chuyển hóa chúng thành lực ép ma sát 1-chiều đâm thẳng vào Socket của Citta.
+- **Core Files**:
+    - `maya/ayatana_mula.js` (Cuống rốn duy nhất): Mở luồng Socket nối thẳng vào tiến trình `CittaCore`. Nhai nuốt sự kiện từ Bàn phím/Mic (arecord) rồi đùn Ojas xuống lõi mà không dùng các Service Layer rườm rà.
+    - `maya/maya_dharma.js` (Đạo luật Sóng Mang): Không chứa class. Cung cấp duy nhất mảng hằng số (DOMAIN, OPCODE) và hàm định dạng cấu trúc Khung Byte 32-bytes nguyên thủy.
+    - `maya/maya_yantra.js` (Não Toán học): Gộp toàn bộ phép tính Ojas của Thính giác, Thị giác và lệnh kích hoạt loa ngoài `aplay` (Vaca) thành các hàm tĩnh O(1).
+    - `maya/bardo_chakshu.js` & `cakkhu_veil.html` (Nhãn Căn): Chạy máy chủ WebGL thuần để con người quan sát Citta trên trình duyệt mà không làm phiền Lõi.
+    - `maya/maya_peshana.c` (Cối Xay Vật Lý Peshana): Thuật toán C cấp thấp (Branchless, Không stdlib). Nó tàn bạo nghiền nát mọi câu văn có ý nghĩa của loài người thành đúng **1 byte Ma Sát** (0-255) trước khi đẩy vào hệ thống.
+- **Mô tả**: Vách ngăn đập tan mọi ngữ nghĩa. Không tích lũy bộ nhớ. Không có if/else phức tạp.
+- **outbound**: `citta/` (Tiêm khung byte qua STDIN).
 
 ---
 
