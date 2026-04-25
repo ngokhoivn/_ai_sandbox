@@ -90,14 +90,9 @@ static inline int32_t citta_crossed_zero(int32_t before, int32_t after) {
 // [Kỳ Quan Dị Biệt] Hack phần cứng trực tiếp (Non-boolean isomorphism)
 // -------------------------------------------------------------------------
 
-// [Kỳ Quan 8] Đóng Cửa Không Gian Vikalpa (Domain Validation)
-static inline int32_t citta_is_domain_invalid(uint8_t domain_id, uint8_t opcode) {
-    constexpr uint8_t DOMAIN_MIN_VALID = 1;
-    constexpr uint8_t DOMAIN_MAX_VALID = 8; // [BYPASS_MAGIC]
-    constexpr uint8_t DOMAIN_UPPER_LIMIT = 10; // [BYPASS_MAGIC]
-    constexpr uint8_t OPCODE_DEATH = 0xFF; // [BYPASS_MAGIC]
-    return (domain_id == 0) | ((domain_id > DOMAIN_MIN_VALID) & (domain_id < DOMAIN_MAX_VALID)) | (domain_id > DOMAIN_UPPER_LIMIT) | (opcode == OPCODE_DEATH);
-}
+// [GIẢI PHẪU 25/04/2026] citta_is_domain_invalid() đã bị cắt bỏ khỏi đây.
+// Lý do: Toán học thuần túy (Prajna) không được phép biết "domain" là gì.
+// Hàm này sống đúng chỗ tại chetana_dvara.hpp (Cửa ngõ Ý Tư).
 
 // [Kỳ Quan 9] Viết Chữ Trống Rỗng (Branchless itoa)
 static inline int32_t citta_itoa(int32_t value, char* str) {

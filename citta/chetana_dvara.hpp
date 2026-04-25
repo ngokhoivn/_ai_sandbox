@@ -79,7 +79,7 @@ namespace shunyata {
 // ================================================================
 namespace medulla {
     inline int citta_is_domain_invalid(Locus domain, Opcode op) {
-        return (domain == 0 || domain > schema::INDRIYA_JALA.size());
+        return (domain == 0 || domain > config::INDRIYA_COUNT);
     }
 
     inline bool citta_alpha_gate(const ZenFrame &frame) {

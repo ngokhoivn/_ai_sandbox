@@ -20,7 +20,7 @@ static inline unsigned long long rdtsc() {
 
 namespace zen::medulla {
     inline void ignite_medulla() {
-        namespace D = schema::Indriya;
+        namespace D = config::indriya;
 
         genome::dna_load_from_eeprom();
         zen::tension::on_birth();

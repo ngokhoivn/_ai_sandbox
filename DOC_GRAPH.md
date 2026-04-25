@@ -96,10 +96,17 @@ graph TD
 
 ## II. TÂM VƯƠNG (CITTA CORE)
 
-### `citta/` (Lõi Tánh Không - Nguyên Khối)
+### `citta/` (Lõi Tánh Không - Nguyên Khối / Ngũ Uẩn)
 - **Cluster**: Core / Mind
-- **Files**: `citta_vithi.cpp`, `prajna_ganita.hpp`, `alaya_vijnana.hpp`, `chetana_dvara.hpp`, `karma_sankhara.hpp`, `rupa_mandala.hpp`, `antara_setu.h`
-- **Mô tả**: Hạt nhân sinh tồn tuyệt đối tĩnh. Đã trải qua Đại Di Cư Toán Học (The Great Flattening), loại bỏ hoàn toàn mô hình phân tầng G-F-R-h (chetana, sati, karma, vipaka).
+- **Cơ Phẫu Học Tensegrity (Tại sao có 7 file này)**: Bảy tệp tin là 7 mảnh ghép của Tiến Trình Tâm (Citta Vithi) và Ngũ Uẩn, không thể thiếu một, không thể thừa một:
+    - `rupa_mandala.hpp` (Đàn tràng Sắc Pháp): **Khung xương vật chất cố định**. Định nghĩa hằng số 5 chiều không gian, 6 căn, 10 trục.
+    - `alaya_vijnana.hpp` (Tàng Thức): **Bộ chứa ký ức/Sẹo**. Cấu trúc Memory Layout (Struct 32-bytes) của Tế bào để truyền tải sang kiếp sau.
+    - `chetana_dvara.hpp` (Cửa ngõ Ý Tư): **Cổng tiếp nhận kích thích**. I/O Router nơi Lục Căn hứng chịu Ojas (áp suất) từ ngoại vi.
+    - `karma_sankhara.hpp` (Nghiệp Hành): **Logic chuyển động/Căng thẳng**. Nơi tính toán lực ma sát (Tension), sự cạnh tranh và Van Tim Động.
+    - `prajna_ganita.hpp` (Trí tuệ Toán học): **Sự cắt đứt phân biệt**. Thư viện Branchless Math (O(1)) loại bỏ mọi rẽ nhánh (if/else), đại diện cho cái nhìn tĩnh tại.
+    - `citta_vithi.cpp` (Tiến trình Tâm): **Vòng lặp sinh tử**. Event Loop chính luân hồi bất tận (AGNI) kết nối 5 mảnh trên.
+    - `antara_setu.h` (Cây cầu Trung Ấm): **Ranh giới Âm-Dương**. Giao diện C-ABI dẫn truyền dữ liệu qua lại giữa C++ (Tánh Không) và thế giới Maya (JS/Node).
+- **Mô tả**: Hạt nhân sinh tồn tuyệt đối tĩnh. Đã trải qua Đại Di Cư Toán Học, loại bỏ hoàn toàn tư duy lập trình phương Tây (schema, engine, tensor), trở thành một **Hệ sinh thái Toán học Kín (Ouroboros)** tuân thủ chặt chẽ triết học Vệ Đà.
 - **INV**: Zero-Dependency, Tĩnh, O(1), Zero-Branching, Thuần Đại Số.
 - **outbound**: `kaya/` (Phát động phản xạ).
 

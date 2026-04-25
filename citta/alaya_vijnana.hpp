@@ -94,6 +94,7 @@ namespace zen {
 namespace config {
 
     inline constexpr int ZEN_GRID_WIDTH = 10;
+    inline constexpr Byte INDRIYA_COUNT = 10;  // Lục Căn + Vikalpa + Tam Tạng = 10. Không String. Không tên.
     inline constexpr unsigned long EEPROM_KARMA_SIZE = 32;
     inline constexpr int EEPROM_FLAGS = 0002 | 0100;
     inline constexpr int EEPROM_MODE = 0644;
@@ -236,48 +237,10 @@ namespace config {
     }
 } // namespace config
 
-// ================================================================
-// TRACT LOCUS
-// ================================================================
-namespace schema {
-    namespace Indriya = zen::config::indriya;
-
-    struct IndriyaMeta {
-        Locus id;
-        const char *name;
-        bool is_infrastructure;
-    };
-
-    constexpr zen::Array<IndriyaMeta, 10> INDRIYA_JALA = {{
-        {Indriya::JIVITA, "jivita", true},
-        {Indriya::ALAYA, "alaya", true},
-        {Indriya::VIJNANA, "vijnana", true},
-        {Indriya::GHRANA, "ghrana", false},
-        {Indriya::CAKSU, "caksu", false},
-        {Indriya::SROTRA, "srotra", false},
-        {Indriya::KAYA, "kaya", false},
-        {Indriya::VEDANA, "vedana", false},
-        {Indriya::MANAS, "manas", false},
-        {Indriya::VIKALPA, "vikalpa", false},
-    }};
-
-    constexpr const IndriyaMeta &lookup_indriya(Locus id) {
-        return INDRIYA_JALA[static_cast<Byte>(id) - 1];
-    }
-
-    constexpr Byte count_infrastructure() {
-        Byte count = 0;
-        for (const auto &item : INDRIYA_JALA) {
-            count += static_cast<Byte>(item.is_infrastructure);
-        }
-        return count;
-    }
-
-    static_assert(INDRIYA_JALA.size() == 10, "INV-SENSE-001: Lỗ hổng Trọng Lực: Phải có đủ 10 Căn (Bao gồm Vikalpa)");
-    static_assert(static_cast<Byte>(Indriya::VIJNANA) == count_infrastructure(), "Boundary Alert: Tam Tạng sai biên");
-    static_assert(static_cast<Byte>(Indriya::GHRANA) == count_infrastructure() + 1, "Boundary Alert: Lục Căn sai điểm bắt đầu");
-    static_assert(static_cast<Byte>(Indriya::VIKALPA) == INDRIYA_JALA.size(), "Boundary Alert: Ngoại Vi sai điểm kết thúc");
-}
+// [GIẢI PHẪU 25/04/2026] Toàn bộ namespace schema::INDRIYA_JALA đã bị cắt bỏ.
+// Lý do: Chứa const char* name (String ngữ nghĩa) vi phạm Zero-Semantic.
+// Citta là mù chữ. Nó chỉ biết số. config::INDRIYA_COUNT = 10 là đủ.
+static_assert(zen::config::indriya::VIKALPA == zen::config::INDRIYA_COUNT, "INV-SENSE-001: Ranh giới Lục Căn sai");
 
 // ================================================================
 // Cấu trúc ZenFrame & Sinh Tử
