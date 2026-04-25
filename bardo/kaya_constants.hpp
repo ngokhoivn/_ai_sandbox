@@ -4,9 +4,21 @@
 #ifndef KAYA_CONSTANTS_HPP
 #define KAYA_CONSTANTS_HPP
 
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h>
+// AXIOM 22: CORE PURITY (NO POSIX, NO STDLIB). TỰ ĐỊNH NGHĨA KHÔNG GIAN SỐ
+// Tuyệt đối cấm khai báo typedef phân tán. Toàn bộ hội tụ tại đây.
+typedef signed char int8_t;
+typedef short int16_t;
+typedef signed int int32_t;
+typedef signed long long int64_t;
+
+typedef unsigned char uint8_t;
+typedef unsigned short uint16_t;
+typedef unsigned int uint32_t;
+typedef unsigned long long uint64_t;
+typedef unsigned long size_t;
+
+typedef long intptr_t;
+typedef unsigned long uintptr_t;
 
 // ============================================================================
 // TRỤ CỘT 1: SSOT HẰNG SỐ KHÔNG GIAN (THE SPATIAL CONSTANTS)

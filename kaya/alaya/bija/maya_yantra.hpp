@@ -12,11 +12,7 @@
 extern "C" {
 #endif
 
-// AXIOM 22: CORE PURITY (NO POSIX, NO STDLIB). TỰ ĐỊNH NGHĨA KHÔNG GIAN SỐ
-typedef unsigned char uint8_t;
-typedef unsigned int uint32_t;
 typedef int int32_t;
-typedef unsigned long size_t;
 
 // Token Types (Friction types, not semantic types anymore)
 #define TENSION_UNDEFINED 0

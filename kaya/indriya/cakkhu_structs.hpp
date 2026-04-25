@@ -4,13 +4,6 @@
 #ifndef CAKKHU_STRUCTS_HPP
 #define CAKKHU_STRUCTS_HPP
 
-// AXIOM 22: CORE PURITY (NO POSIX, NO STDLIB). TỰ ĐỊNH NGHĨA KHÔNG GIAN SỐ
-typedef signed int int32_t;
-typedef unsigned int uint32_t;
-typedef unsigned short uint16_t;
-typedef unsigned char uint8_t;
-typedef signed long long int64_t;
-typedef unsigned long size_t;
 #include "../../bardo/kaya_constants.hpp"
 
 // ============================================================================

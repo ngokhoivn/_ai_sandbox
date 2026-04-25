@@ -157,3 +157,29 @@ class MandalaPhysiologyHardcode(AuditGate):
                         ))
                         
         return violations
+
+class ZeroTypedefDuplication(AuditGate):
+    gate_id = "INV-KAYA-040"
+    name = "Lưỡi Hái Trùng Lặp Khai Báo Kiểu"
+    priority = 10
+    
+    _pattern = re.compile(r'typedef\s+(signed|unsigned)\s+(int|short|char|long|long long)\s+(int32_t|uint32_t|uint16_t|uint8_t|int64_t);')
+    
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        if file_path == "bardo/kaya_constants.hpp":
+            return []
+            
+        if file_path.startswith("citta/"):
+            return []
+            
+        if not file_path.endswith(('.hpp', '.cpp', '.h', '.c')):
+            return []
+            
+        violations = []
+        for i, line in enumerate(content_lines):
+            if self._pattern.search(line) or "typedef unsigned long size_t;" in line:
+                violations.append(Violation(
+                    self.gate_id, "VẤY BẨN", file_path, i + 1,
+                    "Nghiêm cấm khai báo typedef phân tán. Toàn bộ Primitive Types phải quy về Một Nguồn Chân Lý duy nhất: bardo/kaya_constants.hpp!"
+                ))
+        return violations

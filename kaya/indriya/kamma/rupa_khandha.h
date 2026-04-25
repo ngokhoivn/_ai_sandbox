@@ -4,9 +4,6 @@
 #define RUPA_KHANDHA_H
 
 // ☸️ CẮT ĐỨT STD LỤC CĂN (BARE METAL TYPEDEFS)
-typedef unsigned char uint8_t;
-typedef unsigned int uint32_t;
-typedef unsigned long size_t;
 typedef int int32_t;
 
 // ☸️ TRẠNG THÁI TỬ VONG (THAY THẾ EXIT/PRINTF)

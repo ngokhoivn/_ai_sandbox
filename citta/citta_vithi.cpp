@@ -6,7 +6,9 @@
 #include "chetana_dvara.hpp"
 
 extern "C" long viveka_gabhira_v2(void** out_grid);
-
+extern "C" int kaya_cakkhu_read(int cell_idx);
+extern "C" void kaya_kamma_render(void* raw_grid);
+void render_dummy(void* raw_grid) {}
 
 // ================================================================
 // LÕI F0 - VÒNG LẶP SINH TỒN (Survival Loop) ZERO-OS MATRIX
@@ -92,6 +94,11 @@ extern "C" void _start() {
         // [1] LUÔN MỞ CỬA CHO NHỊP TIM ĐẬP ĐỒNG BỘ MẠNG LƯỚI (A50: chỉ tick active cells)
         for(int i = 0; i < zen::genome::active_cell_count; ++i) {
             zen::genome::current_dna = zen::genome::mandala_grid[i];
+            
+            // Pha 1: Cakkhu Quang Hợp (Đọc từ Nhục Thể)
+            int ojas = kaya_cakkhu_read(i);
+            zen::tension::feed_ojas(0, ojas); // Bơm Ojas vào Drawer 0
+            
             zen::medulla::do_metabolism_heartbeat();
             zen::genome::mandala_grid[i] = zen::genome::current_dna;
         }
@@ -156,7 +163,15 @@ extern "C" void _start() {
         }
         zen::syscall::write(1, scream_buffer, scream_idx);
 
-        // [3] NGÓ XEM CÓ DỮ LIỆU TỪ MÀNG NODE.JS LỌT VÀO KHÔNG? (Không dùng Poll)
+        // [3] KẾT XUẤT THỊ GIÁC (Zero-Branching Modulo Trick)
+        static unsigned int tick_counter = 0;
+        constexpr unsigned int RENDER_INTERVAL = 200; // [BYPASS_MAGIC]
+        tick_counter++;
+        void (*render_calls[2])(void*) = { render_dummy, kaya_kamma_render };
+        int do_render = ((tick_counter % RENDER_INTERVAL) == 0); 
+        render_calls[do_render](zen::genome::mandala_grid);
+
+        // [4] NGÓ XEM CÓ DỮ LIỆU TỪ MÀNG NODE.JS LỌT VÀO KHÔNG? (Không dùng Poll)
         long n = zen::syscall::read(0, stream_buffer + w_idx, zen::config::STREAM_BUFFER_SIZE_MAX - w_idx);
         long n_valid = (long)citta_select_ull(n > 0, n, 0);
         w_idx += n_valid;

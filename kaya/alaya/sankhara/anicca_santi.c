@@ -1,6 +1,4 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
-typedef signed int int32_t;
-typedef signed long long int64_t;
 
 /**
  * ⛩️ ANICCA SANTI - VIJNANA THITI (TEMPORAL FILTER)

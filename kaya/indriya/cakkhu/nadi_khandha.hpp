@@ -8,9 +8,7 @@ namespace cakkhu {
 
     // Lột xác khỏi Tư bản Thư viện chuẩn (Zero-Dependency)
     // LP64 / LLP64 Data Models C++
-    typedef signed int int32_t;
-    typedef signed long long int64_t;
-
+        
     // =========================================================================
     // THE 5 KHANDHAS OF MATH (NGŨ UẨN TOÁN HỌC TENSEGRITY)
     // Bản dịch siêu việt từ citta_relics.c (Quake III Arena) sang C++ O(1).

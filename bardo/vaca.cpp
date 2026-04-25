@@ -8,8 +8,7 @@
 // Đây là cách CEI "nói chuyện như Doraemon" mà không vi phạm Axiom.
 // =====================================================================
 
-typedef int int32_t;
-typedef unsigned int uint32_t;
+#include "kaya_constants.hpp"
 
 // Kích thước tĩnh — KHÔNG được thay đổi runtime
 #define VACA_CTRL_MAX  16   // Số Control Points tối đa từ Citta

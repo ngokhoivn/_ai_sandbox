@@ -7,9 +7,7 @@
 extern "C" {
 #endif
 
-typedef signed int int32_t;
 typedef signed char int8_t;
-typedef unsigned char uint8_t;
 
 // =========================================================================
 // AXIOM 51: SAMATA EQUATION (Phương Trình Nhất Nguyên / The Isomorphic Mask)
@@ -134,6 +132,24 @@ static inline uint8_t citta_motor_mask(int8_t d1, int8_t d2) {
     int8_t s1 = (int8_t)((d1 > 0) - (d1 < 0));
     int8_t s2 = (int8_t)((d2 > 0) - (d2 < 0));
     return (uint8_t)(((s1 == 1) << 0) | ((s1 == -1) << 1) | ((s2 == 1) << 2) | ((s2 == -1) << (2 + 1)));
+}
+
+// [Kỳ Quan 11] Dò Dẫm Ký Ức (Branchless Memcmp)
+static inline int32_t citta_memcmp(const void *s1, const void *s2, unsigned long n) {
+    const uint8_t *p1 = (const uint8_t*)s1, *p2 = (const uint8_t*)s2;
+    int32_t diff = 0;
+    for(unsigned long i=0; i<n; i++) {
+        int32_t current_diff = (int32_t)p1[i] - (int32_t)p2[i];
+        int32_t mask = -(diff == 0);
+        diff = (current_diff & mask) | (diff & ~mask);
+    }
+    return diff;
+}
+
+// [Kỳ Quan 12] Đo Lường Ký Ức (String Compare)
+static inline int32_t citta_strcmp(const char *s1, const char *s2) {
+    while(*s1 && (*s1 == *s2)) { s1++; s2++; }
+    return *(const unsigned char*)s1 - *(const unsigned char*)s2;
 }
 
 #ifdef __cplusplus

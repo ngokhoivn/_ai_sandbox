@@ -1,5 +1,4 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
-typedef signed int int32_t;
 
 /**
  * ⛩️ CITTA RUPA - KALAPA SAMUHA (SPATIAL BLOBS)

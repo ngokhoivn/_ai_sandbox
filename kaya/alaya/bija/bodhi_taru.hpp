@@ -8,10 +8,6 @@
 
 #pragma once
 
-// AXIOM 22: CORE PURITY (NO POSIX, NO STDLIB). TỰ ĐỊNH NGHĨA KHÔNG GIAN SỐ
-typedef unsigned char uint8_t;
-typedef unsigned short uint16_t;
-typedef unsigned int uint32_t;
 typedef int int32_t;
 #include "smriti_chakra.hpp" // Rễ Vật Lý
 
