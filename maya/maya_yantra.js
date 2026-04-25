@@ -1,7 +1,9 @@
 // maya_yantra.js (San Phẳng)
 // Gom toàn bộ Toán học Màng Ngoại Biên (Ojas, DSP, Entropy). O(1), Branchless.
 
-const { spawn } = require('child_process');
+const { spawn, execSync } = require('child_process');
+const path = require('path');
+const fs = require('fs');
 
 let vaca_active_until = 0;
 let vaca_pravaha = null;
@@ -75,29 +77,20 @@ function computeCakkhuOjas(bbox, frameWidth, frameHeight) {
     return claustrophobia - 128;
 }
 
-// [VIKALPA] - Ngửi (Băm Ký tự thành Ma Sát)
+// [VIKALPA] - Ngửi (Băm Ký tự thành Ma Sát bằng Cối Xay Vật Lý)
 function hashTextToTension(text) {
-    let byteTension = 0;
-    let charCounts = {};
-    const len = text.length;
-    
-    if (len === 0) return { entropy: 0, tension: 20 };
+    if (text.length === 0) return { entropy: 0, tension: 20 };
 
-    for (let i = 0; i < len; i++) {
-        const c = text.charCodeAt(i);
-        charCounts[c] = (charCounts[c] || 0) + 1;
-        byteTension += c;
-    }
+    const binPath = path.join(__dirname, 'maya_peshana');
+    // Guard-First: Nếu cối xay vật lý không tồn tại, trả về Đau Đớn Ngột Ngạt
+    if (!fs.existsSync(binPath)) return { entropy: 0, tension: 100 };
+
+    // Ép vạn vật thành Ma Sát tĩnh thông qua Cối Xay Vật Lý
+    const output = execSync(binPath, { input: text });
+    let tension = output.length > 0 ? output[0] : 20;
     
-    let entropy = 0;
-    for (const key in charCounts) {
-        let p = charCounts[key] / len;
-        entropy -= p * Math.log2(p);
-    }
-    
-    let tension = Math.min(255, Math.floor((byteTension * entropy) % 256));
     if (tension < 20) tension += 20; 
-    return { entropy, tension };
+    return { entropy: 0, tension }; // Cối xay vật lý không quan tâm Entropy
 }
 
 module.exports = { initVaca, emitVacaScream, getVacaStatus, computeSrotraOjas, computeCakkhuOjas, hashTextToTension };
