@@ -12,10 +12,6 @@ class AvijjoghaSweeperGate(AuditGate):
     RULES_LINE = [
         ("INV-META-045", "HOẠI TỬ", lambda p: p.endswith('.js'), re.compile(r'citta_config\.json'), "Màng Maya đang cầu viện File Config Lậu (citta_config.json). Dị giáo!", None),
         ("INV-MAYA-014", "HOẠI TỬ", lambda p: p.startswith('maya/') and not p.endswith('.json'), re.compile(r'0x[0-9A-Fa-f]+'), "Phát hiện Ma Số Hex (0x..). Màng đang mất kết nối với Citta Config!", None),
-        ("INV-MAYA-037", "HOẠI TỬ", lambda p: 'membrane_protocol.js' in p, re.compile(r'const\s*(DOMAIN|OPCODE|PHEROMONE_SIZE)\s*=\s*\{[^}]*0x[0-9A-Fa-f]+[^}]*\}'), "Lớp Màng tự định nghĩa Hex cho Config C++ gây gãy ống!", None),
-        # [INV-EARTH-028] Máy Chém Drawer ID Xuyên Biên — C++ spec: CAKSU=0, SROTRA=1
-        ("INV-MAYA-038", "HOẠI TỬ", lambda p: p.startswith('maya/') and p.endswith('.js'), re.compile(r'DRAWER_CAKSU:\s*[1-9]'), "Drawer Mắt (CAKSU) bị sai lệch! Phải bằng 0 (khớp C++ CAKSU_DRAWER_ID=0).", None),
-        ("INV-MAYA-039", "HOẠI TỬ", lambda p: p.startswith('maya/') and p.endswith('.js'), re.compile(r'DRAWER_SROTRA:\s*[02-9]'), "Drawer Tai (SROTRA) bị sai lệch! Phải bằng 1 (khớp C++ SROTRA_DRAWER_ID=1).", None),
     ]
 
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:

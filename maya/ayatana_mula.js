@@ -4,8 +4,8 @@
 const { spawn } = require('child_process');
 const readline = require('readline');
 const BardoChakshu = require('./bardo_chakshu');
-const Dharma = require('../maya_dharma');
-const Yantra = require('../maya_yantra');
+const Dharma = require('./maya_dharma');
+const Yantra = require('./maya_yantra');
 
 // Khởi tạo Larynx (Họng)
 Yantra.initVaca();

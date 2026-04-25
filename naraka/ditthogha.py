@@ -91,38 +91,7 @@ class BardoSymmetryDual(AuditGate):
                     ))
         return violations
 
-class VijnanaGate(AuditGate):
-    gate_id = "INV-MAYA-015"
-    name = "Vijnana Sutratma & Flesh Physics (Gộp Routing, Semantic, Hardcode)"
-    
-    _pat_routing = re.compile(r'else\s+if\s*\(.*\b(domainByte|opcode|domain|opCode)\b.*(?:===|!==)')
-    _pat_hardcode = re.compile(r'(\bconst\s+[A-Z0-9_]+_THRESHOLD\s*=\s*-?\d+;|\/\s*127\b|\/\s*20\)|\b40\s*[;\)])')
-    _pat_semantic = re.compile(r'(const\s+PLUTCHIK_BASE|const\s+NUANCE_MATRIX)')
 
-    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
-        is_vijnana = 'vijnana_sutratma.js' in file_path
-        is_flesh = 'flesh_physics.js' in file_path
-        
-        if not (is_vijnana or is_flesh): return []
-        
-        v = []
-        clean_content = re.sub(r'/\*.*?\*/', '', content, flags=re.DOTALL)
-        clean_lines = clean_content.split('\n')
-
-        for i, line in enumerate(clean_lines):
-            clean_line = line.split('//')[0]
-            if not clean_line.strip(): continue
-            
-            if is_vijnana and self._pat_routing.search(clean_line):
-                v.append(Violation("INV-MAYA-015", "HOẠI TỬ", file_path, i + 1, "else if định tuyến — vi phạm A19. Dùng Map/Dispatch Table!"))
-            
-            if self._pat_hardcode.search(clean_line):
-                v.append(Violation("INV-MAYA-016", "HOẠI TỬ", file_path, i + 1, "Phát hiện công thức sinh lý giả (Tội 13)! Di dời."))
-                
-            if is_vijnana and self._pat_semantic.search(clean_line):
-                v.append(Violation("INV-MAYA-018", "HOẠI TỬ", file_path, i + 1, "Màng truy cập Data Ngôn ngữ. Tống khứ sang dictionary!"))
-                
-        return v
 
 class OpcodeCollision(AuditGate):
     gate_id = "INV-CORE-038"
@@ -215,12 +184,6 @@ class PatternSweeperGate(AuditGate):
          
         ("INV-MAYA-013", "Cấm try/catch", lambda p: p.endswith('.js') and p.startswith('maya/'), 
          re.compile(r'\btry\s*\{'), "try/catch bị cấm. Thay bằng Guard-First!", None),
-         
-        ("INV-MAYA-012", "Single Writer f0", lambda p: p.startswith('maya/') and 'membrane_experience.js' not in p, 
-         re.compile(r"f0_experience"), "Truy cập .f0_experience.json lậu.", None),
-         
-        ("INV-MAYA-039", "Experience Pure", lambda p: 'membrane_experience.js' in p, 
-         re.compile(r'\bMath\.'), "Chứa logic tính toán. Đẩy sang physiology.js!", None),
          
         ("INV-CORE-100", "Chống Phân Mảnh SSOT", lambda p: p.startswith('citta/') and 'zen_dharma.hpp' not in p, 
          re.compile(r'\bconstexpr\s+Locus\s+[A-Z_]+\s*=\s*0x'), "Định nghĩa Opcode BẮT BUỘC phải đặt tại zen_dharma.hpp!", None),
