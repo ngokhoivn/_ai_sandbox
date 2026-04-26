@@ -8,4 +8,10 @@
 #define memcmp citta_memcmp
 #define strcmp citta_strcmp
 
+static inline size_t citta_strlen(const char *s) {
+    size_t len = 0;
+    while (s[len]) len++;
+    return len;
+}
+
 #endif

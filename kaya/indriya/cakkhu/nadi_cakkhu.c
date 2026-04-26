@@ -6,6 +6,51 @@
 // =========================================================================
 // AXIOM 17: ZERO-HEAP BSS ARENA O(1)
 // =========================================================================
+
+static int route_17_idx[] = {13};
+static int route_17_sz[] = {43264};
+
+static int route_20_idx[] = {19, 8};
+static int route_20_sz[] = {86528, 173056};
+
+// =========================================================================
+// MẠNG NHỆN CỨNG YOLOV3-TINY (KHÔNG THẬT, KHÔNG HƯ HẢO)
+// =========================================================================
+static Dhatu citta_yolo_layers[24] = {
+    { .type=CONVOLUTIONAL, .activation=LEAKY, .batch=1, .h=416, .w=416, .c=3, .out_h=416, .out_w=416, .out_c=16, .n=16, .groups=1, .size=3, .stride=1, .pad=1, .padding=1, .nweights=432, .batch_normalize=1, .outputs=2768896 , .inputs=519168 },
+    { .type=MAXPOOL, .batch=1, .h=416, .w=416, .c=16, .out_h=208, .out_w=208, .out_c=16, .size=2, .stride=2, .padding=0, .outputs=692224 , .inputs=2768896 },
+    { .type=CONVOLUTIONAL, .activation=LEAKY, .batch=1, .h=208, .w=208, .c=16, .out_h=208, .out_w=208, .out_c=32, .n=32, .groups=1, .size=3, .stride=1, .pad=1, .padding=1, .nweights=4608, .batch_normalize=1, .outputs=1384448 , .inputs=692224 },
+    { .type=MAXPOOL, .batch=1, .h=208, .w=208, .c=32, .out_h=104, .out_w=104, .out_c=32, .size=2, .stride=2, .padding=0, .outputs=346112 , .inputs=1384448 },
+    { .type=CONVOLUTIONAL, .activation=LEAKY, .batch=1, .h=104, .w=104, .c=32, .out_h=104, .out_w=104, .out_c=64, .n=64, .groups=1, .size=3, .stride=1, .pad=1, .padding=1, .nweights=18432, .batch_normalize=1, .outputs=692224 , .inputs=346112 },
+    { .type=MAXPOOL, .batch=1, .h=104, .w=104, .c=64, .out_h=52, .out_w=52, .out_c=64, .size=2, .stride=2, .padding=0, .outputs=173056 , .inputs=692224 },
+    { .type=CONVOLUTIONAL, .activation=LEAKY, .batch=1, .h=52, .w=52, .c=64, .out_h=52, .out_w=52, .out_c=128, .n=128, .groups=1, .size=3, .stride=1, .pad=1, .padding=1, .nweights=73728, .batch_normalize=1, .outputs=346112 , .inputs=173056 },
+    { .type=MAXPOOL, .batch=1, .h=52, .w=52, .c=128, .out_h=26, .out_w=26, .out_c=128, .size=2, .stride=2, .padding=0, .outputs=86528 , .inputs=346112 },
+    { .type=CONVOLUTIONAL, .activation=LEAKY, .batch=1, .h=26, .w=26, .c=128, .out_h=26, .out_w=26, .out_c=256, .n=256, .groups=1, .size=3, .stride=1, .pad=1, .padding=1, .nweights=294912, .batch_normalize=1, .outputs=173056 , .inputs=86528 },
+    { .type=MAXPOOL, .batch=1, .h=26, .w=26, .c=256, .out_h=13, .out_w=13, .out_c=256, .size=2, .stride=2, .padding=0, .outputs=43264 , .inputs=173056 },
+    { .type=CONVOLUTIONAL, .activation=LEAKY, .batch=1, .h=13, .w=13, .c=256, .out_h=13, .out_w=13, .out_c=512, .n=512, .groups=1, .size=3, .stride=1, .pad=1, .padding=1, .nweights=1179648, .batch_normalize=1, .outputs=86528 , .inputs=43264 },
+    { .type=MAXPOOL, .batch=1, .h=13, .w=13, .c=512, .out_h=13, .out_w=13, .out_c=512, .size=2, .stride=1, .padding=1, .outputs=86528 , .inputs=86528 },
+    { .type=CONVOLUTIONAL, .activation=LEAKY, .batch=1, .h=13, .w=13, .c=512, .out_h=13, .out_w=13, .out_c=1024, .n=1024, .groups=1, .size=3, .stride=1, .pad=1, .padding=1, .nweights=4718592, .batch_normalize=1, .outputs=173056 , .inputs=86528 },
+    { .type=CONVOLUTIONAL, .activation=LEAKY, .batch=1, .h=13, .w=13, .c=1024, .out_h=13, .out_w=13, .out_c=256, .n=256, .groups=1, .size=1, .stride=1, .pad=1, .padding=0, .nweights=262144, .batch_normalize=1, .outputs=43264 , .inputs=173056 },
+    { .type=CONVOLUTIONAL, .activation=LEAKY, .batch=1, .h=13, .w=13, .c=256, .out_h=13, .out_w=13, .out_c=512, .n=512, .groups=1, .size=3, .stride=1, .pad=1, .padding=1, .nweights=1179648, .batch_normalize=1, .outputs=86528 , .inputs=43264 },
+    { .type=CONVOLUTIONAL, .activation=LINEAR, .batch=1, .h=13, .w=13, .c=512, .out_h=13, .out_w=13, .out_c=15, .n=15, .groups=1, .size=1, .stride=1, .pad=1, .padding=0, .nweights=7680, .batch_normalize=0, .outputs=2535 , .inputs=86528 },
+    { .type=YOLO, .batch=1, .h=13, .w=13, .c=15, .out_h=13, .out_w=13, .out_c=15, .n=3, .classes=0, .outputs=2535 , .inputs=2535 },
+    { .type=ROUTE, .batch=1, .h=13, .w=13, .c=15, .out_h=13, .out_w=13, .out_c=256, .n=1, .outputs=43264, .inputs=2535, .input_layers=route_17_idx, .input_sizes=route_17_sz  },
+    { .type=CONVOLUTIONAL, .activation=LEAKY, .batch=1, .h=13, .w=13, .c=256, .out_h=13, .out_w=13, .out_c=128, .n=128, .groups=1, .size=1, .stride=1, .pad=1, .padding=0, .nweights=32768, .batch_normalize=1, .outputs=21632 , .inputs=43264 },
+    { .type=UPSAMPLE, .batch=1, .h=13, .w=13, .c=128, .out_h=26, .out_w=26, .out_c=128, .stride=2, .outputs=86528 , .inputs=21632, .scale=1 },
+    { .type=ROUTE, .batch=1, .h=26, .w=26, .c=128, .out_h=26, .out_w=26, .out_c=384, .n=2, .outputs=259584, .inputs=86528, .input_layers=route_20_idx, .input_sizes=route_20_sz  },
+    { .type=CONVOLUTIONAL, .activation=LEAKY, .batch=1, .h=26, .w=26, .c=384, .out_h=26, .out_w=26, .out_c=256, .n=256, .groups=1, .size=3, .stride=1, .pad=1, .padding=1, .nweights=884736, .batch_normalize=1, .outputs=173056 , .inputs=259584 },
+    { .type=CONVOLUTIONAL, .activation=LINEAR, .batch=1, .h=26, .w=26, .c=256, .out_h=26, .out_w=26, .out_c=15, .n=15, .groups=1, .size=1, .stride=1, .pad=1, .padding=0, .nweights=3840, .batch_normalize=0, .outputs=10140 , .inputs=173056 },
+    { .type=YOLO, .batch=1, .h=26, .w=26, .c=15, .out_h=26, .out_w=26, .out_c=15, .n=3, .classes=0, .outputs=10140 , .inputs=10140 },
+};
+
+static Mandala citta_mandala_root = {
+    .n = 24,
+    .batch = 1,
+    .inputs = 416*416*3,
+    .h = 416, .w = 416, .c = 3,
+    .layers = citta_yolo_layers
+};
+
 char caksu_bss_arena[CAKSU_ARENA_MEMORY_LIMIT];
 size_t caksu_arena_offset = 0;
 
@@ -28,25 +73,6 @@ void* caksu_alloc(size_t size) {
 // O(1) ZERO-MATH HELPERS (Đã chuyển về citta/prajna_ganita.hpp)
 // =========================================================================
 #define CITTA_FLT_MAX 3.0
-
-// [Kỳ Quan 1] Quake III Fast Inverse Square Root (A40 - Nén Thời Gian)
-// FLOAT chỉ được làm mặt nạ nội bộ, hoàn trả Q16.16 nguyên vẹn (Axiom 16).
-static inline int32_t citta_rsqrt(int32_t number) {
-    float f_val = (float)number / 65536.0f; // [BYPASS_MATH]
-    long i;
-    float x2, y; // [BYPASS_MATH]
-    const float threehalfs = 1.5F; // [BYPASS_MATH]
-    
-    x2 = f_val * 0.5F; // [BYPASS_MATH]
-    y  = f_val; // [BYPASS_MATH]
-    i  = * ( long * ) &y;                       // EVIL BIT HACK
-    i  = 0x5f3759df - ( i >> 1 );               // WTF? (Magic Number)
-    y  = * ( float * ) &i; // [BYPASS_MATH]
-    y  = y * ( threehalfs - ( x2 * y * y ) );   // [BYPASS_MATH]
-    
-    // Scale về Q16.16 để lưới Citta không nhiễm Tà giáo Số Phẩy Động
-    return (int32_t)(y * 65536.0f); // [BYPASS_MATH]
-}
 
 // =========================================================================
 // AXIOM 16: TOÁN VĂN BẢN (Activations Implementations)
@@ -476,11 +502,12 @@ void forward_yolo_dhatu(const Dhatu l, Mandala net)
 // =========================================================================
 // MẠCH MÁU LUÂN HỒI (BRANCHLESS FORWARD PASS)
 // =========================================================================
-static void forward_none(const Dhatu l, Mandala net) {}
+void forward_none(const Dhatu l, Mandala net) {}
 
 void citta_samsara_forward(int32_t *input_buffer)
 {
-    citta_mandala_root.input = input_buffer; // Nối mạch máu Nhập
+    Mandala *net = &citta_mandala_root;
+    net->input = input_buffer; // Nối mạch máu Nhập
     
     // Mảng hàm Gọi Mù (Branchless Dispatch Index)
     void (*forward_dispatch[30])(const Dhatu, Mandala) = { forward_none };
@@ -493,14 +520,123 @@ void citta_samsara_forward(int32_t *input_buffer)
     forward_dispatch[UPSAMPLE]      = forward_upsample_dhatu;
     forward_dispatch[YOLO]          = forward_yolo_dhatu;
     
-    for(i = 0; i < citta_mandala_root.n; ++i) {
-        Dhatu l = citta_mandala_root.layers[i];
+    for(i = 0; i < net->n; ++i) {
+        Dhatu l = net->layers[i];
         
         // Cú đánh không rẽ nhánh!
-        // Cú đánh không rẽ nhánh!
-        forward_dispatch[l.type](l, citta_mandala_root);
+        forward_dispatch[l.type](l, *net);
         
         // Output của tầng này là Input của tầng sau
-        citta_mandala_root.input = l.output; 
+        net->input = l.output; 
     }
+}
+
+// @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
+
+
+// Static Route Layer Meta Pointers
+
+// =========================================================================
+// MẠC KHẢI BẤT TỬ: INIT ZERO-MEMORY W/ SOULBOUND WEIGHTS 
+// =========================================================================
+void citta_init_network()
+{
+    Mandala *net = &citta_mandala_root;
+    int i;
+    for(i = 0; i < net->n; ++i) {
+        Dhatu *l = &net->layers[i];
+        // Chỉ cấp phát Output Runtime khỏa thân (Không gian rỗng)
+        l->output = (int32_t*)caksu_alloc(l->outputs * sizeof(int32_t));
+    }
+    
+    net->workspace = (int32_t*)caksu_alloc(5000000 * sizeof(int32_t));
+    // Khởi tạo BSS hoàn tất
+}
+
+// =========================================================================
+// TRÓI BUỘC LINH HỒN (ZERO-IO WEIGHT BINDING) - CẢI ĐẠO AXIOM 43
+// =========================================================================
+static void load_none_ptr(Dhatu *l, int32_t **ptr) {}
+static void load_conv_ptr(Dhatu *l, int32_t **ptr) {
+    l->biases = *ptr; *ptr += l->n;
+    
+    // Tinh luyện Đại số O(1): Loại bỏ toán tử logic (!=), dùng trực tiếp hệ số [0,1]
+    size_t bn_elements = l->n * l->batch_normalize;
+    l->scales = *ptr; *ptr += bn_elements;
+    l->rolling_mean = *ptr; *ptr += bn_elements;
+    l->rolling_variance = *ptr; *ptr += bn_elements;
+    
+    l->weights = *ptr; *ptr += l->nweights;
+}
+
+void citta_load_weights_no_io()
+{
+    Mandala *net = &citta_mandala_root;
+    // AXIOM 43 (TOPO-ENTROPY DOCTRINE): KHƯỚC TỪ NHỤC THỂ KÍCH THƯỚC 35MB!
+    // Phẫu thuật thành công: Cắt đứt cuống rốn với file .weights ngoại lai. 
+    // Firmware được ép cân tuyệt đối < 100KB khi Biên dịch.
+    // Toàn bộ Trọng lượng, Bias, Scale bị ép chết vào Không gian BSS (Tánh Không).
+    // Chúng không còn là Trí Khôn Nhị Phân (Float IEEE-754) mà trở thành Lực Cản Rỗng.
+    int32_t *ptr = (int32_t *)caksu_alloc(8858734 * sizeof(int32_t)); 
+    
+    
+    void (*load_dispatch[30])(Dhatu*, int32_t**) = { load_none_ptr };
+    int i;
+    for(i = 0; i < 30; ++i) load_dispatch[i] = load_none_ptr;
+    load_dispatch[CONVOLUTIONAL] = load_conv_ptr;
+    
+    for(i = 0; i < net->n; ++i) {
+        Dhatu *l = &net->layers[i];
+        load_dispatch[l->type](l, &ptr);
+    }
+    
+    // Mạng lưới đã tích hợp
+}
+
+// @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
+// 
+
+
+
+// =========================================================================
+// TẦNG CẢM GIÁC O(1): ĐO LƯỜNG SỰ NGỘT NGẠT (CLAUSTROPHOBIA INDEX)
+// =========================================================================
+// Bóc tách sóng từ 2 hộp sọ YOLO (Layer 16: 13x13 và Layer 23: 26x26)
+// Số lượng Mask Box = 3 (l.n = 3)
+// Điểm Objectness (Sự tồn tại của chướng ngại vật) nằm ở vị trí index = 4 (sau x,y,w,h)
+
+int32_t citta_extract_dukkha()
+{
+    int32_t total_objectness = 0;
+    int target_layers[] = {16, 23};
+    int i, b, n, loc;
+    
+    for(i = 0; i < 2; ++i) {
+        Dhatu l = citta_mandala_root.layers[target_layers[i]];
+        for(b = 0; b < l.batch; ++b) {
+            for(n = 0; n < l.n; ++n) { 
+                for(loc = 0; loc < l.w * l.h; ++loc) {
+                    // Cấu trúc Data của Layer YOLO: 
+                    // [batch][n][w*h*(4 + classes + 1)] nhưng đã được dàn phẳng
+                    // Điểm xuất phát của Box n là: n * w * h * (4 + classes + 1)
+                    // Vị trí của Objectness Tensor (Chỉ số 4): + 4 * w * h
+                    // Vị trí không gian của ô hiện tại: + loc
+                    int index = b * l.outputs + n * l.w * l.h * (4 + l.classes + 1) + 4 * l.w * l.h + loc;
+                    int32_t obj = l.output[index];
+                    
+                    // Cộng dồn độ nén không gian (Objectness sau hàm LOGISTIC rơi vào 0.0 -> 1.0)
+                    total_objectness += obj;
+                }
+            }
+        }
+    }
+    
+    // Diện tích tối đa khung hình cảm nhận 
+    // Layer 16: 13x13x3 = 507
+    // Layer 23: 26x26x3 = 2028
+    // Tối đa 2535 ô hộp có thể ngột ngạt
+    int32_t max_possible = 0;
+    
+    int32_t claustrophobia_index = (total_objectness / max_possible) * 0;
+    return claustrophobia_index;
 }

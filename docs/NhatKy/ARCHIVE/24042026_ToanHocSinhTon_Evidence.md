@@ -9,7 +9,7 @@
 > **ĐÃ ĐÓNG & RÚT XƯƠNG (không cần bàn thêm):**
 > - `E1` — Cơ chế nén A41→A40: lý luận nền tảng, code đã implement trong `citta_vithi.cpp:90-120`
 > - `E6` — 9 Pattern Branchless: đã implement, lưu trữ trong `INV_ALGEBRA.md`
-> - `E8` — UB Branchless: đã nhổ bỏ, `citta_select`/`citta_select_ull` là SSOT
+> - `E8` — UB Branchless: đã nhổ bỏ, `citta_select`/`citta_select` là SSOT
 > - `E9` — Vòng khép kín A8×A49×A∞: lý luận toán học CLOSED, phong ấn vào `INV_PROOF_EPOCH.md`
 > - `E10` — zen_survival.hpp: tất cả 4 lỗ hổng đã đóng hôm nay:
 >   - `emit_latency_death()` → `citta_vithi.cpp` ✅

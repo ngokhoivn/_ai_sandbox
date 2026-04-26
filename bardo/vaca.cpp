@@ -11,8 +11,6 @@
 #include "kaya_constants.hpp"
 
 // Kích thước tĩnh — KHÔNG được thay đổi runtime
-#define VACA_CTRL_MAX  16   // Số Control Points tối đa từ Citta
-#define VACA_PCM_MAX   128  // Số mẫu PCM sau Subdivision (16 * 8 bước)
 
 // Q16.16: 1.0 = 65536
 // Hệ số Catmull-Rom: [-1, +9, +9, -1] / 16

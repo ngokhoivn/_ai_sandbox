@@ -34,6 +34,25 @@ inline void caksu_free(void* ptr) {
     (void)ptr; 
 }
 
+// Hàm giả lập Realloc cho STB
+inline void* caksu_realloc_sized(void* p, size_t oldsz, size_t newsz) {
+    void* new_ptr = caksu_alloc(newsz);
+    
+    // Branchless return nullptr if newsz == 0
+    void* final_ptr = (void*)((uintptr_t)new_ptr & -(uintptr_t)(newsz != 0));
+    
+    // Branchless copy protection (A51: Không nhân logic, dùng Bitwise AND)
+    uintptr_t valid_mask = -(uintptr_t)((final_ptr != nullptr) & (p != nullptr));
+    size_t copy_sz = oldsz & valid_mask;
+    
+    uint8_t* dst = (uint8_t*)final_ptr;
+    uint8_t* src = (uint8_t*)p;
+    
+    __builtin_memcpy(dst, src, copy_sz);
+    
+    return final_ptr;
+}
+
 inline void caksu_arena_reset() {
     cakkhu_arena_offset = 0; // Tẩy trần Không gian Cakkhu sau khi nháy mắt
 }
@@ -47,7 +66,7 @@ inline void caksu_arena_reset() {
 // ---------------------------------------------------------
 #define STBI_MALLOC kaya::indriya::cakkhu::caksu_alloc
 #define STBI_FREE kaya::indriya::cakkhu::caksu_free
-#define STBI_REALLOC(p,newsz) nullptr // Cấm nới rộng linh động! STB phải cắn đúng 1 lượng tĩnh.
+#define STBI_REALLOC_SIZED kaya::indriya::cakkhu::caksu_realloc_sized // Mở khóa Realloc an toàn trong Mảng Tĩnh!
 
 // Tắt các tính năng vô bổ của Phương Tây
 #define STBI_NO_STDIO       // Cấm File system (fopen/fread)

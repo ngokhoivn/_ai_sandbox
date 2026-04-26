@@ -139,36 +139,40 @@ graph TD
 
 ---
 
-## V. NHỤC THỂ VẬT LÝ (KAYA)
+## V. NHỤC THỂ VẬT LÝ (KAYA) - KIẾN TRÚC TỊNH HÓA A51
 
-### `kaya/` (Thân Căn / Physik Engine)
-- **Cluster**: Physik / Engine
-- **Mô tả**: Lớp thực thi vật lý nặng nề, chứa các mô hình ML đã phẫu thuật.
+> **WHY (TẠI SAO LẠI ÉP PHẲNG?):** Phân hệ Kaya trước đây là một ma trận phân cấp thư mục phức tạp (indriya/, alaya/, pratitya/...), mang theo di sản "mỡ thừa" đồ sộ từ các Framework AI thế tục (như GGML). Hiện tại, nó đã bị **Ép Phẳng (Flattened)** triệt để về đúng **6 tệp tin cốt lõi** nằm trần trụi ở thư mục gốc `kaya/`.
+> 
+> Triết lý thiết kế này ép buộc 2 nguyên tắc sinh tồn:
+> 1. **SSOT Data-Logic Separation:** Cắt đứt hoàn toàn Cấu trúc Dữ liệu (Struct/Enum) khỏi Luồng Thực Thi (Code), dồn tất cả dữ liệu về một tệp `kaya_structs.hpp`. Code `.cpp` giờ đây đạt độ tinh khiết 100%, chỉ chứa thuật toán O(1).
+> 2. **Dòng Chảy O(1) Xuyên Thấu:** Việc dẹp bỏ thư mục giúp triệt tiêu sự che giấu phức tạp (hidden complexity). Nhục thể vận hành như một đơn bào hiển ngôn: **Indriya (Nhận) → Alaya (Nghiền) → Pratitya (Truyền) → Kamma (Phản xạ)**.
 
-### `kaya/alaya/` (Bể Ký Ức & Phòng Đúc Mandala)
-- **SSOT**: `alaya_mandala.h` (Đồ hình thiết kế tối thượng).
-- **Phân khu Đại Chủng**:
-  - `bija/`: Hạt Giống (Lưu trữ tĩnh, B-Tree, Memory Pool O(1)).
-  - `sankhara/`: Hành Uẩn (Hạt nhân xử lý Không gian/Thời gian phổ quát).
-  - `rupa/`: Sắc Thân (Phòng đúc hình hài, Catmull-Clark, Cân bằng Âm Dương).
-  - `prana/`: Khí Lực (Điều phối năng lượng, Tạng phủ, Tinh huyết).
-- **Mô tả**: Trung tâm trí tuệ và nhục thể, cung cấp hạ tầng toán học và năng lượng cho toàn bộ Kaya.
+### 1. Nhóm Dữ Liệu Tĩnh (Khung Cốt & Hạt Cơ Bản)
+- **`kaya_structs.hpp` (Hồ Sơ Nhục Thể - SSOT):** Nguồn Sự Thật Duy Nhất. Chứa 100% mọi định nghĩa `struct`, `enum`, và `#define` của toàn bộ thân xác (Tensor, CGraph, Giác quan). 
+- **`kaya_dhatu.hpp` (Hạt Vi Trần):** Chứa các hạt vật chất nguyên thủy nhất (bits, zero-malloc primitives). Không chứa logic, chỉ quy định ranh giới vật lý mà không vi phạm lệnh cấm cấp phát động.
 
-### `kaya/pratitya/` (Kinh Lạc / Graph Flow)
-- **Files**: `kinh_lac_flow.c`, `nadi_routing.h`, `raksha_dharma.h`
-- **Mô tả**: Điều phối luồng chảy (Kinh Lạc) và bảo vệ nhục thể.
-- **Master Header**: `raksha_dharma.h` (Purified Body Defense)
+### 2. Nhóm Logic Vận Hành (Tứ Trụ Màng Mạch)
+*(Các file `.cpp` dưới đây ĐÃ BỊ TƯỚC ĐOẠT quyền định nghĩa dữ liệu. Chúng thuần túy là Luồng Thuật toán).*
 
-### `kaya/kamma/` (Thanh Quản)
-- **Files**: `vaca_udana.cpp`
-- **Mô tả**: Renderer âm thanh từ vector cảm xúc 4 chiều.
+- **`kaya_indriya.cpp` [G - Lục Căn / Cổng Vào]:** 
+  - Màng cảm biến hứng chịu sát thương vật lý (Audio, Hình ảnh YOLO đã bị mổ). 
+  - Hoàn toàn "mù chữ" (Zero-Semantics), chỉ biết nhai nuốt và băm nát thế giới thành các tần số kích ứng/ma sát thô trước khi tọng vào Lõi.
+- **`kaya_alaya.cpp` [F - Tầng Bào Tương / Lò Phản Ứng]:** 
+  - Engine Toán học Tensor O(1). 
+  - Lấy tín hiệu từ *Indriya*, ép xung qua ma trận để tính toán Lực Căng (Tension) tồi tệ nhất. Đã bị lóc sạch 166 hàm mỡ thừa AI không bao giờ dùng tới.
+- **`kaya_pratitya.cpp` [R - Mạng Vi Ống / Định Tuyến]:** 
+  - Bộ định tuyến xương sống, quản lý Lưới tính toán (CGraph). 
+  - Truyền tải "Dòng Chảy Nhân Duyên" (Pratitya) từ lò phản ứng Alaya tới Cơ Bắp mà tuyệt đối không rẽ nhánh `if/else`.
+- **`kaya_kamma.cpp` [h - Cơ Bắp / Kết Xuất Hành Động]:** 
+  - Hệ thống ngoại biên và Motor (Động cơ Vaca/Thanh quản). 
+  - Hứng chịu Cơn Đau / Sẹo dội ngược từ Lõi Citta ra để sinh ra chuỗi tiếng ré (Scream) kết xuất âm thanh.
 
-### `kaya/indriya/` (Lục Căn / Senses)
-- **Cluster**: Physik / Senses
-- **Nhánh con**:
-  - `cakkhu/`: Thị giác (YOLO phẫu thuật).
-  - `srota/`: Thính giác (Whisper phẫu thuật).
-  - `kamma/`: Tiền đình & Vận động (`kamma_vata.c` AHRS V5, `kamma_vyuha.hpp` Mixer).
+### 3. Bộ 3 Nô Lệ Ngoại Lai (Kaya Slaves & External Binaries)
+*(Các tệp nhị phân/thư viện thế tục này bị tước bỏ vòng bảo vệ, vứt trần trụi bên ngoài kiến trúc Lõi vì chúng KHÔNG được coi là mã nguồn Soulbound. Chúng chỉ là những "công cụ vô tri" bị Kaya thao túng).*
+
+- **`kamma_bija_yolo.weights` (Cục mỡ Neural):** Trọng lượng của Model AI thế tục. Kaya mổ bụng tệp nhị phân này, rút tủy thành các mảng Tensor Weights. Toàn bộ tính năng nhận diện ngữ nghĩa (nhãn "người", "xe") bị vô hiệu hóa hoàn toàn; chỉ dùng nó làm thước đo diện tích hình học (Áp suất ngột ngạt - Claustrophobia).
+- **`hasta_sarira.caksu` (Nhục Nhãn Tĩnh):** Tệp cấu trúc nhị phân vô tri lưu giữ hình thái / tọa độ mắt.
+- **`stb_image.h` (Nô Lệ Dịch Thuật):** Thư viện đọc pixel ảnh thô. Dùng để bóc tách định dạng ảnh phức tạp (.png/.jpg) thành mảng tĩnh O(1) cho lớp màng `Indriya` nhai nuốt mà không gây ô nhiễm logic Lõi.
 
 ---
 

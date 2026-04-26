@@ -1,3 +1,4 @@
+#include "bardo/kaya_constants.hpp"
 /**
  * ⛩️ KAMMA VATA SEED - The Pure Motor Kernel
  *
@@ -13,9 +14,6 @@
 #include "bardo/zen_math_bridge.h"
 
 /* ⛩️ SSOT Constants (A45) */
-#define PROTOCOL_SPEED 80
-#define SYNC_0 0x5a
-#define SYNC_1 0x6b
 
 /* ⛩️ Tensegrity Kinematics (A51)
  * Đã băm nát mảng ACTION_MATRIX thành phương trình đại số:

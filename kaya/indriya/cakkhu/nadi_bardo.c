@@ -1,6 +1,29 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
 // 
 #include "nadi_cakkhu.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// Băng bịt Linker Errors do cấm C Stdlib
+void* memset(void* dest, int val, unsigned long len) {
+    unsigned char* ptr = (unsigned char*)dest;
+    while (len-- > 0) *ptr++ = val;
+    return dest;
+}
+
+int kaya_cakkhu_read(int cell_idx) {
+    (void)cell_idx;
+    return 0;
+}
+
+void kaya_kamma_render(int state) {
+    (void)state;
+}
+
+#ifdef __cplusplus
+}
+#endif
 
 // ---------------------------------------------------------
 // OS-AGNOSTIC Xorshift32 (Thay thế rand())

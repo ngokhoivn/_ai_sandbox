@@ -1,3 +1,4 @@
+#include "bardo/kaya_constants.hpp"
 /* runner.c — Citta viveka_gabhira() Probe v3
  * ============================================================
  * Dùng antara_setu.h làm SSOT cho toàn bộ syscall layer.
@@ -23,10 +24,6 @@ typedef zen_i64 i64;
 typedef zen_u8  u8;
 
 /* ─── Invariants (NHÓM ĐỎ) ──────────────────────────────────────────── */
-#define DRAWER_COUNT     6
-#define DEPTH_MAX        7
-#define N_SAMPLE         10000
-#define BUDGET_NS_TOTAL  33000000ULL   /* 33ms = 1 frame @ 30Hz */
 
 /* ─── Output helpers ─────────────────────────────────────────────────── */
 static void zprint(const char* s) {

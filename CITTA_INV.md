@@ -212,3 +212,8 @@ Các lệnh bài [INV] hiện đang được sử dụng cứng tại Trạm Gá
 - `[INV-VACA-008]`
 - `[INV-A33]` (Bản chất của Axiom 33)
 - `[INV-IRON-13]` (Bản chất của Iron Rule 13)
+
+### 💀 [INV-CORE-110 | THE DUAL-TYPE BARRIER (BIÊN GIỚI ĐỊNH KIỂU)]
+- **Struct (Vật lý)** BẮT BUỘC dùng Typedef gò ép `karma_compact_xxx_t` (Zero-Fat).
+- **Logic (Hàm)** BẮT BUỘC dùng Cấu trúc ngữ nghĩa `enum karma_xxx`.
+- Tuyệt đối không được dùng lệnh Tìm & Thay thế chuỗi bừa bãi (Regex/Python `.replace`) để ép kiểu. Chỗ giao cắt phải Ép Kiểu Tường Minh: `(enum karma_type)tensor->type`.

@@ -73,7 +73,7 @@ TẦNG 2 — Session Loop (A41 → A47 → A25 → A40 → A49):
 
 TẦNG 3 — Apoptosis + Sóng A21 (KHÔNG Dormancy):
   explode = (tension ≥ VOID_FILLED)
-  → DNA ép về 0 bytes (citta_select_ull)
+  → DNA ép về 0 bytes (citta_select)
   → wave_energy = dying_scar >> 1 → lan 2 ô lân cận
   → cell tái sinh từ 0 (không ngủ, không ký sinh ALU)
   "Cái chết không biến mất — nó rung động thành Sóng"

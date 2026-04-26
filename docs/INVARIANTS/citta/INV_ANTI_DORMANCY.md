@@ -66,7 +66,7 @@ Cell ngủ đông chiếm slot Arena mà không cạnh tranh → giảm áp lự
 Khi cell không theo kịp nhịp tim:
 
 [BANNED]  Dormancy:     cell * 0 → vẫn iterate → A49 vi phạm
-[CORRECT] Apoptosis:    explode=1 → DNA ép về 0 (citta_select_ull) → cell tái sinh từ 0
+[CORRECT] Apoptosis:    explode=1 → DNA ép về 0 (citta_select) → cell tái sinh từ 0
 [CORRECT] Sóng A21:     dying_scar >> 1 → wave_energy lan sang 2 ô lân cận
 [CORRECT] Proof Epoch:  accumulated_scar > EPOCH_THRESHOLD → viveka_gabhira() re-probe
                         → active_cell_count tăng/giảm → shrink/expand không qua dormancy

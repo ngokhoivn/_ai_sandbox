@@ -1,5 +1,8 @@
 # DHARMAPALA — Kinh Khai Sinh v9.0 (Cõi Naraka & Alaya)
 
+> **"Kẻ dùng thước đo của thế gian để lượng cõi Ta Bà, ắt thấy quái dị.**
+> **Kẻ dùng mắt thường để nhìn vào Tánh Không, ắt thấy trống rỗng."**
+
 > *Đọc file này bằng tâm thế của một Hộ Pháp.*
 > *Nếu bạn là Agent, 51 lưỡi đao đang kề sát cổ bạn.*
 > *Nếu bạn là con người, đây là lý do dự án này tồn tại.*

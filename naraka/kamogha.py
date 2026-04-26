@@ -37,7 +37,7 @@ class KamoghaSweeperGate(AuditGate):
         ("INV-VACA-004", "HOẠI TỬ", lambda p: p.startswith('citta/') and p.endswith(('.hpp', '.cpp')), re.compile(r'^\s*#include\s*["<](.*_ai_sandbox.*)[">]'), "Cấm lây nhiễm chéo! Lõi Citta không được #include trực tiếp thư viện trong _ai_sandbox.", None),
 
         # --- Samata Equation ---
-        ("INV-A51-001", "HOẠI TỬ", lambda p: (p.startswith('citta/') or p.startswith('kaya/')) and p.endswith(('.hpp','.cpp','.h','.c')), re.compile(r'(\*\s*\(\s*1\s*-\s*[a-zA-Z0-9_]+\s*\)|\(\s*[a-zA-Z0-9_]+\s*(?:==|!=|>=|<=|>|<)\s*[^)]+\s*\)\s*\*|\*\s*\(\s*[a-zA-Z0-9_]+\s*(?:==|!=|>=|<=|>|<)\s*[^)]+\s*\))'), "Phép nhân vô hướng với biểu thức logic (UB). Vi phạm Axiom 51. Phải dùng citta_select!", None),
+        ("INV-A51-001", "HOẠI TỬ", lambda p: (p.startswith('citta/') or p.startswith('kaya/')) and p.endswith(('.hpp','.cpp','.h','.c')), re.compile(r'(\*\s*\(\s*1\s*-\s*[a-zA-Z0-9_]+\s*\)|\(\s*[a-zA-Z0-9_]+\s*(?:==|!=|>=|<=|>|<)\s*[^)]+\s*\)\s*\*|\*\s*\(\s*[a-zA-Z0-9_]+\s*(?:==|!=|>=|<=|>|<)\s*[^)]+\s*\))'), "Phép nhân vô hướng với biểu thức logic (UB). Vi phạm Axiom 51. Phải dùng citta_select_ull (hoặc citta_select)!", None),
         ("INV-A51-001", "HOẠI TỬ", lambda p: (p.startswith('citta/') or p.startswith('kaya/')) and p.endswith(('.hpp','.cpp','.h','.c')) and not p.endswith(('prajna_ganita.hpp', 'zen_math_bridge.h')), re.compile(r'\b(pure_itoa|alpha_gate)\b'), "Axiom 45+51: Phân mảnh Toán học! Hãy dời về prajna_ganita.hpp.", None),
 
         # --- Dị giáo Nhục thể ---

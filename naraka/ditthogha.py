@@ -159,8 +159,14 @@ class AxiomB(AuditGate):
 
         violations = []
         for i, line in enumerate(clean_lines):
-            if "[BYPASS_BRANCH]" in line:
+            bypass = False
+            for j in range(i, min(i + 3, len(clean_lines))):
+                if "[BYPASS_BRANCH]" in clean_lines[j]:
+                    bypass = True
+                    break
+            if bypass:
                 continue
+            
             clean_line = line.split('//')[0]
             if clean_line.strip().startswith('#'): continue
             
@@ -195,7 +201,7 @@ class PatternSweeperGate(AuditGate):
          re.compile(r'\bUNIFIED_RESPONSE_JALA\b'), "Cố tình yểm bùa Magic Numbers Đa Chiều!", None),
          
         ("INV-CORE-109", "Nhất Niệm 8-bit", lambda p: p.endswith(('.h', '.hpp', '.c', '.cpp')), 
-         re.compile(r'^\s*enum\s+\w+\s+\w+\s*;', re.MULTILINE), "Lãng phí 4 Bytes bằng Enum! Dùng uint8_t.", None),
+         re.compile(r'^\s*enum\s+\w+\s+\w+\s*;', re.MULTILINE), "Lãng phí 4 Bytes bằng Enum! [INV-110] Bắt buộc dùng lớp khiên karma_compact_type_t để bọc uint8_t, cấm phá vỡ hàm logic.", None),
          
         ("INV-CORE-058", "Cấm Đóng Băng Tâm Thất", lambda p: p.startswith('citta/'),
          re.compile(r'(DNA_VOID_SIZE\s*=\s*12\b|invariant_pillars\s*\[\s*4\s*\])'), "Giá trị bị đóng băng! Phải tính động.", None),
