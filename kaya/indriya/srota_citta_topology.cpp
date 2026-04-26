@@ -1,6 +1,6 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
-#include "../../kaya_structs.hpp"
-#include "citta_srota.h"
+#include "../kaya_structs.hpp"
+#include "srota_citta.h"
 // #include "ggml.h" (Giả định đã có Citta GGML)
 #include "kaya/alaya/kaya_alaya_mandala.hpp"
 
@@ -11,6 +11,7 @@
 // Chỉ khắc họa hình hài các Tensor để luồng Dukkha có dường chạy qua.
 
 void citta_srota_topology_init(srota_samsara * samsara, struct srota_yantra * model) {
+    (void)samsara;
     const int n_audio_state = model->hparams.n_audio_state;
     const int n_audio_ctx   = model->hparams.n_audio_ctx;
     const int n_mels        = model->hparams.n_mels;

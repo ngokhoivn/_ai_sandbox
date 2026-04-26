@@ -29,7 +29,7 @@ static inline SatiTensionNode *jsmn_alloc_token(jsmn_parser *parser,
                                                 uint32_t cond) {
   uint32_t safe_index = citta_select_ull(
       num_tokens > 0, parser->toknext % (num_tokens + (num_tokens == 0)), 0);
-  SatiTensionNode dummy = {0};
+  SatiTensionNode dummy = {};
   SatiTensionNode *tok = (SatiTensionNode *)citta_select_ull(
       tokens != NULL, (uintptr_t)&tokens[safe_index], (uintptr_t)&dummy);
 
@@ -91,7 +91,7 @@ static inline int jsmn_parse(jsmn_parser *parser, const char *js,
     uint32_t safe_parent_index =
         citta_select_ull(valid_parent, parent_index, 0);
 
-    SatiTensionNode dummy_parent = {0};
+    SatiTensionNode dummy_parent = {};
     SatiTensionNode *parent_tok = (SatiTensionNode *)citta_select_ull(
         tokens != NULL, (uintptr_t)&tokens[safe_parent_index],
         (uintptr_t)&dummy_parent);
@@ -257,6 +257,7 @@ public:
     new_page->isLeaf = (bool)citta_select_ull(is_ok, true, new_page->isLeaf);
 
     MemPage dummy_mem;
+    (void)dummy_mem;
     *ppPage = (MemPage *)citta_select_ull(is_ok, (uintptr_t)new_page,
                                           (uintptr_t)*ppPage);
     *pPgno = citta_select_ull(is_ok, next_pgno, *pPgno);
@@ -301,6 +302,7 @@ public:
   }
 
   void rebuildPage(MemPage *pPage) {
+    (void)pPage;
     // [Void Padding]: Dữ liệu nén O(1)
   }
 

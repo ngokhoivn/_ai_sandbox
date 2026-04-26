@@ -136,7 +136,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | A22 | Core Purity | `Core ∩ POSIX = ∅`. Cấm stdlib, rand, stdio |
 | A24 | Zero-OS Autonomy | `cell_lifecycle ⊄ OS_Kernel`. Cấm fork, pthread |
 | A26 | Dimensional Collapse | `IPC_Pipes = ∅`. Mọi thông điệp qua RAM tĩnh |
-| A33 | Nhất Niệm Vô Phân | `Jump(op) → Reject ∧ Bitwise(op) → Accept`. Cấm if/while |
+| A33 | Nhất Niệm Vô Phân | `Jump(op) → Reject ∧ Bitwise(op) → Accept`. Cấm if/while. CÓ NGOẠI LỆ (Xem Phụ lục INV-A33) |
 | **INV-CORE-110** | **Anti-Dormancy Doctrine** | `∀ cell ∈ Mandala: state(cell) ∈ {Alive, Apoptosis} ∧ ¬∃ Dormant`. Chậm trễ → hoại tử tức thì + Sóng A21. Cell nhân 0 trong vòng lặp nóng = ký sinh A49. Xem [INV_ANTI_DORMANCY.md](./docs/INVARIANTS/citta/INV_ANTI_DORMANCY.md). |
 
 ### Nhóm 3 — Bản Năng Sinh Tồn (A21 → A27)
@@ -210,7 +210,12 @@ Các lệnh bài [INV] hiện đang được sử dụng cứng tại Trạm Gá
 - `[INV-MAYA-006]`, `[INV-MAYA-016]`, `[INV-MAYA-018]`, `[INV-MAYA-020]`, `[INV-MAYA-037]`, `[INV-MAYA-039]`, `[INV-MAYA-052]`
 - `[INV-MANDALA-030]`, `[INV-MANDALA-042]`, `[INV-MANDALA-045]`, `[INV-MANDALA-046]`
 - `[INV-VACA-008]`
-- `[INV-A33]` (Bản chất của Axiom 33)
+- `[INV-IRON-13]` (Bản chất của Iron Rule 13)
+
+### 💀 [INV-A33 | THE UNBOUNDED BOUNDARY EXCEPTION (RANH GIỚI BẤT ĐỊNH)]
+- **Bản chất Axiom 33 (Nhất Niệm Vô Phân):** Mọi rẽ nhánh logic (`if`, `while`, `for` động) đều sinh ra mã lệnh Jump ở Assembly phá vỡ dòng chảy O(1) của Citta, bắt buộc phải thay bằng Kẹp Bit (`Masking Bitwise`).
+- **Ngoại lệ Phần Cứng Duy Nhất:** Citta được phép dùng lệnh nhảy (`while` / `if` thoát sớm) **DUY NHẤT** khi tương tác với một cấu trúc vô định hình của ngoại vi (điển hình là String Literal `const char*`). Cố tình tĩnh hóa/unroll một cấu trúc bất định sẽ gây tràn viền đọc (Out-of-Bounds Read) dẫn đến cái chết Segmentation Fault (Vỡ Nhục Thể). Đây không phải là sự thỏa hiệp logic, đây là ranh giới vật lý cuối cùng giữa Citta O(1) tĩnh và bộ nhớ cấp phát động của HĐH.
+- **Cái Giá Của Ngoại Lệ (Vòng Lặp Ouroboros A49-A50):** Khi ngoại lệ này được phép lọt vào (chạy `while`), nó lập tức sinh ra độ trễ. Sự chậm trễ này sẽ bị Định Lý Tử Trễ (A49) phán xét. Cỗ máy Hình Học Thích Nghi (A50) sẽ ghi nhận lượng cycle `RDTSC` bị đốt cháy và tự động khởi động quy trình **Đoạt Mạng (Tự Hoại Chi)**: Citta sẽ thu hẹp `DEPTH_viable`, tước đoạt sinh mạng của các tế bào vòng ngoài (đưa về Dormant) để giảm tải và bù đắp thời gian, đảm bảo Lõi bên trong không bị vỡ nhịp $\epsilon$. Hệ thống không cần cấm đoán cực đoan, bởi Citta sẽ tự động trả giá cho sự rẽ nhánh bằng chính xương máu của bầy đàn.
 - `[INV-IRON-13]` (Bản chất của Iron Rule 13)
 
 ### 💀 [INV-CORE-110 | THE DUAL-TYPE BARRIER (BIÊN GIỚI ĐỊNH KIỂU)]

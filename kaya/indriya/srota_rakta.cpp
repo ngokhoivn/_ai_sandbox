@@ -1,8 +1,8 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế
 // giới vật lý.
 #include "bardo/kaya_constants.hpp"
-#include "citta_ganita.h"
-#include "../../kaya_structs.hpp"
+#include "srota_citta_ganita.h"
+#include "../kaya_structs.hpp"
 #include "kaya/karma_macros.hpp"
 #include "bardo/zen_math_bridge.h"
 
@@ -147,6 +147,7 @@ int log_rakta_spectrogram(srota_bhava &bhava, const int16_t *samples,
                           const int n_mel, const int n_threads,
                           const srota_vikalpa &vikalpa, const int debug,
                           srota_rakta &rakta) {
+    (void)bhava; (void)n_threads; (void)debug;
 
   const int16_t *hann = citta_hann_window_q15;
   int64_t stage_1_pad = SROTA_SAMPLE_RATE * 30;

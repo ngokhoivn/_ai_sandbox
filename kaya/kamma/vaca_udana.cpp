@@ -12,9 +12,13 @@ extern "C" {
 void karma_critical_section_start(void) {}
 void karma_critical_section_end(void) {}
 void karma_backend_tensor_memset(struct karma_tensor *tensor, uint8_t c,
-                                 size_t offset, size_t size) {}
+                                 size_t offset, size_t size) {
+    (void)tensor; (void)c; (void)offset; (void)size;
+}
 void karma_backend_tensor_set(struct karma_tensor *tensor, const void *data,
-                              size_t offset, size_t size) {}
+                              size_t offset, size_t size) {
+    (void)tensor; (void)data; (void)offset; (void)size;
+}
 }
 
 // ==========================================
@@ -22,7 +26,7 @@ void karma_backend_tensor_set(struct karma_tensor *tensor, const void *data,
 // ==========================================
 
 // ZERO-HEAP ARENA (Phiên bản Bardo)
-static uint8_t bardo_arena[1024 * 1024]; // 1MB cho cấu trúc đồ thị
+// static uint8_t bardo_arena[1024 * 1024]; // 1MB cho cấu trúc đồ thị
 
 // Mô phỏng thanh quản Catmull-Clark cơ bản (Subdivision 1D để làm mượt đường
 // cong nhấp nhô) Công thức: Đỉnh mới n_i = (v_i + v_{i+1}) >> 1
@@ -82,9 +86,11 @@ int vaca_udana_test() {
 
   // 4. Kết Nối Đồ Thị O(1)
   karma_tensor *coarse_topology = nullptr; // karma_mul_mat(ctx, vaca_matrix, mood_vector);
+  (void)coarse_topology;
 
   // 5. Tính toán Toán Học Vô Vi (Thương Khung)
   karma_cgraph *gf = nullptr; // karma_new_graph(ctx);
+  (void)gf;
   // karma_build_forward_expand(gf, coarse_topology);
 
   uint8_t computed_topology[256] = {25, 230, 0, 178, 204, 51, 0, 0};

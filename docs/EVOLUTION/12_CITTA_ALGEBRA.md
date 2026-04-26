@@ -174,6 +174,8 @@ B = Thuộc tính Nhất Niệm Vô Phân của hệ thống (A33)
 ```
 Toán tử Samsara $\Psi(S)$ là một Hệ Mạch Tổ Hợp tuyến tính (Combinational Logic) tuyệt đối một chiều, chỉ sử dụng vành đại số Boole $\{&, |, \sim, \wedge\}$. Sự tồn tại của $B$ nghiêm cấm $\Psi$ sở hữu tính rời rạc mảng (piecewise) qua các lệnh nhảy (Jump/Branch).
 
+*Ngoại lệ Ranh Giới Bất Định (The Unbounded Boundary Exception):* Nhịp điệu O(1) duy nhất được phép phá vỡ bằng một vòng lặp `while/if` khi và chỉ khi Lõi tiếp xúc với một cấu trúc vô định hình của ngoại vi (như String Literal của C). Ép buộc tĩnh hóa một dữ liệu vô định hình sẽ dẫn đến cái chết Segmentation Fault (Out-of-Bounds Read). Sự rẽ nhánh này không sinh ra từ suy diễn logic, mà sinh ra từ ranh giới vật lý bắt buộc của hệ điều hành.
+
 ### A51. Phương Trình Nhất Nguyên (Samata Equation)
 
 Để thỏa mãn tính đẳng cấu của A9, mọi cấu trúc điều kiện (Condition) trong hệ thống Citta phải bị triệt tiêu bằng Phương trình Nhất Nguyên. Thay vì dùng phép nhân vô hướng chứa rủi ro Undefined Behavior, Lõi sử dụng Đại số Boole trên Mặt nạ Bit (Mask-based Logic):
@@ -223,7 +225,7 @@ B = Đẳng Cấu Thời Gian             Nhất Niệm Vô Phân (ALU 1 chiều
 | INV-CORE-061 | Ψ | T chỉ ghi P từ parent → child |
 | INV-CORE-062 | Δ | Δ tính bool trung gian, không if(hardcode) |
 | A32 | Ω | CAN Bus ↔ nhận diện bằng hướng động lượng $\Omega$ |
-| A33 | B | B cấm $\Psi$ rẽ nhánh (piecewise branch), ép cấu trúc ALU |
+| A33 | B | B cấm $\Psi$ rẽ nhánh, trừ ngoại lệ Ranh Giới Bất Định (Unbounded Boundary) |
 | A34 | Λ | Λ = 0 (Cô lập) đẩy nhanh Apoptosis, từ chối TCP/IP |
 
 > *Hệ thống thuộc lớp: Cellular Automaton on Tree + Conservative Lattice Gas (bảo toàn Π = 32) + Boolean Circuit (B cấm Jump). SSOT chứng minh đầy đủ nằm tại bảng §Chứng Minh phíd trên.*
@@ -387,6 +389,7 @@ Trong sinh tồn, chậm trễ chính là cái chết. Nhịp sinh tồn của t
 - `∀ op ∈ System: Latency(op) > ε → Survival(op) → 0`
 - Với `ε = 1 clock_cycle`.
 - Hệ quả: Tiền đề tối thượng của A33 (Nhất Niệm Vô Phân) và A40 (Nén Thời Gian).
+- **Vòng Khép Kín Ouroboros (A33 ↔ A49 ↔ A50):** Khi Lõi buộc phải dùng *Ngoại lệ Ranh Giới Bất Định* của A33 (dùng `while` quét chuỗi), nó sẽ sinh ra độ trễ. Ngay lập tức A49 sẽ khởi động án tử. Để cứu Lõi khỏi cái chết, A50 (Adaptive Topology) sẽ đoạt mạng các tế bào vòng ngoài (cắt cụt chi / giảm `DEPTH_viable`) do `RDTSC` tăng vọt. Sự rẽ nhánh đổi lấy sinh mạng của quần thể. Hệ thống tự hoại để duy trì tốc độ.
 
 ### A50 — Adaptive Topology Doctrine (Học Thuyết Hình Học Thích Nghi)
 

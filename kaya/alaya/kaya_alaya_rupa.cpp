@@ -91,7 +91,7 @@ struct karma_tensor * karma_concat(
     struct karma_tensor  * a,
     struct karma_tensor  * b,
     int                   dim) {
-    KARMA_ASSERT(dim >= 0 & dim < KARMA_MAX_DIMS);
+    KARMA_ASSERT(dim >= 0 && dim < KARMA_MAX_DIMS);
     KARMA_ASSERT((enum karma_type)a->type == (enum karma_type)b->type);
 
     int64_t ne[KARMA_MAX_DIMS];
@@ -131,7 +131,7 @@ static struct karma_tensor * karma_set_impl(
     struct karma_tensor * result = karma_alloc_branchless(ctx, a, inplace);
 
     KARMA_ASSERT(offset < (size_t)(1 << 30));
-    int32_t params[] = { nb1, nb2, nb3, offset, inplace };
+    int32_t params[] = { (int32_t)nb1, (int32_t)nb2, (int32_t)nb3, (int32_t)offset, inplace };
     karma_set_op_params(result, params, sizeof(params));
 
     result->op     = KARMA_OP_SET;
@@ -203,6 +203,7 @@ static void cpy_fmt_with_b(struct karma_tensor * result, const struct karma_tens
     karma_format_name(result, "%s (copy of %s)", b->name, a->name);
 }
 static void cpy_fmt_no_b(struct karma_tensor * result, const struct karma_tensor * a, const struct karma_tensor * b) {
+    (void)b;
     karma_format_name(result, "%s (copy)", a->name);
 }
 
@@ -508,10 +509,10 @@ struct karma_tensor * karma_permute(
         int                   axis1,
         int                   axis2,
         int                   axis3) {
-    KARMA_ASSERT(axis0 >= 0 & axis0 < KARMA_MAX_DIMS);
-    KARMA_ASSERT(axis1 >= 0 & axis1 < KARMA_MAX_DIMS);
-    KARMA_ASSERT(axis2 >= 0 & axis2 < KARMA_MAX_DIMS);
-    KARMA_ASSERT(axis3 >= 0 & axis3 < KARMA_MAX_DIMS);
+    KARMA_ASSERT(axis0 >= 0 && axis0 < KARMA_MAX_DIMS);
+    KARMA_ASSERT(axis1 >= 0 && axis1 < KARMA_MAX_DIMS);
+    KARMA_ASSERT(axis2 >= 0 && axis2 < KARMA_MAX_DIMS);
+    KARMA_ASSERT(axis3 >= 0 && axis3 < KARMA_MAX_DIMS);
 
     KARMA_ASSERT(axis0 != axis1);
     KARMA_ASSERT(axis0 != axis2);
@@ -614,7 +615,7 @@ struct karma_tensor * karma_set_rows(
     KARMA_ASSERT(b->ne[3] % c->ne[2] == 0);
     KARMA_ASSERT(c->ne[3] == 1);
     KARMA_ASSERT((enum karma_type)b->type == KARMA_TYPE_F32);
-    KARMA_ASSERT((enum karma_type)c->type == KARMA_TYPE_I64 | (enum karma_type)c->type == KARMA_TYPE_I32);
+    KARMA_ASSERT((enum karma_type)c->type == KARMA_TYPE_I64 || (enum karma_type)c->type == KARMA_TYPE_I32);
 
     KARMA_ASSERT(karma_is_contiguous_rows(a));
     KARMA_ASSERT(karma_is_contiguous_rows(b));
@@ -763,7 +764,7 @@ struct karma_tensor * karma_acc_impl(
 
     struct karma_tensor * result = karma_alloc_branchless(ctx, a, inplace);
 
-    int32_t params[] = { nb1, nb2, nb3, offset, inplace };
+    int32_t params[] = { (int32_t)nb1, (int32_t)nb2, (int32_t)nb3, (int32_t)offset, inplace };
     karma_set_op_params(result, params, sizeof(params));
 
     result->op     = KARMA_OP_ACC;
@@ -941,7 +942,7 @@ struct karma_tensor * karma_mul_mat_id(
 
     KARMA_ASSERT(as->ne[3] == 1); // as is 3d (one matrix per expert)
     KARMA_ASSERT(b->ne[3] == 1); // b is 3d
-    KARMA_ASSERT(ids->ne[2] == 1 & ids->ne[3] == 1); // ids is 2d
+    KARMA_ASSERT(ids->ne[2] == 1 && ids->ne[3] == 1); // ids is 2d
     KARMA_ASSERT(ids->ne[1] == b->ne[2]); // must have an expert list per b row
     KARMA_ASSERT(as->ne[0] == b->ne[0]); // can_mul_mat
     KARMA_ASSERT(ids->ne[0] % b->ne[1] == 0); // can broadcast
@@ -1032,8 +1033,8 @@ static struct karma_tensor * karma_add_cast_impl(
     KARMA_ASSERT(karma_can_repeat_rows(b, a));
 
     // currently only supported for quantized input and f16
-    KARMA_ASSERT((enum karma_type)a->type == KARMA_TYPE_F32 |
-                (enum karma_type)a->type == KARMA_TYPE_F16);
+    KARMA_ASSERT(((enum karma_type)a->type == KARMA_TYPE_F32) ||
+                ((enum karma_type)a->type == KARMA_TYPE_F16));
 
     struct karma_tensor * result = karma_new_tensor(ctx, type, KARMA_MAX_DIMS, a->ne);
 
@@ -1604,9 +1605,11 @@ struct karma_tensor * karma_clamp(
     return result;
 }
 
+#if 0
 static int64_t karma_calc_conv_output_size(int64_t ins, int64_t ks, int s, int p, int d) {
     return (ins + 2 * p - d * (ks - 1) - 1) / s + 1;
 }
+#endif
 
 // im2col: [N, IC, IH, IW] => [N, OH, OW, IC*KH*KW]
 // a: [OC，IC, KH, KW]
@@ -1625,6 +1628,7 @@ struct karma_tensor* karma_conv_1d_ph(
         struct karma_tensor  * b,
         int                   s,
         int                   d) {
+    (void)ctx; (void)a; (void)b; (void)s; (void)d;
     return NULL; // Mocked out to prevent branch
 }
 
@@ -1636,17 +1640,21 @@ struct karma_tensor* karma_conv_1d_ph(
 
 // karma_conv_transpose_1d
 
+#if 0
 static int64_t karma_calc_conv_transpose_1d_output_size(int64_t ins, int64_t ks, int s, int p, int d) {
     return (ins - 1) * s - 2 * p + d * (ks - 1) + 1;
 }
+#endif
 
 
 
 // karma_pool_*
 
+#if 0
 static int64_t karma_calc_pool_output_size(int64_t ins, int ks, int s, int32_t p) {
     return (ins + 2 * p - ks) / s + 1;
 }
+#endif
 
 // karma_tri
 

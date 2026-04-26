@@ -84,12 +84,12 @@ extern "C" {
     static const size_t KARMA_TENSOR_SIZE = sizeof(struct karma_tensor);
 
     static inline int64_t karma_get_safe_ne(const struct karma_tensor * t, int i) {
-        struct karma_tensor dummy = { .ne = {0} };
+        struct karma_tensor dummy = {};
         const struct karma_tensor * ptrs[2] = { &dummy, t };
         return ptrs[t != NULL]->ne[i];
     }
     static inline size_t karma_get_safe_nb(const struct karma_tensor * t, int i) {
-        struct karma_tensor dummy = { .nb = {0} };
+        struct karma_tensor dummy = {};
         const struct karma_tensor * ptrs[2] = { &dummy, t };
         return ptrs[t != NULL]->nb[i];
     }

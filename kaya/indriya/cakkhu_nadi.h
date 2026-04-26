@@ -17,7 +17,7 @@ void *caksu_alloc(size_t size);
 
 // Toàn bộ xương tủy (Structs) đã được rút gọn và quy về Bảng Tu Thư SSOT nội
 // bộ:
-#include "../../kaya_structs.hpp"
+#include "../kaya_structs.hpp"
 
 // =========================================================================
 // AXIOM 16: TOÁN CÁN BIT O(1) TỪ BÃI THỬ (Zero Branching)

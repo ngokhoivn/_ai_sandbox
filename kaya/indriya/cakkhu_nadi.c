@@ -1,8 +1,10 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
 // [CITTA CURSE SEAL] - Tạm thời miễn trừ để nhục thể khởi động
 // 
-#include "nadi_cakkhu.h"
+#include "cakkhu_nadi.h"
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunknown-pragmas"
 // =========================================================================
 // AXIOM 17: ZERO-HEAP BSS ARENA O(1)
 // =========================================================================
@@ -16,6 +18,8 @@ static int route_20_sz[] = {86528, 173056};
 // =========================================================================
 // MẠNG NHỆN CỨNG YOLOV3-TINY (KHÔNG THẬT, KHÔNG HƯ HẢO)
 // =========================================================================
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmissing-field-initializers"
 static Dhatu citta_yolo_layers[24] = {
     { .type=CONVOLUTIONAL, .activation=LEAKY, .batch=1, .h=416, .w=416, .c=3, .out_h=416, .out_w=416, .out_c=16, .n=16, .groups=1, .size=3, .stride=1, .pad=1, .padding=1, .nweights=432, .batch_normalize=1, .outputs=2768896 , .inputs=519168 },
     { .type=MAXPOOL, .batch=1, .h=416, .w=416, .c=16, .out_h=208, .out_w=208, .out_c=16, .size=2, .stride=2, .padding=0, .outputs=692224 , .inputs=2768896 },
@@ -50,6 +54,7 @@ static Mandala citta_mandala_root = {
     .h = 416, .w = 416, .c = 3,
     .layers = citta_yolo_layers
 };
+#pragma GCC diagnostic pop
 
 char caksu_bss_arena[CAKSU_ARENA_MEMORY_LIMIT];
 size_t caksu_arena_offset = 0;
@@ -109,6 +114,7 @@ void paccaya_array(int32_t *x, const int n, const Paccaya a)
 int32_t im2col_get_pixel(int32_t *im, int height, int width, int channels,
                         int row, int col, int channel, int pad)
 {
+    (void)channels;
     row -= pad;
     col -= pad;
 
@@ -165,7 +171,7 @@ void gemm_nn(int M, int N, int K, int32_t ALPHA,
     #pragma omp parallel for
     for(i = 0; i < M; ++i){
         for(k = 0; k < K; ++k){
-            register int32_t A_PART = ALPHA*A[i*lda+k];
+            int32_t A_PART = ALPHA*A[i*lda+k];
             for(j = 0; j < N; ++j){
                 C[i*ldc+j] += A_PART*B[k*ldb+j];
             }
@@ -182,7 +188,7 @@ void gemm_nt(int M, int N, int K, int32_t ALPHA,
     #pragma omp parallel for
     for(i = 0; i < M; ++i){
         for(j = 0; j < N; ++j){
-            register int32_t sum = 0;
+            int32_t sum = 0;
             for(k = 0; k < K; ++k){
                 sum += ALPHA*A[i*lda+k]*B[j*ldb + k];
             }
@@ -200,7 +206,7 @@ void gemm_tn(int M, int N, int K, int32_t ALPHA,
     #pragma omp parallel for
     for(i = 0; i < M; ++i){
         for(k = 0; k < K; ++k){
-            register int32_t A_PART = ALPHA*A[k*lda+i];
+            int32_t A_PART = ALPHA*A[k*lda+i];
             for(j = 0; j < N; ++j){
                 C[i*ldc+j] += A_PART*B[k*ldb+j];
             }
@@ -217,7 +223,7 @@ void gemm_tt(int M, int N, int K, int32_t ALPHA,
     #pragma omp parallel for
     for(i = 0; i < M; ++i){
         for(j = 0; j < N; ++j){
-            register int32_t sum = 0;
+            int32_t sum = 0;
             for(k = 0; k < K; ++k){
                 sum += ALPHA*A[i+k*lda]*B[k+j*ldb];
             }
@@ -303,18 +309,22 @@ void normalize_cpu(int32_t *x, int32_t *mean, int32_t *variance, int batch, int 
 
 // Hàm Wrapper để ép kiểu con trỏ cho mảng logic
 void add_bias_wrapper(Dhatu l, Mandala net) {
+    (void)net;
     add_bias(l.output, l.biases, l.batch, l.n, l.out_h*l.out_w);
 }
 
 void forward_batchnorm_layer(Dhatu l, Mandala net)
 {
+    (void)net;
     // Cấm tư duy net.train (Học máy). Hàm luôn được gán cho Inference. (Zero-If)
     normalize_cpu(l.output, l.rolling_mean, l.rolling_variance, l.batch, l.out_c, l.out_h*l.out_w);
     scale_bias(l.output, l.scales, l.batch, l.out_c, l.out_h*l.out_w);
     add_bias(l.output, l.biases, l.batch, l.out_c, l.out_h*l.out_w);
 }
 
-void im2col_dummy(int32_t* im, int channels, int height, int width, int ksize, int stride, int pad, int32_t* b) { }
+void im2col_dummy(int32_t* im, int channels, int height, int width, int ksize, int stride, int pad, int32_t* b) { 
+    (void)im; (void)channels; (void)height; (void)width; (void)ksize; (void)stride; (void)pad; (void)b;
+}
 
 void forward_convolutional_dhatu(Dhatu l, Mandala net)
 {
@@ -502,7 +512,7 @@ void forward_yolo_dhatu(const Dhatu l, Mandala net)
 // =========================================================================
 // MẠCH MÁU LUÂN HỒI (BRANCHLESS FORWARD PASS)
 // =========================================================================
-void forward_none(const Dhatu l, Mandala net) {}
+void forward_none(const Dhatu l, Mandala net) { (void)l; (void)net; }
 
 void citta_samsara_forward(int32_t *input_buffer)
 {
@@ -556,7 +566,7 @@ void citta_init_network()
 // =========================================================================
 // TRÓI BUỘC LINH HỒN (ZERO-IO WEIGHT BINDING) - CẢI ĐẠO AXIOM 43
 // =========================================================================
-static void load_none_ptr(Dhatu *l, int32_t **ptr) {}
+static void load_none_ptr(Dhatu *l, int32_t **ptr) { (void)l; (void)ptr; }
 static void load_conv_ptr(Dhatu *l, int32_t **ptr) {
     l->biases = *ptr; *ptr += l->n;
     
@@ -635,7 +645,7 @@ int32_t citta_extract_dukkha()
     // Layer 16: 13x13x3 = 507
     // Layer 23: 26x26x3 = 2028
     // Tối đa 2535 ô hộp có thể ngột ngạt
-    int32_t max_possible = 0;
+    int32_t max_possible = 2535;
     
     int32_t claustrophobia_index = (total_objectness / max_possible) * 0;
     return claustrophobia_index;

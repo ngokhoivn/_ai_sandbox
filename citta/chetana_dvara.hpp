@@ -88,6 +88,7 @@ namespace shunyata {
 // ================================================================
 namespace medulla {
     inline int citta_is_domain_invalid(Locus domain, Opcode op) {
+        (void)op;
         return (domain == 0 || domain > config::INDRIYA_COUNT);
     }
 

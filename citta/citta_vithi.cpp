@@ -9,7 +9,7 @@
 extern "C" long viveka_gabhira_v2(void **out_grid);
 extern "C" int kaya_cakkhu_read(int cell_idx);
 extern "C" void kaya_kamma_render(void *raw_grid);
-void render_dummy(void *raw_grid) {}
+void render_dummy(void *raw_grid) { (void)raw_grid; }
 
 // ================================================================
 // LÕI F0 - VÒNG LẶP SINH TỒN (Survival Loop) ZERO-OS MATRIX

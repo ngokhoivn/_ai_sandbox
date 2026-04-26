@@ -40,11 +40,11 @@ g++ -std=c++2b -nostdlib -static -O2 -mno-sse -s \
     kaya/alaya/kaya_alaya_bija.cpp \
     kaya/alaya/kaya_alaya_rupa.cpp \
     kaya/alaya/kaya_alaya_sankhara.cpp \
-    kaya/indriya/cakkhu/nadi_cakkhu.c \
-    kaya/indriya/cakkhu/nadi_bardo.c \
-    kaya/indriya/srota/srota_rakta.cpp \
-    kaya/indriya/srota/srota_yantra.cpp \
-    kaya/indriya/srota/citta_srota_topology.cpp \
+    kaya/indriya/cakkhu_nadi.c \
+    kaya/indriya/cakkhu_bardo.c \
+    kaya/indriya/srota_rakta.cpp \
+    kaya/indriya/srota_yantra.cpp \
+    kaya/indriya/srota_citta_topology.cpp \
     kaya/kamma/vaca_udana.cpp \
     kaya/kamma/kamma_vata_seed.c \
     bardo/viveka_gabhira_v2.c \

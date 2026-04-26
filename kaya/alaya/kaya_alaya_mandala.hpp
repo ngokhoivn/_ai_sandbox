@@ -9,7 +9,6 @@
 #include "kaya/pratitya/pratitya_samutpada.hpp"
 #include "kaya/kaya_structs.hpp"
 #include "bardo/zen_math_bridge.h"
-#include "kaya/kaya_karma_q16.hpp"
 // BARD FIRE: gguf.h burned
 
 // #include <math.h>
@@ -91,6 +90,7 @@ static inline int karma_up(int n, int m) {
   return (n + m - 1) & ~(m - 1);
 }
 
+#if 0
 // TODO: move to karma.h? (won't be able to inline)
 static bool karma_are_same_layout(const struct karma_tensor *a,
                                   const struct karma_tensor *b) {
@@ -108,14 +108,13 @@ static bool karma_op_is_empty(uint8_t op) {
                   (op == KARMA_OP_PERMUTE);
   return cond;
 }
+#endif
 
 static inline bool karma_impl_is_view(const struct karma_tensor *t) {
   return t->view_src != NULL;
 }
 
-static inline int32_t karma_compute_softplus_f32(int32_t input) {
-  return karma_q16_softplus(input);
-}
+
 //
 // logging
 //
@@ -156,6 +155,8 @@ void karma_log_callback_default(enum karma_log_level level, const char *text,
 
 // tensor params
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-function"
 static void karma_set_op_params(struct karma_tensor *tensor, const void *params,
                                 size_t params_size) {
   KARMA_ASSERT(tensor != NULL); // silence -Warray-bounds warnings
@@ -186,6 +187,7 @@ static void karma_set_op_params_f32(struct karma_tensor *tensor, uint32_t i,
   // assert(i < KARMA_MAX_OP_PARAMS / sizeof(int32_t));
   ((int32_t *)(tensor->op_params))[i] = value;
 }
+#pragma GCC diagnostic pop
 
 // bitset
 
@@ -196,9 +198,11 @@ static_assert(sizeof(karma_bitset_t) == 4,
 #define BITSET_SHR 5 // log2(sizeof(karma_bitset_t)*8)
 #define BITSET_MASK (sizeof(karma_bitset_t) * 8 - 1)
 
+#if 0
 static size_t karma_bitset_size(size_t n) {
   return (n + BITSET_MASK) >> BITSET_SHR;
 }
+#endif
 
 static inline bool karma_bitset_get(const karma_bitset_t *bitset, size_t i) {
   return !!(bitset[i >> BITSET_SHR] & (1u << (i & BITSET_MASK)));
@@ -413,7 +417,7 @@ static inline bool karma_can_fuse_ext(const struct karma_cgraph *cgraph,
   uint32_t valid = 1;
   for (int i = 0; i < num_ops; ++i) {
     uint32_t safe_idx = node_idxs[i] * valid;
-    valid &= (safe_idx < cgraph->n_nodes);
+    valid &= (safe_idx < (uint32_t)cgraph->n_nodes);
     safe_idx = safe_idx * valid;
 
     struct karma_tensor *node = cgraph->nodes[safe_idx];

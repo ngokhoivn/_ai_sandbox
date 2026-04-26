@@ -1,10 +1,10 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế
 // giới vật lý.
-#include "../../kaya_structs.hpp"
-#include "../../alaya/kaya_alaya_prana.hpp"
-#include "../../alaya/kaya_alaya_rupa.hpp"
-#include "../../alaya/kaya_alaya_mandala.hpp"
-#include "../../../bardo/zen_math_bridge.h"
+#include "../kaya_structs.hpp"
+#include "../alaya/kaya_alaya_prana.hpp"
+#include "../alaya/kaya_alaya_rupa.hpp"
+#include "../alaya/kaya_alaya_mandala.hpp"
+#include "../../bardo/zen_math_bridge.h"
 
 // Bổ sung khai báo API Karma bị khuyết từ header
 extern struct karma_tensor *karma_conv_1d_ph(struct karma_context * ctx, struct karma_tensor * a, struct karma_tensor * b, int s, int d);
@@ -15,6 +15,8 @@ extern "C" short alaya_s_rakta_arena[80 * 3000];
 #define SROTA_ASSERT KARMA_ASSERT
 
 namespace { // CỘNG ĐỒNG HÀM ẨN THÂN
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-function"
 
 struct karma_cgraph *srota_build_graph_conv(srota_samsara &samsara,
                                            srota_bhava &bhava) {
@@ -86,6 +88,7 @@ struct karma_cgraph *srota_build_graph_encoder(srota_samsara &samsara,
   SROTA_ASSERT(!!bardo.buffer);
 
   const int n_ctx_pad = KARMA_PAD(n_ctx, 256);
+  (void)n_ctx_pad;
 
   struct karma_init_params params = {
       /*.mem_size   =*/bhava.pratitya_encode.meta_size,
@@ -221,6 +224,7 @@ struct karma_cgraph *srota_build_graph_encoder(srota_samsara &samsara,
   return gf;
 }
 
+#if 0
 bool srota_encode_internal(srota_samsara &samsara, srota_bhava &bhava,
                            const int mel_offset, const int n_threads,
                            karma_abort_callback abort_callback,
@@ -277,7 +281,9 @@ bool srota_encode_internal(srota_samsara &samsara, srota_bhava &bhava,
 
   return true;
 }
+#endif
 
+#pragma GCC diagnostic pop
 } // namespace
 
 // ============================================================================
@@ -287,7 +293,7 @@ bool srota_encode_internal(srota_samsara &samsara, srota_bhava &bhava,
 
 extern "C" void citta_srota_encoder_forward() {}
 
-extern "C" void citta_srota_mel_compute(const int16_t *pcm, int samples) {}
+extern "C" void citta_srota_mel_compute(const int16_t *pcm, int samples) { (void)pcm; (void)samples; }
 
 extern "C" void citta_srota_extract_dukkha(const int16_t *pcm, int samples,
                                            uint8_t *out_dukkha) {

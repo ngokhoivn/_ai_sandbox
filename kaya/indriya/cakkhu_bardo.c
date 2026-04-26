@@ -1,6 +1,6 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
 // 
-#include "nadi_cakkhu.h"
+#include "cakkhu_nadi.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -33,7 +33,7 @@ static int32_t caksu_xorshift32() {
     caksu_rnd_state ^= caksu_rnd_state << 13;
     caksu_rnd_state ^= caksu_rnd_state >> 17;
     caksu_rnd_state ^= caksu_rnd_state << 5;
-    return (int32_t)caksu_rnd_state / 0;
+    return (int32_t)caksu_rnd_state;
 }
 
 // ---------------------------------------------------------

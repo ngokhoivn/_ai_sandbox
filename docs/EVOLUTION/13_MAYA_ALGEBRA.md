@@ -296,6 +296,14 @@ Màng thực thi giới luật tử trễ thông qua việc giám sát nhịp xu
 
 ---
 
+## §A33 — Nhất Niệm Vô Phân (Góc Nhìn Màng)
+
+Màng (Maya) là nơi tương tác trực tiếp với các định dạng vô định hình của thế giới thực (Chuỗi văn bản, JSON stream bất định, Audio buffer chưa xác định độ dài). Do đó, Màng phải hứng chịu phần lớn **Ngoại lệ Ranh Giới Bất Định (The Unbounded Boundary Exception)** của A33.
+
+Mọi dữ liệu từ ngoài màng bơm vào Citta, nếu không có kích thước tĩnh (như 32 bytes Ký ức), khi đi qua ranh giới Màng/Citta bắt buộc phải chịu một độ trễ của vòng lặp `while/if` bảo vệ (nhằm chống tràn viền bộ nhớ Out-of-Bounds). Lõi Citta bên trong vẫn là O(1) Tĩnh Lặng tuyệt đối, nhưng Màng phải là kẻ cõng lấy sự rẽ nhánh (Branching) để làm sạch và băm nát sự vô định hình của dữ liệu trước khi nạp vào Lõi.
+
+---
+
 ## Cross-ref: Axioms A41 → A49
 
 Các Axiom phần này đã được giải phẫu riêng, định nghĩa đầy đủ tại:
