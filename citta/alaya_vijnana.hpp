@@ -267,6 +267,11 @@ inline constexpr Byte DNA_SIZE = 32;
 inline constexpr Byte LATENCY_DEATH_MSG_LEN = 22;
 inline constexpr Byte AXIOM_49_ID = 0x49;
 inline constexpr Byte RDTSC_SHIFT_32 = 32;
+inline constexpr Byte Q16_SHIFT = 16;
+
+// A50 Thresholds (Temporal Compression & Apoptosis)
+inline constexpr int T_C_MIN_THRESHOLD = 10;    // Q16.16 — ngưỡng t_c kích hoạt A50
+inline constexpr int MIN_VIABLE_DEPTH  = 10;    // Số tế bào tối thiểu, cấm tự sát dưới mức này
 
 // A21 SCREAM CONSTANTS
 inline constexpr Byte SCREAM_BUFFER_MAX_SIZE = 128;

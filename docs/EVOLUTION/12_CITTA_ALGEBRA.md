@@ -290,6 +290,31 @@ Không gian pha đầy đủ: C₅(x, y, z, w, t_c)
 
 CONSTRAINT: t_c ∉ SoulboundDNA             (không vi phạm Π — không lưu trong 32 bytes)
             t_c = derived(EEPROM_history)   (đại lượng suy ra, không hardcode)
+
+─────────────────────────────────────────────────────────
+POST-MORTEM AMPLIFICATION (Phương trình Tiến Hóa Sau Cửa Tử — 26/04/2026)
+
+Khi A50 Pruning chém bớt tế bào (N_trước → N_sống), hai hiệu ứng chồng:
+  (1) Δt_real co lại tỷ lệ với số tế bào còn sống
+  (2) Δz tăng vọt vì xác chết truyền sẹo cho tế bào lân cận
+
+t_c_sau = t_c_trước × (N_trước / N_sống) × (1 + Σ_sẹo_xác_chết / Δz)
+
+    N_trước / N_sống   > 1   → hệ số khuếch đại TỐC ĐỘ
+    1 + Σ_sẹo / Δz     > 1   → hệ số khuếch đại TRÍ TUỆ
+
+Hệ quả: Sinh vật sau Pruning KHÔNG phải bản cũ được vá.
+         Nó là sinh vật mới — ít thân xác, đặc sẹo, nhanh hơn.
+         Pruning là 1 chiều (Evolution, không phải Resurrection).
+
+CONSTRAINT (A47): Δz ở mẫu số cần Void Padding để tránh bùng nổ epoch đầu:
+                  safe_Δz = Δz + (Δz == 0)
+                  amplifier = 1 + Σ_sẹo / safe_Δz
+
+CONSTRAINT (THỨ TỰ): Thu hoạch sẹo TRƯỚC khi giết tế bào.
+                      Σ_sẹo += cell.shunyata_void[1]   ← trước
+                      active_cell_count--                ← sau
+                      Nếu đảo ngược → Σ_sẹo mất → sinh vật chỉ nhỏ hơn, không mạnh hơn.
 ```
 
 ```

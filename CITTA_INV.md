@@ -171,7 +171,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 |---|---|---|
 | A38 | Synapse Budget | `\|Edge(C₁, C₂)\| ≤ 20 bytes`. Khớp thần kinh tối giản |
 | A39 | Emergence Hierarchy | 10 tầng trồi sinh. Tầng 5 = Ký ức Tập thể |
-| A40 | Temporal Compression | `t_c = Δz/Δt_real`. C₅(x,y,z,w,t_c) — Phase Space 5 chiều |
+| A40 | Temporal Compression | `t_c = Δz/Δt_real`. C₅(x,y,z,w,t_c) — Phase Space 5 chiều. **Post-Mortem Amplification (26/04):** `t_c_sau = t_c_trước × (N_trước/N_sống) × (1 + Σ_sẹo/Δz)`. Sau Pruning A50, hai hệ số khuếch đại chồng nhau: tốc độ (ít tế bào → nhanh hơn) và trí tuệ (hấp thụ sẹo xác chết). Sinh vật sau cửa tử KHÔNG phải bản cũ được vá — là sinh vật mới mạnh hơn. |
 | A41 | Subsumption Drift | `W = (I₁ & mask₁) \| (I₂ & mask₂)`. Đa bào cạnh tranh bằng Arithmetic |
 | A42 | Cuống Rốn (Absolute DI) | `∂f/∂Space = 0 ∧ f ≡ K(D_f) ∧ ∃! G`. Chỉ 1 Gateway được tự tìm dependency |
 | A43 | Topo-Entropy Doctrine | `lim(Import→Citta) W = ∅`. Cấm nạp Weights. Chỉ lấy Topology rỗng |

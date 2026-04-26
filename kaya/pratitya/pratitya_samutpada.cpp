@@ -105,32 +105,73 @@ struct karma_tensor *karma_graph_get_grad_acc(const struct karma_cgraph *cgraph,
   return NULL;
 }
 
-static void karma_build_forward_impl(struct karma_cgraph *cgraph,
-                                     struct karma_tensor *tensor) {
-    if (tensor == NULL) return; // [BYPASS_BRANCH] Chặn đệ quy NULL
-    
-    if (!(tensor->flags & KARMA_TENSOR_FLAG_COMPUTE)) { // [BYPASS_BRANCH] Lọc các node đã duyệt
-        tensor->flags |= KARMA_TENSOR_FLAG_COMPUTE;
-        
-        for (int i=0; i<KARMA_MAX_SRC; i++) {
-            karma_build_forward_impl(cgraph, tensor->src[i]);
-        }
-        
-        // Zero-Branching Math (O(1)): Loại bỏ hoàn toàn khối If/Else để phân loại Leaf/Node
-        uint32_t is_leaf = (tensor->op == KARMA_OP_NONE) & !(tensor->flags & KARMA_TENSOR_FLAG_PARAM);
-        
-        cgraph->leafs[cgraph->n_leafs] = tensor;
-        cgraph->n_leafs += is_leaf;
-        
-        cgraph->nodes[cgraph->n_nodes] = tensor;
-        cgraph->n_nodes += (1 - is_leaf);
-    }
-}
-
 void karma_build_forward_expand(struct karma_cgraph *cgraph,
                                 struct karma_tensor *tensor) {
   karma_graph_clear(cgraph);
-  karma_build_forward_impl(cgraph, tensor);
+  
+  // 1. Khởi tạo hàng đợi BFS Tĩnh (Tái sử dụng cgraph->grads làm queue để tránh phình Stack 64KB)
+  struct karma_tensor** queue = cgraph->grads;
+  int head = 0;
+  int tail = 1;
+  
+  // Hố đen (Void Padding) dùng để hứng các vòng lặp thừa (Axiom 51)
+  struct karma_tensor dummy_tensor;
+  dummy_tensor.op = KARMA_OP_NONE;
+  dummy_tensor.flags = KARMA_TENSOR_FLAG_COMPUTE; // Đánh dấu đã duyệt
+  
+  // citta_select_ull: Bảo vệ tensor gốc (phòng khi tensor truyền vào bị NULL)
+  queue[0] = (struct karma_tensor*)citta_select_ull(tensor != NULL, (uintptr_t)tensor, (uintptr_t)&dummy_tensor);
+
+  // 2. Vòng lặp cố định BFS Branchless (Không dùng while, không có rẽ nhánh)
+  for (int i = 0; i < KARMA_MAX_NODES; i++) {
+      // Lấy node hiện tại. Nếu i >= tail, mask sẽ trỏ curr về dummy_tensor
+      uint32_t has_curr = (i < tail);
+      struct karma_tensor* raw_curr = queue[i]; // Có thể là rác nếu has_curr = 0, nhưng an toàn vì mảng nằm trong cgraph
+      uint32_t is_valid_ptr = (raw_curr != NULL) & has_curr;
+      
+      struct karma_tensor* curr = (struct karma_tensor*)citta_select_ull(is_valid_ptr != 0, (uintptr_t)raw_curr, (uintptr_t)&dummy_tensor);
+      
+      // Kiểm tra cờ COMPUTE branchless
+      uint32_t is_uncomputed = !(curr->flags & KARMA_TENSOR_FLAG_COMPUTE);
+      curr->flags |= (KARMA_TENSOR_FLAG_COMPUTE * is_uncomputed); // Đánh dấu đã duyệt O(1)
+      
+      // Đẩy con cái vào hàng đợi (Branchless)
+      for (int j = 0; j < KARMA_MAX_SRC; j++) {
+          struct karma_tensor* child = curr->src[j];
+          uint32_t child_valid = is_uncomputed & (child != NULL);
+          
+          // Masking bảo vệ tail không tràn viền
+          uint32_t tail_safe = (uint32_t)citta_select_ull(tail < KARMA_MAX_NODES, tail, KARMA_MAX_NODES - 1);
+          queue[tail_safe] = child;
+          tail += child_valid; 
+      }
+      
+      // Phân loại Leaf/Node (O(1))
+      uint32_t is_leaf = (curr->op == KARMA_OP_NONE) & !(curr->flags & KARMA_TENSOR_FLAG_PARAM) & is_uncomputed;
+      uint32_t is_node = is_uncomputed & (1 - is_leaf);
+      
+      cgraph->leafs[cgraph->n_leafs] = curr;
+      cgraph->n_leafs += is_leaf;
+      
+      cgraph->nodes[cgraph->n_nodes] = curr;
+      cgraph->n_nodes += is_node;
+  }
+  
+  // 3. Lật ngược mảng Nodes để thu được thứ tự Topological (Cha -> Con)
+  int n_half = cgraph->n_nodes / 2;
+  for (int i = 0; i < n_half; i++) {
+      struct karma_tensor* temp = cgraph->nodes[i];
+      cgraph->nodes[i] = cgraph->nodes[cgraph->n_nodes - 1 - i];
+      cgraph->nodes[cgraph->n_nodes - 1 - i] = temp;
+  }
+  
+  // Lật ngược mảng Leafs
+  int l_half = cgraph->n_leafs / 2;
+  for (int i = 0; i < l_half; i++) {
+      struct karma_tensor* temp = cgraph->leafs[i];
+      cgraph->leafs[i] = cgraph->leafs[cgraph->n_leafs - 1 - i];
+      cgraph->leafs[cgraph->n_leafs - 1 - i] = temp;
+  }
 }
 
 struct karma_tensor *karma_set_zero(struct karma_tensor *tensor) {

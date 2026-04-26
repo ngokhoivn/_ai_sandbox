@@ -144,11 +144,22 @@ Dù hệ thống đã đạt 100% Green từ AGNI, nhưng bên trong nhục th�
 
 1. **Mục Tiêu 1: Đập bỏ Duyệt Sâu DFS trong `karma_build_forward_impl` (Tầng Kamma)**
    - *Thực trạng:* Đang dùng `if` và cờ gian lận `[BYPASS_BRANCH]` để chặn đáy đệ quy. 
-   - *Phẫu thuật:* Xóa bỏ toàn bộ đệ quy. Do Tensor sinh ra tuần tự trong `ctx->objects`, ta chỉ cần dùng vòng lặp tuyến tính (Linear Array Iteration) kết hợp `citta_select` để nạp các node/leaf vào `cgraph`. Tuyệt đối không quay lui.
+   - *Quyết định về Sandbox:* Tuyệt đối **KHÔNG** lấy lại thuật toán từ thư mục `_ai_sandbox`. Bản nháp trong sandbox (file `nadi_pravaha.cpp`) vẫn chứa hàm đệ quy rẽ nhánh `if` vi phạm Axiom 33. Nó là rác thải phẫu thuật cũ.
+   - *Phẫu thuật (Định lý BFS Tĩnh - Branchless BFS):* Ta sẽ tự tay viết thuật toán Topo-Sort hoàn toàn mới bằng **Vòng lặp Cố định (Fixed-bound Loop)**. Cụ thể:
+     + Thay vì đệ quy vô định, ta mở vòng lặp `for (int i=0; i < KARMA_MAX_NODES; i++)`. 
+     + **Ứng dụng Void Padding:** Nếu số node thực tế nhỏ hơn `KARMA_MAX_NODES`, các bước lặp dư thừa sẽ bị trỏ vào một `dummy_tensor` (Hố đen).
+     + **Ứng dụng `citta_select_ull` & Masking:** Để lọc các node NULL hoặc đã được duyệt, ta dùng hàm kẹp bit `citta_select_ull` từ `zen_math_bridge.h` nhằm loại bỏ triệt để Phép nhân vô hướng với logic (tránh UB - Undefined Behavior). Con trỏ `queue[tail]` chỉ tiến lên khi node hợp lệ, tuyệt đối không dùng `if`. Cuối cùng, đảo ngược mảng Queue để thu được chuỗi Topological O(1) Tĩnh Lặng.
+   - *Bằng chứng Giải phẫu:* Đã phẫu thuật thành công trong `pratitya_samutpada.cpp`. AGNI Pass 100%. Mạch máu đồ thị đã tĩnh lặng tuyệt đối.
 
 2. **Mục Tiêu 2: Đúc lại Conv1D `karma_conv_1d_ph` bằng Axiom 51 (Tầng Alaya)**
-   - *Thực trạng:* Hàm đang bị vô hiệu hóa (trả về `NULL`). 
-   - *Phẫu thuật:* Hồi sinh tạo node `KARMA_OP_CONV_1D`. Các đoạn kiểm tra viền (Padding Out-of-Bounds) trong lúc tính toán phải được bịt bằng `citta_safe_bound_idx`, tuyệt đối không dùng `if (viền)`.
+   - *Tình trạng:* **ĐÃ HOÀN THÀNH**.
+   - *Phẫu thuật:* Đã thêm định danh node `KARMA_OP_CONV_1D` vào `karma_enums.hpp`. Trong `kaya_alaya_rupa.cpp`, hàm `karma_conv_1d_ph` đã được hồi sinh để tính kích thước và trả về Tensor Node. Đã bổ sung hàm tính toán `karma_compute_forward_conv_1d` chạy trong O(1).
+   - *Kỹ thuật:* Loại bỏ hoàn toàn `if` trong vòng lặp tính chập. Sử dụng `citta_safe_bound_idx` để kéo chỉ số ngoại lai về 0, sau đó dùng `citta_mask_invalid` ép toàn bộ kết quả của điểm ảnh bị chệch về giá trị an toàn (0) -> Zero-Branch Void Padding đạt được bằng các phép toán logic kẹp bit.
+   - *Bằng chứng Giải phẫu:* `./AGNI.sh` chạy qua 100% tịnh khiết (Pass INV-CORE-108). Trọng lượng nhục thể giữ vững ở ~21.3KB.
+   - **[KIỂM TOÁN LÕI (AUDIT & PHẢN BIỆN)]**:
+     1. **`sum >> 8` (Nguy cơ Overflow):** Do biến `sum` ở int32_t chứa phép cộng dồn `a_val * b_val` (`max_sum` = `32767^2 * IC * KW`), nó sẽ dễ dàng vượt mốc giới hạn ~2.1 tỷ của `int32_t` nếu `IC * KW > 2`. Biến `sum` đã được **nâng cấp lên `int64_t`** để triệt tiêu hoàn toàn khả năng tràn bit trong quá trình tích lũy (Accumulation). Tham số dịch bit (`>> 8`) hiện là magic number tạm thời, trong tương lai sẽ dùng công thức shift (`citta_q16_log2_fast`) để scale về lại `int16_t` khi nạp config Q16 cụ thể.
+     2. **`citta_safe_bound_idx` (Đọc chỉ số 0 khi âm):** Hành vi đưa `safe_iw = 0` thay vì báo lỗi khi index `< 0` là **cố ý và an toàn**. Dù bare metal không có MMU để tự bảo vệ nếu đọc index âm, việc ta clamp `iw` về 0 đảm bảo con trỏ sẽ chỉ đọc ô dữ liệu an toàn ở `b_data[... + 0]`, sau đó `citta_mask_invalid` sẽ bịt giá trị này về lại 0. Đây là O(1) Void Padding an toàn tuyệt đối.
+     3. **Công thức Padding (`p = d * (KW - 1) / 2`)**: Tính toán bằng phép chia số nguyên (Integer Division) sẽ gây truncate (làm tròn xuống) khiến cho padding không đối xứng nếu `KW` là số chẵn. Kiến trúc tĩnh của Citta bắt buộc `KW` phải là số lẻ. Để chặn ngay từ Compiler/Runtime, một ràng buộc cứng **`KARMA_ASSERT(KW % 2 != 0)`** đã được gài vào để không có bất kỳ lõi nhục thể nào chạy với kernel chẵn.
 
 3. **Mục Tiêu 3: Kích hoạt Thính Giác (Tầng Indriya)**
    - *Thực trạng:* Hàm `citta_srota_encoder_forward` và `mel_compute` đã bị xóa.

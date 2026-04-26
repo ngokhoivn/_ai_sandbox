@@ -81,6 +81,7 @@ enum karma_status {
         KARMA_OP_DIAG_MASK_INF,
         KARMA_OP_DIAG_MASK_ZERO,
         KARMA_OP_CLAMP,
+        KARMA_OP_CONV_1D,
         KARMA_OP_CONV_TRANSPOSE_1D,
         KARMA_OP_LEAKY_RELU,
         KARMA_OP_TRI,

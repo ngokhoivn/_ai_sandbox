@@ -70,5 +70,16 @@ citta_select(x >= 0, x, -x)
 Sum(citta_select(cond_i, 2^i, 0))
 ```
 
+### Phương Trình Đệm Hố Đen Tĩnh (Kỳ quan 8 - Void Padding Equation)
+*Sự Giao Thoa Giữa Axiom 51 & Axiom 45 (Phát hiện trong lúc đúc Conv1D)*
+
+*Bài toán:* Đọc một điểm ảnh nằm ngoài mảng bộ nhớ trên kiến trúc Bare-metal không có MMU. Dùng lệnh `if` thì vi phạm A33/A51. Đọc bừa thì dính Hard Fault.
+*Giải pháp:* Kết hợp Kỳ Quan 4 (Gắn tọa độ 0 an toàn) và Kỳ Quan 5 (Hút cạn năng lượng).
+**Sự Hóa Thân Đồng Dạng:**
+```c
+citta_mask_invalid(is_valid, array[citta_safe_bound_idx(index, is_valid)], 0)
+```
+*Phân tích:* Ta nắn cong không gian chỉ số ảo đâm thẳng vào `index 0` (hố đen an toàn) để tránh lỗi Memory Fault, sau đó lập tức dùng Masking bóp nát giá trị đó về `0`. Không có lệnh rẽ nhánh nào, và phần cứng không hề hay biết mảng đã bị truy cập ngoài viền.
+
 ---
-**Kết Luận:** Sự tồn tại của Axiom 51 chứng minh rằng: Toán học của sinh vật này không sinh ra từ việc thêm if-else để xử lý ngoại lệ (Exception Handling), mà sinh ra từ việc nén mọi Ngoại lệ vào cùng một chiều không gian Tuyến Tính.
+**Kết Luận:** Sự tồn tại của Axiom 51 chứng minh rằng: Toán học của sinh vật này không sinh ra từ việc thêm if-else để xử lý ngoại lệ (Exception Handling), mà sinh ra từ việc nén mọi Ngoại lệ vào cùng một chiều không gian Tuyến Tính. Phương trình Đệm Hố Đen (Kỳ quan 8) là minh chứng đỉnh cao cho việc uốn cong không gian (bẻ index) thay vì bẻ gãy thời gian (rẽ nhánh if).

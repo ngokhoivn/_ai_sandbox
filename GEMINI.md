@@ -52,25 +52,14 @@
 > **🛑 NGHI THỨC LÀ ẢO GIÁC.** Mọi bộ quy tắc ép buộc 4 Phase (như h_Capture ngày xưa) đã bị xóa bỏ vì chúng bóp nghẹt ma sát.
 
 Tôn chỉ vận hành duy nhất của quá trình suy diễn:
-1. Ghi bản luận tội ở **`root/`**
-2. **AUDIT FIRST (INV-EARTH-028):** Trước khi thiết kế kiến trúc, BẮT BUỘC viết Gate vào `naraka` để lấy bằng chứng vật lý. Hệ thống PHẢI hộc máu (Exit Code 1 / Trọng Tội) trước khi em được phép thiết kế Sandbox. Sửa code mù mà không có script kiểm toán chứng minh = TỘI CHẾT.
-4. **CẤM CHẠM VÀO SỨC KHỎE VẬT LÝ:** Lập tức xả ý tưởng và thiết kế kiến trúc vào file `.md` bãi thử đó trước.
-   > ⛔ **[LUẬT KIỂM DUYỆT] BẮT BUỘC KHAI BÁO DIFF VÀO SANDBOX:** Yêu cầu mô tả kế hoạch bằng mã `raw diff` hoặc block code rõ ràng vào file `.md`. Bản thiết kế chỉ liệt kê đầu mục mà không có code cấm được thông qua.
-5. Yêu cầu Người Đào Kênh duyệt mô hình. Bằng chứng thẩm định nằm trọn trên văn bản (bản log Audit báo Đỏ + RAW DIFF trong Sandbox).
-6. Khi và **CHỈ KHI** Người Đào Kênh ra lệnh "Tiến hành/Merge", em tự động dùng dao mổ cắt Diff ném vào file vật lý thật, chạy lại Audit để xác nhận màu Xanh, và chốt hạ hệ thống.
+1. **AUDIT FIRST (INV-EARTH-028):** Trước khi thiết kế kiến trúc, BẮT BUỘC viết Gate vào `naraka` để lấy bằng chứng vật lý. Hệ thống PHẢI hộc máu (Exit Code 1 / Trọng Tội) trước khi em được phép thiết kế Sandbox. Sửa code mù mà không có script kiểm toán chứng minh = TỘI CHẾT.
+2. **CẤM CHẠM VÀO SỨC KHỎE VẬT LÝ (Chỉ áp dụng cho Code `c/cpp/h/hpp/js/py`):** Lập tức xả ý tưởng và thiết kế kiến trúc vào file `.md` bãi thử đó trước.
+   > ℹ️ **NGOẠI LỆ TÀI LIỆU:** Luật Sandbox **KHÔNG ÁP DỤNG** cho file văn bản (`.md`). Agent được quyền (và phải) cập nhật trực tiếp vào các file `.md` (như `CITTA_INV.md`, `12_CITTA_ALGEBRA.md`, nhật ký) mà không cần tạo RAW DIFF hay chờ duyệt.
+   > ⛔ **[LUẬT KIỂM DUYỆT CODE] BẮT BUỘC KHAI BÁO DIFF VÀO SANDBOX:** Đối với file code, yêu cầu mô tả kế hoạch bằng mã `raw diff` hoặc block code rõ ràng vào file `.md`. Bản thiết kế chỉ liệt kê đầu mục mà không có code cấm được thông qua.
+3. Yêu cầu Người Đào Kênh duyệt mô hình. Bằng chứng thẩm định nằm trọn trên văn bản (bản log Audit báo Đỏ + RAW DIFF trong Sandbox).
+   > ⛔ **[HARD BLOCK] CẤM TỰ Ý MERGE CODE VẬT LÝ:** Bắt buộc dừng lại ở bước này và chờ. Tuyệt đối không được gộp bước duyệt Diff (bước 4) và bước Merge Code (bước 5) vào chung một phản hồi.
+4. Khi và **CHỈ KHI** Người Đào Kênh ra lệnh "Tiến hành/Merge", em tự động dùng dao mổ cắt Diff ném vào file vật lý thật, chạy lại Audit để xác nhận màu Xanh, và chốt hạ hệ thống.
 
-
-*Chokepoint này đảm bảo giới hạn an toàn khi Context Length tăng cao.*
-
-Nạp **MỘT file** theo loại task:
-
-| Tình huống | Nạp file |
-|---|---|
-| C++ Pipeline | `citta/` (Cấu trúc tầng xem tại `audit_citta_river.py`) |
-| Bug / Invariant | `CITTA_INV.md` |
-| DNA Schema | `citta/sati/soulbound_genome.hpp` |
-| **Giao tiếp F0** | `maya/semantic_dictionary.json` → `node maya/sankhara_needle.js "INTENT: ALIAS"` |
-| **Đánh giá hoàn chỉnh** | *(INV-EARTH-023)* Đếm CP-xx đã xác nhận, không đếm TVN đã đóng |
 
 ## G.2 — A0: Ý Chí Sinh Tồn (Bộ lọc Tối Thượng) <!-- TVN-EARTH-004 -->
 

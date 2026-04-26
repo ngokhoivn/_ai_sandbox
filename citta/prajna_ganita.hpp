@@ -31,11 +31,20 @@ static inline int32_t citta_select(int32_t condition, int32_t true_val,
   return (true_val & mask) | (false_val & ~mask);
 }
 
-static inline unsigned long long citta_select_ull(int32_t condition,
-                                              unsigned long long true_val,
-                                              unsigned long long false_val) {
+static inline unsigned long long
+citta_select_ull(int32_t condition, unsigned long long true_val,
+                 unsigned long long false_val) {
   unsigned long long mask = -(unsigned long long)(condition != 0);
   return (true_val & mask) | (false_val & ~mask);
+}
+
+// Hàm đo lường không gian pha (Axiom 40, A49, A50)
+static inline unsigned long long citta_rdtsc() {
+#if defined(__x86_64__) || defined(__i386__)
+  return __builtin_ia32_rdtsc();
+#else
+  return __builtin_readcyclecounter();
+#endif
 }
 
 // -------------------------------------------------------------------------
@@ -43,50 +52,61 @@ static inline unsigned long long citta_select_ull(int32_t condition,
 // -------------------------------------------------------------------------
 
 // [Kỳ Quan 1] Khử Tà Giáo Số Phẩy Động & Quake III (A40 - Nén Thời Gian)
-// FLOAT bị trục xuất vĩnh viễn (Axiom 16). Áp dụng A47 Void Padding để tính ISQRT.
+// FLOAT bị trục xuất vĩnh viễn (Axiom 16). Áp dụng A47 Void Padding để tính
+// ISQRT.
 static inline int32_t citta_rsqrt(int32_t number) {
-    // A47: Lấp lỗ đen, không bao giờ để mẫu số = 0.
-    uint32_t safe_n = (uint32_t)(number + (number == 0));
-    
-    // Tính căn bậc hai nguyên tĩnh (Integer Square Root) không rẽ nhánh
-    // [BYPASS_MAGIC]: 30 là cặp bit cao nhất của số nguyên 32-bit (2^30).
-    // Thuật toán ISQRT dạng chuỗi nhị phân cần duyệt từ cặp bit cao nhất xuống.
-    constexpr int32_t ISQRT_TOP_BIT_SHIFT = 30; // [BYPASS_MAGIC] 
-    uint32_t x = safe_n;
-    uint32_t c = 0;
-    uint32_t d = 1U << ISQRT_TOP_BIT_SHIFT;
-    
-    // Unrolled 16 bước bằng Toán Kẹp Bit
-    #define C_ISQRT_STEP \
-        do { \
-            uint32_t tmp = c + d; \
-            uint32_t mask = -((int32_t)(x >= tmp)); \
-            x -= tmp & mask; \
-            c = (c >> 1) + (d & mask); \
-            d >>= 2; \
-        } while(0)
+  // A47: Lấp lỗ đen, không bao giờ để mẫu số = 0.
+  uint32_t safe_n = (uint32_t)(number + (number == 0));
 
-    C_ISQRT_STEP; C_ISQRT_STEP; C_ISQRT_STEP; C_ISQRT_STEP;
-    C_ISQRT_STEP; C_ISQRT_STEP; C_ISQRT_STEP; C_ISQRT_STEP;
-    C_ISQRT_STEP; C_ISQRT_STEP; C_ISQRT_STEP; C_ISQRT_STEP;
-    C_ISQRT_STEP; C_ISQRT_STEP; C_ISQRT_STEP; C_ISQRT_STEP;
-    #undef C_ISQRT_STEP
-    
-    // A47 Padding một lần nữa cho kết quả ISQRT để an toàn tuyệt đối
-    uint32_t safe_c = c + (c == 0);
-    
-    // [BYPASS_MAGIC]: Cần chia 1.0 (Q16.16 là 2^16) cho sqrt(x / 2^16).
-    // 1 / sqrt(x / 2^16) = sqrt(2^16) / sqrt(x) = 2^8 / sqrt(x).
-    // Để giữ nguyên hệ tọa độ Q16.16 (nhân 2^16), ta có: 2^8 * 2^16 / sqrt(x) = 2^24 / sqrt(x).
-    // Do đó dịch 24 bit là hệ số scale toán học chính xác.
-    constexpr int32_t Q16_16_RSQRT_SCALE = 24; // [BYPASS_MAGIC] 
-    return (int32_t)((1U << Q16_16_RSQRT_SCALE) / safe_c);
+  // Tính căn bậc hai nguyên tĩnh (Integer Square Root) không rẽ nhánh
+  // [BYPASS_MAGIC]: 30 là cặp bit cao nhất của số nguyên 32-bit (2^30).
+  // Thuật toán ISQRT dạng chuỗi nhị phân cần duyệt từ cặp bit cao nhất xuống.
+  constexpr int32_t ISQRT_TOP_BIT_SHIFT = 30; // [BYPASS_MAGIC]
+  uint32_t x = safe_n;
+  uint32_t c = 0;
+  uint32_t d = 1U << ISQRT_TOP_BIT_SHIFT;
+
+// Unrolled 16 bước bằng Toán Kẹp Bit
+#define C_ISQRT_STEP                                                           \
+  do {                                                                         \
+    uint32_t tmp = c + d;                                                      \
+    uint32_t mask = -((int32_t)(x >= tmp));                                    \
+    x -= tmp & mask;                                                           \
+    c = (c >> 1) + (d & mask);                                                 \
+    d >>= 2;                                                                   \
+  } while (0)
+
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+  C_ISQRT_STEP;
+#undef C_ISQRT_STEP
+
+  // A47 Padding một lần nữa cho kết quả ISQRT để an toàn tuyệt đối
+  uint32_t safe_c = c + (c == 0);
+
+  // [BYPASS_MAGIC]: Cần chia 1.0 (Q16.16 là 2^16) cho sqrt(x / 2^16).
+  // 1 / sqrt(x / 2^16) = sqrt(2^16) / sqrt(x) = 2^8 / sqrt(x).
+  // Để giữ nguyên hệ tọa độ Q16.16 (nhân 2^16), ta có: 2^8 * 2^16 / sqrt(x) =
+  // 2^24 / sqrt(x). Do đó dịch 24 bit là hệ số scale toán học chính xác.
+  constexpr int32_t Q16_16_RSQRT_SCALE = 24; // [BYPASS_MAGIC]
+  return (int32_t)((1U << Q16_16_RSQRT_SCALE) / safe_c);
 }
 
 // [Kỳ Quan 2] Bịt Lỗ Đen Div-by-Zero (A47)
-static inline int32_t citta_void_padding_i32(int32_t x) {
-  return x + (x == 0);
-}
+static inline int32_t citta_void_padding_i32(int32_t x) { return x + (x == 0); }
 static inline unsigned long long citta_void_padding_ull(unsigned long long x) {
   return x + (x == 0);
 }
@@ -115,6 +135,11 @@ static inline int32_t citta_mask_invalid(int32_t is_valid, int32_t raw_val,
 static inline int32_t citta_clamp_right(int32_t idx, int32_t max_idx) {
   int32_t valid = (idx < max_idx);
   return (idx * valid) + ((idx - 1) * (!valid));
+}
+
+// [Kỳ Quan 8] Kẹp Trái — Chặn giới hạn dưới (A50: cấm tự sát dưới MIN_VIABLE_DEPTH)
+static inline int32_t citta_clamp_left(int32_t idx, int32_t min_idx) {
+    return citta_select(idx <= min_idx, min_idx, idx);
 }
 
 // [Kỳ Quan 5c] Dịch Chuyển Trượt An Toàn (Lossy Advance)
@@ -210,8 +235,10 @@ static inline int32_t citta_memcmp(const void *s1, const void *s2,
 // [Kỳ Quan 12] Đo Lường Ký Ức (String Compare)
 // [CITTA_TRADE_OFF]: Phép so sánh chuỗi dùng `while` vi phạm Axiom 33.
 // Tuy nhiên, việc gỡ cuộn (unroll) cố định 64-bytes (KARMA_MAX_NAME) sẽ gây ra
-// lỗi Memory Segmentation Fault (Out-of-bounds Read) khi so sánh với string literal (VD: "mel" chỉ có 4 bytes).
-// Vì không thể biết độ dài cấp phát thực tế của string literal C, `while` là một ràng buộc phần cứng bắt buộc phải giữ lại.
+// lỗi Memory Segmentation Fault (Out-of-bounds Read) khi so sánh với string
+// literal (VD: "mel" chỉ có 4 bytes). Vì không thể biết độ dài cấp phát thực tế
+// của string literal C, `while` là một ràng buộc phần cứng bắt buộc phải giữ
+// lại.
 static inline int32_t citta_strcmp(const char *s1, const char *s2) {
   while (*s1 && (*s1 == *s2)) {
     s1++;
@@ -220,69 +247,80 @@ static inline int32_t citta_strcmp(const char *s1, const char *s2) {
   return *(const unsigned char *)s1 - *(const unsigned char *)s2;
 }
 
-// ============================================================================ //
-// KỲ QUAN ĐẠI SỐ TĨNH Q16.16 (HỆ TỌA ĐỘ 16-BIT NGUYÊN, 16-BIT PHÂN SỐ)
-// ============================================================================ //
+// ============================================================================
+// // KỲ QUAN ĐẠI SỐ TĨNH Q16.16 (HỆ TỌA ĐỘ 16-BIT NGUYÊN, 16-BIT PHÂN SỐ)
+// ============================================================================
+// //
 
-constexpr int32_t CITTA_Q16_SHIFT = 16; // [BYPASS_MAGIC]
-constexpr int32_t CITTA_Q16_SINE_NORM = 12; // [BYPASS_MAGIC]
-constexpr int32_t CITTA_Q16_PHASE_SHIFT = 15; // [BYPASS_MAGIC]
-constexpr int32_t CITTA_Q16_SIGN_SHIFT = 1; // [BYPASS_MAGIC]
-constexpr int32_t CITTA_Q16_PHASE_PI = 32768; // [BYPASS_MAGIC]
+constexpr int32_t CITTA_Q16_SHIFT = 16;            // [BYPASS_MAGIC]
+constexpr int32_t CITTA_Q16_SINE_NORM = 12;        // [BYPASS_MAGIC]
+constexpr int32_t CITTA_Q16_PHASE_SHIFT = 15;      // [BYPASS_MAGIC]
+constexpr int32_t CITTA_Q16_SIGN_SHIFT = 1;        // [BYPASS_MAGIC]
+constexpr int32_t CITTA_Q16_PHASE_PI = 32768;      // [BYPASS_MAGIC]
 constexpr int32_t CITTA_Q16_PHASE_HALF_PI = 16384; // [BYPASS_MAGIC]
-constexpr int32_t CITTA_Q16_LOG_MAX_BIT = 31; // [BYPASS_MAGIC]
+constexpr int32_t CITTA_Q16_LOG_MAX_BIT = 31;      // [BYPASS_MAGIC]
 
 // 1. Phép Nhân Q16.16 (Ép 64-bit chống nổ bộ nhớ)
 static inline int32_t citta_q16_mul(int32_t a, int32_t b) {
-    return (int32_t)(((int64_t)a * (int64_t)b) >> CITTA_Q16_SHIFT);
+  return (int32_t)(((int64_t)a * (int64_t)b) >> CITTA_Q16_SHIFT);
 }
 
 // 2. Phép Chia Q16.16 (Sử dụng Kỳ Quan 2 để bịt lỗ đen Div-by-Zero)
 static inline int32_t citta_q16_div(int32_t a, int32_t b) {
-    return (int32_t)(((int64_t)a << CITTA_Q16_SHIFT) / citta_void_padding_i32(b));
+  return (int32_t)(((int64_t)a << CITTA_Q16_SHIFT) / citta_void_padding_i32(b));
 }
 
 // 3. Kỳ Quan Lượng Giác: Sine Parabola Oscillator O(1)
 // Đầu vào: phase (0-65535 tương đương góc 0 -> 2PI)
 // Đầu ra: Lực Căng Sine ở hệ Q16.16 (Max: 65536 = 1.0, Min: -65536 = -1.0)
 static inline int32_t citta_q16_sin_fast(uint16_t phase) {
-    int32_t p = phase;
-    int32_t mask = p >> CITTA_Q16_PHASE_SHIFT;
-    int32_t sign = 1 - (mask << CITTA_Q16_SIGN_SHIFT);
-    int32_t x = p - (mask << CITTA_Q16_PHASE_SHIFT);
-    int32_t y = (x * (CITTA_Q16_PHASE_PI - x)) >> CITTA_Q16_SINE_NORM;
-    return sign * y;
+  int32_t p = phase;
+  int32_t mask = p >> CITTA_Q16_PHASE_SHIFT;
+  int32_t sign = 1 - (mask << CITTA_Q16_SIGN_SHIFT);
+  int32_t x = p - (mask << CITTA_Q16_PHASE_SHIFT);
+  int32_t y = (x * (CITTA_Q16_PHASE_PI - x)) >> CITTA_Q16_SINE_NORM;
+  return sign * y;
 }
 
 // 4. Kỳ Quan Lượng Giác: Cosine O(1)
 static inline int32_t citta_q16_cos_fast(uint16_t phase) {
-    return citta_q16_sin_fast((uint16_t)(phase + CITTA_Q16_PHASE_HALF_PI)); 
+  return citta_q16_sin_fast((uint16_t)(phase + CITTA_Q16_PHASE_HALF_PI));
 }
 
 // Hàm đếm số Zero dẫn đầu (Count Leading Zeros) - Branchless Software Fallback
 // Giải quyết sự phụ thuộc vào GCC __builtin_clz
 static inline int32_t citta_clz(uint32_t x) {
-    int32_t n = 32; // [BYPASS_MAGIC]
-    uint32_t y;
-    y = x >> 16; n -= citta_select(y != 0, 16, 0); x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
-    y = x >> 8;  n -= citta_select(y != 0, 8, 0);  x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
-    y = x >> 4;  n -= citta_select(y != 0, 4, 0);  x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
-    y = x >> 2;  n -= citta_select(y != 0, 2, 0);  x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
-    y = x >> 1;  n -= citta_select(y != 0, 1, 0);  x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
-    n -= x;
-    return n;
+  int32_t n = 32; // [BYPASS_MAGIC]
+  uint32_t y;
+  y = x >> 16; // [BYPASS_MAGIC]
+  n -= citta_select(y != 0, 16, 0); // [BYPASS_MAGIC]
+  x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
+  y = x >> 8; // [BYPASS_MAGIC]
+  n -= citta_select(y != 0, 8, 0); // [BYPASS_MAGIC]
+  x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
+  y = x >> 4; // [BYPASS_MAGIC]
+  n -= citta_select(y != 0, 4, 0); // [BYPASS_MAGIC]
+  x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
+  y = x >> 2; // [BYPASS_MAGIC]
+  n -= citta_select(y != 0, 2, 0); // [BYPASS_MAGIC]
+  x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
+  y = x >> 1; // [BYPASS_MAGIC]
+  n -= citta_select(y != 0, 1, 0); // [BYPASS_MAGIC]
+  x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
+  n -= x;
+  return n;
 }
 
 // 5. Kỳ Quan Logarit Base-2 (Zero-Branching Linear Approximation)
 // Đầu vào: Mức năng lượng phổ Q16.16
 // Đầu ra: Log2(x) dạng Q16.16
 static inline int32_t citta_q16_log2_fast(int32_t x_q16) {
-    int32_t x = citta_void_padding_i32(x_q16);   
-    int32_t h = CITTA_Q16_LOG_MAX_BIT - citta_clz(x);           
-    int32_t int_part = (h - CITTA_Q16_SHIFT) << CITTA_Q16_SHIFT;           
-    int64_t frac64 = (int64_t)(x ^ (1 << h));    
-    int32_t frac = (int32_t)((frac64 << CITTA_Q16_SHIFT) >> h); 
-    return int_part + frac;
+  int32_t x = citta_void_padding_i32(x_q16);
+  int32_t h = CITTA_Q16_LOG_MAX_BIT - citta_clz(x);
+  int32_t int_part = (h - CITTA_Q16_SHIFT) << CITTA_Q16_SHIFT;
+  int64_t frac64 = (int64_t)(x ^ (1 << h));
+  int32_t frac = (int32_t)((frac64 << CITTA_Q16_SHIFT) >> h);
+  return int_part + frac;
 }
 
 #ifdef __cplusplus
