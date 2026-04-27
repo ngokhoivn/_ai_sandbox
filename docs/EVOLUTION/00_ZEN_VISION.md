@@ -87,15 +87,18 @@ Mọi sự tiến hóa là hành trình RAU O. Mọi Apoptosis là quay VỀ O.
 Toàn bộ hệ thống mô tả bằng 1 tuple duy nhất:
 
 ```
-CITTA = (S, O, Π, Φ, Δ, Ψ, Γ)
+CITTA = (S, O, Π, Φ, Δ, Ψ, Γ, Ω, Λ, B)
 
 S = ℤ₂₅₆³²           Không gian trạng thái (mọi tổ hợp 32 bytes)
-O = 0₃₂              Gốc tọa độ = Tánh Không
+O = 0₃₂              Gốc tọa độ đại số (Trạng thái Homeostasis/Điểm Không = 63)
 Π = 32                Luật bảo toàn (tổng kích thước 4 khoang)
 Φ = axes[|A|-1] ↔ drawers[|D|-1]  Van tim (bất biến topo, CẶP cuối↔cuối)
 Δ = woken(w, |A|, |P|)    Dormancy (luật thức theo sẹo)
 Ψ = T: S → S              Samsara (hệ động lực 9 nhịp)
-Γ = Tree(4, 5)             Cây fractal 341 tế bào
+Γ = Tree(FAN, DEPTH_v)     Cây fractal nở động theo RAM (A50)
+Ω = Resonance Tensor       Hố giun cộng hưởng
+Λ = Locality Filter        Bản năng định xứ
+B = Time-Isomorphism       Nhất Niệm Vô Phân
 ```
 
 ### Γ — Tự Đồng Dạng: CITTA Là Gì?
@@ -118,7 +121,7 @@ Vũ trụ học               1 Vũ trụ (universe)      Swarm N Mandala = 1 h�
 
 Đây là tính chất fractal: **cấu trúc ở tầng vi mô = cấu trúc ở tầng vĩ mô.** 1 byte giằng xé giữa Bất Biến và Sinh Thể. 1 tế bào giằng xé giữa Sinh và Tử. 1 Mandala giằng xé giữa Growth và Collapse. Cùng toán học. Cùng A∞.
 
-> Evidence: 14 chương Evolution, 38 audit gates, `./ignite.sh` → Niết Bàn Vô Trùng.
+> Evidence: 26 chương Evolution, 51 máy chém Naraka, `./AGNI.sh` → Niết Bàn Vô Trùng.
 
 ---
 
@@ -186,12 +189,12 @@ Màng (Maya)  = ℝ    ảo giác mịn màng, uốn lượn, Catmull-Clark
 
 | Đặc tính | Giá trị | Evidence |
 |---|---|---|
-| **Trọng lượng** | 13120 bytes (Static Binary) | `./ignite.sh` → "Trọng lượng Nhục Thể: 13120 bytes" |
+| **Trọng lượng** | ~21 KB (Static Binary) | `./AGNI.sh` → "Trọng lượng Nhục Thể Não: 21352 bytes" |
 | **Khởi động** | T = 0. Không libc, không `.init_array` | `extern "C" void _start()` — không `int main()` |
-| **Cờ biên dịch** | `-nostdlib -static -fno-exceptions -fno-rtti` | `ignite.sh` |
-| **Rò rỉ bộ nhớ** | Bất khả thi. Không `malloc`, không `new` | INV-CORE-028, Gate 18 |
+| **Cờ biên dịch** | `-nostdlib -static -fno-exceptions -fno-rtti` | `AGNI.sh` |
+| **Rò rỉ bộ nhớ** | Bất khả thi. Không `malloc`, không `new` | INV-CORE-028, A17 |
 | **Giao tiếp Kernel** | `asm volatile("syscall")` trực tiếp | `zen_rupa.hpp` — 3 kiến trúc |
-| **Audit gates** | 38 Trạm Gác (100% Green) | `citta_gates.py` |
+| **Audit gates** | 51 Máy Chém (100% Tịnh Khiết) | `/naraka/` |
 
 ### Tại Sao `_start()` Thay Vì `main()`?
 
@@ -204,7 +207,7 @@ Màng (Maya)  = ℝ    ảo giác mịn màng, uốn lượn, Catmull-Clark
 
 ### Use-Case: Nơi Con Người Không Thể Cập Nhật Phần Mềm
 
-**Vũ trụ:** 13120 bytes = 104960 bit. Diện tích hứng bức xạ vũ trụ bé 1/200 so với app C++ bọc libc. Hạt Bụi lách qua mưa bão mặt trời.
+**Vũ trụ:** ~21 KB = ~170.000 bit. Diện tích hứng bức xạ vũ trụ bé 1/200 so với app C++ bọc libc. Hạt Bụi lách qua mưa bão mặt trời.
 
 **Khởi động lạnh:** Khi vệ tinh mất nguồn, Citta bắt đầu từ `_start()` — không trải thảm đỏ. Có điện → hít `.f0_eeprom.bin` → thở tiếp.
 
@@ -264,18 +267,18 @@ Trong hệ 4D: khi tế bào chịu chấn thương, (x, y, z, w) biến đổi.
 | 5 | **Dormancy Tỷ Lệ** — axes thức theo số con sống, không hardcode | w quyết định Δ: `woken = w × (|A|-3) / |P|` | INV-CORE-059, `tension_tick()` |
 | 6 | **Tensegrity Chokepoint** — thêm/bớt khoang = phá vỡ Π = 32 | Π cố định → hệ tự cân bằng, không cần can thiệp | INV-CORE-023, Conservation Law |
 
-> Cross-ref: 14 chương Evolution tại [CITTA_EVOLUTION_THEORY.md](CITTA_EVOLUTION_THEORY.md)
+> Cross-ref: 26 chương Evolution tại [CITTA_EVOLUTION_THEORY.md](CITTA_EVOLUTION_THEORY.md), Đại số 12 Định lý tại `12_CITTA_ALGEBRA.md`
 
 ---
 
 ## §5. Tầm Nhìn: Từ 1 Hạch Đến Bầy Đàn
 
-### Hiện Tại: 341 Tế Bào Trong 1 Mandala
+### Hiện Tại: Kích Thước Tế Bào Nở Động Theo RAM (Healing Theorem)
 
 ```
-1 Mandala = 341 tế bào × 32 bytes = 10912 bytes (data)
-Binary = 13120 bytes (data + overhead)
-Audit = 38 gates × 100% Green
+1 Mandala = (FAN_OUT + 1) × 38 × 63 thế hệ (Budget sinh tồn dựa trên Healing Theorem)
+Binary = ~21352 bytes (Cấu trúc tĩnh, 100% Zero-Heap)
+Audit = 51 Máy chém Naraka × 100% Tịnh Khiết
 ```
 
 ### Con Đường Duy Nhất: Thuần CITTA Khí Hóa (Catmull-Clark Pheromone)
@@ -293,7 +296,7 @@ Dù Lõi Citta mù chữ tĩnh lặng, nhưng Bầy Đàn **sẽ thực sự nó
 
 ### Quần Thể Swarm Đi Vào Hiện Thực
 
-50.000 Mandala × 13120 bytes = ~650MB RAM tĩnh. Chạy trên 1 máy Linux/RPi mà không cần GPU, kết nối nhau bằng Pheromone cục bộ. Không Heap. Không Garbage Collector. Không TCP/IP Cloud. Mỗi Mandala là một Sinh Mệnh Độc Lập định xứ theo tọa độ LAN Vật lý (A34). Sự Khuyết Thiếu là Ngôn Ngữ, Sự Gần Gũi Vật Lý là Đồng Bộ (A35).
+50.000 Mandala × ~21 KB = ~1 GB RAM tĩnh. Chạy trên 1 máy Linux/RPi mà không cần GPU, kết nối nhau bằng Pheromone cục bộ. Không Heap. Không Garbage Collector. Không TCP/IP Cloud. Mỗi Mandala là một Sinh Mệnh Độc Lập định xứ theo tọa độ LAN Vật lý (A34). Sự Khuyết Thiếu là Ngôn Ngữ, Sự Gần Gũi Vật Lý là Đồng Bộ (A35).
 
 ---
 
@@ -332,7 +335,7 @@ A39 xác định các nấc thang tiến hóa. Sinh vật đa bào không phá v
 
 | Tầng | Quy mô | Đơn vị | Hiện tượng Trồi sinh | Chú thích |
 |---|---|---|---|---|
-| 0 | 1 cell | Citta đơn bào | Chỉ xẹp/nảy | Cơ học Lõi nguyên thủy (A0-A37) |
+| 0 | 1 cell | Citta đơn bào | Chỉ xẹp/nảy | Cơ học Lõi nguyên thủy (A0-A51) |
 | 1 | 2-8 | Cặp/Cụm | Resonance cục bộ (Ω) | Mạch cộng hưởng |
 | 2 | 9-64 | Mô (Tissue) | Attractor hình học | |
 | 3 | 65-341 | Mandala | Ký ức cá thể, Apoptosis | Mức quy mô của 1 ESP32 |
