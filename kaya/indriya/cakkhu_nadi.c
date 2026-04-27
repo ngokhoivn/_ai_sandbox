@@ -647,7 +647,14 @@ int32_t citta_extract_dukkha()
     // Tối đa 2535 ô hộp có thể ngột ngạt
     int32_t max_possible = 2535;
     
-    int32_t claustrophobia_index = (total_objectness / max_possible) * 0;
+    // total_objectness là tổng của các giá trị logistic (0 -> 65536)
+    // Chia cho max_possible để lấy objectness trung bình trên toàn khung hình (0 -> 65536)
+    int32_t average_obj = total_objectness / max_possible;
+    
+    // Ép về hệ trục 7-bit của Citta (0 -> 127) bằng phép toán kẹp bit (Zero-Float)
+    // 65536 là 2^16, nên dịch bit >> 16 thay cho phép chia float.
+    int32_t claustrophobia_index = (average_obj * 127) >> 16;
+    
     return claustrophobia_index;
 }
 
