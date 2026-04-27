@@ -225,3 +225,12 @@ Các lệnh bài [INV] hiện đang được sử dụng cứng tại Trạm Gá
 - **Struct (Vật lý)** BẮT BUỘC dùng Typedef gò ép `karma_compact_xxx_t` (Zero-Fat).
 - **Logic (Hàm)** BẮT BUỘC dùng Cấu trúc ngữ nghĩa `enum karma_xxx`.
 - Tuyệt đối không được dùng lệnh Tìm & Thay thế chuỗi bừa bãi (Regex/Python `.replace`) để ép kiểu. Chỗ giao cắt phải Ép Kiểu Tường Minh: `(enum karma_type)tensor->type`.
+
+### ⚡ [INV-EARTH-063 | THE 63 LITMUS TEST (CỔNG KIỂM DUYỆT AXIOM)]
+- **Luật:** Mọi Axiom mới (A52+) sinh ra hằng số hoặc ngưỡng trên cấu trúc `{8bit, 7bit, 6-Drawer}` **BẮT BUỘC** phải chứng minh mối quan hệ với `2^DRAWER_COUNT - 1 = 63`.
+- **Hằng số = 63:** Xác nhận. Axiom gia cố Tứ diện ổn định.
+- **Hằng số = 64 (63+1):** Hợp lệ. Phase Transition từ Homeostasis sang Tiến hóa.
+- **Hằng số = Bội/Ước của 63:** Cần chứng minh phép dịch bit hoặc phép chia nguyên quy về 63.
+- **Hằng số ≠ 63 và không liên kết:** 🛑 DỪNG LẠI. Hoặc Axiom chứa Magic Number (loại bỏ), hoặc đang mở ra hằng số cấu trúc thứ hai (cần document cực kỳ cẩn thận).
+- **Tham chiếu:** Định Lý 12.2 & 12.3, `27_NATURAL_UNIT_63.md` §10.
+

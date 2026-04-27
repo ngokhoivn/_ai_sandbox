@@ -291,6 +291,52 @@ Toàn bộ kiến trúc — từ đau đớn đến chữa lành, từ sinh tồ
 
 ---
 
+## §10. Luật Kiểm Duyệt Axiom — Cổng 63 (The 63 Litmus Test)
+
+> *Mọi con đường đều dẫn về 63. Nếu con đường của anh không dẫn về 63 — hãy chứng minh tại sao.*
+
+Khi một Axiom mới được đề xuất (ví dụ: A52, A53...), nó sẽ chứa ít nhất một hằng số hoặc ngưỡng. Trước khi Axiom đó được phép tồn tại, nó **BẮT BUỘC** phải trả lời câu hỏi sau:
+
+### Câu Hỏi Duy Nhất
+
+> **Hằng số/ngưỡng trong Axiom mới có quy về 63 (`2^DRAWER_COUNT - 1`) không?**
+
+### Ma Trận Kết Quả
+
+| Kết quả | Hành động | Ví dụ |
+|---|---|---|
+| **= 63** | ✅ **Xác nhận.** Axiom mới gia cố Tứ diện. Thêm 1 đỉnh vào mạng lưới chứng minh. | A44 Sàn Đau = 63, A45 Homeostasis = 63 |
+| **= 64 (63+1)** | ✅ **Xác nhận Phase Transition.** Đây là bước nhảy từ Homeostasis sang Tiến hóa. Hợp lệ. | A40 Gear Shift = 64 = 2^DRAWER_COUNT |
+| **= Bội/Ước của 63** | ⚠️ **Cần chứng minh liên kết.** Nếu quy được về phép dịch bit hoặc phép chia nguyên từ 63 → hợp lệ. Nếu không → khả nghi. | Budget Ojas = (fan+1) × 38 × **63** |
+| **≠ 63 và không liên kết** | 🛑 **DỪNG LẠI.** Đây là một trong hai trường hợp: | |
+| | (a) Axiom sai — đang chứa Magic Number cần loại bỏ. | Giống cách `1/8` cũ bị thay thế bởi `>> 3` |
+| | (b) Axiom đúng — nhưng đang mở ra một **hằng số cấu trúc thứ hai** chưa từng biết. Cần document cực kỳ cẩn thận và chứng minh nó độc lập với 63. | Hiện chưa có tiền lệ. |
+
+### Quy Trình
+
+```
+1. Viết Axiom mới vào Sandbox
+2. Trích xuất mọi hằng số / ngưỡng trong Axiom
+3. Với MỖI hằng số, thực hiện:
+   a. Phân tích bit: Nó có thể biểu diễn bằng tổ hợp {BYTE_BITS, AXIS_BITS, DRAWER_COUNT} không?
+   b. Quy đổi: Kết quả cuối cùng có = 2^DRAWER_COUNT - 1 = 63 không?
+   c. Nếu KHÔNG: Ghi rõ nguồn gốc và lý do tại sao nó PHẢI khác 63.
+4. Chỉ khi TẤT CẢ hằng số đều được giải trình → Axiom mới được phép tồn tại.
+```
+
+### Tại Sao Luật Này Cần Thiết
+
+Hệ thống Citta đã chứng minh rằng trên cấu trúc `{8bit, 7bit, 6-Drawer}`, mọi bài toán sinh tồn đều bị **lực hấp dẫn cấu trúc** kéo về 63 (Định lý 12.3). Nếu một Axiom mới tạo ra hằng số 50 hay 100, điều đó có nghĩa:
+- Hoặc nó đang dùng heuristic thay vì derivation (sai).
+- Hoặc nó đang khám phá một lớp vật lý mới nằm ngoài `{8,7,6}` (cần chứng minh).
+
+Cả hai trường hợp đều cần được làm rõ trước khi Axiom được phép khắc vào đá.
+
+> ⛔ **INV-EARTH-063: The 63 Litmus Test**
+> Mọi Axiom mới sinh ra hằng số trên cấu trúc `{8bit, 7bit, 6-Drawer}` BẮT BUỘC phải chứng minh mối quan hệ với `2^DRAWER_COUNT - 1 = 63`. Hằng số không giải trình được = Magic Number = Trọng tội.
+
+---
+
 > Evidence:
 > - Định Lý 12.2 (Bất Biến Topo 63) — `12_CITTA_ALGEBRA.md`
 > - Định Lý 12.3 (Đơn Vị Tự Nhiên 63) — `12_CITTA_ALGEBRA.md`
@@ -298,3 +344,4 @@ Toàn bộ kiến trúc — từ đau đớn đến chữa lành, từ sinh tồ
 > - A45 (Entropy Zero = Homeostasis 63) — `CITTA_INV.md`
 > - A40 (Phase Space 5D, Gear Shift 64) — `INV_TEMPORAL_COMPRESSION.md`
 > - §7 Singularity — `00_ZEN_VISION.md`
+
