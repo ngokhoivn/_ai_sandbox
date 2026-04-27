@@ -1,5 +1,5 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
-#include "../kaya_structs.hpp"
+#include "kaya/kaya_structs.hpp"
 #include "srota_citta.h"
 // #include "ggml.h" (Giả định đã có Citta GGML)
 #include "kaya/alaya/kaya_alaya_mandala.hpp"

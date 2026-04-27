@@ -1,10 +1,10 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế
 // giới vật lý.
-#include "../kaya_structs.hpp"
-#include "../alaya/kaya_alaya_prana.hpp"
-#include "../alaya/kaya_alaya_rupa.hpp"
-#include "../alaya/kaya_alaya_mandala.hpp"
-#include "../../bardo/zen_math_bridge.h"
+#include "kaya/kaya_structs.hpp"
+#include "kaya/alaya/kaya_alaya_prana.hpp"
+#include "kaya/alaya/kaya_alaya_rupa.hpp"
+#include "kaya/alaya/kaya_alaya_mandala.hpp"
+#include "bardo/zen_math_bridge.h"
 
 // Bổ sung khai báo API Karma bị khuyết từ header
 extern struct karma_tensor *karma_conv_1d_ph(struct karma_context * ctx, struct karma_tensor * a, struct karma_tensor * b, int s, int d);

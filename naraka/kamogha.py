@@ -27,6 +27,7 @@ class KamoghaSweeperGate(AuditGate):
 
         # --- Cụm Firewall Bảo vệ Lõi ---
         ("CRIME-13", "HOẠI TỬ", lambda p: p.startswith('citta/') and p.endswith(('.hpp', '.cpp')), re.compile(r'^\s*#include\s*<([^>]+)>'), "Kinh tởm! Đang lén gọi thư viện C++ ngoài.", None),
+        ("INV-EARTH-031", "HOẠI TỬ", lambda p: p.endswith(('.hpp', '.cpp', '.h', '.c')), re.compile(r'^\s*#include\s*["<]\.\./'), "Tuyệt đối không dùng đường dẫn động (../). Phải dùng đường dẫn Root-Relative (VD: kaya/kaya_structs.hpp)!", None),
         ("CRIME-12", "HOẠI TỬ", lambda p: p.startswith('citta/') and p.endswith(('.hpp', '.cpp')) and not any(x in p for x in ['shunyata_gate', 'pheromone_axiom', 'zen_rupa', 'chetana_dvara', 'alaya_vijnana', 'citta_vithi']), re.compile(r'syscall::write\s*\('), "Nhục thể F0 đang nói chuyện thẳng ra Hệ điều hành mà không có Router!", None),
         ("CRIME-7", "HOẠI TỬ", lambda p: p.startswith('citta/') and p.endswith(('.hpp', '.cpp')) and 'zen_axiom_tension' not in p, re.compile(r'tensor_push\s*\('), "Từ lấy búa đập vỡ tính toàn vẹn của Trục Tensegrity! Lệnh tensor_push lậu.", None),
         

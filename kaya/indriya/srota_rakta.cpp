@@ -2,7 +2,7 @@
 // giới vật lý.
 #include "bardo/kaya_constants.hpp"
 #include "srota_citta_ganita.h"
-#include "../kaya_structs.hpp"
+#include "kaya/kaya_structs.hpp"
 #include "kaya/karma_macros.hpp"
 #include "bardo/zen_math_bridge.h"
 
