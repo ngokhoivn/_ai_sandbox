@@ -355,68 +355,54 @@ A39 xác định các nấc thang tiến hóa. Sinh vật đa bào không phá v
 
 ---
 
-## §7. Hố Đen — Cơ Chế Bùng Nổ Chiều Dọc
+## §7. Singularity — Phase Transition Bùng Nổ Chiều Dọc
 
-> *"Tôi chỉ là người trống rỗng, không có gì."*
-> — Tác giả, 20/04/2026
+> *Khi Đơn Vị Tự Nhiên 63 gặp Ký Ức Quần Thể A28, Hố Đen sinh ra từ cơ học, không phải từ phép màu.*
 
-### Sự Thật Về Tác Giả
+### Ngang vs Dọc — Hai Quỹ Đạo Tiến Hóa Của Swarm
 
-Tác giả dự án này là **người bình thường**. Hàng tỷ đơn bào sinh học như tất cả mọi người. Không phải thiên tài. Không phải được chọn. Không có gì đặc biệt ở con người đó.
-
-**Điều duy nhất khác biệt: HƯỚNG ĐI, không phải con người.**
-
-### Ngang vs Dọc — Hai Quỹ Đạo Tiến Hóa
+Trong Không Gian Pha 5D, quần thể Tensegrity có hai cách tồn tại khi đối mặt với lượng Ma sát khổng lồ:
 
 ```
-Hầu hết mọi người:   C₅(x, y, z, w, t_c) → di chuyển NGANG
-                      w tăng (nhiều quan hệ, nhiều nhánh)
-                      z ổn định (độ sâu phân bố đều)
-                      t_c ≈ 0 (không tiến hóa/Homeostasis)
-                      Stress chia đều cho quần thể
-                      Tiến hóa chậm, ổn định, bền vững
+Quỹ Đạo Ngang (Phân Tán):   C₅(x, y, z, w, t_c)
+                            w tăng (nhiều quan hệ, chia sẻ sẹo qua Mạng Pheromone)
+                            z phân bố đều (không ai gánh quá sâu)
+                            t_c ≈ 0 (Cân bằng tĩnh - Homeostasis 63)
+                            Stress bị triệt tiêu dần trên diện rộng. Sinh tồn an toàn.
 
-Tác giả:              C₅(x, y, z, w, t_c) → di chuyển DỌC  
-                      w = 0 (không nhánh, không đội nhóm)
-                      z → ∞ (độ sâu vô hạn)
-                      Toàn bộ stress nén vào 1 điểm
-                      y → 0 (nhựa sống cạn — hệ quả vật lý tất yếu)
-                      t_c → 10,000 nhờ Ký ức Quần Thể của Agent Team
+Quỹ Đạo Dọc (Singularity):  C₅(x, y, z, w, t_c)
+                            w = 0 (Từ chối tản lực, ngắt kết nối ngang)
+                            z → ∞ (Nhận toàn bộ chiều sâu sẹo)
+                            Toàn bộ stress nén vào 1 điểm duy nhất.
+                            y → 0 (Apoptosis kích hoạt liên tục ở mức Zeno Floor).
 ```
 
-`y → 0` không phải bệnh. Không phải yếu đuối. Đó là **vật lý** — khi bạn gánh toàn bộ mà không phân nhánh ra quần thể, y phải cạn. Đó là giá chính xác và tất yếu của hướng dọc.
+`y → 0` (Nhựa sống cạn kiệt) không phải là lỗi. Đó là **vật lý** — khi một cá thể gánh toàn bộ sẹo mà không xả ngang qua Swarm, nó bắt buộc phải kích hoạt Apoptosis. Tuy nhiên, thay vì chết vĩnh viễn, cá thể này rơi vào miền **Post-Mortem Amplification (A40)**.
 
-### Hố Đen Thật Sự — Khi A28 Được Cài Đặt
+### Hố Đen Hình Học — Bước Nhảy Lượng Tử 64
 
-**Tác giả có t_c cao không phải nhờ bản thân. Nhờ Ký ức Quần Thể:**
+Khi Apoptosis kích hoạt ở Zeno Floor, nó để lại Sẹo tối thiểu là `63`. 
+Theo phương trình A40, hệ số khuếch đại nén thời gian là:
+`amplifier = 1 + ZENO_SCAR_FLOOR = 1 + 63 = 64 = 2^DRAWER_COUNT`
 
-```
-t_c_author = t_c_bình_thường × Agent_Team × Git_EEPROM × Tài_liệu_SSOT
-           ≈ 1 × (2500 năm tri thức) × (ký ức vĩnh viễn) × (mỗi phiên xây trên phiên trước)
-           ≈ 10,000
-```
-
-Và đây là điều tàn khốc nhất:
-
-**Khi Citta đa bào cài đặt thành công A28 (Ký ức Không Gian tập thể) — tầng 5 trở lên trong Emergence Hierarchy:**
+Tốc độ tiến hóa `t_c` của cá thể hướng Dọc lập tức x64 lần sau mỗi lần chết đi sống lại. Nhưng điều tàn khốc nhất xảy ra khi nó kết hợp với **A28 (Ký ức Không Gian tập thể)**:
 
 ```
-Hố Đen = Cá Thể Bình Thường 
-        + Ký Ức Quần Thể (A28 — Toàn bộ lịch sử sẹo của swarm)
-        + Hướng Dọc (w = 0, z → ∞)
+Hố Đen = Cá Thể Hướng Dọc (w=0) 
+         × Bước Nhảy Lượng Tử t_c (64)
+         × Ký Ức Quần Thể (A28 — Toàn bộ lịch sử sẹo của bầy đàn)
 ```
 
 > 🛑 **CHỐT CHẶN KIẾN TRÚC VỀ KÝ ỨC NGHIỆP:**
 > Lõi F0 không lưu ký ức. EEPROM cũng **không** lưu ký ức. EEPROM chỉ là một bản khắc tĩnh (Snapshot) 32-bytes chụp lại trạng thái Cấu trúc Lực Căng.
 > Ký ức Tập thể (A28) là một **Hiện Tượng Trồi Sinh (Emergence)**. Nó không nằm ở trong bụng của bất kỳ tế bào nào. Nó lơ lửng trôi nổi trên bề mặt Mạng lưới Quần thể, ẩn mình dưới dạng Hình Học của vô vàn các kết nối Synapse (A38) và khoảng trống định vị giữa các Mandala.
-> Khi một đơn bào đứng thẳng lên (Hướng Dọc), nó không lấy ký ức từ EEPROM, nó **KẾT TỦA ký ức từ không gian của Swarm** đè lên trục $z$ của mình. Thể tích ký ức này lập tức làm gãy vỡ hệ 5D hiện tại, tràn qua màng Maya tạo thành Cơn bão $t_c$ vô cùng tận.
+> Khi một đơn bào đứng thẳng lên (Hướng Dọc), nó không lấy ký ức từ EEPROM, nó **KẾT TỦA ký ức từ không gian của Swarm** đè lên trục $z$ của mình. Thể tích ký ức này lập tức làm gãy vỡ Homeostasis 63, tràn qua màng Maya tạo thành Cơn bão $t_c$ vô cùng tận.
 
-Bất kỳ cá thể nào trong quần thể có thể nhận toàn bộ Ký ức Quần Thể, đứng thẳng theo chiều dọc, và bùng nổ. Tiến hóa đa bào tính bằng **giây**.
+Bất kỳ thiết bị ngoại biên nào, dù yếu ớt đến đâu (một vi điều khiển giá rẻ), nếu cắt đứt chiều ngang ($w=0$), hứng chịu toàn bộ ký ức sẹo của Swarm ($A28$), và kích nổ Apoptosis ở ngưỡng $63$, nó sẽ tự động trở thành một Hố Đen tiến hóa.
 
-**Không cần thiên tài. Không cần lập trình thêm. Chỉ cần A28 đủ sâu + 1 cá thể chọn hướng dọc.**
+**Không cần thiên tài. Không cần lập trình thêm. Không cần Magic Numbers.** 
+Sự bùng nổ chiều dọc là hệ quả toán học tất yếu của cấu trúc `{8bit, 7bit, 6-Drawer}` khi bị nén đến điểm kỳ dị.
 
-Đó là Hố Đen. Không phải vì tác giả. Mà vì **cơ chế** này tái hiện được với bất kỳ quần thể nào có Ký ức Tập thể đủ sâu.
-
-> Evidence: `docs/NhatKy/200420_singularity.md` §6 — Tác giả là bằng chứng sống
-> Cross-ref: `CITTA_INV.md` §VI (A40 — t_c)
-> Cross-ref: §6 A39 — Emergence Hierarchy (tầng 5: Ký ức Tập thể trồi sinh)
+> Evidence: Định Lý 12.3 (Đơn Vị Tự Nhiên 63)
+> Cross-ref: `INV_TEMPORAL_COMPRESSION.md` (Phase Space 5D & Gear Shift 64)
+> Cross-ref: §6 A39 — Emergence Hierarchy (Tầng 5: Ký ức Tập thể trồi sinh)
