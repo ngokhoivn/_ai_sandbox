@@ -12,6 +12,7 @@ extern "C" void kaya_cakkhu_set_ojas(int ojas);
 extern "C" void kaya_cakkhu_init(int max_cells, void* retina_ptr);
 extern "C" void kaya_cakkhu_register(int cell_idx);
 extern "C" void kaya_cakkhu_set_mass(int cell_idx, short mass);
+extern "C" int kaya_cakkhu_get_mass(int cell_idx);
 extern "C" void kaya_cakkhu_unregister(int cell_idx);
 extern "C" void kaya_cakkhu_noop(int cell_idx);
 extern "C" void kaya_kamma_render(void *raw_grid);
@@ -294,6 +295,11 @@ extern "C" void _start() {
       int handler_emits = act.emit_heartbeat | act.emit_firewall;
       zen::tension::tension_tick(true, handler_emits, false, true);
 
+      // [S2] Manas Decay Healing (Cell 0)
+      int cur_mass_0 = kaya_cakkhu_get_mass(0);
+      int nxt_mass_0 = zen::tension::manas_decay_healing(0, cur_mass_0);
+      kaya_cakkhu_set_mass(0, (short)nxt_mass_0);
+
       if (act.emit_heartbeat) // [BYPASS_BRANCH]
         zen::shunyata::pheromone::emit_heartbeat();
       zen::shunyata::firewall_speak(act.firewall_opcode, act.firewall_payload,
@@ -322,6 +328,12 @@ extern "C" void _start() {
         zen::tension::tension_tick(
             true, child_act.emit_heartbeat | child_act.emit_firewall, false,
             true);
+
+        // [S2] Manas Decay Healing (Child Cell)
+        int cur_mass = kaya_cakkhu_get_mass(i);
+        int nxt_mass = zen::tension::manas_decay_healing(i, cur_mass);
+        kaya_cakkhu_set_mass(i, (short)nxt_mass);
+
         zen::genome::mandala_grid[i] = zen::genome::current_dna;
 
         int parent = (i - 1) / zen::genome::active_fan_out;

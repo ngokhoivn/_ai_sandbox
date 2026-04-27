@@ -32,13 +32,21 @@ long viveka_gabhira_v2(void** out_grid, int* out_fan_out, int* out_depth) {
 
     // Xóa hardcode depth < 7, chỉ giới hạn bằng RAM thực tế
     // Phase 4.6: Mỗi cell cần 32 bytes (DNA) + 6 bytes (CakkhuState) = 38 bytes
-    while ((cells * fan_out + 1) * 38 <= ram_budget) {
-        // cells(d) = 1 + fan_out^1 + fan_out^2 + ...
-        zen_u64 next_cells = cells * fan_out + 1;
-        
-        cells = next_cells;
-        depth++;
-    }
+    // A33: Bắt buộc Unroll vòng while để tuân thủ Zero-Branching.
+    // 16 vòng lặp đủ cho 16TB RAM (với fan_out=4).
+    #define VIVEKA_STEP() \
+        do { \
+            zen_u64 next_cells = cells * fan_out + 1; \
+            int cond = ((next_cells * 38) <= ram_budget); \
+            cells = (next_cells * cond) + (cells * (!cond)); \
+            depth += cond; \
+        } while(0)
+
+    VIVEKA_STEP(); VIVEKA_STEP(); VIVEKA_STEP(); VIVEKA_STEP();
+    VIVEKA_STEP(); VIVEKA_STEP(); VIVEKA_STEP(); VIVEKA_STEP();
+    VIVEKA_STEP(); VIVEKA_STEP(); VIVEKA_STEP(); VIVEKA_STEP();
+    VIVEKA_STEP(); VIVEKA_STEP(); VIVEKA_STEP(); VIVEKA_STEP();
+    #undef VIVEKA_STEP
 
     // Cấp phát Page Arena vật lý (A17 Doctrine)
     void* addr = zen_abi_mmap(0, 

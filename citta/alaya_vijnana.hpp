@@ -216,6 +216,8 @@ inline constexpr int SWARM_SCAVENGE_DIRS =
     4; // Bầy kiến 4 hướng: cha + left + right + affinity_wormhole
 inline constexpr unsigned AXIS_COUNT = zen::matrix::topology::AXIS_COUNT;
 inline constexpr int DRAWER_COUNT = zen::matrix::topology::DRAWER_COUNT;
+inline constexpr int MANAS_DECAY_SHIFT = zen::matrix::physiology::MANAS_DECAY_SHIFT;
+inline constexpr int ZENO_SCAR_FLOOR = zen::matrix::physiology::ZENO_SCAR_FLOOR;
 inline constexpr unsigned INVARIANT_PILLARS =
     zen::matrix::topology::INVARIANT_PILLARS;
 inline constexpr unsigned MAX_ROUTES = 16;
@@ -234,6 +236,9 @@ inline constexpr Byte NUANCE_SROTRA_DOM = 4;
 inline constexpr Byte VOID_OFFSET_TENSION = 1;
 inline constexpr Byte VOID_OFFSET_GEN = 4;
 inline constexpr Byte VOID_OFFSET_EMO_WEIGHT = 5;
+// [S4] Withdrawal: Bóng ký ức Drawer[0] — lưu snapshot tick trước
+// A47: shunyata_void[2] trống. A34: nằm trong DNA cục bộ.
+inline constexpr Byte VOID_OFFSET_SHADOW_D0 = 2;
 inline constexpr Byte VOID_EMPTY = 0;
 inline constexpr Byte VOID_FILLED = 0xFF;
 inline constexpr int INSTINCT_COUNT = 3;

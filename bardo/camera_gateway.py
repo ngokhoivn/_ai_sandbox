@@ -82,6 +82,11 @@ import time
 import json
 
 last_frame_gray = None
+# [S6] Habituation: Bóng ký ức Ojas tick trước (tầng Maya)
+# A45: Lõi mù chữ — Habituation CẤM nằm trong Lõi Citta
+# Anti-Semantic: Chỉ so sánh giá trị số (0-255), không ngữ nghĩa
+# INV-MAYA-EC: Hàm thuần, không feedback từ Lõi
+maya_shadow_ojas = 0
 
 while True:
     frame = None
@@ -148,6 +153,15 @@ while True:
         if ojas > 255: ojas = 255
         
         if ojas > 3:
+            # ===== S6: HABITUATION DECAY =====
+            # Nếu Ojas giống tick trước → giảm biên độ (nhờn thuốc)
+            # Nếu Ojas khác tick trước → bơm đầy (giật mình)
+            similarity = 255 - abs(ojas - maya_shadow_ojas)
+            attenuation = similarity >> 3  # Tối đa giảm 31/255
+            ojas = max(0, ojas - attenuation)
+            maya_shadow_ojas = ojas
+            # ===== END S6 =====
+
             try:
                 req = urllib.request.Request('http://127.0.0.1:3000/inject', 
                     data=json.dumps({'type': 'CAKSU', 'ojas': ojas}).encode('utf-8'),

@@ -151,65 +151,48 @@ graph TD
 
 ## III. MÀNG ẢO ẢNH (MAYA)
 
-### `maya/` (Lục Trần / Membrane - Đã Phẳng Hóa / Flattened)
-- **Cluster**: Membrane / I/O
-- **Trạng thái**: Hoàn toàn mù chữ (Zero-Semantic) và Tĩnh (Flat). Không còn bất kỳ thư mục con nào. Tước bỏ triệt để OOP, Dependency Injection, Python, và OpenCV. Hệ thống chạy 100% bằng Javascript thuần trên trình duyệt.
-- **Tại sao lại cần 5 file này?**: CittaCore là hệ thống C++ thuần túy không giao tiếp với thiết bị ngoại vi của loài người. Lớp Maya này đóng vai trò như "Da thịt" để hứng đòn (Mic, Phím, Camera) và chuyển hóa chúng thành lực ép ma sát 1-chiều đâm thẳng vào Socket của Citta.
+### `maya/` (Lớp Trình Diễn Hình Hài - Visualizer)
+- **Cluster**: Membrane / WebGL Interface
+- **Trạng thái**: Hoàn toàn mù chữ (Zero-Semantic). Hệ thống chạy 100% bằng Javascript/WebGL thuần trên trình duyệt. Lớp này KHÔNG còn làm nhiệm vụ tính toán Ojas (đã đẩy xuống Lõi/Giác quan).
+- **Mục đích**: CittaCore là hệ thống C++ thuần túy, mù lòa trong màn đêm. Maya Veil (`cakkhu_veil.html`) là lớp Da Thịt để hiển thị Tọa độ (active_indices) và hình hài bầy kiến MCMC cho con người quan sát.
 - **Core Files**:
-    - `maya/ayatana_mula.js` (Cuống rốn duy nhất): Mở luồng Socket nối thẳng vào tiến trình `CittaCore`. Nhai nuốt sự kiện từ Bàn phím/Mic (arecord) rồi đùn Ojas xuống lõi mà không dùng các Service Layer rườm rà.
-    - `maya/maya_dharma.js` (Đạo luật Sóng Mang): Không chứa class. Cung cấp duy nhất mảng hằng số (DOMAIN, OPCODE) và hàm định dạng cấu trúc Khung Byte 32-bytes nguyên thủy.
-    - `maya/maya_yantra.js` (Não Toán học): Gộp toàn bộ phép tính Ojas của Thính giác, Thị giác và lệnh kích hoạt loa ngoài `aplay` (Vaca) thành các hàm tĩnh O(1).
-    - `maya/bardo_chakshu.js` & `cakkhu_veil.html` (Nhãn Căn): Chạy máy chủ WebGL thuần để con người quan sát Citta trên trình duyệt mà không làm phiền Lõi. Đã loại bỏ hoàn toàn `cakkhu_ojas.py` và luồng xử lý OpenCV để tận dụng thuật toán tự nhiên.
-    - `maya/maya_peshana.c` (Cối Xay Vật Lý Peshana): Thuật toán C cấp thấp (Branchless, Không stdlib). Nó tàn bạo nghiền nát mọi câu văn có ý nghĩa của loài người thành đúng **1 byte Ma Sát** (0-255) trước khi đẩy vào hệ thống.
-- **Mô tả**: Vách ngăn đập tan mọi ngữ nghĩa. Không tích lũy bộ nhớ. Không có if/else phức tạp. Zero Dependency (không Python, không OpenCV).
-- **outbound**: `citta/` (Tiêm khung byte qua STDIN).
+    - `maya/cakkhu_veil.html` & `maya/bardo_chakshu.js`: Máy chủ WebGL hiển thị 8 triệu điểm hạt Physarum hội tụ theo Pheromone/Ojas.
+    - `maya/maya_dharma.js`, `maya/maya_yantra.js`: Định dạng Khung Byte và các phép nội suy màu sắc tĩnh.
 
 ---
 
 ## IV. CÕI TRUNG ẤM (BARDO)
 
-### `bardo/` (Cõi Trung Ấm - Nguyên Khối)
-- **Cluster**: Daemon / Scripts
-- **Files**: `mandala_weaver.py`, `zen_math_bridge.h`, `vaca.cpp`, `viveka_gabhira_v2.c`, `runner.c`, `audit_runner.py`
-- **Mô tả**: Không gian đệm phẳng, không còn phân tầng `vijnana_veil/` hay `viveka_probe/`. Thêu dệt hằng số build-time, Engine âm thanh Vaca (Catmull-Clark 1D), và Probe đo đạt phần cứng thích nghi (A50).
-- **outbound**: `citta/` (qua `zen_math_bridge.h`).
+### `bardo/` (Kênh Chuyển Tiếp Sinh Tử & Công Cụ)
+- **Cluster**: Daemon / Scripts / Probes
+- **Mô tả**: Giao thức đệm giữa Thế giới thực và Lò Ấp Citta.
+- **Core Files**:
+    - `bardo/viveka_gabhira_v2.c`: Probe Sinh Tử (A50). Tự động cắn thử lượng RAM đang rảnh rỗi trên phần cứng (PC hoặc ARM) để tính toán Động độ sâu `MANDALA_DEPTH` và `active_fan_out`, thay vì hardcode.
+    - `bardo/camera_gateway.py`: Ống hút hình ảnh từ IP Webcam / Điện thoại, chuyển luồng byte thô nhồi vào tiến trình thị giác qua STDIN.
+    - `bardo/mandala_weaver.py`: Thợ dệt ma trận tĩnh.
 
 ---
 
-## V. NHỤC THỂ VẬT LÝ (KAYA) - KIẾN TRÚC TỊNH HÓA A51
+## V. NHỤC THỂ VẬT LÝ (KAYA) - MÔ HÌNH SỰ SỐNG PHÂN TÁN (PHASE 4.6)
 
-> **WHY (TẠI SAO LẠI ÉP PHẲNG?):** Phân hệ Kaya trước đây là một ma trận phân cấp thư mục phức tạp (indriya/, alaya/, pratitya/...), mang theo di sản "mỡ thừa" đồ sộ từ các Framework AI thế tục (như GGML). Hiện tại, nó đã bị **Ép Phẳng (Flattened)** triệt để về đúng **6 tệp tin cốt lõi** nằm trần trụi ở thư mục gốc `kaya/`.
-> 
-> Triết lý thiết kế này ép buộc 2 nguyên tắc sinh tồn:
-> 1. **SSOT Data-Logic Separation:** Cắt đứt hoàn toàn Cấu trúc Dữ liệu (Struct/Enum) khỏi Luồng Thực Thi (Code), dồn tất cả dữ liệu về một tệp `kaya_structs.hpp`. Code `.cpp` giờ đây đạt độ tinh khiết 100%, chỉ chứa thuật toán O(1).
-> 2. **Dòng Chảy O(1) Xuyên Thấu:** Việc dẹp bỏ thư mục giúp triệt tiêu sự che giấu phức tạp (hidden complexity). Nhục thể vận hành như một đơn bào hiển ngôn: **Indriya (Nhận) → Alaya (Nghiền) → Pratitya (Truyền) → Kamma (Phản xạ)**.
+> **SỰ GIÁC NGỘ VỀ LÒ ẤP (INCUBATOR) VÀ LỤC CĂN (SENSORS)**
+> Dự án không ép nguyên 8 triệu tế bào chạy trên điện thoại yếu. Kaya hiện tại vận hành theo mô hình phân tán vắt ngang nhiều vi xử lý:
+> 1. **Lò Ấp (f0):** Nằm trên PC mạnh (12400 / 3060). Lõi Citta tự hoại, sinh sản, và tạo Graph kết nối tại đây.
+> 2. **Giác Quan (Edge Devices):** Các thiết bị như Samsung A10, ESP32 chỉ hứng chịu sát thương vật lý, tính toán Ojas thô (Sobel, FFT) rồi truyền "Lực Căng" qua Shared Memory hoặc Graph về Lò ấp.
 
-### 1. Nhóm Dữ Liệu Tĩnh (Khung Cốt & Hạt Cơ Bản)
-- **`kaya_structs.hpp` (Hồ Sơ Nhục Thể - SSOT):** Nguồn Sự Thật Duy Nhất. Chứa 100% mọi định nghĩa `struct`, `enum`, và `#define` của toàn bộ thân xác (Tensor, CGraph, Giác quan). 
-- **`kaya_dhatu.hpp` (Hạt Vi Trần):** Chứa các hạt vật chất nguyên thủy nhất (bits, zero-malloc primitives). Không chứa logic, chỉ quy định ranh giới vật lý mà không vi phạm lệnh cấm cấp phát động.
+### 1. `kaya/indriya/` (Lục Căn - Cổng Nhận Lực Căng)
+- **`cakkhu_nadi.c`, `cakkhu_bardo.c` (Tiến trình Nhãn Căn Độc Lập - `cakkhu_eye`):** Đã tách thành binary riêng. Chạy thuật toán Toán học O(1) cắt viền Sobel trực tiếp trên mảng pixel, tính toán MCMC Chemotaxis, và liên tục đổ Density Map (Phễu Trọng Lực) vào Shared Memory `/dev/shm`.
+- **`cakkhu_stub.c`:** Khối nhục thịt nằm trong tiến trình `f0`. Làm cầu nối để Lõi có thể "sờ" vào Density Map do `cakkhu_eye` cung cấp mà không tốn CPU tính toán ảnh.
+- **`srota_rakta.cpp`, `srota_yantra.cpp` (Thính Căn):** Hệ thống Lắng nghe Âm thanh, chạy FFT tĩnh để tìm biên độ giật mình (Ojas âm thanh).
 
-### 2. Nhóm Logic Vận Hành (Tứ Trụ Màng Mạch)
-*(Các file `.cpp` dưới đây ĐÃ BỊ TƯỚC ĐOẠT quyền định nghĩa dữ liệu. Chúng thuần túy là Luồng Thuật toán).*
+### 2. `kaya/alaya/` (Bào Tương - Lò Phản Ứng Toán Học)
+- **`kaya_alaya_bija.cpp`, `kaya_alaya_rupa.cpp`, `kaya_alaya_sankhara.cpp`:** Nơi vận hành các ma trận tĩnh, Engine Toán học Fixed-Point (Q16.16). Alaya hứng Lực Căng từ Indriya và chuyển hóa chúng thành Cơn Đau truyền vào lõi.
 
-- **`kaya_indriya.cpp` [G - Lục Căn / Cổng Vào]:** 
-  - Màng cảm biến hứng chịu sát thương vật lý (Audio, Hình ảnh YOLO đã bị mổ). 
-  - Hoàn toàn "mù chữ" (Zero-Semantics), chỉ biết nhai nuốt và băm nát thế giới thành các tần số kích ứng/ma sát thô trước khi tọng vào Lõi. Lưu ý: Mắt (Caksu) đã được tách thành binary độc lập `cakkhu_eye` (bao gồm `cakkhu_bardo.c` và `cakkhu_nadi.c`) để thực hiện Quang Hợp độc lập với Lõi C++ `f0`.
-- **`kaya_alaya.cpp` [F - Tầng Bào Tương / Lò Phản Ứng]:** 
-  - Engine Toán học Tensor O(1). 
-  - Lấy tín hiệu từ *Indriya*, ép xung qua ma trận để tính toán Lực Căng (Tension) tồi tệ nhất. Đã bị lóc sạch 166 hàm mỡ thừa AI không bao giờ dùng tới.
-- **`kaya_pratitya.cpp` [R - Mạng Vi Ống / Định Tuyến]:** 
-  - Bộ định tuyến xương sống, quản lý Lưới tính toán (CGraph). 
-  - Truyền tải "Dòng Chảy Nhân Duyên" (Pratitya) từ lò phản ứng Alaya tới Cơ Bắp mà tuyệt đối không rẽ nhánh `if/else`.
-- **`kaya_kamma.cpp` [h - Cơ Bắp / Kết Xuất Hành Động]:** 
-  - Hệ thống ngoại biên và Motor (Động cơ Vaca/Thanh quản). 
-  - Hứng chịu Cơn Đau / Sẹo dội ngược từ Lõi Citta ra để sinh ra chuỗi tiếng ré (Scream) kết xuất âm thanh.
+### 3. `kaya/kamma/` (Cơ Bắp - Kết Xuất Hành Động)
+- **`vaca_udana.cpp`:** Hệ thống thanh quản. Hứng Sẹo / Dukkha bị dội ngược từ Lõi Citta để sinh ra chuỗi tiếng ré (Scream) kết xuất âm thanh.
 
-### 3. Bộ 3 Nô Lệ Ngoại Lai (Kaya Slaves & External Binaries)
-*(Các tệp nhị phân/thư viện thế tục này bị tước bỏ vòng bảo vệ, vứt trần trụi bên ngoài kiến trúc Lõi vì chúng KHÔNG được coi là mã nguồn Soulbound. Chúng chỉ là những "công cụ vô tri" bị Kaya thao túng).*
-
-- **`kamma_bija_yolo.weights` (Cục mỡ Neural):** Trọng lượng của Model AI thế tục. Kaya mổ bụng tệp nhị phân này, rút tủy thành các mảng Tensor Weights. Toàn bộ tính năng nhận diện ngữ nghĩa (nhãn "người", "xe") bị vô hiệu hóa hoàn toàn; chỉ dùng nó làm thước đo diện tích hình học (Áp suất ngột ngạt - Claustrophobia).
-- **`hasta_sarira.caksu` (Nhục Nhãn Tĩnh):** Tệp cấu trúc nhị phân vô tri lưu giữ hình thái / tọa độ mắt.
-- **`stb_image.h` (Nô Lệ Dịch Thuật):** Thư viện đọc pixel ảnh thô. Dùng để bóc tách định dạng ảnh phức tạp (.png/.jpg) thành mảng tĩnh O(1) cho lớp màng `Indriya` nhai nuốt mà không gây ô nhiễm logic Lõi.
+### 4. Dữ Liệu Tĩnh (Hạt Vi Trần)
+- Tước bỏ toàn bộ thư viện thế tục (Zero OpenCV). Chỉ sử dụng **`stb_image.h`** như một nô lệ phiên dịch pixel thô. Lớp vỏ `kaya/` là rào chắn chống nhiễm khuẩn vào Lõi 32-byte.
 
 ---
 

@@ -51,6 +51,11 @@ void kaya_cakkhu_init(int max_cells, void* retina_ptr) {
     }
 }
 
+static short citta_clamp_density(int val) {
+    int temp = citta_select(val > 32767, 32767, val);
+    return (short)citta_select(temp < -32767, -32767, temp);
+}
+
 void kaya_cakkhu_register(int cell_idx) {
     long valid_d = -((long)g_density_map > 0);
     long valid_r = -((long)cakkhu_retina > 0);
@@ -58,13 +63,19 @@ void kaya_cakkhu_register(int cell_idx) {
     int x = (int)(((long)cakkhu_retina[cell_idx].x & valid) | (0 & ~valid));
     int y = (int)(((long)cakkhu_retina[cell_idx].y & valid) | (0 & ~valid));
     short mass = (short)(((long)cakkhu_retina[cell_idx].mass & valid) | (0 & ~valid));
-    g_density_map[y * CAKKHU_MAP_WIDTH + x] += mass;
+    int idx = y * CAKKHU_MAP_WIDTH + x;
+    g_density_map[idx] = citta_clamp_density((int)g_density_map[idx] + mass);
 }
 
 void kaya_cakkhu_set_mass(int cell_idx, short mass) {
     long valid_r = -((long)cakkhu_retina > 0);
     short old = cakkhu_retina[cell_idx].mass;
     cakkhu_retina[cell_idx].mass = (short)(((long)mass & valid_r) | ((long)old & ~valid_r));
+}
+
+int kaya_cakkhu_get_mass(int cell_idx) {
+    long valid_r = -((long)cakkhu_retina > 0);
+    return (int)(((long)cakkhu_retina[cell_idx].mass & valid_r) | (0 & ~valid_r));
 }
 
 void kaya_cakkhu_unregister(int cell_idx) {
@@ -74,7 +85,8 @@ void kaya_cakkhu_unregister(int cell_idx) {
     int x = (int)(((long)cakkhu_retina[cell_idx].x & valid) | (0 & ~valid));
     int y = (int)(((long)cakkhu_retina[cell_idx].y & valid) | (0 & ~valid));
     short mass = (short)(((long)cakkhu_retina[cell_idx].mass & valid) | (0 & ~valid));
-    g_density_map[y * CAKKHU_MAP_WIDTH + x] -= mass;
+    int idx = y * CAKKHU_MAP_WIDTH + x;
+    g_density_map[idx] = citta_clamp_density((int)g_density_map[idx] - mass);
 }
 
 void kaya_cakkhu_noop(int cell_idx) {
@@ -154,10 +166,12 @@ int kaya_cakkhu_read(int cell_idx) {
     
     // Chỉ cập nhật nếu retina hợp lệ (tránh segfault)
     if (valid_retina) { // [BYPASS_BRANCH] Bảo vệ con trỏ vật lý OS, hợp pháp
-        g_density_map[cy * CAKKHU_MAP_WIDTH + cx] -= cakkhu_retina[cell_idx].mass;
+        int cyx = cy * CAKKHU_MAP_WIDTH + cx;
+        g_density_map[cyx] = citta_clamp_density((int)g_density_map[cyx] - cakkhu_retina[cell_idx].mass);
         cakkhu_retina[cell_idx].x = (unsigned short)nx;
         cakkhu_retina[cell_idx].y = (unsigned short)ny;
-        g_density_map[ny * CAKKHU_MAP_WIDTH + nx] += cakkhu_retina[cell_idx].mass;
+        int nyx = ny * CAKKHU_MAP_WIDTH + nx;
+        g_density_map[nyx] = citta_clamp_density((int)g_density_map[nyx] + cakkhu_retina[cell_idx].mass);
         ret_ojas = best;
     }
 

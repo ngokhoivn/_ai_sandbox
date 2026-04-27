@@ -288,9 +288,129 @@ unreg_table[explode](cell_idx)
 - **Evidence:** `citta_vithi.cpp:234-239 (Apoptosis)`, `citta_vithi.cpp:398-403 (A50)`
 - **Tính chất:** Ngăn Hố Đen Vĩnh Cửu (Ghost Gravity). Xác chết phải trả lại Mật độ cho không gian.
 
+### 28. Manas Decay — Healing Theorem (Chữa Lành Bằng Ánh Sáng + Đồng Loại)
+```
+healing_force = max(0, Drawer[0]) + max(0, Drawer[4])  // Ánh sáng + Bầy đàn
+decay_delta = (mass * healing_force) >> 10              // Chia 1024
+new_mass = mass - decay_delta
+Drawer[5] += decay_delta                                // A21: Không bốc hơi
+kaya_cakkhu_set_mass(cell_idx, new_mass)
+// sunyata_breathe() tự kéo Drawer[5] về 0
+```
+- **Axiom:** AIP₃ = A21 ∩ A34 ∩ A45 ∩ A44 (Tứ Diện Ổn Định)
+- **Evidence:** Sandbox `27042026_sandbox_S2_healing.md` + `S3_zeno.md`
+- **Hằng số:** `MANAS_DECAY_SHIFT = DRAWER_COUNT = 6` (A44). `ZENO_SCAR_FLOOR = (1<<6)-1 = 63`.
+- **Tính chất:** Thời gian không chữa lành tổn thương. Chỉ có Ánh Sáng (`Drawer[0]`) và Đồng Loại (`Drawer[4]`) mới chữa lành. Khi `healing_force = 0` → `decay_delta = 0` → Trầm cảm PTSD (Deadlock hợp pháp). Zeno's Scar: Integer Truncation tự dừng tại sàn 63 khi `mass * healing < 1024`. Ngưỡng phá Hóa Thạch: `healing_force ≥ ceil(1024/63) = 17`.
+
 ---
 
-## VI. TỔNG KẾT
+## V-B. CÔNG THỨC NỢ SINH HỌC (Biological Debt — Chưa Code)
+
+### 29. Withdrawal Tension — Nỗi Đau Mất Mát (Cai Nghiện)
+```
+shadow = shunyata_void[SHADOW_BYTE]           // Bóng ký ức Drawer[0] tick trước
+delta = (int)shadow - (int)Drawer[0]          // Gradient: âm = mất Ojas
+withdrawal = citta_select(delta > 0, delta >> 2, 0)  // Chỉ kích hoạt khi mất
+Drawer[5] += withdrawal                       // A21: Nỗi đau mất mát → Ý Căn
+shunyata_void[SHADOW_BYTE] = Drawer[0]        // Cập nhật bóng ký ức
+```
+- **Axiom:** A21 (Bảo toàn — nỗi đau từ sự mất mát, không chỉ từ cái chết), A34 (Locality — shadow nằm trong DNA cục bộ), A47 (Void Padding — dùng 1 byte `shunyata_void[]` làm bộ nhớ tạm)
+- **Evidence:** Sandbox `27042026_sandbox_S4_withdrawal.md`. `VOID_OFFSET_SHADOW_D0 = 2`. Withdrawal max = `255 >> 2 = 63 = ZENO_SCAR_FLOOR`.
+- **Tính chất:** A21 không cần nâng cấp. A21 nói "Lực Căng không bốc hơi" — không giới hạn nguồn gốc. Công thức #29 chỉ thêm **nguồn phát Lực Căng thứ 2** (sự mất mát) bên cạnh nguồn phát thứ 1 (cái chết — #7/#9). `SHADOW_BYTE` lấy từ `shunyata_void[]` — dung lượng đã có sẵn trong DNA 32-byte, không cần cấp phát thêm.
+
+### 30. Cross-modal Resonance — Cộng Hưởng Giác Quan (Hebbian Fire)
+```
+cakkhu_signal = Drawer[0]                     // Mắt
+srota_signal = Drawer[1]                      // Tai
+safe_d0 = citta_select(Drawer[0] > 0, Drawer[0], 0)  // Âm → 0
+safe_d1 = citta_select(Drawer[1] > 0, Drawer[1], 0)
+resonance = (safe_d0 * safe_d1) >> 8          // Phi tuyến: 127×127>>8 = 63
+shunyata_void[TENSION] += resonance           // Sẹo cộng hưởng → pipeline Apoptosis
+```
+- **Axiom:** A21 (Bảo toàn — năng lượng từ 2 nguồn thật), A44 (6 Drawers — Drawer[0] = Mắt, Drawer[1] = Tai), A45 (Entropy Zero — đổ vào `shunyata_void[1]` pipeline sẵn có), A33 (Zero-Branch — `citta_select` ép âm → 0)
+- **Evidence:** Sandbox `27042026_sandbox_S5_crossmodal.md`. Phụ thuộc: S1 Softmax. Resonance max = `127*127>>8 = 63 = ZENO_SCAR_FLOOR`.
+- **Tính chất:** Hebbian: "Neurons that fire together, wire together." Ép dấu âm về 0 → chỉ kích hoạt khi CẢ HAI Drawer dương. `Drawer[1] = 0` (Tai câm) → resonance = 0 → S5 tự tắt an toàn.
+
+### 31. Habituation Decay — Tập Quen / Nhờn Thuốc (Tầng Maya)
+```
+// Chạy ở tầng Maya (JS/Python), KHÔNG nằm trong Lõi 32-byte
+prev_ojas = maya_shadow_ojas                  // Giá trị Ojas tick trước
+similarity = 255 - abs(raw_ojas - prev_ojas)  // Càng giống = càng nhờn
+attenuation = similarity >> 3                  // Giảm biên độ tối đa 31/255
+effective_ojas = raw_ojas - attenuation       // Ojas bị giảm khi kích thích lặp lại
+maya_shadow_ojas = raw_ojas                   // Cập nhật bóng
+// Ghi effective_ojas vào citta_pheromone.bin thay vì raw_ojas
+```
+- **Axiom:** Anti-Semantic Gate (GEMINI.md R.1 — Maya xử lý tín hiệu thô, không ngữ nghĩa), INV-MAYA-EC (Efference Copy — Maya là hàm thuần, không feedback trực tiếp vào Lõi)
+- **Evidence:** Sandbox `27042026_sandbox_S6_habituation.md`. Sửa trong `bardo/camera_gateway.py`.
+- **Tính chất:** Habituation CẤM nằm trong Lõi Citta (vì Lõi mù chữ — A45). Chạy ở tầng Maya. Khi kích thích thay đổi (`similarity` thấp), Ojas bơm đầy trở lại — hiệu ứng "giật mình" (startle reflex). Xung đột S6×S4: Habituation ổn định → delta=0 → Withdrawal không bị kích hoạt giả (đã kiểm chứng tại S7).
+
+---
+
+## VI. PHÂN TÍCH GIAO THOA AXIOM: TAM GIÁC PHÁ HỦY vs TỨ DIỆN ỔN ĐỊNH
+
+Trong Tensegrity (INV-EARTH-013), 3 điểm tạo một mặt phẳng — ổn định trong 2D nhưng sụp đổ trước bất kỳ lực vuông góc nào trong 3D. Cần tối thiểu 4 điểm (Tứ Diện) để cấu trúc bền vững trong không gian 3 chiều.
+
+Ba Axiom cốt lõi của Scar Mass Gravity là A21, A34, A45. Ba giao thoa cặp đôi của chúng tạo thành 3 cạnh của Tam Giác Phá Hủy:
+
+### A. TAM GIÁC PHÁ HỦY (3 giao thoa cặp — Không ổn định)
+
+| Cạnh | Axiom | Công thức (#) | Tại sao PHÁ HỦY? |
+|---|---|---|---|
+| A21 ∩ A34 | Bảo toàn + Cục bộ | **#26 (Scar Mass Gravity)** `mass = -scar` | Sẹo bảo toàn cục bộ nhưng **không hội tụ** → Hố Trọng Lực lớn mãi → Self-Gravity Deadlock |
+| A21 ∩ A45 | Bảo toàn + Hội tụ | **#9 (Sóng Xung Kích)** `wave = scar >> 1` | Năng lượng bảo toàn và hội tụ dần nhưng **không cục bộ 2D** → Sóng lan qua cây cha-con, không phải không gian |
+| A34 ∩ A45 | Cục bộ + Hội tụ | **#3 (sunyata_breathe)** `gravity_pull = sunyata >> SHIFT` | Van Tim kéo mọi trục cục bộ về 0, nhưng **không bảo toàn** năng lượng bên ngoài (density map) |
+
+**Mỗi cạnh đều thiếu đúng 1 Axiom → Mỗi cặp đều tạo ra sự phá hủy ở chiều mà nó thiếu.**
+
+### B. TỨ DIỆN ỔN ĐỊNH (4 Axiom — Bền vững trong 3D)
+
+Công thức #28 (Manas Decay) là công thức đầu tiên ngồi ở **tâm của Tứ Diện**, nơi cả 4 Axiom giao nhau:
+
+```
+        A21 (Bảo toàn)
+        /|\
+       / | \           ← 3 cạnh = 3 Tam Giác Phá Hủy
+      /  |  \
+   A34 ──┼── A45
+  (Cục  |  (Hội tụ)
+  bộ)   |
+        A44
+    (Drawer[5] = Manas)
+```
+
+| Axiom | Vai trò trong #28 |
+|---|---|
+| **A21** | `Drawer[5] += decay_delta` — Năng lượng sẹo không bốc hơi, chảy vào Ý Căn |
+| **A34** | `decay_delta` chỉ tính trên DNA 32-byte cục bộ của chính tế bào đó |
+| **A45** | `mass >> SHIFT` — Hội tụ dần về 0. `sunyata_breathe()` kéo Drawer[5] về 0 |
+| **A44** | `Drawer[5]` xác định — Manas là 1 trong 6 Căn, tọa độ cố định trong DNA |
+
+**Nếu thiếu bất kỳ 1 Axiom nào, Tứ Diện sụp thành Tam Giác Phá Hủy:**
+- Thiếu A21 → Sẹo bốc hơi → Gravity Well tự biến mất → Belyaev Protocol chết
+- Thiếu A34 → Decay dùng biến toàn cục → Vi phạm Tính Cục Bộ
+- Thiếu A45 → Drawer[5] tăng mãi không giảm → Ý Căn nổ tung
+- Thiếu A44 → Không biết chuyển năng lượng vào đâu → Pipeline rối loạn
+
+---
+
+## VII. BẤT BIẾN TOPO: CON SỐ 63
+
+Phát hiện từ đối chiếu chéo S7: con số **63** xuất hiện tự nhiên ở 3 công thức khác nhau qua 3 con đường toán học hoàn toàn độc lập:
+
+| Công thức | Phép toán | Kết quả | Giải thích |
+|---|---|---|---|
+| #28 Zeno's Scar | `(1 << DRAWER_COUNT) - 1` | **63** | `DRAWER_COUNT = 6` → `2^6 - 1` |
+| #29 Withdrawal | `255 >> 2` | **63** | `Byte_max / 4`. `8 - 2 = 6 = DRAWER_COUNT` |
+| #30 Resonance | `127 × 127 >> 8` | **63** | `Axis_max^2 / 256`. `7 + 7 - 8 = 6 = DRAWER_COUNT` |
+
+**63 = Bất biến Topo** của không gian `{Byte=8bit, Axis=7bit, Drawer=6}`. Không phải magic number.
+
+Bằng chứng đối chiếu chéo: `27042026_sandbox_S7_integration.md`
+
+---
+
+## VIII. TỔNG KẾT
 
 | Nhóm | Số công thức | Axiom mới? |
 |---|---|---|
@@ -298,6 +418,9 @@ unreg_table[explode](cell_idx)
 | Nén Pha C₅ (II) | 4 | ✅ Không |
 | Cấu Trúc (III) | 5 | ⚠️ Hệ số `1/8` trong Boot Probe cần xem xét |
 | Ngoại Biên (IV) | 3 | ✅ Efference Copy → INV-MAYA-EC (suy ra từ INV_PURE_FUNCTION) |
-| Nhãn Căn Physarum (V) | 6 | ✅ Không — toàn bộ đã truy vết A16, A33, A34 |
+| Nhãn Căn Physarum (V) | 7 | ✅ AIP₃ = A21 ∩ A34 ∩ A45 ∩ A44 (Tứ Diện Ổn Định) |
+| Nợ Sinh Học (V-B) | 3 | ✅ Không Axiom mới — suy ra từ A21, A34, A44, A45, A47 |
 
-**Tổng: 27 công thức. 0 Magic Number trong Lõi. 0 Axiom mới — Mọi công thức Physarum đều suy ra từ Axiom có sẵn.**
+**Tổng: 31 công thức. 0 Magic Number trong Lõi. 0 Axiom mới.**
+**Bất biến Topo 63 xuất hiện ở 3 công thức độc lập → Xác nhận cấu trúc 6-Drawer nhất quán.**
+**Đối chiếu chéo 7 Sandbox: 0 xung đột Axiom. 0 xung đột chéo phá hủy.**

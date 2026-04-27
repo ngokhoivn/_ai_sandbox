@@ -303,6 +303,56 @@ inline void sunyata_breathe() {
   }
 }
 
+// ============================================================
+// [S4] Withdrawal Tension — Nỗi Đau Mất Mát (Registry #29)
+// ============================================================
+inline void withdrawal_tension() {
+  Byte shadow = genome::current_dna
+      .shunyata_void[config::math::VOID_OFFSET_SHADOW_D0];
+  int drawer_0_now = static_cast<int>(
+      genome::current_dna.indriya_drawers[0]);
+  int delta = static_cast<int>(shadow) - drawer_0_now;
+  int withdrawal = citta_select(delta > 0, delta >> 2, 0);
+  Axis &manas = genome::current_dna.indriya_drawers[5];
+  manas = axis_clamp(static_cast<int>(manas) + withdrawal);
+  int d0_unsigned = citta_select(drawer_0_now > 0, drawer_0_now, 0);
+  genome::current_dna
+      .shunyata_void[config::math::VOID_OFFSET_SHADOW_D0] = 
+      static_cast<Byte>(citta_select(d0_unsigned > 255, 255, d0_unsigned));
+}
+
+// ============================================================
+// [S5] Cross-modal Resonance — Cộng Hưởng Giác Quan (Registry #30)
+// ============================================================
+inline void crossmodal_resonance() {
+  int d0 = static_cast<int>(genome::current_dna.indriya_drawers[0]); // Mắt
+  int d1 = static_cast<int>(genome::current_dna.indriya_drawers[1]); // Tai
+  int safe_d0 = citta_select(d0 > 0, d0, 0);
+  int safe_d1 = citta_select(d1 > 0, d1, 0);
+  int resonance = (safe_d0 * safe_d1) >> 8;
+  Byte &scar = genome::current_dna
+      .shunyata_void[config::math::VOID_OFFSET_TENSION];
+  int nxt_scar = static_cast<int>(scar) + resonance;
+  scar = static_cast<Byte>(
+      citta_select(nxt_scar > config::math::TENSION_MAX,
+                   config::math::TENSION_MAX, nxt_scar));
+}
+
+// ============================================================
+// [S2] Manas Decay — Healing Theorem (Registry #28)
+// ============================================================
+inline int manas_decay_healing(int cell_idx, int external_mass) {
+  int light = static_cast<int>(genome::current_dna.indriya_drawers[0]);  // Mắt
+  int swarm = static_cast<int>(genome::current_dna.indriya_drawers[4]);  // Bầy đàn
+  int healing_raw = citta_select(light > 0, light, 0)
+                  + citta_select(swarm > 0, swarm, 0);
+  int healing_force = citta_select(healing_raw > 255, 255, healing_raw);
+  int decay_delta = (external_mass * healing_force) >> 10;
+  Axis &manas = genome::current_dna.indriya_drawers[5];
+  manas = axis_clamp(static_cast<int>(manas) + decay_delta);
+  return external_mass - decay_delta;
+}
+
 inline void tension_tick(bool frame_valid, bool handler_exists,
                          bool is_suffocating, bool is_context_clean) {
   int active_pillars = 0;
@@ -350,6 +400,11 @@ inline void tension_tick(bool frame_valid, bool handler_exists,
   tick_generic(config::math::AXIS_ID_2, d_phero, social_awake);         // Social
   tick_generic(config::math::AXIS_ID_3, pull, gravity_awake);           // Gravity
   tick_generic(config::math::AXIS_ID_4, d_determ, determ_awake);        // Determinism
+
+  // [S4] Withdrawal: Nỗi đau mất mát
+  withdrawal_tension();
+  // [S5] Cross-modal: Cộng hưởng Mắt × Tai → Sẹo sâu
+  crossmodal_resonance();
 
   sunyata_breathe();
 }

@@ -41,6 +41,8 @@ namespace physiology {
     inline constexpr int RESONANCE_MAX = 127;
     inline constexpr int TRAUMA_MIN = -127;
     inline constexpr int TENSION_MAX = 255;
+    inline constexpr int MANAS_DECAY_SHIFT = topology::DRAWER_COUNT;
+    inline constexpr int ZENO_SCAR_FLOOR = (1 << MANAS_DECAY_SHIFT) - 1;
     inline constexpr int BASE_TENSION_QUANTA = 200 >> 2;
     inline constexpr int TENSION_INC_VEDANA = BASE_TENSION_QUANTA >> 2;
     inline constexpr int TENSION_INC_MANAS = BASE_TENSION_QUANTA >> 3;
