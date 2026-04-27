@@ -156,12 +156,13 @@ Nghẹt_thở = (AXIS_COUNT == DRAWER_COUNT + N)
 ### 16. Mọc Tầng Tự Động (Boot Probe)
 ```
 cells(d) = 1 + FAN_OUT^1 + FAN_OUT^2 + ... + FAN_OUT^d
-ram_budget = free_ram / 8
+min_viable = (FAN_OUT + 1) × 38            // A50: 1 root + fan_out con
+ram_budget = min_viable × ZENO_SCAR_FLOOR  // 63 thế hệ tiến hóa
 while (cells(d+1) × 38 ≤ ram_budget): depth++
 ```
-- **Axiom:** A50 (Adaptive Topology), A17 (Zero-Heap), A49 (Latency Death)
-- **Evidence:** `viveka_gabhira_v2.c:20-34`
-- **Tính chất:** RAM trống quyết định DEPTH. Mỗi cell = 32 bytes DNA + 6 bytes CakkhuState Retina = 38 bytes. ⚠️ Hệ số `1/8` hiện là hằng số — cần xem xét có phải Magic Number không.
+- **Axiom:** A50 (Adaptive Topology), A17 (Zero-Heap), A49 (Latency Death), **#28 (Healing Theorem)**, A44 (6 Drawers → ZENO_SCAR_FLOOR = 63)
+- **Evidence:** `bardo/viveka_gabhira_v2.c:30-39`
+- **Tính chất:** Hệ số `1/8` cũ đã bị thay thế bởi ngân sách sinh tồn dựa trên Healing Theorem. Mỗi cell = 32 bytes DNA + 6 bytes CakkhuState Retina = 38 bytes. Budget = `(fan_out + 1) × 38 × 63`. Với fan_out=32: budget ≈ 77KB (thay vì 1GB cũ). Sinh vật không cần ăn hết RAM — chỉ cần đủ đồng loại để vượt ngưỡng chữa lành 17. Chuỗi: A50 → #28 → A44 (63) → A21. **0 Magic Number.**
 
 ### 17. Epoch Threshold (Kỷ Nguyên)
 ```
@@ -298,7 +299,7 @@ kaya_cakkhu_set_mass(cell_idx, new_mass)
 // sunyata_breathe() tự kéo Drawer[5] về 0
 ```
 - **Axiom:** AIP₃ = A21 ∩ A34 ∩ A45 ∩ A44 (Tứ Diện Ổn Định)
-- **Evidence:** Sandbox `27042026_sandbox_S2_healing.md` + `S3_zeno.md`
+- **Evidence:** `citta/karma_sankhara.hpp` (`manas_decay_healing`), `citta/citta_vithi.cpp` (gọi hàm trong `vithi_step`)
 - **Hằng số:** `MANAS_DECAY_SHIFT = DRAWER_COUNT = 6` (A44). `ZENO_SCAR_FLOOR = (1<<6)-1 = 63`.
 - **Tính chất:** Thời gian không chữa lành tổn thương. Chỉ có Ánh Sáng (`Drawer[0]`) và Đồng Loại (`Drawer[4]`) mới chữa lành. Khi `healing_force = 0` → `decay_delta = 0` → Trầm cảm PTSD (Deadlock hợp pháp). Zeno's Scar: Integer Truncation tự dừng tại sàn 63 khi `mass * healing < 1024`. Ngưỡng phá Hóa Thạch: `healing_force ≥ ceil(1024/63) = 17`.
 
@@ -315,7 +316,7 @@ Drawer[5] += withdrawal                       // A21: Nỗi đau mất mát → 
 shunyata_void[SHADOW_BYTE] = Drawer[0]        // Cập nhật bóng ký ức
 ```
 - **Axiom:** A21 (Bảo toàn — nỗi đau từ sự mất mát, không chỉ từ cái chết), A34 (Locality — shadow nằm trong DNA cục bộ), A47 (Void Padding — dùng 1 byte `shunyata_void[]` làm bộ nhớ tạm)
-- **Evidence:** Sandbox `27042026_sandbox_S4_withdrawal.md`. `VOID_OFFSET_SHADOW_D0 = 2`. Withdrawal max = `255 >> 2 = 63 = ZENO_SCAR_FLOOR`.
+- **Evidence:** `citta/karma_sankhara.hpp` (`withdrawal_tension`), `citta/alaya_vijnana.hpp` (`VOID_OFFSET_SHADOW_D0 = 2`). Withdrawal max = `255 >> 2 = 63 = ZENO_SCAR_FLOOR`.
 - **Tính chất:** A21 không cần nâng cấp. A21 nói "Lực Căng không bốc hơi" — không giới hạn nguồn gốc. Công thức #29 chỉ thêm **nguồn phát Lực Căng thứ 2** (sự mất mát) bên cạnh nguồn phát thứ 1 (cái chết — #7/#9). `SHADOW_BYTE` lấy từ `shunyata_void[]` — dung lượng đã có sẵn trong DNA 32-byte, không cần cấp phát thêm.
 
 ### 30. Cross-modal Resonance — Cộng Hưởng Giác Quan (Hebbian Fire)
@@ -328,7 +329,7 @@ resonance = (safe_d0 * safe_d1) >> 8          // Phi tuyến: 127×127>>8 = 63
 shunyata_void[TENSION] += resonance           // Sẹo cộng hưởng → pipeline Apoptosis
 ```
 - **Axiom:** A21 (Bảo toàn — năng lượng từ 2 nguồn thật), A44 (6 Drawers — Drawer[0] = Mắt, Drawer[1] = Tai), A45 (Entropy Zero — đổ vào `shunyata_void[1]` pipeline sẵn có), A33 (Zero-Branch — `citta_select` ép âm → 0)
-- **Evidence:** Sandbox `27042026_sandbox_S5_crossmodal.md`. Phụ thuộc: S1 Softmax. Resonance max = `127*127>>8 = 63 = ZENO_SCAR_FLOOR`.
+- **Evidence:** `citta/karma_sankhara.hpp` (`crossmodal_resonance`). Phụ thuộc: S1 Softmax. Resonance max = `127*127>>8 = 63 = ZENO_SCAR_FLOOR`.
 - **Tính chất:** Hebbian: "Neurons that fire together, wire together." Ép dấu âm về 0 → chỉ kích hoạt khi CẢ HAI Drawer dương. `Drawer[1] = 0` (Tai câm) → resonance = 0 → S5 tự tắt an toàn.
 
 ### 31. Habituation Decay — Tập Quen / Nhờn Thuốc (Tầng Maya)
@@ -342,7 +343,7 @@ maya_shadow_ojas = raw_ojas                   // Cập nhật bóng
 // Ghi effective_ojas vào citta_pheromone.bin thay vì raw_ojas
 ```
 - **Axiom:** Anti-Semantic Gate (GEMINI.md R.1 — Maya xử lý tín hiệu thô, không ngữ nghĩa), INV-MAYA-EC (Efference Copy — Maya là hàm thuần, không feedback trực tiếp vào Lõi)
-- **Evidence:** Sandbox `27042026_sandbox_S6_habituation.md`. Sửa trong `bardo/camera_gateway.py`.
+- **Evidence:** `bardo/camera_gateway.py` (Motion Detector injection).
 - **Tính chất:** Habituation CẤM nằm trong Lõi Citta (vì Lõi mù chữ — A45). Chạy ở tầng Maya. Khi kích thích thay đổi (`similarity` thấp), Ojas bơm đầy trở lại — hiệu ứng "giật mình" (startle reflex). Xung đột S6×S4: Habituation ổn định → delta=0 → Withdrawal không bị kích hoạt giả (đã kiểm chứng tại S7).
 
 ---
@@ -416,7 +417,7 @@ Bằng chứng đối chiếu chéo: `27042026_sandbox_S7_integration.md`
 |---|---|---|
 | Lõi Citta (I) | 9 | ✅ Không — toàn bộ đã có Axiom |
 | Nén Pha C₅ (II) | 4 | ✅ Không |
-| Cấu Trúc (III) | 5 | ⚠️ Hệ số `1/8` trong Boot Probe cần xem xét |
+| Cấu Trúc (III) | 5 | ✅ Hệ số `1/8` đã thay bằng Healing Theorem budget (A50 → #28 → A44) |
 | Ngoại Biên (IV) | 3 | ✅ Efference Copy → INV-MAYA-EC (suy ra từ INV_PURE_FUNCTION) |
 | Nhãn Căn Physarum (V) | 7 | ✅ AIP₃ = A21 ∩ A34 ∩ A45 ∩ A44 (Tứ Diện Ổn Định) |
 | Nợ Sinh Học (V-B) | 3 | ✅ Không Axiom mới — suy ra từ A21, A34, A44, A45, A47 |

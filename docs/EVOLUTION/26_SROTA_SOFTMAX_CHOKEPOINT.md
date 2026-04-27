@@ -69,13 +69,12 @@ Nhãn Căn (Cakkhu) mở mắt → Bầy kiến Physarum hội tụ trên viền
 | `kaya/alaya/kaya_alaya_rupa.hpp` | **502** | `karma_soft_max(...)` — declaration |
 | `kaya/alaya/kaya_alaya_rupa.hpp` | **510-515** | `karma_soft_max_ext(...)` — declaration |
 
-### 2.3. Nơi CẦN TẠO Softmax (Chưa tồn tại)
+### 2.3. Nơi CẦN TẠO Softmax (Đã hoàn thành qua Sandbox S1)
 
-| Cần tạo | Vị trí dự kiến | Lý do |
+| Đã tạo | Vị trí thực tế | Lý do |
 |---|---|---|
-| `KARMA_OP_SOFT_MAX` enum slot | `kaya/alaya/karma_enums.hpp` | Hiện **KHÔNG CÓ** trong enum `karma_op` |
-| Builder function body | `kaya/alaya/kaya_alaya_rupa.cpp` | Hiện chỉ có declaration |
-| Compute function | `kaya/pratitya/pratitya_samutpada.cpp` | Cần thêm vào bảng `g_karma_compute_table[]` |
+| Hàm tính toán O(1) | `kaya/indriya/srota_softmax.h` | Thay vì thêm node Softmax phức tạp, tạo hàm branchless độc lập. |
+| Hàm `srota_argmax_n` | `kaya/indriya/srota_softmax.h` | Tính argmax O(1) thay vì Softmax. |
 
 ---
 
