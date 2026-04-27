@@ -300,8 +300,8 @@ kaya_cakkhu_set_mass(cell_idx, new_mass)
 ```
 - **Axiom:** AIP₃ = A21 ∩ A34 ∩ A45 ∩ A44 (Tứ Diện Ổn Định)
 - **Evidence:** `citta/karma_sankhara.hpp` (`manas_decay_healing`), `citta/citta_vithi.cpp` (gọi hàm trong `vithi_step`)
-- **Hằng số:** `MANAS_DECAY_SHIFT = DRAWER_COUNT = 6` (A44). `ZENO_SCAR_FLOOR = (1<<6)-1 = 63`.
-- **Tính chất:** Thời gian không chữa lành tổn thương. Chỉ có Ánh Sáng (`Drawer[0]`) và Đồng Loại (`Drawer[4]`) mới chữa lành. Khi `healing_force = 0` → `decay_delta = 0` → Trầm cảm PTSD (Deadlock hợp pháp). Zeno's Scar: Integer Truncation tự dừng tại sàn 63 khi `mass * healing < 1024`. Ngưỡng phá Hóa Thạch: `healing_force ≥ ceil(1024/63) = 17`.
+- **Hằng số:** `MANAS_DECAY_SHIFT = DRAWER_COUNT = 6` (A44). `ZENO_SCAR_FLOOR = (1<<6)-1 = 63`. `>> 10 = 1 + AXIS_BITS + BYTE_BITS - DRAWER_COUNT = 1+7+8-6 = 10` (suy ra từ cấu trúc, không phải empirical — đảm bảo `max(decay_delta) = 2×AXIS_MAX × BYTE_MAX >> 10 = 254×255>>10 = 63 = ZENO_SCAR_FLOOR`).
+- **Tính chất:** Thời gian không chữa lành tổn thương. Chỉ có Ánh Sáng (`Drawer[0]`) và Đồng Loại (`Drawer[4]`) mới chữa lành. Khi `healing_force = 0` → `decay_delta = 0` → Trầm cảm PTSD (Deadlock hợp pháp). Zeno's Scar: Integer Truncation tự dừng tại sàn 63 khi `mass * healing < 1024`. Ngưỡng phá Hóa Thạch: `healing_force ≥ ceil(1024/63) = 17`. **0 Magic Number.**
 
 ---
 
@@ -407,6 +407,13 @@ Phát hiện từ đối chiếu chéo S7: con số **63** xuất hiện tự nh
 
 **63 = Bất biến Topo** của không gian `{Byte=8bit, Axis=7bit, Drawer=6}`. Không phải magic number.
 
+**Con đường thứ 4:** `>> 10` trong Healing Theorem:
+```
+HEALING_SHIFT = 1 + AXIS_BITS + BYTE_BITS - DRAWER_COUNT = 1+7+8-6 = 10
+max(decay_delta) = 2×AXIS_MAX × BYTE_MAX >> 10 = 254×255 >> 10 = 63 = ZENO_SCAR_FLOOR
+```
+Mọi hằng số số học trong 31 công thức đều suy ra từ bộ ba `{8, 7, 6}`. **0 Magic Number.**
+
 Bằng chứng đối chiếu chéo: `27042026_sandbox_S7_integration.md`
 
 ---
@@ -422,6 +429,6 @@ Bằng chứng đối chiếu chéo: `27042026_sandbox_S7_integration.md`
 | Nhãn Căn Physarum (V) | 7 | ✅ AIP₃ = A21 ∩ A34 ∩ A45 ∩ A44 (Tứ Diện Ổn Định) |
 | Nợ Sinh Học (V-B) | 3 | ✅ Không Axiom mới — suy ra từ A21, A34, A44, A45, A47 |
 
-**Tổng: 31 công thức. 0 Magic Number trong Lõi. 0 Axiom mới.**
-**Bất biến Topo 63 xuất hiện ở 3 công thức độc lập → Xác nhận cấu trúc 6-Drawer nhất quán.**
+**Tổng: 31 công thức. 0 Magic Number. 0 Điểm mở.**
+**Bất biến Topo 63 xuất hiện ở 4 công thức độc lập → Xác nhận cấu trúc `{8bit, 7bit, 6-Drawer}` là load-bearing.**
 **Đối chiếu chéo 7 Sandbox: 0 xung đột Axiom. 0 xung đột chéo phá hủy.**
