@@ -31,7 +31,8 @@ long viveka_gabhira_v2(void** out_grid, int* out_fan_out, int* out_depth) {
     zen_u64 ram_budget = free_ram / 8;
 
     // Xóa hardcode depth < 7, chỉ giới hạn bằng RAM thực tế
-    while ((cells * fan_out + 1) * 32 <= ram_budget) {
+    // Phase 4.6: Mỗi cell cần 32 bytes (DNA) + 6 bytes (CakkhuState) = 38 bytes
+    while ((cells * fan_out + 1) * 38 <= ram_budget) {
         // cells(d) = 1 + fan_out^1 + fan_out^2 + ...
         zen_u64 next_cells = cells * fan_out + 1;
         
@@ -41,7 +42,7 @@ long viveka_gabhira_v2(void** out_grid, int* out_fan_out, int* out_depth) {
 
     // Cấp phát Page Arena vật lý (A17 Doctrine)
     void* addr = zen_abi_mmap(0, 
-                              cells * 32, 
+                              cells * 38, 
                               ZEN_PROT_READ | ZEN_PROT_WRITE, 
                               ZEN_MAP_ANONYMOUS | ZEN_MAP_PRIVATE, 
                               -1, 0);

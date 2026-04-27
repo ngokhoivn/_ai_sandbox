@@ -755,11 +755,24 @@ void citta_extract_edge_o1(int32_t *vision_buffer, int w, int h, int32_t *hist_x
     }
 }
 
-// Lưỡi dao trích xuất Trường Ma Sát (Friction Field 16x16) O(1)
-void citta_extract_friction_field_o1(int32_t *vision_buffer, int w, int h, int32_t *out_field_16x16) {
-    for(int i = 0; i < 256; i++) out_field_16x16[i] = 0;
-
-    // [DELETED] Lưới 16x16 ép điểm ảnh đã bị phá bỏ để dọn đường cho Sobel Physarum Transport
+// Lưỡi dao trích xuất Trường Ma Sát (Friction Field Native) O(1)
+void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, uint8_t *out_map) {
+    for(int i=0; i<w*h; i++) out_map[i] = 0;
+    
+    for (int y = 1; y < h - 1; y++) {
+        for (int x = 1; x < w - 1; x++) {
+            int idx = (y * w + x) * 3;
+            // Thuật toán Sobel tĩnh (A33 branchless)
+            int32_t dx = citta_abs(vision_buffer[idx+3] - vision_buffer[idx-3]);
+            int32_t dy = citta_abs(vision_buffer[idx+w*3] - vision_buffer[idx-w*3]);
+            int32_t mag = (dx + dy) / 2;
+            
+            int out_idx = y * w + x;
+            int32_t current = out_map[out_idx] + mag;
+            
+            out_map[out_idx] = (uint8_t)citta_clamp(current, 0, 255); // A33: Không rẽ nhánh
+        }
+    }
 }
 
 // 4. HÀM CHỦ QUANG HỢP ĐIỂM ẢNH (Viết lại từ conversation log)
@@ -767,13 +780,13 @@ void citta_extract_friction_field_o1(int32_t *vision_buffer, int w, int h, int32
 static int32_t s_last_x = 0, s_last_y = 0;
 static int32_t s_first_x = 1, s_first_y = 1;
 
-void citta_phototropism_sense(int32_t *vision_buffer, int w, int h, int32_t *out_x, int32_t *out_y, int32_t *out_friction_16x16) {
+void citta_phototropism_sense(int32_t *vision_buffer, int w, int h, int32_t *out_x, int32_t *out_y, uint8_t *out_map_native) {
     int32_t hist_x[416];
     int32_t hist_y[416];
     
     citta_extract_edge_o1(vision_buffer, w, h, hist_x, hist_y);
     // Luôn gọi — caller BẮT BUỘC truyền buffer hợp lệ. Không rẽ nhánh.
-    citta_extract_friction_field_o1(vision_buffer, w, h, out_friction_16x16);
+    citta_extract_pheromone_map_native(vision_buffer, w, h, out_map_native);
     
     // Cắn lấy khối Mật ngọt lớn nhất trên X và Y
     int32_t min_x, max_x, min_y, max_y;

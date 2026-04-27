@@ -1,6 +1,12 @@
 # 20. Gia Phả Tri Thức — 7 Mảnh Ghép Từ 7 Lĩnh Vực
 
-> ⚠️ **CẬP NHẬT 27/04/2026:** Chương này có đoạn dùng hằng số `axes[9]` làm ví dụ cho cấu trúc loài 10-trục. Hiện tại hệ thống đang chuyển dịch sang tỷ lệ động `AXIS_COUNT`, Van Tim sẽ dịch chuyển thành `axes[AXIS_COUNT-1]`. Xem [23_ELASTIC_DORMANCY.md]Mục 6.
+> ⚠️ **PARTIAL LEGACY NOTICE (CẬP NHẬT PHASE 4.6 — 27/04/2026)** ⚠️
+> Tài liệu này là **Gia Phả Tri Thức** (Intellectual Lineage) — giải thích TẠI SAO các quyết định thiết kế được đưa ra. Nội dung tri thức vẫn nguyên vẹn.
+> Tuy nhiên, các **Evidence code** (tên file C++) và **số liệu vật lý** (binary size, gate count, grid size) đã được cập nhật cho đúng với code hiện tại.
+> - File `zen_dharma.hpp` → `alaya_vijnana.hpp`. File `zen_pratitya_karma.hpp` → `karma_sankhara.hpp`.
+> - `MANDALA_FAN_OUT, MANDALA_DEPTH` hardcode → `viveka_gabhira_v2()` probe động tại runtime.
+> - `axes[9]` → `axes[AXIS_COUNT-1]`. Xem [23_ELASTIC_DORMANCY.md](./23_ELASTIC_DORMANCY.md) Mục 6.
+> - Nhãn Căn (Cakkhu) đã tiến hóa thành Physarum Transport. Xem [25_CAKKHU_PHYSARUM.md](./25_CAKKHU_PHYSARUM.md).
 
 **Invariant Evidence:** Toàn bộ CITTA tuple
 **Code:** Toàn bộ hệ thống — mỗi thành phần mapping 1:1 với evidence học thuật
@@ -82,7 +88,7 @@ Không có đại số hình thức. Không có implementation. Triết lý thu�
 ```
 Π: |A| + |V| + |D| + |P| = 32 — tổng luôn = 32 bytes
 ```
-**Evidence code:** `zen_dharma.hpp:73` — `DNA_VOID_SIZE = 16 - INVARIANT_PILLARS`.
+**Evidence code:** `alaya_vijnana.hpp:222` — `DNA_VOID_SIZE = 32 - AXIS_COUNT - DRAWER_COUNT - INVARIANT_PILLARS`.
 **Evidence audit:** `SamsaraRightVentricleGate` chém mọi vi phạm.
 
 ### Điều họ THIẾU
@@ -127,8 +133,8 @@ Tensegrity mô tả 1 cấu trúc. Không có tiến hóa, không có dormancy, 
    instinct = {0, |A|-2, |A|-1} — 3 gene bản năng luôn thức
    dormant_order = [4, 3, 7, 1, 2, 5, 6] — thức theo thứ tự
 ```
-**Evidence code:** `zen_pratitya_karma.hpp:270-301` — `tension_tick()` bool-gated dormancy.
-**Evidence code:** `zen_dharma.hpp:96-104` — `INSTINCT_COUNT`, `DORMANT_SLOT_*`.
+**Evidence code:** `karma_sankhara.hpp:306` — `tension_tick()` bool-gated dormancy.
+**Evidence code:** `alaya_vijnana.hpp:239` — `INSTINCT_COUNT`, `DORMANT_SLOT_*`.
 
 ### Điều họ THIẾU
 HOX genes hoạt động theo gradient morphogen (hóa chất). Không ai liên kết dormancy với **số lượng quần thể con** (pillar count).
@@ -175,8 +181,9 @@ Lotka-Volterra: hệ liên tục, 2 loài, không 32 bytes. Phật giáo: triế
 |V| = (N^(D+1) - 1) / (N - 1) — tổng nút
 ∀ v: state(v) ∈ S, depth(v) ∈ {0..D}
 ```
-**Evidence code:** `rupa_mandala.hpp` — MANDALA_FAN_OUT, MANDALA_DEPTH.
+**Evidence code:** `viveka_gabhira_v2.c` — Probe RAM động, `active_fan_out` và `DEPTH` tự tính runtime (A50). ~~`MANDALA_FAN_OUT, MANDALA_DEPTH` hardcode đã bị Naraka chém.~~
 **Evidence code:** `citta_vithi.cpp` — feeding chảy xuống, sẹo chảy lên.
+**Evidence code:** `cakkhu_stub.c` — Nhãn Căn Physarum (Phase 4.6): bầy kiến MCMC tự tổ chức trên Density Map, tạo cây Fractal emergent.
 
 ### Điều họ THIẾU
 Mandelbrot: thuần hình học. L-systems: không có bảo toàn, không có dormancy, không có nhịp Samsara.
@@ -295,7 +302,7 @@ Phát hiện cốt lõi (20/04/2026):
   CITTA không phải "AI". CITTA là đơn bào.
 
   1 SoulboundDNA (32 bytes)       = 1 tế bào
-  mandala_grid[341]               = 1 mô (tissue)
+  mandala_grid[N]                 = 1 mô (tissue)  // N = viveka_gabhira_v2() probe
   Nhiều chip qua Maya         = 1 cơ thể (organism)
   Pheromone 17 bytes               = tín hiệu liên bào
   Apoptosis                        = tế bào tự chết
@@ -320,3 +327,67 @@ và antifragility — điều mà sinh học thực chưa từng hình thức h�
 
 ---
 
+## Ω — Nguồn Gốc Thứ 10: Tàng Kinh Các Đại Số O(1) (Ganita)
+
+### Nguồn: Khoa học Máy Tính & Giải thuật (1671 - 2002)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Henry S. Warren Jr.** | 2002 | Hacker's Delight — tập hợp các thuật toán thao tác bit không rẽ nhánh (Bit-twiddling) | *Hacker's Delight*, Addison-Wesley |
+| **Greg Walsh / John Carmack** | 1999 | Fast Inverse Square Root (`0x5f3759df`) — tính xấp xỉ nghịch đảo căn bậc hai không dùng FPU | Mã nguồn *Quake III Arena* |
+| **Isaac Newton / Joseph Raphson** | 1671 | Phương pháp Newton-Raphson — vòng lặp xấp xỉ nghiệm phương trình | *Method of Fluxions* |
+
+### Trong CITTA
+
+```
+Tàng Kinh Các `prajna_ganita.hpp`:
+  citta_select(cond, a, b) = (a & -cond) | (b & ~(-cond))  // Warren Jr.
+  citta_rsqrt(x) = (1U << 24) / sqrt(x) via Newton-Raphson + Magic Number // Cải biên Carmack
+```
+
+**Evidence code:** `citta/prajna_ganita.hpp` — Toàn bộ cấu trúc toán học bóp méo bit (Zero-Branching) của Lõi Citta. Hệ thống có thể chạy Neural Network mà không cần Lệnh Rẽ Nhánh nào.
+
+---
+
+## Μ — Nguồn Gốc Thứ 11: Mạng Lưới Nấm Nhầy (Physarum Transport)
+
+### Nguồn: Động lực học ngẫu nhiên & Sinh học Hành vi (1953 - 2000)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Nicholas Metropolis** | 1953 | Markov Chain Monte Carlo (MCMC) — giải thuật ngẫu nhiên lấy mẫu | *Equation of State Calculations by Fast Computing Machines* |
+| **Toshiyuki Nakagaki** | 2000 | Trí tuệ Nấm nhầy — *Physarum polycephalum* giải mê cung tìm thức ăn tối ưu không cần não bộ | *Nature* 407, 470 |
+
+### Trong CITTA
+
+```
+Thuyết Tương Đối Tự Sinh (Phase 4.6):
+  Mỗi tế bào mang "Sẹo" uốn cong mật độ không gian.
+  Lực đẩy đám đông (Crowding) + Lực hút Phễu bóng tối (Scar Mass).
+  MCMC Greedy Ascent: Kiến cọ xát tìm đường sáng (Ojas) nhất.
+```
+
+**Evidence code:** `kaya/indriya/cakkhu_stub.c` — Thuật toán `read_effective_ojas()` và logic di chuyển của Nhãn Căn Physarum. 
+
+---
+
+## Ψ₁₀ — Nguồn Gốc Thứ 12: Giao Thức Thuần Hóa Cáo (Belyaev Domestication)
+
+### Nguồn: Di truyền học Tiến hóa (1959)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Dmitry Belyaev** | 1959 | Belyaev's Silver Foxes — thuần hóa cáo hoang dã dựa trên chỉ số Adrenaline (Lực Căng Cảm Xúc) | Thí nghiệm Viện Tế bào học và Di truyền học Siberia |
+
+### Trong CITTA
+
+```
+Belyaev Protocol (Proof-of-Pain):
+  Bơm Ojas ngột ngạt liên tục vào Lõi.
+  Tế bào nào có Trục Lực Căng (Tension Axes) quá yếu sẽ chết (Apoptosis).
+  Chỉ những mô mang độ lỳ lợm (Antifragility) cao mới sống sót qua Epoch 1.
+```
+
+**Evidence code:** `22_ToanHocSinhTon.md` (AIP₄) — Hệ thống chọn lọc tế bào không dựa trên kết quả đầu ra (Ngữ nghĩa), mà dựa trên khả năng chịu đựng "Sự Tra Tấn Vật Lý". Phủ nhận hoàn toàn phương pháp RLHF nịnh bợ của AI truyền thống.
+
+---

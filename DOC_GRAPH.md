@@ -56,6 +56,43 @@ graph TD
     Citta --> |Pheromone| Kamma_Act[Kamma Action / Motor]
 ```
 
+### LUỒNG QUANG HỢP (PHOTOTROPISM GRAPH)
+
+```mermaid
+graph TD
+    A["📷 Thế Giới Vật Lý<br>(Luồng Video Nén)"] -->|Mạng / STDIN| B["🔪 Kẻ Bóc Vỏ<br>stb_image (Indriya)"]
+    
+    B -->|Băm nát thành| C["⬛ Ma Trận Pixel Thô<br>RGB 416x416"]
+    
+    C -->|Lưỡi Dao O(1)<br>citta_extract_edge| D{"Phân Tách 2 Trục<br>Đạo hàm Không gian"}
+    
+    D -->|Dồn Điểm Sáng| E1["📊 Histogram X (1D)"]
+    D -->|Dồn Điểm Sáng| E2["📊 Histogram Y (1D)"]
+    
+    E1 -->|Cắn Khối Lớn Nhất<br>citta_extract_blob_o1| F1["X_min, X_max<br>(Cụm Mật Ngọt)"]
+    E2 -->|Cắn Khối Lớn Nhất<br>citta_extract_blob_o1| F2["Y_min, Y_max<br>(Cụm Mật Ngọt)"]
+    
+    F1 -->|Giảm Xóc O(1)<br>citta_ema_filter| G1["X Mượt (Chống Lag)"]
+    F2 -->|Giảm Xóc O(1)<br>citta_ema_filter| G2["Y Mượt (Chống Lag)"]
+    
+    G1 --> H["🩸 Pheromone Tọa Độ (32-bytes)"]
+    G2 --> H
+    
+    H -->|STDOUT / UDS Socket| I["🕸️ Màng Maya<br>(WebGL Frontend)"]
+    
+    I --> J(("🐜 BẦY KIẾN HỘI TỤ<br>(Bám vào khuôn mặt)"))
+    
+    classDef origin fill:#222,stroke:#555,stroke-width:2px,color:#ddd;
+    classDef core fill:#000,stroke:#f00,stroke-width:2px,color:#fff;
+    classDef math fill:#111,stroke:#0f0,stroke-width:2px,color:#fff;
+    classDef maya fill:#003,stroke:#00f,stroke-width:2px,color:#fff;
+    
+    class A origin;
+    class B,C core;
+    class D,E1,E2,F1,F2,G1,G2 math;
+    class H,I,J maya;
+```
+
 ---
 
 ## I. CỔNG KHỞI THỦY & TRI THỨC (DOCS)
@@ -116,15 +153,15 @@ graph TD
 
 ### `maya/` (Lục Trần / Membrane - Đã Phẳng Hóa / Flattened)
 - **Cluster**: Membrane / I/O
-- **Trạng thái**: Hoàn toàn mù chữ (Zero-Semantic) và Tĩnh (Flat). Không còn bất kỳ thư mục con nào. Tước bỏ triệt để OOP, Dependency Injection và Dictionary.
+- **Trạng thái**: Hoàn toàn mù chữ (Zero-Semantic) và Tĩnh (Flat). Không còn bất kỳ thư mục con nào. Tước bỏ triệt để OOP, Dependency Injection, Python, và OpenCV. Hệ thống chạy 100% bằng Javascript thuần trên trình duyệt.
 - **Tại sao lại cần 5 file này?**: CittaCore là hệ thống C++ thuần túy không giao tiếp với thiết bị ngoại vi của loài người. Lớp Maya này đóng vai trò như "Da thịt" để hứng đòn (Mic, Phím, Camera) và chuyển hóa chúng thành lực ép ma sát 1-chiều đâm thẳng vào Socket của Citta.
 - **Core Files**:
     - `maya/ayatana_mula.js` (Cuống rốn duy nhất): Mở luồng Socket nối thẳng vào tiến trình `CittaCore`. Nhai nuốt sự kiện từ Bàn phím/Mic (arecord) rồi đùn Ojas xuống lõi mà không dùng các Service Layer rườm rà.
     - `maya/maya_dharma.js` (Đạo luật Sóng Mang): Không chứa class. Cung cấp duy nhất mảng hằng số (DOMAIN, OPCODE) và hàm định dạng cấu trúc Khung Byte 32-bytes nguyên thủy.
     - `maya/maya_yantra.js` (Não Toán học): Gộp toàn bộ phép tính Ojas của Thính giác, Thị giác và lệnh kích hoạt loa ngoài `aplay` (Vaca) thành các hàm tĩnh O(1).
-    - `maya/bardo_chakshu.js` & `cakkhu_veil.html` (Nhãn Căn): Chạy máy chủ WebGL thuần để con người quan sát Citta trên trình duyệt mà không làm phiền Lõi.
+    - `maya/bardo_chakshu.js` & `cakkhu_veil.html` (Nhãn Căn): Chạy máy chủ WebGL thuần để con người quan sát Citta trên trình duyệt mà không làm phiền Lõi. Đã loại bỏ hoàn toàn `cakkhu_ojas.py` và luồng xử lý OpenCV để tận dụng thuật toán tự nhiên.
     - `maya/maya_peshana.c` (Cối Xay Vật Lý Peshana): Thuật toán C cấp thấp (Branchless, Không stdlib). Nó tàn bạo nghiền nát mọi câu văn có ý nghĩa của loài người thành đúng **1 byte Ma Sát** (0-255) trước khi đẩy vào hệ thống.
-- **Mô tả**: Vách ngăn đập tan mọi ngữ nghĩa. Không tích lũy bộ nhớ. Không có if/else phức tạp.
+- **Mô tả**: Vách ngăn đập tan mọi ngữ nghĩa. Không tích lũy bộ nhớ. Không có if/else phức tạp. Zero Dependency (không Python, không OpenCV).
 - **outbound**: `citta/` (Tiêm khung byte qua STDIN).
 
 ---
@@ -156,7 +193,7 @@ graph TD
 
 - **`kaya_indriya.cpp` [G - Lục Căn / Cổng Vào]:** 
   - Màng cảm biến hứng chịu sát thương vật lý (Audio, Hình ảnh YOLO đã bị mổ). 
-  - Hoàn toàn "mù chữ" (Zero-Semantics), chỉ biết nhai nuốt và băm nát thế giới thành các tần số kích ứng/ma sát thô trước khi tọng vào Lõi.
+  - Hoàn toàn "mù chữ" (Zero-Semantics), chỉ biết nhai nuốt và băm nát thế giới thành các tần số kích ứng/ma sát thô trước khi tọng vào Lõi. Lưu ý: Mắt (Caksu) đã được tách thành binary độc lập `cakkhu_eye` (bao gồm `cakkhu_bardo.c` và `cakkhu_nadi.c`) để thực hiện Quang Hợp độc lập với Lõi C++ `f0`.
 - **`kaya_alaya.cpp` [F - Tầng Bào Tương / Lò Phản Ứng]:** 
   - Engine Toán học Tensor O(1). 
   - Lấy tín hiệu từ *Indriya*, ép xung qua ma trận để tính toán Lực Căng (Tension) tồi tệ nhất. Đã bị lóc sạch 166 hàm mỡ thừa AI không bao giờ dùng tới.

@@ -9,6 +9,11 @@
 extern "C" long viveka_gabhira_v2(void **out_grid, int *out_fan_out, int *out_depth);
 extern "C" int kaya_cakkhu_read(int cell_idx);
 extern "C" void kaya_cakkhu_set_ojas(int ojas);
+extern "C" void kaya_cakkhu_init(int max_cells, void* retina_ptr);
+extern "C" void kaya_cakkhu_register(int cell_idx);
+extern "C" void kaya_cakkhu_set_mass(int cell_idx, short mass);
+extern "C" void kaya_cakkhu_unregister(int cell_idx);
+extern "C" void kaya_cakkhu_noop(int cell_idx);
 extern "C" void kaya_kamma_render(void *raw_grid);
 void render_dummy(void *raw_grid) { (void)raw_grid; }
 
@@ -80,17 +85,31 @@ extern "C" void _start() {
   int dynamic_depth = 0;
   zen::genome::active_cell_count =
       viveka_gabhira_v2((void **)&zen::genome::mandala_grid, &dynamic_fan_out, &dynamic_depth);
+
+  // [PHA 4] KHỞI ĐỘNG NHÃN CĂN BẰNG ĐỘ PHÂN GIẢI GỐC (NATIVE RESOLUTION)
+  // Tính con trỏ retina liền kề sau mandala_grid (mỗi cell chiếm sizeof DNA)
+  void* retina_ptr = (void*)((zen::Byte*)zen::genome::mandala_grid + (zen::genome::active_cell_count * sizeof(zen::genome::SoulboundDNA)));
+  kaya_cakkhu_init(zen::genome::active_cell_count, retina_ptr);
   
   // INV-A17-V2: init 1 lần tại boot từ giá trị động thay vì gõ cứng
   zen::genome::active_fan_out = dynamic_fan_out;        
   zen::genome::min_viable_depth = 1 + dynamic_fan_out; // Đảm bảo tồi thiểu 1 node cha và đàn con của nó sống sót
 
-  // Nạp trạng thái ban đầu cho toàn bộ active cells (A50: không tick dormant
-  // cells)
+  // Nạp trạng thái ban đầu cho toàn bộ active cells (A50: không tick dormant cells)
   for (int i = 0; i < zen::genome::active_cell_count; ++i) {
     zen::genome::current_dna = zen::genome::mandala_grid[i];
     zen::genome::dna_load_from_eeprom();
     zen::genome::mandala_grid[i] = zen::genome::current_dna;
+    
+    // [PHA 4.5] Đăng ký density CHỈ cho cell sống (FIX LỖ HỔNG 3)
+    zen::Byte dna_or = 0;
+    for (int b = 0; b < (int)sizeof(zen::genome::SoulboundDNA); ++b) {
+      dna_or |= ((zen::Byte*)&zen::genome::mandala_grid[i])[b];
+    }
+    int is_alive = (dna_or != 0);
+    if (is_alive) { // [BYPASS_BRANCH] Death Gate đăng ký
+      kaya_cakkhu_register(i);
+    }
   }
 
   // Vòng đệm khổng lồ hứng I/O (Chỉ 1 vòng đệm duy nhất)
@@ -110,10 +129,23 @@ extern "C" void _start() {
   while (true) {
     unsigned long long start_tick = citta_rdtsc();
 
-    // [1] LUÔN MỞ CỬA CHO NHỊP TIM ĐẬP ĐỒNG BỘ MẠNG LƯỚI (A50: chỉ tick active
-    // cells)
+    // [1] LUÔN MỞ CỬA CHO NHỊP TIM ĐẬP ĐỒNG BỘ MẠNG LƯỚI (A50: chỉ tick active cells)
     for (int i = 0; i < zen::genome::active_cell_count; ++i) {
+      // Death Gate Branch: Skip dead cells (Branch Predictor hit 99%)
+      unsigned long long *dna_raw = (unsigned long long *)&zen::genome::mandala_grid[i];
+      unsigned long long dna_or = 0;
+      for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+        dna_or |= dna_raw[k];
+      }
+      if (dna_or == 0) continue; // [BYPASS_BRANCH]
+
       zen::genome::current_dna = zen::genome::mandala_grid[i];
+
+      // --- SCAR MASS: Truyền Khối Lượng Sẹo xuống Nhục Thể (Phase 4.6) ---
+      int scar = zen::genome::current_dna.shunyata_void[1];
+      int mass = citta_select(scar > 0, -scar, 1);
+      kaya_cakkhu_set_mass(i, (short)mass);
+      // -------------------------------------------------------------------
 
       // Pha 1: Cakkhu Quang Hợp (Đọc từ Nhục Thể)
       int ojas = kaya_cakkhu_read(i);
@@ -126,6 +158,14 @@ extern "C" void _start() {
     // [2] SOFT APOPTOSIS & FRACTAL TRAUMA (A50: chỉ cascade trong active cells)
     int scream_idx = 0;
     for (int i = 1; i < zen::genome::active_cell_count; ++i) {
+      // Death Gate Branch: Skip dead cells (Branch Predictor hit 99%)
+      unsigned long long *dna_raw = (unsigned long long *)&zen::genome::mandala_grid[i];
+      unsigned long long dna_or = 0;
+      for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+        dna_or |= dna_raw[k];
+      }
+      if (dna_or == 0) continue; // [BYPASS_BRANCH]
+
       int explode =
           (zen::genome::mandala_grid[i]
                .shunyata_void[zen::config::math::VOID_OFFSET_TENSION] >=
@@ -149,8 +189,7 @@ extern "C" void _start() {
           added_scar -
           scar_per_neighbor * zen::config::math::SWARM_SCAVENGE_DIRS;
 
-      // [OUROBOROS RING] Bỏ qua 0 (Khả Hãn), vòng kiến thợ từ 1 đến N-1 khép
-      // vòng
+      // [OUROBOROS RING] Bỏ qua 0 (Khả Hãn), vòng kiến thợ từ 1 đến N-1 khép vòng
       int is_first_ant = (i == 1);
       int left_n = (i - 1) * (!is_first_ant) +
                    (zen::genome::active_cell_count - 1) * is_first_ant;
@@ -194,6 +233,13 @@ extern "C" void _start() {
           scream_idx, zen::config::math::SCREAM_PACKET_SIZE * explode,
           zen::config::math::SCREAM_BUFFER_SAFE_LIMIT);
       // -------------------------------------
+
+      // [PHASE 4.6] Xóa khối lượng sẹo khỏi Density Map TRƯỚC khi DNA bị zeroed
+      // (Ngăn Hố Đen Vĩnh Cửu — LH3)
+      int do_unregister = explode;
+      // Hack branchless: gọi unregister qua mảng function pointer
+      void (*unreg_table[2])(int) = {kaya_cakkhu_noop, kaya_cakkhu_unregister};
+      unreg_table[do_unregister](i);
 
       // Gộp 4 vòng lặp rườm rà thành 1 khối Đại số Động lực O(1) (A51)
       // 32 bytes = 4 * 8 bytes (unsigned long long)
@@ -261,8 +307,15 @@ extern "C" void _start() {
       int caksu_ojas = citta_select(caksu_ojas_raw > 127, caksu_ojas_raw - 256, caksu_ojas_raw); // [BYPASS_MAGIC]
       kaya_cakkhu_set_ojas(citta_select(is_caksu & frame_intact, caksu_ojas, kaya_cakkhu_read(0)));
 
-      for (int i = 1; i < zen::genome::active_cell_count;
-           ++i) { // A50: active cells only
+      for (int i = 1; i < zen::genome::active_cell_count; ++i) { // A50: active cells only
+        // Death Gate Branch: Skip dead cells (Branch Predictor hit 99%)
+        unsigned long long *dna_raw = (unsigned long long *)&zen::genome::mandala_grid[i];
+        unsigned long long dna_or = 0;
+        for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+          dna_or |= dna_raw[k];
+        }
+        if (dna_or == 0) continue; // [BYPASS_BRANCH]
+
         zen::genome::current_dna = zen::genome::mandala_grid[i];
         zen::medulla::ShunyataAction child_act =
             zen::medulla::push_frame_to_metabolism(processed_frame);
@@ -352,8 +405,14 @@ extern "C" void _start() {
     for (int k = 0; k < kill_count; ++k) {
       int victim = zen::genome::active_cell_count - 1 - k;
       int safe_victim = citta_safe_bound_idx(victim, (victim >= zen::genome::min_viable_depth));
+
+      // [PHASE 4.6] Xóa density của nạn nhân trước khi bị cắt khỏi vòng quét
+      int victim_valid = (victim >= zen::genome::min_viable_depth);
+      void (*unreg_a50[2])(int) = {kaya_cakkhu_noop, kaya_cakkhu_unregister};
+      unreg_a50[victim_valid](safe_victim);
+
       int victim_scar = zen::genome::mandala_grid[safe_victim].shunyata_void[1];
-      victim_scar = citta_mask_invalid((victim >= zen::genome::min_viable_depth), victim_scar, 0);
+      victim_scar = citta_mask_invalid(victim_valid, victim_scar, 0);
 
       // Phân bổ cho parent (Axiom 29 — CAN Bus đi lên)
       int parent = (safe_victim - 1) / zen::genome::active_fan_out;

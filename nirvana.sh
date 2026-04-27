@@ -17,6 +17,13 @@ fi
 
 # 2. Dọn dẹp tiến trình rác từ lần trước
 pkill -f "$DIR/build/f0" > /dev/null 2>&1
+pkill -f "camera_gateway.py" > /dev/null 2>&1
+pkill -f "$DIR/build/cakkhu_eye" > /dev/null 2>&1
+
+# 2.5 Khởi động Mắt Thần (Camera Gateway & Physarum Transport)
+echo "👁️ BẬT MẮT THẦN (WEBCAM & GPU PHEROMONE)..."
+source "$DIR/venv/bin/activate" 2>/dev/null || true
+python3 "$DIR/bardo/camera_gateway.py" &
 
 # 3. Kích hoạt Màng Ý Thức (Foreground)
 # Màng Node.js (ayatana_mula.js) sẽ tự động Triệu hồi (spawn) Lõi CittaCore (f0)
@@ -25,3 +32,7 @@ echo "--------------------------------------------------------"
 echo "🌐 BỐC HƠI MÀNG Ý THỨC (MEMBRANE)"
 echo "--------------------------------------------------------"
 node "$DIR/maya/ayatana_mula.js"
+
+# Khi người dùng tắt (Ctrl+C), dọn dẹp Mắt Thần
+pkill -f "camera_gateway.py" > /dev/null 2>&1
+pkill -f "$DIR/build/cakkhu_eye" > /dev/null 2>&1

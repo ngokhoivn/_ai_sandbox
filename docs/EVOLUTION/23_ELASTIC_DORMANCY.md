@@ -1,5 +1,9 @@
 # 23. Toán Học Đàn Hồi (Elastic Dormancy) - Chống Ảo Giác Hardcode
 
+> ⚠️ **PARTIAL LEGACY NOTICE (CẬP NHẬT PHASE 4.6)** ⚠️
+> Tài liệu này chứa các khái niệm toán học về Ngủ đông (Stasis/Dormancy) và Trọng lực (Gravity) được thiết kế theo mô hình Neo Toàn cục (Global Anchor). 
+> Kể từ Phase 4.6, bài toán **Ngủ đông** và **Trọng lực** đã được hợp nhất thành một cơ chế vật lý duy nhất: **Thuyết Tương Đối Tự Sinh (Scar Mass Gravity)**.
+> 👉 Để hiểu cách Citta giải quyết Stasis hoàn toàn Cục bộ (Local), vui lòng đọc tài liệu mới nhất: **[25_CAKKHU_PHYSARUM.md](./25_CAKKHU_PHYSARUM.md)**.
 **Invariant Evidence:** INV-CORE-056 (Carbon Axiom), INV-CORE-059 (Axis Dormancy)
 **Code:** `karma_sankhara.hpp` - Hàm `tension_tick()`
 

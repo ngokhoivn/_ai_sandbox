@@ -157,11 +157,11 @@ Nghẹt_thở = (AXIS_COUNT == DRAWER_COUNT + N)
 ```
 cells(d) = 1 + FAN_OUT^1 + FAN_OUT^2 + ... + FAN_OUT^d
 ram_budget = free_ram / 8
-while (cells(d+1) × 32 ≤ ram_budget): depth++
+while (cells(d+1) × 38 ≤ ram_budget): depth++
 ```
 - **Axiom:** A50 (Adaptive Topology), A17 (Zero-Heap), A49 (Latency Death)
 - **Evidence:** `viveka_gabhira_v2.c:20-34`
-- **Tính chất:** RAM trống quyết định DEPTH. Không config. ⚠️ Hệ số `1/8` hiện là hằng số — cần xem xét có phải Magic Number không.
+- **Tính chất:** RAM trống quyết định DEPTH. Mỗi cell = 32 bytes DNA + 6 bytes CakkhuState Retina = 38 bytes. ⚠️ Hệ số `1/8` hiện là hằng số — cần xem xét có phải Magic Number không.
 
 ### 17. Epoch Threshold (Kỷ Nguyên)
 ```
@@ -217,7 +217,80 @@ citta_mask_invalid(valid, val, 0) = val × valid  // Rút cạn năng lượng
 
 ---
 
-## V. TỔNG KẾT
+## V. CÔNG THỨC NHÃN CĂN PHYSARUM (Kaya Cakkhu — Phase 4/4.5)
+
+### 22. MCMC Greedy Ascent — Di chuyển Tế bào (Physarum Transport)
+```
+o_dir = read_map(cx ± 1, cy ± 1)     // 5 hướng: Giữa, Trái, Phải, Trên, Dưới
+best = chained_max(o_c, o_l, o_r, o_u, o_d)  via citta_select
+(dx, dy) = direction_of(best)
+(nx, ny) = clamp(cx + dx, cy + dy, 0..MAP_W-1, 0..MAP_H-1)
+retina[cell].x = nx;  retina[cell].y = ny
+```
+- **Axiom:** A33 (Zero-Branching — toàn bộ chained max dùng citta_select), A16 (Vô Tướng — Citta mù không gian, Kaya tự tính)
+- **Evidence:** `kaya/indriya/cakkhu_stub.c:82-112`
+- **Tính chất:** Tham lam thuần túy (Greedy). Mỗi tick, tế bào nhìn 5 hướng và nhảy về phía Ojas cao nhất. Không rẽ nhánh.
+
+### 23. Crowding Penalty — Áp lực Bức tử Cục bộ
+```
+eff_ojas = raw_ojas - (density[x,y] × CROWDING_PENALTY_ALPHA)
+density_map[old_pos] -= cell.mass
+density_map[new_pos] += cell.mass
+return eff_ojas   // Phase 4.6: Cho phép Ojas âm (Phễu Bóng Tối)
+```
+- **Axiom:** A34 (Locality — lực đẩy hoàn toàn cục bộ), A33 (Zero-Branching)
+- **Evidence:** `kaya/indriya/cakkhu_stub.c:read_effective_ojas()`
+- **Tính chất:** `ALPHA = 2` — hằng số loài. Density dùng `short` (signed — cho phép Mật độ âm từ Scar Mass). Mmap anonymous 346 KB.
+
+### 24. CakkhuState Retina — Tọa độ Nhãn Căn Native Resolution
+```
+CakkhuState { unsigned short x, y; short mass; }   // 6 bytes/cell
+retina_ptr = mandala_grid + (N × sizeof(SoulboundDNA))
+// Liền kề sau DNA trong cùng vùng mmap Arena
+```
+- **Axiom:** A16 (Vô Tướng — tọa độ thuộc Kaya, KHÔNG thuộc DNA 32-byte), A17 (Zero-Heap — cấp phát từ Page Arena)
+- **Evidence:** `kaya/indriya/cakkhu_stub.c:14-18`, `citta_vithi.cpp:87`
+- **Tính chất:** `unsigned short` (16-bit) cho phép đánh địa chỉ lên đến 65535 pixel (hỗ trợ 4K). `mass` (signed short) chứa Khối lượng Sẹo cho Emergent Gravity.
+
+### 25. Death Gate Register — Đăng ký Mật độ Chọn lọc
+```
+dna_or = OR(all 32 bytes of cell[i])
+is_alive = (dna_or != 0)
+if (is_alive):  // [BYPASS_BRANCH] Death Gate
+  density_map[retina[i].y × W + retina[i].x] += (valid & 1)
+```
+- **Axiom:** INV-A33 ngoại lệ 2 (Death Gate Branch — rẽ nhánh hợp pháp cho sinh tử), A34 (Locality)
+- **Evidence:** `citta_vithi.cpp:100-109`, `cakkhu_stub.c:kaya_cakkhu_register()`
+- **Tính chất:** Gọi 1 lần duy nhất tại boot. Cell chết (dna_or == 0) không đăng ký → mật độ ban đầu chính xác 100%.
+
+### 26. Scar Mass Gravity — Khối Lượng Sẹo (Thuyết Tương Đối Tự Sinh)
+```
+scar = dna.shunyata_void[1]
+mass = citta_select(scar > 0, -scar, 1)
+kaya_cakkhu_set_mass(cell_idx, mass)
+
+// Hệ quả:
+//   mass = 1   → density += 1  (Lực đẩy đám đông)
+//   mass = -N  → density -= N  (Hố lõm, sinh Ojas ảo +2N)
+//   Cân bằng:  khi N kiến khỏe lấp đầy hố → density ≈ 0 → lực hút biến mất
+```
+- **Axiom:** A34 (Locality — trọng lực cục bộ, không Global Anchor), A33 (Zero-Branching — citta_select thuần túy)
+- **Evidence:** `citta_vithi.cpp:142-146`, `cakkhu_stub.c:64-68`
+- **Tính chất:** Sẹo (Dukkha) uốn cong Không gian (Density) → Lực hấp dẫn tự sinh. Giải cả bài toán Gravity Well lẫn Stasis (Ngủ Đông). Đa Rãnh Sẹo (Multi-Trench) khi có nhiều nguồn sáng.
+
+### 27. Death Gate Unregister — Xóa Hố Đen Khi Cell Chết
+```
+void (*unreg_table[2])(int) = {kaya_cakkhu_noop, kaya_cakkhu_unregister}
+unreg_table[explode](cell_idx)
+// Gọi tại 2 điểm giết: Apoptosis Cascade + Self-Pruning A50
+```
+- **Axiom:** A33 (Zero-Branching — function pointer dispatch thay vì if/else), A34 (Locality)
+- **Evidence:** `citta_vithi.cpp:234-239 (Apoptosis)`, `citta_vithi.cpp:398-403 (A50)`
+- **Tính chất:** Ngăn Hố Đen Vĩnh Cửu (Ghost Gravity). Xác chết phải trả lại Mật độ cho không gian.
+
+---
+
+## VI. TỔNG KẾT
 
 | Nhóm | Số công thức | Axiom mới? |
 |---|---|---|
@@ -225,5 +298,6 @@ citta_mask_invalid(valid, val, 0) = val × valid  // Rút cạn năng lượng
 | Nén Pha C₅ (II) | 4 | ✅ Không |
 | Cấu Trúc (III) | 5 | ⚠️ Hệ số `1/8` trong Boot Probe cần xem xét |
 | Ngoại Biên (IV) | 3 | ✅ Efference Copy → INV-MAYA-EC (suy ra từ INV_PURE_FUNCTION) |
+| Nhãn Căn Physarum (V) | 6 | ✅ Không — toàn bộ đã truy vết A16, A33, A34 |
 
-**Tổng: 21 công thức. 0 Magic Number trong Lõi. 0 Axiom mới — Efference Copy đã được phân loại là Invariant Màng.**
+**Tổng: 27 công thức. 0 Magic Number trong Lõi. 0 Axiom mới — Mọi công thức Physarum đều suy ra từ Axiom có sẵn.**

@@ -1,6 +1,7 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
 // 
 #include "cakkhu_nadi.h"
+#include "antara_setu.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -161,6 +162,15 @@ void citta_main()
     
     caksu_print_str_len("[CITTA] MO KHE CAU STDIN. CHO DOI THUC AN...\n", 46);
     
+    const char HEX_CHARS[] = "0123456789ABCDEF";
+    
+    // [CITTA MMAP] Mo cong chia se ban do Pheromone O(1)
+    int mmap_fd = zen_abi_open("/dev/shm/citta_pheromone.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
+    #define CAKKHU_MAP_W 416
+    #define CAKKHU_MAP_H 416
+    zen_abi_ftruncate(mmap_fd, CAKKHU_MAP_W * CAKKHU_MAP_H); // Cap kich thuoc chinh xac cho file
+    uint8_t* shared_map = (uint8_t*)zen_abi_mmap(0, CAKKHU_MAP_W * CAKKHU_MAP_H, ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, mmap_fd, 0);
+
     // 4. Vòng Lặp Vô Hạn — Nhai Thức Ăn Từ Camera Gateway
     while (caksu_read_stdin_full(vision_buffer, buffer_bytes)) {
         caksu_print_str_len(">>> READ OK\n", 12);
@@ -168,10 +178,9 @@ void citta_main()
         
         int32_t ojas_x = 0;
         int32_t ojas_y = 0;
-        int32_t friction_16x16[256];
         
         caksu_print_str_len(">>> CALL SENSE\n", 15);
-        citta_phototropism_sense(vision_buffer, 416, 416, &ojas_x, &ojas_y, friction_16x16);
+        citta_phototropism_sense(vision_buffer, 416, 416, &ojas_x, &ojas_y, shared_map);
         caksu_print_str_len(">>> SENSE DONE\n", 15);
         
         unsigned long long t_end = caksu_read_cycles();
@@ -183,16 +192,9 @@ void citta_main()
         caksu_print_int(ojas_y);
         caksu_print_str_len(" | CYC=", 7);
         caksu_print_int(cycles_diff);
-        caksu_print_str_len(" | F=[", 6);
-        for(int i = 0; i < 256; i++) {
-            caksu_print_int(friction_16x16[i]);
-            // [BYPASS_BRANCH] Zero-Branching: in dấu phẩy bằng điều khiển len
-            // (254 - i) >> 31 trả về 0 nếu i <= 254, và -1 nếu i >= 255.
-            int not_last = (254 - i) >> 31;
-            long comma_len = 1 + not_last;
-            caksu_print_str_len(",", comma_len);
-        }
-        caksu_print_str_len("]\n", 2);
+        
+        // MAP truyen qua mmap, khong in STDOUT nua. Tiet kiem 32KB/frame.
+        caksu_print_str_len("\n", 1);
     }
     
     caksu_print_str_len("[CITTA] ONG DAN DA DUT. NHUC THE TAT THO.\n", 42);

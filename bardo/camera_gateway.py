@@ -17,11 +17,11 @@ citta_process = subprocess.Popen(
 
 pheromone_x = 0
 pheromone_y = 0
-friction_field = [0] * 256
+pheromone_map_hex = ""
 
 # Tuyến 1: Lắng nghe Tiếng Ré của Lõi (STDOUT)
 def citta_stdout_reader():
-    global pheromone_x, pheromone_y, friction_field
+    global pheromone_x, pheromone_y, pheromone_map_hex
     for line in iter(citta_process.stdout.readline, b''):
         text = line.decode('utf-8', errors='ignore')
         print(text, end='')
@@ -29,14 +29,20 @@ def citta_stdout_reader():
         if match:
             pheromone_x = int(match.group(1))
             pheromone_y = int(match.group(2))
-        # [DELETED] Ống hút String `F=[...]` lề mề đã bị đập bỏ để chuẩn bị truyền Byte nhị phân Màng Sobel.
 
 threading.Thread(target=citta_stdout_reader, daemon=True).start()
 
 # Tuyến 2: WebSocket đẩy Pheromone lên WebGL
 async def ws_handler(websocket):
+    global pheromone_map_hex
     while True:
-        await websocket.send(json.dumps({'x': pheromone_x, 'y': pheromone_y, 'friction': friction_field}))
+        try:
+            with open('/dev/shm/citta_pheromone.bin', 'rb') as f:
+                map_bytes = f.read()
+                pheromone_map_hex = map_bytes.hex()
+        except FileNotFoundError:
+            pheromone_map_hex = ""
+        await websocket.send(json.dumps({'x': pheromone_x, 'y': pheromone_y, 'map_hex': pheromone_map_hex}))
         await asyncio.sleep(0.02)  # 50Hz
 
 async def start_ws():
@@ -73,6 +79,9 @@ else:
 
 t_sim = 0
 import time
+import json
+
+last_frame_gray = None
 
 while True:
     frame = None
@@ -127,6 +136,27 @@ while True:
         citta_process.stdin.flush()
     except BrokenPipeError:
         break
+
+    # ========== CAMERA MOTION DETECTOR (OJAS TENSION) ==========
+    gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
+    if last_frame_gray is not None:
+        diff = cv2.absdiff(gray, last_frame_gray)
+        # diff.sum() cho 416x416 ảnh grayscale. Tối đa là 416*416*255 = 44,130,240
+        # Ngưỡng ojas là 0-255.
+        diff_sum = int(np.sum(diff))
+        ojas = int((diff_sum / 44130240.0) * 255.0 * 5.0) # Nhân 5.0 để nhạy hơn
+        if ojas > 255: ojas = 255
+        
+        if ojas > 3:
+            try:
+                req = urllib.request.Request('http://127.0.0.1:3000/inject', 
+                    data=json.dumps({'type': 'CAKSU', 'ojas': ojas}).encode('utf-8'),
+                    headers={'Content-Type': 'application/json'})
+                urllib.request.urlopen(req, timeout=0.1)
+            except Exception:
+                pass # Bỏ qua nếu Node.js chưa sẵn sàng
+                
+    last_frame_gray = gray
 
     # Tắt hiển thị Cửa sổ OpenCV để tránh lỗi QFontDatabase và tăng tốc độ tối đa
     # Giao diện chính của Ngài là WebGL, không cần màn hình phụ này.

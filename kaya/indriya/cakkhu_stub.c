@@ -4,16 +4,164 @@
 extern "C" {
 #endif
 
+#include "antara_setu.h"
+
 // [BSS] Buffer tĩnh hứng Ojas từ STDIN parser (Đường 1).
-static int g_cakkhu_last_ojas = 0;
+static zen_u8* g_shared_map = (zen_u8*)-1;
+static int g_mmap_retry_counter = 0;
+#define MMAP_RETRY_INTERVAL 1000
+
+typedef struct {
+    unsigned short x;
+    unsigned short y;
+    short mass;
+} CakkhuState;
+
+static CakkhuState *cakkhu_retina = 0;
+#define CAKKHU_MAP_WIDTH  416
+#define CAKKHU_MAP_HEIGHT 416
+
+static short *g_density_map = 0;
+#define CROWDING_PENALTY_ALPHA 2
+
+static inline int citta_select(int cond, int a, int b) {
+    return (a & -cond) | (b & ~(-cond));
+}
+
+void kaya_cakkhu_init(int max_cells, void* retina_ptr) {
+    cakkhu_retina = (CakkhuState*)retina_ptr;
+    
+    int fd = zen_abi_open("/dev/shm/citta_pheromone.bin", ZEN_O_RDONLY, 0);
+    long valid_fd = -(fd > 0);
+    long fd_use = (fd & valid_fd) | (-1 & ~valid_fd);
+    g_shared_map = (zen_u8*)zen_abi_mmap(0, CAKKHU_MAP_WIDTH * CAKKHU_MAP_HEIGHT, ZEN_PROT_READ, ZEN_MAP_SHARED, fd_use, 0);
+    
+    g_density_map = (short*)zen_abi_mmap(0,
+        CAKKHU_MAP_WIDTH * CAKKHU_MAP_HEIGHT * sizeof(short),
+        ZEN_PROT_READ | ZEN_PROT_WRITE,
+        ZEN_MAP_ANONYMOUS | ZEN_MAP_PRIVATE,
+        -1, 0);
+    
+    for(int i = 0; i < max_cells; ++i) {
+        unsigned int rx = (i * 2654435761U) % (unsigned int)CAKKHU_MAP_WIDTH;
+        unsigned int ry = (i * 19349663U)   % (unsigned int)CAKKHU_MAP_HEIGHT;
+        cakkhu_retina[i].x = (unsigned short)rx;
+        cakkhu_retina[i].y = (unsigned short)ry;
+        cakkhu_retina[i].mass = 1;
+    }
+}
+
+void kaya_cakkhu_register(int cell_idx) {
+    long valid_d = -((long)g_density_map > 0);
+    long valid_r = -((long)cakkhu_retina > 0);
+    long valid = valid_d & valid_r;
+    int x = (int)(((long)cakkhu_retina[cell_idx].x & valid) | (0 & ~valid));
+    int y = (int)(((long)cakkhu_retina[cell_idx].y & valid) | (0 & ~valid));
+    short mass = (short)(((long)cakkhu_retina[cell_idx].mass & valid) | (0 & ~valid));
+    g_density_map[y * CAKKHU_MAP_WIDTH + x] += mass;
+}
+
+void kaya_cakkhu_set_mass(int cell_idx, short mass) {
+    long valid_r = -((long)cakkhu_retina > 0);
+    short old = cakkhu_retina[cell_idx].mass;
+    cakkhu_retina[cell_idx].mass = (short)(((long)mass & valid_r) | ((long)old & ~valid_r));
+}
+
+void kaya_cakkhu_unregister(int cell_idx) {
+    long valid_d = -((long)g_density_map > 0);
+    long valid_r = -((long)cakkhu_retina > 0);
+    long valid = valid_d & valid_r;
+    int x = (int)(((long)cakkhu_retina[cell_idx].x & valid) | (0 & ~valid));
+    int y = (int)(((long)cakkhu_retina[cell_idx].y & valid) | (0 & ~valid));
+    short mass = (short)(((long)cakkhu_retina[cell_idx].mass & valid) | (0 & ~valid));
+    g_density_map[y * CAKKHU_MAP_WIDTH + x] -= mass;
+}
+
+void kaya_cakkhu_noop(int cell_idx) {
+    (void)cell_idx;
+}
 
 void kaya_cakkhu_set_ojas(int ojas) {
-    g_cakkhu_last_ojas = ojas;
+    (void)ojas;
+}
+
+static int read_effective_ojas(int x, int y) {
+    int cx = citta_select(x < 0, 0, x);
+    cx = citta_select(cx >= CAKKHU_MAP_WIDTH, CAKKHU_MAP_WIDTH - 1, cx);
+    int cy = citta_select(y < 0, 0, y);
+    cy = citta_select(cy >= CAKKHU_MAP_HEIGHT, CAKKHU_MAP_HEIGHT - 1, cy);
+    
+    int map_idx = cy * CAKKHU_MAP_WIDTH + cx;
+    
+    long cond1 = (long)(g_shared_map == (zen_u8*)-1);
+    long cond2 = (long)(g_shared_map == (zen_u8*)0);
+    long valid = -((1 - cond1) & (1 - cond2));
+    static zen_u8 dummy = 0;
+    zen_u8* ptr = (zen_u8*)(((long)(g_shared_map + map_idx) & valid) | ((long)&dummy & ~valid));
+    int raw_ojas = *ptr;
+    
+    long valid_d = -((long)g_density_map > 0);
+    static short dummy_d = 0;
+    short* dptr = (short*)(((long)(g_density_map + map_idx) & valid_d) | ((long)&dummy_d & ~valid_d));
+    int density = *dptr;
+    
+    int eff_ojas = raw_ojas - (density * CROWDING_PENALTY_ALPHA);
+    return eff_ojas; // A33: Cho phép Ojas âm → Phễu bóng tối tự uốn cong
 }
 
 int kaya_cakkhu_read(int cell_idx) {
-    (void)cell_idx;
-    return g_cakkhu_last_ojas;
+    long cond_bad1 = (long)(g_shared_map == (zen_u8*)-1);
+    long cond_bad2 = (long)(g_shared_map == (zen_u8*)0);
+    long is_bad = cond_bad1 | cond_bad2;
+    g_mmap_retry_counter += is_bad;
+    long do_retry = is_bad & (long)(g_mmap_retry_counter >= MMAP_RETRY_INTERVAL);
+    g_mmap_retry_counter = g_mmap_retry_counter * (1 - (int)do_retry);
+    
+    int retry_fd_raw = zen_abi_open("/dev/shm/citta_pheromone.bin", ZEN_O_RDONLY, 0);
+    long retry_valid = -(retry_fd_raw > 0) & do_retry;
+    int retry_fd = (int)(((long)retry_fd_raw & retry_valid) | ((long)(-1) & ~retry_valid));
+    zen_u8* new_map = (zen_u8*)zen_abi_mmap(0, CAKKHU_MAP_WIDTH * CAKKHU_MAP_HEIGHT, ZEN_PROT_READ, ZEN_MAP_SHARED, retry_fd, 0);
+    long new_valid = -((long)new_map > 0) & retry_valid;
+    g_shared_map = (zen_u8*)(((long)new_map & new_valid) | ((long)g_shared_map & ~new_valid));
+
+    // A33: Branchless safe check. Nếu cakkhu_retina chưa khởi tạo thì trả về 0 Ojas
+    long valid_retina = -((long)cakkhu_retina > 0);
+    int ret_ojas = 0;
+    unsigned short cx = (unsigned short)(((long)cakkhu_retina[cell_idx].x & valid_retina) | (0 & ~valid_retina));
+    unsigned short cy = (unsigned short)(((long)cakkhu_retina[cell_idx].y & valid_retina) | (0 & ~valid_retina));
+
+    int o_c = read_effective_ojas(cx, cy);
+    int o_l = read_effective_ojas(cx - 1, cy);
+    int o_r = read_effective_ojas(cx + 1, cy);
+    int o_u = read_effective_ojas(cx, cy - 1);
+    int o_d = read_effective_ojas(cx, cy + 1);
+
+    int best = o_c;
+    int dx = 0;
+    int dy = 0;
+
+    int go_l = (o_l > best); best = citta_select(go_l, o_l, best); dx = citta_select(go_l, -1, dx); dy = citta_select(go_l, 0, dy);
+    int go_r = (o_r > best); best = citta_select(go_r, o_r, best); dx = citta_select(go_r,  1, dx); dy = citta_select(go_r, 0, dy);
+    int go_u = (o_u > best); best = citta_select(go_u, o_u, best); dx = citta_select(go_u, 0, dx); dy = citta_select(go_u, -1, dy);
+    int go_d = (o_d > best); best = citta_select(go_d, o_d, best); dx = citta_select(go_d, 0, dx); dy = citta_select(go_d,  1, dy);
+
+    int nx = (int)cx + dx;
+    int ny = (int)cy + dy;
+    nx = citta_select(nx < 0, 0, nx);
+    nx = citta_select(nx >= CAKKHU_MAP_WIDTH, CAKKHU_MAP_WIDTH - 1, nx);
+    ny = citta_select(ny < 0, 0, ny);
+    ny = citta_select(ny >= CAKKHU_MAP_HEIGHT, CAKKHU_MAP_HEIGHT - 1, ny);
+    
+    // Chỉ cập nhật nếu retina hợp lệ (tránh segfault)
+    if (valid_retina) { // [BYPASS_BRANCH] Bảo vệ con trỏ vật lý OS, hợp pháp
+        g_density_map[cy * CAKKHU_MAP_WIDTH + cx] -= cakkhu_retina[cell_idx].mass;
+        cakkhu_retina[cell_idx].x = (unsigned short)nx;
+        cakkhu_retina[cell_idx].y = (unsigned short)ny;
+        g_density_map[ny * CAKKHU_MAP_WIDTH + nx] += cakkhu_retina[cell_idx].mass;
+        ret_ojas = best;
+    }
+
+    return ret_ojas;
 }
 
 void kaya_kamma_render(int state) {

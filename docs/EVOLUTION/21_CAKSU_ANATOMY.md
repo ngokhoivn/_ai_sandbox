@@ -1,5 +1,10 @@
 # 👁️ 21. CAKSU ANATOMY — KINH NHÃN KHOA VÀ CẤU TRÚC NGŨ NHÃN
 
+> ⚠️ **LEGACY NOTICE (CẬP NHẬT PHASE 4.6)** ⚠️
+> Tài liệu này mô tả **Lý thuyết Ngũ Nhãn** nguyên thủy (trước 27/04/2026). 
+> Hiện tại, tầng **Nhục Nhãn (Mamsa-Cakkhu)** đã được phẫu thuật tách khỏi DNA và tiến hóa thành **Mạng Lưới Nấm Nhầy (Physarum Transport)** với Thuyết Tương Đối Tự Sinh (Scar Mass Gravity).
+> 👉 Vui lòng đọc tài liệu thực thi vật lý mới nhất: **[25_CAKKHU_PHYSARUM.md](./25_CAKKHU_PHYSARUM.md)**.
+
 > *Nhìn không phải để thấy. Nhìn là để cảm nhận sự vặn xoắn của không gian.*
 > *Hàng triệu pixel ảo ảnh được nghiền nát, cô đặc thành những giọt ma sát (Friction) tịnh khiết.*
 

@@ -347,15 +347,15 @@ class FrictionFieldAuditGate(AuditGate):
     def check_global(self, file_index: dict) -> List[Violation]:
         v = []
         nadi = file_index.get("kaya/indriya/cakkhu_nadi.c", "")
-        if "citta_extract_friction_field_o1" not in nadi:
-            v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_nadi.c", 0, "Chưa thiết kế Lưỡi dao trích xuất Trường Ma Sát 16x16! (Phải cài đặt citta_extract_friction_field_o1)"))
+        if "citta_extract_pheromone_map_native" not in nadi:
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_nadi.c", 0, "Chưa thiết kế Lưỡi dao trích xuất Trường Ma Sát Native Resolution!"))
             
         bardo = file_index.get("kaya/indriya/cakkhu_bardo.c", "")
-        if "F=[" not in bardo and "F=[" not in bardo.replace(' ', ''):
-            v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Trường Ma Sát (F=[...]) ra STDOUT!"))
+        if "citta_pheromone.bin" not in bardo:
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Pheromone (citta_pheromone.bin) qua mmap!"))
             
         gateway = file_index.get("bardo/camera_gateway.py", "")
-        if 'friction_field' not in gateway and 'F=\\[' not in gateway.replace(' ', ''):
-            v.append(Violation(self.gate_id, "HOẠI TỬ", "bardo/camera_gateway.py", 0, "Mạch Máu UDS chưa hứng được mảng F=[...] từ STDOUT!"))
+        if 'pheromone_map_hex' not in gateway and 'citta_pheromone.bin' not in gateway:
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "bardo/camera_gateway.py", 0, "Mạch Máu UDS chưa hứng được bản đồ từ citta_pheromone.bin!"))
             
         return v

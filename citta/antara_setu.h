@@ -66,12 +66,15 @@ typedef struct { zen_u8 bits[ZEN_CPU_SETSIZE]; } zen_cpuset_t;
 /* ─── Constants ───────────────────────────────────────────── */
 #define ZEN_AT_FDCWD        (-100)
 #define ZEN_CLOCK_MONOTONIC   1
+#define ZEN_O_RDWR            2
+#define ZEN_O_CREAT          64
 #define ZEN_O_RDONLY          0
 #define ZEN_WNOHANG           1
 #define ZEN_NONBLOCK_FLAG  2048
 #define ZEN_PROT_READ      1
 #define ZEN_PROT_WRITE     2
 #define ZEN_MAP_PRIVATE    2
+#define ZEN_MAP_SHARED     1
 #define ZEN_MAP_ANONYMOUS 32
 
 /* ══════════════════════════════════════════════════════════════
@@ -96,6 +99,7 @@ typedef struct { zen_u8 bits[ZEN_CPU_SETSIZE]; } zen_cpuset_t;
 #define ZEN_SYS_clock_gettime   228
 #define ZEN_SYS_sched_getaff    204
 #define ZEN_SYS_mmap              9
+#define ZEN_SYS_ftruncate        77
 
 static inline zen_i64 zen_abi_read(zen_i32 fd, void* buf, zen_u64 n) {
     long r;
@@ -182,6 +186,13 @@ static inline zen_i64 zen_abi_fcntl(zen_i32 fd, zen_i32 cmd, zen_i64 arg) {
         : "rcx", "r11", "memory");
     return (zen_i64)r;
 }
+static inline zen_i32 zen_abi_ftruncate(zen_i32 fd, zen_i64 length) {
+    long r;
+    __asm__ volatile("syscall" : "=a"(r)
+        : "a"(ZEN_SYS_ftruncate), "D"(fd), "S"(length)
+        : "rcx", "r11", "memory");
+    return (zen_i32)r;
+}
 static inline zen_i32 zen_abi_clock_gettime(zen_i32 clk, struct zen_timespec* ts) {
     long r;
     __asm__ volatile("syscall" : "=a"(r)
@@ -242,6 +253,7 @@ static inline void zen_abi_exit(zen_i32 code) {
 #define ZEN_SYS_clock_gettime    113
 #define ZEN_SYS_sched_getaff     122
 #define ZEN_SYS_mmap             222
+#define ZEN_SYS_ftruncate        46
 
 static inline zen_i64 zen_abi_read(zen_i32 fd, void* buf, zen_u64 n) {
     register long x8 __asm__("x8") = ZEN_SYS_read;
@@ -349,6 +361,13 @@ static inline zen_i64 zen_abi_fcntl(zen_i32 fd, zen_i32 cmd, zen_i64 arg) {
     register long x2 __asm__("x2") = arg;
     __asm__ volatile("svc 0" : "+r"(x0) : "r"(x8),"r"(x1),"r"(x2) : "memory","cc");
     return (zen_i64)x0;
+}
+static inline zen_i32 zen_abi_ftruncate(zen_i32 fd, zen_i64 length) {
+    register long x8 __asm__("x8") = ZEN_SYS_ftruncate;
+    register long x0 __asm__("x0") = fd;
+    register long x1 __asm__("x1") = length;
+    __asm__ volatile("svc 0" : "+r"(x0) : "r"(x8),"r"(x1) : "memory","cc");
+    return (zen_i32)x0;
 }
 static inline zen_i32 zen_abi_clock_gettime(zen_i32 clk, struct zen_timespec* ts) {
     register long x8 __asm__("x8") = ZEN_SYS_clock_gettime;
