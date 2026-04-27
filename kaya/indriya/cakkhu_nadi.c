@@ -773,8 +773,7 @@ void citta_extract_friction_field_o1(int32_t *vision_buffer, int w, int h, int32
             int idx = (y * w + x) * 3;
             int32_t dx = citta_abs(vision_buffer[idx+3] - vision_buffer[idx-3]);
             int32_t dy = citta_abs(vision_buffer[idx+w*3] - vision_buffer[idx-w*3]);
-            
-            out_field_16x16[grid_y * 16 + grid_x] += (dx + dy) / 64; 
+            out_field_16x16[grid_y * 16 + grid_x] += (dx + dy) / 4; 
         }
     }
 }

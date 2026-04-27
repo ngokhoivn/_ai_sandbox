@@ -267,6 +267,23 @@
                 colors[i*3] = 0.1; colors[i*3+1] = 0.15; colors[i*3+2] = 0.25;
             }
 
+            // [K4 FIX] Gán faceTargets 1 lần dựa trên Lưới 16x16 (không gán lại mỗi WS frame)
+            const GRID = 16;
+            const SPREAD = 60.0;
+            const CELL_SIZE = SPREAD / GRID;
+            for (let i = 0; i < cellCount; i++) {
+                const gridIdx = i % 256;
+                const gx = gridIdx % GRID;
+                const gy = Math.floor(gridIdx / GRID);
+                const cx = (gx - GRID/2 + 0.5) * CELL_SIZE;
+                const cy = (gy - GRID/2 + 0.5) * CELL_SIZE;
+                const jitter = Math.random() * CELL_SIZE * 0.4;
+                const angle = Math.random() * Math.PI * 2;
+                faceTargets[i*3]   = cx + Math.cos(angle) * jitter;
+                faceTargets[i*3+1] = cy + Math.sin(angle) * jitter;
+                faceTargets[i*3+2] = (Math.random()-0.5) * 2;
+            }
+
             geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
             geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
             
@@ -284,25 +301,6 @@
             // Hấp thụ Trường Ma Sát từ Lõi C++
             if (data.friction && data.friction.length === 256) {
                 for (let i = 0; i < 256; i++) friction_field[i] = data.friction[i];
-            }
-            
-            // Gắn mỗi con kiến vào Giếng Trọng Lực trên lưới 16x16
-            if (cellCount > 0) {
-                const GRID = 16;
-                const SPREAD = 60.0; // Kích thước không gian lưới
-                const CELL_SIZE = SPREAD / GRID;
-                for (let i = 0; i < cellCount; i++) {
-                    const gridIdx = i % 256;
-                    const gx = gridIdx % GRID;
-                    const gy = Math.floor(gridIdx / GRID);
-                    const cx = (gx - GRID/2 + 0.5) * CELL_SIZE;
-                    const cy = (gy - GRID/2 + 0.5) * CELL_SIZE;
-                    const jitter = Math.random() * CELL_SIZE * 0.4;
-                    const angle = Math.random() * Math.PI * 2;
-                    faceTargets[i*3]   = cx + Math.cos(angle) * jitter;
-                    faceTargets[i*3+1] = cy + Math.sin(angle) * jitter;
-                    faceTargets[i*3+2] = (Math.random()-0.5) * 2;
-                }
             }
         };
         ws.onerror = () => console.log("[CITTA] Loi Core im lang. Khong co Pheromone.");
@@ -444,7 +442,7 @@
 
                     // Lực hút tỷ lệ thuận với Ma Sát tại ô lưới
                     const gridIdx = i % 256;
-                    const frictionNorm = Math.min(friction_field[gridIdx] / 5000.0, 1.0);
+                    const frictionNorm = Math.min(friction_field[gridIdx] / 200.0, 1.0);
                     const localConv = conv * frictionNorm;
 
                     const jScale = 0.35 * (1.0 - localConv * 0.95);
@@ -457,10 +455,12 @@
 
                     const pulse = 0.5 + 0.5 * Math.sin(internalTime * 3.0 + i * 0.01);
                     
-                    // Màu: kiến ở ô Ma Sát cao sáng đỏ, ô trống xanh tối
-                    col[ix] = 0.08 + frictionNorm * 0.9 * pulse;
-                    col[iy] = 0.12 + frictionNorm * 0.7 * (1.0 - pulse);
-                    col[iz] = 0.25 + (1.0 - frictionNorm) * 0.3;
+                    // [K5 FIX] Triệt tiêu màu nền (Ambient Blowout) cho Đàn Kiến 8 Triệu con
+                    // Đặt ambient = 0.0. Những hạt nằm ngoài Lưới Ma Sát sẽ biến mất hoàn toàn.
+                    const ambient = 0.0; 
+                    col[ix] = ambient + frictionNorm * 0.9 * pulse;
+                    col[iy] = ambient + frictionNorm * 0.2;
+                    col[iz] = ambient + frictionNorm * 0.1;
                 }
 
                 geometry.attributes.position.needsUpdate = true;
