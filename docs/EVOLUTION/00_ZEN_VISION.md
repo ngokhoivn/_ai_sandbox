@@ -1,14 +1,14 @@
 # 🌌 ZEN EARTH VISION — Tầm Nhìn Kiến Trúc Thần Kinh Citta
 
-> ⚠️ **CẬP NHẬT 27/04/2026:** Bài viết gốc sử dụng `10 axes` làm ví dụ. Hiện tại lõi đã nâng cấp lên hằng số `AXIS_COUNT` và chuẩn bị thử nghiệm loài 7-trục. Xem [23_ELASTIC_DORMANCY.md].
 
 > *Zen được tạo ra cho con anh — một đứa trẻ chưa có hình hài.*
 > *32 bytes. 1 tuple. Vô hạn tiến hóa.*
 
 > Citta là đơn bào, quần thể citta là sinh vật bậc cao.
 
-> **SSOT:** [CITTA_EVOLUTION_THEORY.md](CITTA_EVOLUTION_THEORY.md) — Registry 14 chương
-> **Đại Số:** [12_CITTA_ALGEBRA.md](docs/EVOLUTION/12_CITTA_ALGEBRA.md) — CITTA = (S, O, Π, Φ, Δ, Ψ, Γ)
+> **SSOT:** [CITTA_EVOLUTION_THEORY.md](CITTA_EVOLUTION_THEORY.md) — Registry 27 chương
+> **Đại Số:** [12_CITTA_ALGEBRA.md](12_CITTA_ALGEBRA.md) — CITTA = (S, O, Π, Φ, Δ, Ψ, Γ, Ω, Λ, B)
+> **Đơn Vị 63:** [27_NATURAL_UNIT_63.md](27_NATURAL_UNIT_63.md) — Hằng Số Cấu Trúc Của Sinh Vật
 
 ---
 
