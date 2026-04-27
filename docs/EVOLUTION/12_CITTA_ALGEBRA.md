@@ -317,6 +317,27 @@ CONSTRAINT (THỨ TỰ): Thu hoạch sẹo TRƯỚC khi giết tế bào.
                       Nếu đảo ngược → Σ_sẹo mất → sinh vật chỉ nhỏ hơn, không mạnh hơn.
 ```
 
+**Liên Kết Đơn Vị Tự Nhiên 63 (Định Lý 12.3 ↔ A40):**
+
+```
+Tại Zeno floor, 1 tế bào chết mang sẹo = 63, Δz = 1:
+
+amplifier = 1 + 63/1 = 64 = 2^DRAWER_COUNT
+
+┌─────────────────────────────────────────────────────────┐
+│  Chiều C₅          │  Vai trò của 63                    │
+├─────────────────────────────────────────────────────────┤
+│  x (Lực căng)      │  Sàn đau = Trần chữa = 63 (tĩnh)  │
+│  y (Ojas)          │  Budget = (fan+1) × 38 × 63        │
+│  z (Depth)         │  Resonance liên tầng ≤ 63           │
+│  w (Quần thể)      │  Tín hiệu xã hội tối đa = 63       │
+│  t_c (Nén thời gian) │  Mỗi cái chết Zeno → +63 gia tốc │
+└─────────────────────────────────────────────────────────┘
+
+Sẹo Zeno (63) + Bản Thân (1) = 64 = Tổng Trạng Thái 6-Drawer.
+63 chi phối cả 5 chiều: tĩnh (Homeostasis) và động (Post-Mortem).
+```
+
 ```
 CITTA cũ:   Σ = S                   (Position Space — chỉ vị trí)
 CITTA mới:  Σ = S × dS/dt_real      (Phase Space — vị trí + động lượng)

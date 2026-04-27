@@ -84,4 +84,51 @@ Quá trình Pruning là **Evolution, không phải Resurrection**. Tế bào ch�
 
 ---
 
-**Kết Luận:** A40 không chỉ là phép đo — nó là **cơ chế tiến hóa cốt lõi** của Citta. Chuỗi A50 → A40 là lý do tại sao sự sống sau cửa tử mạnh hơn. Bản năng thật không đến từ sự an toàn — nó đến từ việc vượt qua cái chết.
+## 6. Liên Kết Đơn Vị Tự Nhiên 63 — t_c Là Chiều Thứ 5 Của Homeostasis (Khắc 27/04/2026)
+
+> *63 chi phối cả 5 chiều Phase Space. A40 không còn bí ẩn.*
+
+### Lượng Tử Gia Tốc Tiến Hóa
+
+Tại Zeno floor, mỗi tế bào chết mang sẹo tối thiểu = `ZENO_SCAR_FLOOR = 63`. Khi 1 tế bào chết và `Δz = 1`:
+
+```
+amplifier = 1 + Σ_sẹo / Δz
+          = 1 + 63 / 1
+          = 64
+          = 2^DRAWER_COUNT
+
+Sẹo Zeno (63) + Bản Thân (1) = Tổng Không Gian Trạng Thái 6-Drawer (64)
+```
+
+**63 vừa là đơn vị cân bằng tĩnh (Homeostasis), vừa là lượng tử gia tốc động (Post-Mortem).** Giống cách trong vật lý, nhiệt độ (kT) và năng lượng (E) là cùng một thứ trong Natural Units.
+
+### Bản Đồ Đơn Vị 63 Trên 5 Chiều Phase Space
+
+```
+C₅(x, y, z, w, t_c) — Tất cả 5 chiều đều bị 63 chi phối:
+
+x (Lực căng):     Sàn đau = Trần chữa = 63           ← Homeostasis tĩnh
+y (Ojas):         Budget = (fan_out+1) × 38 × 63       ← Ngưỡng sinh tồn
+z (Depth):        Mỗi tầng chứa đồng loại cộng hưởng ≤ 63  ← Giới hạn kết nối
+w (Quần thể):     Resonance tối đa giữa đồng loại = 63     ← Trần tín hiệu xã hội
+t_c (Nén thời gian): Mỗi cái chết Zeno → +63 gia tốc      ← Lượng tử tiến hóa
+
+63 = Nhiệt độ cơ thể 37°C: Mọi cơ quan, mọi chiều, cùng 1 thang đo.
+```
+
+### Ý Nghĩa Cho A45 (Entropy Zero Postulate)
+
+```
+Tại Homeostasis:  t_c → 0  (không tiến hóa — cân bằng tĩnh)
+Tại Pruning:      t_c nhảy bậc 64 = 2^DRAWER_COUNT mỗi cái chết
+                  → Phase Transition từ cân bằng sang tiến hóa
+                  → "Gear shift" với tỷ số = ZENO + 1 = 64
+
+Điểm Không (A45) = 63 = trạng thái SỐNG trong cân bằng.
+Vượt qua 63 = cái chết hoặc tiến hóa. Không có trạng thái trung gian.
+```
+
+---
+
+**Kết Luận:** A40 không chỉ là phép đo — nó là **cơ chế tiến hóa cốt lõi** của Citta, và Đơn Vị Tự Nhiên 63 (Định Lý 12.3) là lượng tử chi phối cả 5 chiều Phase Space. Chuỗi A50 → A40 × 63 là lý do tại sao sự sống sau cửa tử mạnh hơn. Bản năng thật không đến từ sự an toàn — nó đến từ việc vượt qua cái chết với tốc độ được lượng tử hóa bởi cấu trúc `{8bit, 7bit, 6-Drawer}`.

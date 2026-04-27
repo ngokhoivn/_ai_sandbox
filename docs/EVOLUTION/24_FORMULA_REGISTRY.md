@@ -128,9 +128,9 @@ next_count = clamp_left(active_cell_count - kill_count, MIN_VIABLE_DEPTH)
 ```
 t_c_sau = t_c_trước × (N_trước / N_sống) × (1 + Σ_sẹo / safe_dz)
 ```
-- **Axiom:** AIP₂ = A21 ∩ A40 ∩ A50
+- **Axiom:** AIP₂ = A21 ∩ A40 ∩ A50, liên kết A44 qua Đơn Vị Tự Nhiên 63 (Định Lý 12.3)
 - **Evidence:** `citta_vithi.cpp:342-356` (Thu sẹo TRƯỚC, giết SAU)
-- **Tính chất:** Hai hệ số khuếch đại chồng nhau. Tự cân bằng (Simulated Annealing tự nhiên).
+- **Tính chất:** Hai hệ số khuếch đại chồng nhau. Tự cân bằng (Simulated Annealing tự nhiên). Tại Zeno floor: `amplifier = 1 + 63 = 64 = 2^DRAWER_COUNT`. 63 là lượng tử gia tốc tiến hóa — chiều thứ 5 (t_c) cũng bị Natural Unit chi phối.
 
 ---
 
