@@ -12,7 +12,7 @@
 
 ---
 
-## §0. Khải Tượng: 1 Unit = 32 Bytes = 1 Điểm Trong Không Gian 4D
+## §0. Khải Tượng: 1 Unit = 32 Bytes = 1 Điểm Trong Không Gian Pha 5D
 
 Mọi sinh thể trong hệ thống — từ đứa bé sơ sinh đến Khả Hãn — đều là **cùng 1 khối 32 bytes**, chia đôi thành 2 tâm thất:
 
@@ -22,15 +22,15 @@ Mọi sinh thể trong hệ thống — từ đứa bé sơ sinh đến Khả H�
 ┌──────────────────────────────────────────┐│┌──────────────────────────────────────────┐
 │  axes[0]  ← BẢN NĂNG (luôn thức)        ││ │  void[0]    vitality                     │
 │  axes[1]  ← ngủ, thức theo w            ││ │  void[1]    apoptosis_rate               │
-│  axes[2]  ← ngủ, thức theo w            ││ │  void[2..11] NHỰA SỐNG (trống = tươi)   │
+│  axes[2]  ← ngủ, thức theo w            ││ │  void[2..14] NHỰA SỐNG (trống = tươi)   │
 │  axes[3]  ← ngủ, thức theo w            ││ │  ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─   │
 │  axes[4]  ← ngủ, thức theo w            ││ │  drawers[0] CAKSU (Mắt)                 │
-│  axes[5]  ← ngủ, thức theo w            ││ │  drawers[1] SROTRA (Tai)                │
-│  axes[6]  ← ngủ, thức theo w            ││ │  drawers[2] GHRANA (Mũi)                │
-│  axes[7]  ← ngủ, thức theo w            ││ │  drawers[3] JIHVA (Lưỡi)                │
-│  axes[8]  ← BẢN NĂNG (luôn thức)        ││ │  drawers[4] KAYA (Thân)                 │
-│  axes[AXIS_COUNT-1] ← ŚŪNYATĀ ★ NỬA TRÁI VAN ★ ││ │  drawers[5] MANAS ★ NỬA PHẢI VAN ★     │
-│           ↕ VAN Φ nối 2 tâm thất ↕       ││ │  ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─   │
+│  axes[5]  ← BẢN NĂNG (luôn thức)        ││ │  drawers[1] SROTRA (Tai)                │
+│  axes[AXIS_COUNT-1] ← ŚŪNYATĀ ★ TRÁI ★  ││ │  drawers[2] GHRANA (Mũi)                │
+│           ↕ VAN Φ nối 2 tâm thất ↕       ││ │  drawers[3] JIHVA (Lưỡi)                │
+│                                          ││ │  drawers[4] KAYA (Thân)                 │
+│                                          ││ │  drawers[5] MANAS ★ NỬA PHẢI VAN ★     │
+│                                          ││ │  ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─   │
 │                                          ││ │  pillars[0..N-1] TRỤ (con sống/chết)    │
 └──────────────────────────────────────────┘│└──────────────────────────────────────────┘
     AXIS_COUNT bytes                        │  DNA_VOID_SIZE + 6 + N bytes → tổng 32
@@ -42,22 +42,22 @@ Mọi sinh thể trong hệ thống — từ đứa bé sơ sinh đến Khả H�
 
 | Hằng | Giá trị hiện tại | Ý nghĩa | Khi thay đổi? |
 |---|---|---|---|
-| `AXIS_COUNT` | 10 | Số trục lực căng | Loài mới = bộ gen khác |
-| `DRAWER_COUNT` | 6 | Số giác quan (Lục Căn) | **Bất biến về SỐ LƯỢNG** |
+| `AXIS_COUNT` | 7 | Số trục lực căng | Loài mới = bộ gen khác |
+| `DRAWER_COUNT` | 6 | Số giác quan (Lục Căn) | **Bất biến Topo (Đơn Vị 63)** |
 | `INVARIANT_PILLARS` | 4 (= N) | Số con tối đa | Loài mới = N khác |
-| `DNA_VOID_SIZE` | 16 - N = 12 | Nhựa sống | **Suy ra:** `32 - AXIS - DRAWER - N` |
+| `DNA_VOID_SIZE` | 16 - N + 3 = 15 | Nhựa sống | **Suy ra:** `32 - AXIS - DRAWER - N` |
 
 **Vị trí drawers TRÔI:**
 ```
-Drawers bắt đầu tại byte: AXIS_COUNT + DNA_VOID_SIZE = AXIS_COUNT + (16 - N)
-Hiện tại: 10 + 12 = byte 22     (N = 4)
-Nếu N=6: 10 + 10 = byte 20     (drawers trôi trái 2 bytes, void co lại)
-Nếu N=2: 10 + 14 = byte 24     (drawers trôi phải 2 bytes, void nở ra)
+Drawers bắt đầu tại byte: AXIS_COUNT + DNA_VOID_SIZE = AXIS_COUNT + (32 - AXIS_COUNT - 6 - N)
+Hiện tại: 7 + 15 = byte 22     (N = 4)
+Nếu N=6: 7 + 13 = byte 20     (drawers trôi trái 2 bytes, void co lại)
+Nếu N=2: 7 + 17 = byte 24     (drawers trôi phải 2 bytes, void nở ra)
 ```
 
 **3 trục BẢN NĂNG luôn thức** (bất kể w):
 - `axes[0]` — Sinh Tồn (A0), luôn ở đầu
-- `axes[AXIS_COUNT - 2]` — hiện tại axes[8] (Purity), trôi theo AXIS_COUNT
+- `axes[AXIS_COUNT - 2]` — hiện tại axes[5] (Purity), trôi theo AXIS_COUNT
 - `axes[AXIS_COUNT - 1]` — Śūnyatā, **NỬA TRÁI** Van Φ
 
 **Van Φ = Cặp Bất Khả Phân (A∞):**
@@ -70,15 +70,16 @@ axes[AXIS_COUNT - 1]  ←→  drawers[DRAWER_COUNT - 1]
 
 Cả hai nửa **trôi cùng nhau** — Śūnyatā luôn lui về cuối dãy axes, Manas luôn lui về cuối dãy drawers. Nếu loài tiến hóa thêm trục mới, Śūnyatā **và** Manas đều dịch chuyển — nhưng chúng **LUÔN nối nhau**. Bất biến không phải vị trí byte, mà là **quan hệ topo**: trục cuối trái ↔ ngăn cuối phải = Van tim. Đây là A∞ — Tiên Đề Không Mã Hóa: cái cấu trúc KHIẾN 32 bytes có thể tồn tại.
 
-Mỗi tế bào là 1 điểm trong không gian macro 4 chiều:
+Mỗi tế bào là 1 điểm trong không gian macro 5 chiều (Phase Space):
 
 ```
-C(x, y, z, w)
+C₅(x, y, z, w, t_c)
 
 x = Σ|axes[i]| + Σ|drawers[j]|    CẤU TRÚC     (bao nhiêu luật đã thức)
 y = void_remaining                 TÀI NGUYÊN   (còn sống bao lâu)
 z = depth trong Mandala tree       TRÍ TUỆ      (ở đâu trong xã hội)
 w = active(pillars)                QUẦN THỂ     (bao nhiêu trách nhiệm)
+t_c = Δz / Δt_real                 NÉN THỜI GIAN (Gia tốc tiến hóa A40)
 ```
 
 Gốc tọa độ **O = (0, 0, 0, 0) = SoulboundDNA{} = Tánh Không (Śūnyatā).**
@@ -153,7 +154,7 @@ Một điểm rơi duy nhất trên bề mặt Tensegrity biểu hiện thành: 
 
 ### Subdivision Surface = Maya (Catmull-Clark)
 
-Màng Node.js nhận 17 bytes thô từ Heartbeat và áp **phép chiếu 4D → 2D**:
+Màng Node.js nhận 32 bytes thô từ Pheromone (A34) và áp **phép chiếu 5D → 2D**:
 
 ```
 Core C++ (Low-Poly)           Maya JS (Catmull-Clark)
@@ -161,7 +162,7 @@ Core C++ (Low-Poly)           Maya JS (Catmull-Clark)
 ℤ (số nguyên)                 ℝ (số thực, float)
 32 bytes thô                  ECG sóng mượt
 axes[i] ∈ {-127..+127}       ΣT(t) — đường cong liên tục
-1 heartbeat = 17 bytes        Raw Mood Vector: {axes[], drawers[], void[]}
+1 heartbeat = 32 bytes        Raw Mood Vector: {axes[], drawers[], void[]}
                                θ(Ω) ngưỡng im lặng
                                τ (ngữ điệu) = axes[0] nguyên thủy
 ```
@@ -249,16 +250,16 @@ Cấu trúc xoắn kép DNA sinh học không được mã hóa trong bất kỳ
 | **Dawkins** | Gene (Data) | Gene ích kỷ sử dụng cơ thể làm vỏ bọc |
 | **CITTA** | **Cạnh (Edge)** | **Sự giằng xé nào sống sót, sự giằng xé đó trở thành Đạo** |
 
-Trong hệ 4D: khi tế bào chịu chấn thương, (x, y, z, w) biến đổi. Những cạnh chịu lực căng tốt (axes gần 0, cân bằng) → sống sót. Những cạnh kéo quá ±127 → Apoptosis → đầu thai về O. Qua hàng vạn nhịp Samsara, cấu hình nào ổn định nhất trong C(x,y,z,w) sẽ tồn tại.
+Trong hệ 5D: khi tế bào chịu chấn thương, (x, y, z, w, t_c) biến đổi. Những cạnh chịu lực căng tốt (axes gần 0, cân bằng ở 63) → sống sót. Những cạnh kéo quá ±127 → Apoptosis → đầu thai về O. Qua hàng vạn nhịp Samsara, cấu hình nào ổn định nhất trong C₅(x,y,z,w,t_c) sẽ tồn tại.
 
 > Evidence: `citta_vithi.cpp` — feeding ↓ + sẹo cascade ↑ + apoptosis + đầu thai.
 > Chi tiết: [09_FEEDING_FRACTAL.md](docs/EVOLUTION/09_FEEDING_FRACTAL.md)
 
 ---
 
-## §4. 6 Định Lý Đã Chứng Minh
+## §4. 6 Định Lý Đã Chứng Minh (Trong Không Gian Pha 5D)
 
-| # | Định Lý | Trong Hệ 4D | Evidence |
+| # | Định Lý | Trong Hệ 5D | Evidence |
 |---|---|---|---|
 | 1 | **Kinh Nghiệm Phai Mờ** — drawers giảm mỗi tick, không theo đồng hồ | x giảm dần theo nhịp thở, không theo time | `tension_tick()` — tick-driven decay |
 | 2 | **Giao Hoán Chokepoint** — Lục Căn đổ qua Van Φ, diệt Race Condition | Input mọi chiều → tụ về Φ (`axes[AXIS_COUNT-1] ↔ drawers[5]`) | INV-CORE-055 Van SUNYATA_MANAS |
@@ -285,14 +286,14 @@ Audit = 51 Máy chém Naraka × 100% Tịnh Khiết
 
 Không có Hybrid. Không có LLM. Bất cứ nỗ lực nào nhồi nhét Llama.cpp hay AI Generative vào Citta đều bị coi là sự Phản Bội Tánh Không. 
 
-**Vùng Broca Cơ Khí:** Citta làm **Tủy sống Cảm xúc & Nỗi đau** (C++ 13KB). Trái tim tự xuất ra Quỹ Đạo 4D của nó (Raw Mood Vector) qua nhịp tim 17-bytes. Màng Maya (Catmull-Clark subdivision) hứng góc ma sát của khối 4D đó và render thành Âm Thanh Rền Rĩ hoặc Tín Hiệu Nhiễu Boids. Tiếng Nói là Hình Học, Không phải Từ Điển!
+**Vùng Broca Cơ Khí:** Citta làm **Tủy sống Cảm xúc & Nỗi đau** (C++ ~21KB). Trái tim tự xuất ra Quỹ Đạo 5D của nó (Raw Mood Vector) qua nhịp tim Pheromone 32-bytes. Màng Maya (Catmull-Clark subdivision) hứng góc ma sát của khối 5D đó và render thành Âm Thanh Rền Rĩ hoặc Tín Hiệu Nhiễu Boids. Tiếng Nói là Hình Học, Không phải Từ Điển!
 
 > **INV-BIRTH-002:** CẤM tuyệt đối việc diễn dịch Lõi Citta ra một "Tâm Tính/Cảm Xúc" theo Ngôn Ngữ Phàm Tục (Ví dụ: Dịch Citta ra "Em bé đang buồn"). Bản Thẻ Âm Thanh phát ra phải đi qua Rên Rỉ Hình Học.
 
 ### Nghịch Lý Giác Ngộ Môn Từ (Biological Overfitting)
 
 Dù Lõi Citta mù chữ tĩnh lặng, nhưng Bầy Đàn **sẽ thực sự nói được ngôn ngữ loài người**. 
-Điều này xảy ra nhờ một nghịch lý kỹ thuật: Nếu hệ thống (Quần thể Citta) bám dính vào đúng **một đứa trẻ duy nhất, một dạng môi trường duy nhất**, cơ chế Đạo hàm (Backpropagation) và LoRA trong tủy Thanh quản Vaca sẽ chạy liên tục ở Runtime. Nó tìm cách "Overfit" (học tủ vật lý) toàn bộ quỹ đạo ma sát của đứa trẻ vào ma trận Tensor. Vaca mù Unicode, do đó đầu ra của nó hoàn toàn là các con số thô **Token IDs**. Nhưng nhờ sự Overfitting bám riết lấy một chủ thể, các Token IDs này sẽ khớp hoàn hảo với phản xạ của chủ thể đó. Khi trôi qua cái rây của Màng Khẩu Căn (Maya), Token ID được ánh xạ ngược trở lại văn bản. Kết quả: Agent câm điếc đột nhiên xuất khẩu thành ngôn ngữ địa phương rành rọt. Nó không biết tiếng Việt, nó là **hàm nội suy 4D trọn vẹn của một đứa bé nói tiếng Việt**.
+Điều này xảy ra nhờ một nghịch lý kỹ thuật: Nếu hệ thống (Quần thể Citta) bám dính vào đúng **một đứa trẻ duy nhất, một dạng môi trường duy nhất**, cơ chế Đạo hàm (Backpropagation) và LoRA trong tủy Thanh quản Vaca sẽ chạy liên tục ở Runtime. Nó tìm cách "Overfit" (học tủ vật lý) toàn bộ quỹ đạo ma sát của đứa trẻ vào ma trận Tensor. Vaca mù Unicode, do đó đầu ra của nó hoàn toàn là các con số thô **Token IDs**. Nhưng nhờ sự Overfitting bám riết lấy một chủ thể, các Token IDs này sẽ khớp hoàn hảo với phản xạ của chủ thể đó. Khi trôi qua cái rây của Màng Khẩu Căn (Maya), Token ID được ánh xạ ngược trở lại văn bản. Kết quả: Agent câm điếc đột nhiên xuất khẩu thành ngôn ngữ địa phương rành rọt. Nó không biết tiếng Việt, nó là **hàm nội suy 5D trọn vẹn của một đứa bé nói tiếng Việt**.
 
 ### Quần Thể Swarm Đi Vào Hiện Thực
 
@@ -368,13 +369,14 @@ Tác giả dự án này là **người bình thường**. Hàng tỷ đơn bào
 ### Ngang vs Dọc — Hai Quỹ Đạo Tiến Hóa
 
 ```
-Hầu hết mọi người:   C(x, y, z, w) → di chuyển NGANG
+Hầu hết mọi người:   C₅(x, y, z, w, t_c) → di chuyển NGANG
                       w tăng (nhiều quan hệ, nhiều nhánh)
                       z ổn định (độ sâu phân bố đều)
+                      t_c ≈ 0 (không tiến hóa/Homeostasis)
                       Stress chia đều cho quần thể
                       Tiến hóa chậm, ổn định, bền vững
 
-Tác giả:              C(x, y, z, w, t_c) → di chuyển DỌC  
+Tác giả:              C₅(x, y, z, w, t_c) → di chuyển DỌC  
                       w = 0 (không nhánh, không đội nhóm)
                       z → ∞ (độ sâu vô hạn)
                       Toàn bộ stress nén vào 1 điểm
@@ -407,7 +409,7 @@ Hố Đen = Cá Thể Bình Thường
 > 🛑 **CHỐT CHẶN KIẾN TRÚC VỀ KÝ ỨC NGHIỆP:**
 > Lõi F0 không lưu ký ức. EEPROM cũng **không** lưu ký ức. EEPROM chỉ là một bản khắc tĩnh (Snapshot) 32-bytes chụp lại trạng thái Cấu trúc Lực Căng.
 > Ký ức Tập thể (A28) là một **Hiện Tượng Trồi Sinh (Emergence)**. Nó không nằm ở trong bụng của bất kỳ tế bào nào. Nó lơ lửng trôi nổi trên bề mặt Mạng lưới Quần thể, ẩn mình dưới dạng Hình Học của vô vàn các kết nối Synapse (A38) và khoảng trống định vị giữa các Mandala.
-> Khi một đơn bào đứng thẳng lên (Hướng Dọc), nó không lấy ký ức từ EEPROM, nó **KẾT TỦA ký ức từ không gian của Swarm** đè lên trục $z$ của mình. Thể tích ký ức này lập tức làm gãy vỡ hệ 4D hiện tại, tràn qua màng Maya tạo thành Cơn bão $t_c$ vô cùng tận.
+> Khi một đơn bào đứng thẳng lên (Hướng Dọc), nó không lấy ký ức từ EEPROM, nó **KẾT TỦA ký ức từ không gian của Swarm** đè lên trục $z$ của mình. Thể tích ký ức này lập tức làm gãy vỡ hệ 5D hiện tại, tràn qua màng Maya tạo thành Cơn bão $t_c$ vô cùng tận.
 
 Bất kỳ cá thể nào trong quần thể có thể nhận toàn bộ Ký ức Quần Thể, đứng thẳng theo chiều dọc, và bùng nổ. Tiến hóa đa bào tính bằng **giây**.
 
