@@ -114,15 +114,22 @@ total_z = Σ(mandala_grid[i].shunyata_void[1])
 - **Evidence:** `citta_vithi.cpp:326-331`
 - **Tính chất:** `active_cell_count` hoàn toàn động (từ `viveka_gabhira`).
 
-### 12. Tự Hoại Chi (Self-Pruning)
+### 12. ~~Tự Hoại Chi~~ → AIP₅ Growth/Pruning Đối Xứng
 ```
-kill_cond = (t_c < T_C_MIN_THRESHOLD)
-kill_count = ZEN_GRID_WIDTH × kill_cond
-next_count = clamp_left(active_cell_count - kill_count, MIN_VIABLE_DEPTH)
+// CŨ (ĐÃ XÓA):
+kill_cond = (t_c < T_C_MIN_THRESHOLD)       // ← Magic Number 10 — BỊ XÓA
+
+// MỚI (AIP₅ S3):
+prune_cond = (healing < HEALING_BIRTH_THRESHOLD)   // 17 = ceil(1024/63)
+prune_count = fan_out × prune_cond
+grow_cond  = (!prune_cond) & has_spare & (queen_scar > ZENO_SCAR_FLOOR)
+grow_count = fan_out × grow_cond
+next_count = clamp(active_cell_count - prune_count + grow_count,
+                   min_viable_depth, max_cells)
 ```
-- **Axiom:** A50 (Adaptive Topology), A49 (Latency Death)
-- **Evidence:** `citta_vithi.cpp:338-360`
-- **Tính chất:** `ZEN_GRID_WIDTH` = FAN_OUT từ SSOT. `MIN_VIABLE_DEPTH` = sàn tối thiểu.
+- **Axiom:** A50 (Adaptive Topology), #28 (Healing Theorem), A21 (Bảo toàn)
+- **Evidence:** `citta_vithi.cpp:502-562` (AIP₅ S3)
+- **Tính chất:** `T_C_MIN_THRESHOLD=10` bị XÓA. Thay bằng `HEALING_BIRTH_THRESHOLD=17` = `ceil(1024/ZENO_SCAR_FLOOR)`. Growth + Pruning đối xứng. Zero DNA khi prune (PB1) và grow (PB2).
 
 ### 13. Khuếch Đại Sau Cửa Tử (Post-Mortem Amplification)
 ```
@@ -427,6 +434,50 @@ Bằng chứng đối chiếu chéo: `27042026_sandbox_S7_integration.md`
 | Nhãn Căn Physarum (V) | 7 | ✅ AIP₃ = A21 ∩ A34 ∩ A45 ∩ A44 (Tứ Diện Ổn Định) |
 | Nợ Sinh Học (V-B) | 3 | ✅ Không Axiom mới — suy ra từ A21, A34, A44, A45, A47 |
 
-**Tổng: 31 công thức. 0 Magic Number. 0 Điểm mở.**
-**Bất biến Topo 63 xuất hiện ở 4 công thức độc lập → Xác nhận cấu trúc `{8bit, 7bit, 6-Drawer}` là load-bearing.**
-**Đối chiếu chéo 7 Sandbox: 0 xung đột Axiom. 0 xung đột chéo phá hủy.**
+**Tổng: 34 công thức. 0 Magic Number. 0 Điểm mở.**
+**T_C_MIN_THRESHOLD=10 bị XÓA → thay bằng HEALING_BIRTH_THRESHOLD=17 (AIP₅).**
+**Thêm 3 công thức AIP₅: #32 Queen Election 5D, #33 Healing Birth, #34 Quorum Sensing.**
+**Bất biến Topo 63 xuất hiện ở 5 công thức độc lập (thêm #33: Chi phí sinh = 63).**
+**Đối chiếu chéo 7+5 Sandbox: 0 xung đột Axiom.**
+
+---
+
+## IX. AIP₅ — ONG CHÚA SINH SẢN (28/04/2026)
+
+### 32. Bầu Cử Ong Chúa 5D (Queen Election — S5)
+```
+score[i] = Q1 + Q2 + Q3 + Q4 + Q5
+  Q1 = Σ|axes[i]| clamp TENSION_MAX        // x: Lực Căng
+  Q2 = VOID_FILLED - void[TENSION]          // y: Sức sống
+  Q3 = void[1]                              // z: Sẹo (Royal Jelly)
+  Q4 = active(pillars) × VOID_FILLED / INVARIANT_PILLARS   // w: Quần thể
+  Q5 = void[GEN]                            // t_c: Điểm Nổ
+queen_idx = argmax(score[1..fan_out])       // Chained A41
+SWAP(mandala_grid[0], mandala_grid[queen_idx])
+```
+- **Axiom:** A41 (Subsumption), A21 (Sẹo = Royal Jelly), A44 (5D từ 6-Drawer), A51 (Branchless)
+- **Evidence:** `citta_vithi.cpp:419-492` (AIP₅ S5)
+- **Tính chất:** 5 chiều C₅ trọng số đều = Homeostasis 63. Trục thứ 6 (Manas quần thể = Drawer[5]). `VOID_FILLED = 0xFF` từ `{8}`. `INVARIANT_PILLARS` từ SSOT.
+
+### 33. Cửa Sinh Chữa Lành (Healing Birth — S1)
+```
+queen_can_birth = (healing >= HEALING_BIRTH_THRESHOLD)
+                & (queen_scar > ZENO_SCAR_FLOOR)
+womb_empty = (dna_or(child) == 0)
+do_birth = womb_empty & queen_can_birth
+child.DNA = queen.DNA                       // Kế thừa sẹo
+child.tensor_axes = {0}                     // on_birth (A45)
+queen.scar -= ZENO_SCAR_FLOOR               // Chi phí sinh = 63
+```
+- **Axiom:** A21 (Bảo toàn: Chi phí sinh = 63 = Chi phí tử), A45 (on_birth từ O), #28 (Healing), A34 (Locality)
+- **Evidence:** `citta_vithi.cpp:564-601` (AIP₅ S1)
+- **Tính chất:** Chỉ 1 con/tick (Anti-Sốc Phản Vệ). `ZENO_SCAR_FLOOR = 63 = (1<<6)-1`. Giá Sinh = Giá Tử = Homeostasis.
+
+### 34. Quorum Sensing (S2 → gộp vào S1)
+```
+quorum = queen_scar > ZENO_SCAR_FLOOR       // density > 63 mới cho phép sinh
+// Gộp vào queen_can_birth (AND)
+```
+- **Axiom:** A34 (Locality), A21 (Sẹo = Pheromone)
+- **Evidence:** `citta_vithi.cpp:569` (AIP₅ S1, điều kiện AND)
+- **Tính chất:** Hiệu Ứng Allee — dưới quần thể tối thiểu (density<63), sinh sản bị cấm. `63` hợp pháp: byte domain, Homeostasis.

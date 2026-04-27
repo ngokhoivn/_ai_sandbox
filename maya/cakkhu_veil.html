@@ -20,6 +20,19 @@
             position: relative;
         }
 
+        #camera-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+        }
+
         #overlay {
             position: absolute;
             top: 10px;
@@ -163,6 +176,7 @@
             margin: 4px 0;
             white-space: nowrap;
         }
+
         .telemetry-row span {
             color: #00ffff;
             font-weight: bold;
@@ -173,11 +187,12 @@
 
 <body>
     <div id="canvas-container">
-        <!-- [DELETED] camera-bg vi ko con proxy -->
+
 
         <div id="overlay">
             <h1>BÁT NHÃ MẠN ĐÀ LA</h1>
-            <div class="stat">Khả Hãn: TUMEN (<span id="real-cells">Đang phân vùng...</span> Tế bào C++ đang chạy nền)</div>
+            <div class="stat">Khả Hãn: TUMEN (<span id="real-cells">Đang phân vùng...</span> Tế bào C++ đang chạy nền)
+            </div>
             <div class="stat" id="tension">Lực Căng: 0 | 🐜 Kiến: Đang chờ Lõi thức tỉnh...</div>
         </div>
 
@@ -189,6 +204,15 @@
     </div>
 
     <div id="karma-panel">
+        <!-- CAMERA PIP NẰM TRÊN CÙNG BÊN PHẢI -->
+        <div id="camera-pip" style="width: 100%; height: 200px; border-bottom: 2px solid #500; margin-bottom: 10px; background: #050505; position: relative; overflow: hidden; flex-shrink: 0;">
+            <div style="position: absolute; top: 5px; left: 5px; color: red; font-size: 10px; z-index: 10; font-weight: bold; background: rgba(0,0,0,0.5); padding: 2px 5px; border: 1px solid #300;">[INDRIYA: CAKKHU]</div>
+            <img id="cam-feed" src="/proxy_video" style="width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%); transform: rotate(180deg);" alt="⚠️ CAMERA ĐANG OFFLINE" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div style="display: none; position: absolute; top:0; left:0; width:100%; height:100%; align-items:center; justify-content:center; color:red; font-size:12px; text-align:center; padding:10px; background: repeating-linear-gradient(45deg, #111, #111 10px, #222 10px, #222 20px);">
+                KHÔNG TÌM THẤY LUỒNG CAMERA<br/>(Kiểm tra IP Webcam & adb forward)
+            </div>
+        </div>
+
         <div id="karma-header">LƯU ẢNH NGHIỆP CHƯỚNG (KARMA LOG)</div>
         <div id="karma-log">
             <!-- Logs spawn here -->
@@ -226,12 +250,22 @@
 
         // ========== MẠCH MÁU WEBSOCKET (Nhận Pheromone từ Gateway) ==========
         const ws = new WebSocket('ws://127.0.0.1:8765');
-        ws.onmessage = function(event) {
+        ws.onmessage = function (event) {
             const data = JSON.parse(event.data);
-            
+
             if (data.map_hex && data.map_hex.length === 32768) {
+                // Xoay Kép: Lật ma trận Pheromone 128x128 góc 180 độ
+                const tempArr = new Uint8Array(16384);
                 for (let i = 0; i < 16384; i++) {
-                    pheromoneData[i] = parseInt(data.map_hex.substr(i*2, 2), 16);
+                    const val = parseInt(data.map_hex.substr(i * 2, 2), 16);
+                    const row = Math.floor(i / 128);
+                    const col = i % 128;
+                    const newRow = 127 - row;
+                    const newCol = 127 - col;
+                    tempArr[newRow * 128 + newCol] = val;
+                }
+                for (let i = 0; i < 16384; i++) {
+                    pheromoneData[i] = tempArr[i];
                 }
                 pheromoneTexture.needsUpdate = true;
             }
@@ -260,17 +294,17 @@
             const rtOptions = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, format: THREE.RGBAFormat, type: THREE.FloatType, depthBuffer: false };
             rtPos1 = new THREE.WebGLRenderTarget(GPGPU_SIZE, GPGPU_SIZE, rtOptions);
             rtPos2 = rtPos1.clone();
-            
+
             // FBO đếm mật độ đám đông (Apoptosis)
             rtDensity = new THREE.WebGLRenderTarget(128, 128, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, format: THREE.RedFormat, type: THREE.FloatType, depthBuffer: false });
 
             // 2. Bơm hạt mầm ban đầu (Phân bổ Chaos toàn màn hình)
             const posData = new Float32Array(GPGPU_SIZE * GPGPU_SIZE * 4);
-            for(let i = 0; i < posData.length; i+=4) {
+            for (let i = 0; i < posData.length; i += 4) {
                 posData[i] = (Math.random() - 0.5) * 60; // X [-30, 30]
-                posData[i+1] = (Math.random() - 0.5) * 60; // Y [-30, 30]
-                posData[i+2] = 0; // Z
-                posData[i+3] = 1; // W
+                posData[i + 1] = (Math.random() - 0.5) * 60; // Y [-30, 30]
+                posData[i + 2] = 0; // Z
+                posData[i + 3] = 1; // W
             }
             const posTex = new THREE.DataTexture(posData, GPGPU_SIZE, GPGPU_SIZE, THREE.RGBAFormat, THREE.FloatType);
             posTex.needsUpdate = true;
@@ -350,15 +384,15 @@
             // 4. Pass Mật Độ (Đếm kiến)
             geometry = new THREE.BufferGeometry();
             const reference = new Float32Array(GPGPU_SIZE * GPGPU_SIZE * 2);
-            for(let i=0; i<GPGPU_SIZE; i++) {
-                for(let j=0; j<GPGPU_SIZE; j++) {
+            for (let i = 0; i < GPGPU_SIZE; i++) {
+                for (let j = 0; j < GPGPU_SIZE; j++) {
                     let idx = (i * GPGPU_SIZE + j) * 2;
                     reference[idx] = j / GPGPU_SIZE;
-                    reference[idx+1] = i / GPGPU_SIZE;
+                    reference[idx + 1] = i / GPGPU_SIZE;
                 }
             }
             geometry.setAttribute('reference', new THREE.BufferAttribute(reference, 2));
-            geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(GPGPU_SIZE*GPGPU_SIZE*3), 3)); // Dummy
+            geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(GPGPU_SIZE * GPGPU_SIZE * 3), 3)); // Dummy
 
             densityMaterial = new THREE.ShaderMaterial({
                 uniforms: { positions: { value: null } },
@@ -477,9 +511,7 @@
                 if (data.drawers) currentDrawers = data.drawers;
                 // Bầy kiến thật: cập nhật số con kiến từ C++
                 if (data.activeCells > 0) {
-                    if (cellCount === 0 || Math.abs(cellCount - data.activeCells) > 1000) {
-                        initMandala(data.activeCells);
-                    }
+                    // Removed initMandala because GPGPU is already initialized
                     activeCells = data.activeCells;
                     const rcSpan = document.getElementById('real-cells');
                     if (rcSpan) rcSpan.innerText = data.activeCells.toLocaleString();
@@ -523,16 +555,16 @@
                 renderer.clear(true, false, false);
                 densityMaterial.uniforms.positions.value = rtPos1.texture;
                 renderer.render(densityScene, gpgpuCamera);
-                
+
                 // 2. Tính Vị Trí Mới (Ngửi Pheromone + Áp dụng Tension)
                 gpgpuMaterial.uniforms.positions.value = rtPos1.texture;
                 gpgpuMaterial.uniforms.time.value = time;
                 renderer.setRenderTarget(rtPos2);
                 renderer.render(gpgpuScene, gpgpuCamera);
-                
+
                 // 3. Ping-Pong
                 let temp = rtPos1; rtPos1 = rtPos2; rtPos2 = temp;
-                
+
                 // 4. Liên kết Texture Mới vào Kiến
                 material.uniforms.positions.value = rtPos1.texture;
             }
@@ -552,10 +584,10 @@
 
         // ========== INPUT ==========
         const inputBox = document.getElementById('input-box');
-        inputBox.addEventListener('keydown', function(e) {
+        inputBox.addEventListener('keydown', function (e) {
             if (e.key !== 'Enter') fetch('/keystroke', { method: 'POST' });
         });
-        inputBox.addEventListener('keypress', function(e) {
+        inputBox.addEventListener('keypress', function (e) {
             if (e.key === 'Enter') {
                 const text = inputBox.value;
                 if (text) {

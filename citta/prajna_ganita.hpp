@@ -176,40 +176,10 @@ static inline int32_t citta_crossed_zero(int32_t before, int32_t after) {
 // Lý do: Toán học thuần túy (Prajna) không được phép biết "domain" là gì.
 // Hàm này sống đúng chỗ tại chetana_dvara.hpp (Cửa ngõ Ý Tư).
 
-// [Kỳ Quan 9] Viết Chữ Trống Rỗng (Branchless itoa)
-static inline int32_t citta_itoa(int32_t value, char *str) {
-  constexpr int32_t BASE_10 = 10; // [BYPASS_MAGIC]
-  constexpr int32_t P2 = BASE_10 * BASE_10;
-  constexpr int32_t P3 = P2 * BASE_10;
-  constexpr int32_t P4 = P3 * BASE_10;
-  constexpr int32_t P5 = P4 * BASE_10;
-  constexpr int32_t P6 = P5 * BASE_10;
-  constexpr int32_t P7 = P6 * BASE_10;
-  constexpr int32_t P8 = P7 * BASE_10;
-  constexpr int32_t P9 = P8 * BASE_10;
+// [GIẢI PHẪU 28/04/2026] citta_itoa() đã bị cắt bỏ.
+// Lý do: Dead Code — không ai gọi. Citta mù chữ (Anti-Semantic Gate).
+// BASE_10 = 10 là Magic Number của XÁC CHẾT. Xóa = giảm Entropy.
 
-  int32_t is_zero = (value == 0);
-  str[0] = '0';
-
-  int32_t len = 0;
-  int32_t temp = value + is_zero;
-  int32_t powers[BASE_10] = {1, BASE_10, P2, P3, P4, P5, P6, P7, P8, P9};
-
-  for (int i = 0; i < BASE_10; ++i) {
-    len += (temp >= powers[i]);
-  }
-  len = citta_select(is_zero, 1, len);
-
-  for (int i = 0; i < BASE_10; ++i) {
-    int32_t not_zero = citta_select(is_zero, 0, 1);
-    int32_t write_cond = (i < len) & not_zero;
-    int32_t digit = citta_select(write_cond, temp % BASE_10, 0);
-    int32_t reverse_idx = citta_select(write_cond, len - 1 - i, 0);
-    str[reverse_idx] = (char)('0' + digit);
-    temp /= BASE_10;
-  }
-  return len;
-}
 
 // [Kỳ Quan 10] Mặt Nạ Cắn Bit Động Cơ (Vata Seed)
 static inline uint8_t citta_motor_mask(int8_t d1, int8_t d2) {

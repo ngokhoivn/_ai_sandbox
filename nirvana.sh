@@ -23,7 +23,7 @@ pkill -f "$DIR/build/cakkhu_eye" > /dev/null 2>&1
 # 2.5 Khởi động Mắt Thần (Camera Gateway & Physarum Transport)
 echo "👁️ BẬT MẮT THẦN (WEBCAM & GPU PHEROMONE)..."
 source "$DIR/venv/bin/activate" 2>/dev/null || true
-python3 "$DIR/bardo/camera_gateway.py" &
+python3 "$DIR/bardo/camera_gateway.py" "http://127.0.0.1:8080/video" &
 
 # 3. Kích hoạt Màng Ý Thức (Foreground)
 # Màng Node.js (ayatana_mula.js) sẽ tự động Triệu hồi (spawn) Lõi CittaCore (f0)

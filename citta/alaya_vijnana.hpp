@@ -268,9 +268,18 @@ inline constexpr Byte AXIOM_49_ID = 0x49;
 inline constexpr Byte RDTSC_SHIFT_32 = 32;
 inline constexpr Byte Q16_SHIFT = 16;
 
-// A50 Thresholds (Temporal Compression & Apoptosis)
-inline constexpr int T_C_MIN_THRESHOLD = 10;    // Q16.16 — ngưỡng t_c kích hoạt A50
-// Đã xóa MIN_VIABLE_DEPTH cứng (Chuyển sang tính động theo fan_out ở citta_vithi.cpp)
+// [AIP₅] Healing Birth Threshold: ceil(1024/ZENO_SCAR_FLOOR)
+// Chain: A44 (6 Drawers) → #28 Healing Theorem → ZENO_SCAR_FLOOR = 63
+// Khi healing_force >= threshold: Ong Chúa đủ sức sinh sản (S1)
+// Khi healing_force <  threshold: Ong Chúa yếu → co rút (S3 Pruning)
+inline constexpr int HEALING_BIRTH_THRESHOLD =
+    (1024 + ZENO_SCAR_FLOOR - 1) / ZENO_SCAR_FLOOR;  // = 17. 0 Magic Number.
+
+// [GIẢI PHẪU 28/04/2026] Unsigned→Signed byte conversion
+// Derivation: VOID_FILLED = 0xFF = 255 (from {8} = bit width)
+inline constexpr int SIGNED_BYTE_PIVOT = (VOID_FILLED >> 1);  // = 127 = 0x7F
+inline constexpr int SIGNED_BYTE_WRAP  = (VOID_FILLED + 1);   // = 256 = 0x100
+
 
 // A21 SCREAM CONSTANTS
 inline constexpr Byte SCREAM_BUFFER_MAX_SIZE = 128;
