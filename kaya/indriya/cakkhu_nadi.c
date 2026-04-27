@@ -759,23 +759,7 @@ void citta_extract_edge_o1(int32_t *vision_buffer, int w, int h, int32_t *hist_x
 void citta_extract_friction_field_o1(int32_t *vision_buffer, int w, int h, int32_t *out_field_16x16) {
     for(int i = 0; i < 256; i++) out_field_16x16[i] = 0;
 
-    int cell_w = w / 16;
-    int cell_h = h / 16;
-
-    for (int y = 1; y < h - 1; y++) {
-        int raw_grid_y = y / cell_h;
-        int grid_y = raw_grid_y - ((raw_grid_y - 15) & ((raw_grid_y - 15) >> 31)); // min
-
-        for (int x = 1; x < w - 1; x++) {
-            int raw_grid_x = x / cell_w;
-            int grid_x = raw_grid_x - ((raw_grid_x - 15) & ((raw_grid_x - 15) >> 31));
-
-            int idx = (y * w + x) * 3;
-            int32_t dx = citta_abs(vision_buffer[idx+3] - vision_buffer[idx-3]);
-            int32_t dy = citta_abs(vision_buffer[idx+w*3] - vision_buffer[idx-w*3]);
-            out_field_16x16[grid_y * 16 + grid_x] += (dx + dy) / 4; 
-        }
-    }
+    // [DELETED] Lưới 16x16 ép điểm ảnh đã bị phá bỏ để dọn đường cho Sobel Physarum Transport
 }
 
 // 4. HÀM CHỦ QUANG HỢP ĐIỂM ẢNH (Viết lại từ conversation log)

@@ -26,7 +26,7 @@ const server = http.createServer((req, res) => {
     }
 
     if (req.method === 'GET' && req.url === '/proxy_video') {
-        const targetUrl = 'http://192.168.197.105:8080/video';
+        const targetUrl = 'http://127.0.0.1:8080/video';
         http.get(targetUrl, (proxyRes) => {
             res.writeHead(proxyRes.statusCode, {
                 ...proxyRes.headers,

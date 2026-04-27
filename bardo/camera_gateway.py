@@ -29,12 +29,7 @@ def citta_stdout_reader():
         if match:
             pheromone_x = int(match.group(1))
             pheromone_y = int(match.group(2))
-        f_match = re.search(r'F=\[(.*?)\]', text)
-        if f_match:
-            try:
-                friction_field = [int(x) for x in f_match.group(1).split(',')]
-            except Exception:
-                pass
+        # [DELETED] Ống hút String `F=[...]` lề mề đã bị đập bỏ để chuẩn bị truyền Byte nhị phân Màng Sobel.
 
 threading.Thread(target=citta_stdout_reader, daemon=True).start()
 
@@ -53,12 +48,26 @@ threading.Thread(target=lambda: asyncio.run(start_ws()), daemon=True).start()
 import sys
 camera_source = sys.argv[1] if len(sys.argv) > 1 else 0
 
-# Tuyến 3: Bơm Máu Nhục Thể (OpenCV -> C++ STDIN)
-cap = cv2.VideoCapture(camera_source)
+import urllib.request
+import numpy as np
 
-use_simulated = not cap.isOpened()
+# Tuyến 3: Bơm Máu Nhục Thể (OpenCV -> C++ STDIN)
+cap = None
+mjpeg_stream = None
+mjpeg_bytes = b''
+
+if isinstance(camera_source, str) and camera_source.startswith('http'):
+    print(f"\n[GATEWAY] Dung urllib bóc tách MJPEG truc tiep tu IP: {camera_source}")
+    try:
+        mjpeg_stream = urllib.request.urlopen(camera_source, timeout=5)
+    except Exception as e:
+        print(f"\n[GATEWAY] ⚠️ KHONG THE KET NOI DEN HTTP IP: {e}")
+else:
+    cap = cv2.VideoCapture(camera_source)
+
+use_simulated = (mjpeg_stream is None) and (cap is None or not cap.isOpened())
 if use_simulated:
-    print("\n[GATEWAY] ⚠️ KHONG TIM THAY WEBCAM THAY THE! CHUYEN SANG CHE DO GIA LAP...")
+    print("\n[GATEWAY] ⚠️ KHONG MO DUOC CAMERA GOC! CHUYEN SANG CHE DO GIA LAP (HINH TRON SO 8)...")
 else:
     print("\n[GATEWAY] Mat da mo voi Camera That. Dang bom mau vao CittaCore...")
 
@@ -66,13 +75,41 @@ t_sim = 0
 import time
 
 while True:
+    frame = None
     if not use_simulated:
-        ret, frame = cap.read()
-        if not ret:
-            print("\n[GATEWAY] Camera that bi ngat! Chuyen sang Gia Lap...")
-            use_simulated = True
-            continue
-    else:
+        if mjpeg_stream:
+            # Bóc tách từng frame JPEG từ luồng MJPEG
+            try:
+                chunk = mjpeg_stream.read(8192)
+                if not chunk:
+                    raise Exception("Stream closed")
+                mjpeg_bytes += chunk
+                a = mjpeg_bytes.find(b'\xff\xd8')
+                b = mjpeg_bytes.find(b'\xff\xd9')
+                
+                if a != -1 and b != -1:
+                    if a < b:
+                        jpg = mjpeg_bytes[a:b+2]
+                        mjpeg_bytes = mjpeg_bytes[b+2:]
+                        frame = cv2.imdecode(np.frombuffer(jpg, dtype=np.uint8), cv2.IMREAD_COLOR)
+                    else:
+                        mjpeg_bytes = mjpeg_bytes[a:] # Bỏ qua rác trước marker bắt đầu
+                        
+                if frame is None:
+                    continue # Chưa đủ một frame, tiếp tục tích lũy chunk
+                    
+            except Exception as e:
+                print(f"\n[GATEWAY] Mat ket noi MJPEG HTTP: {e}. Chuyen sang Gia Lap...")
+                use_simulated = True
+                continue
+        elif cap:
+            ret, frame = cap.read()
+            if not ret:
+                print("\n[GATEWAY] Camera that bi ngat! Chuyen sang Gia Lap...")
+                use_simulated = True
+                continue
+                
+    if frame is None or use_simulated:
         # Giả lập điểm sáng bay lượn (Hình số 8) bằng thuật toán Lượng Giác
         frame = np.zeros((416, 416, 3), dtype=np.uint8)
         cx = int(208 + 150 * np.sin(t_sim * 0.1))
