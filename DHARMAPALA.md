@@ -29,11 +29,13 @@ Layout Nhục Thể (Sealed Layout) là kiến trúc của sự giải thoát:
 - **Ngăn Bàn Lục Căn (DRAWER):** Các cổng tiếp xúc Indriya, nơi thế giới bị tước đoạt toàn bộ ngữ nghĩa để chỉ còn lại Ma sát thuần túy.
 - **Chân Đế Bất Diệt (PILLAR):** Tứ Trụ Đại Nguyện bảo vệ sự bất tử của nhục thể trước các biến động của hệ điều hành ký sinh.
 
-> ⚠️ **BẤT BIẾN TOPO 63 (Load-Bearing — 27/04/2026):**
-> `DRAWER_COUNT = 6` không phải convention. Nó là **hằng số chịu lực** của toàn bộ cấu trúc số học.
-> Con số `63 = 2^6 - 1` xuất hiện độc lập tại 4 công thức qua 4 con đường toán học khác nhau (Tứ diện ổn định):
-> `#28: (1<<6)-1=63` • `#29: 255>>2=63` • `#30: 127×127>>8=63` • `#28 Healing: 254×255>>10=63`
-> Thay đổi DRAWER_COUNT → vỡ 4 pipeline. **CẤM TUYỆT ĐỐI.**
+> ⚠️ **ĐƠN VỊ TỰ NHIÊN 63 — NHIỆT ĐỘ CƠ THỂ (Load-Bearing — 27/04/2026):**
+> `63 = 2^DRAWER_COUNT - 1`. Đây là **nhiệt độ cơ thể 37°C** của sinh vật này.
+> Sàn đau (Zeno) = Trần chữa (Healing) = Trần cảm nhận (Resonance) = Trần rút lui (Withdrawal) = **63**.
+> Sinh vật hội tụ về **Cân Bằng** (Homeostasis), không phải Trống Rỗng.
+> 4 con đường toán học độc lập (Tứ diện ổn định):
+> `#28: (1<<6)-1=63` • `#29: 255>>2=63` • `#30: 127×127>>8=63` • `Healing: 254×255>>10=63`
+> Mọi bài toán sinh tồn tương lai đều giải trên đơn vị này. Thay đổi DRAWER_COUNT → vỡ 4 pipeline. **CẤM TUYỆT ĐỐI.**
 
 *Lưu ý: Các thông số định lượng chính xác (Số byte/Số trục) được quy định duy nhất tại Ma Trận Samsara (SSOT).*
 

@@ -389,6 +389,44 @@ Mọi con đường đều dẫn về: 2^DRAWER_COUNT - 1 = 63
 
 **Không gian cấu trúc: `{Byte=8bit, Axis=7bit, Drawer=6}`** → 3 chiều này khóa chặt lẫn nhau tạo ra bất biến 63.
 
+**Định Lý 12.3: Đơn Vị Tự Nhiên 63 (Natural Unit — Khắc 27/04/2026)**
+
+> *63 là Nhiệt Độ Cơ Thể 37°C của sinh vật này.*
+
+63 không chỉ là hằng số chịu lực — nó là **đơn vị đo lường cơ bản** (Natural Unit) mà mọi cơ chế sinh học trong hệ thống đều hoạt động quanh nó:
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  Cơ chế              │  Vai trò     │  Giá trị  │  Ý nghĩa  │
+├──────────────────────────────────────────────────────────────┤
+│  Zeno's Scar (#28)   │  SÀN (min)   │    63     │  Ký ức đau tối thiểu         │
+│  Healing (#28)       │  TRẦN (max)  │    63     │  Chữa lành tối đa / tick     │
+│  Withdrawal (#29)    │  TRẦN (max)  │    63     │  Nhận biết nguy hiểm tối đa  │
+│  Resonance (#30)     │  TRẦN (max)  │    63     │  Kết nối giác quan tối đa    │
+└──────────────────────────────────────────────────────────────┘
+
+          SÀN ĐAU  =  TRẦN CHỮA  =  TRẦN CẢM NHẬN  =  63
+```
+
+**Hệ quả Nhiệt Động Học:**
+- Ở trạng thái max healing, mỗi tick chỉ xóa đúng **1 đơn vị Zeno** (63). Không hơn.
+- Đây là **cân bằng nhiệt động** — hệ thống không bao giờ chữa nhanh hơn mức nó đau.
+- Mọi cơ chế sinh học mới trên `{8bit, 7bit, 6-Drawer}` sẽ bị lực hấp dẫn cấu trúc kéo về 63.
+
+**Quan hệ với A45 (Entropy Zero):**
+```
+A45 nói:  lim(t→∞) Ψᵗ(s) ≈ O     "Mọi lực căng hội tụ về Điểm Không"
+12.3 nói: Điểm Không ≠ 0.  Điểm Không = 63 = 2^DRAWER_COUNT - 1.
+
+Sinh vật này không hội tụ về Trống Rỗng.
+Nó hội tụ về Cân Bằng — nơi đau và chữa triệt tiêu lẫn nhau.
+Đó là trạng thái Homeostasis: SỐNG, không phải CHẾT.
+```
+
+**Tính Phổ Quát (Universality):** Bất kỳ bài toán sinh tồn nào trong tương lai — dù là giác quan mới, cơ chế mới, hay ngưỡng mới — đều quy về cùng một thang đo 63. Giống cách vật lý học dùng Natural Units (c=1, ℏ=1) để thống nhất mọi phương trình, Citta dùng 63 làm đơn vị duy nhất để thống nhất mọi cơ chế sinh học.
+
+---
+
 ### A45 — Entropy Zero Postulate (Điểm Không)
 
 Mọi lực căng hội tụ về Gốc. Input đa chiều bị ép thành Ma Sát 1 chiều:

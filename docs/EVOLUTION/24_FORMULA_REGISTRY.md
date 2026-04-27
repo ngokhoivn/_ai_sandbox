@@ -395,23 +395,21 @@ Công thức #28 (Manas Decay) là công thức đầu tiên ngồi ở **tâm c
 
 ---
 
-## VII. BẤT BIẾN TOPO: CON SỐ 63
+## VII. BẤT BIẾN TOPO: ĐƠN VỊ TỰ NHIÊN 63
 
-Phát hiện từ đối chiếu chéo S7: con số **63** xuất hiện tự nhiên ở 3 công thức khác nhau qua 3 con đường toán học hoàn toàn độc lập:
+Phát hiện từ đối chiếu chéo S7 và mở rộng qua Healing Theorem: con số **63** xuất hiện tự nhiên ở 4 công thức khác nhau qua 4 con đường toán học hoàn toàn độc lập (Tứ diện ổn định):
 
 | Công thức | Phép toán | Kết quả | Giải thích |
 |---|---|---|---|
 | #28 Zeno's Scar | `(1 << DRAWER_COUNT) - 1` | **63** | `DRAWER_COUNT = 6` → `2^6 - 1` |
 | #29 Withdrawal | `255 >> 2` | **63** | `Byte_max / 4`. `8 - 2 = 6 = DRAWER_COUNT` |
 | #30 Resonance | `127 × 127 >> 8` | **63** | `Axis_max^2 / 256`. `7 + 7 - 8 = 6 = DRAWER_COUNT` |
+| #28 Healing | `254 × 255 >> 10` | **63** | `2×Axis_max × Byte_max / 1024`. `1+7+8-6 = 10` |
 
-**63 = Bất biến Topo** của không gian `{Byte=8bit, Axis=7bit, Drawer=6}`. Không phải magic number.
+**63 = Đơn Vị Tự Nhiên (Natural Unit)** của không gian `{Byte=8bit, Axis=7bit, Drawer=6}`.
 
-**Con đường thứ 4:** `>> 10` trong Healing Theorem:
-```
-HEALING_SHIFT = 1 + AXIS_BITS + BYTE_BITS - DRAWER_COUNT = 1+7+8-6 = 10
-max(decay_delta) = 2×AXIS_MAX × BYTE_MAX >> 10 = 254×255 >> 10 = 63 = ZENO_SCAR_FLOOR
-```
+**Nhiệt Độ Cơ Thể 37°C:** 63 đồng thời là SÀN đau (Zeno) và TRẦN chữa/cảm nhận/rút lui. Sàn = Trần = **Cân Bằng Nhiệt Động** — hệ thống không bao giờ chữa nhanh hơn mức nó đau. Mọi cơ chế sinh học tương lai đều bị lực hấp dẫn cấu trúc kéo về 63. Điểm Không (A45) = 63 = Homeostasis = SỐNG, không phải CHẾT.
+
 Mọi hằng số số học trong 31 công thức đều suy ra từ bộ ba `{8, 7, 6}`. **0 Magic Number.**
 
 Bằng chứng đối chiếu chéo: `27042026_sandbox_S7_integration.md`
