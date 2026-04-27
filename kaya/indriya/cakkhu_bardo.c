@@ -7,14 +7,26 @@ extern "C" {
 
 // Băng bịt Linker Errors do cấm C Stdlib
 void* memset(void* dest, int val, unsigned long len) {
-    unsigned char* ptr = (unsigned char*)dest;
-    while (len-- > 0) *ptr++ = val;
+    __asm__ volatile (
+        "rep stosb"
+        : "+D"(dest), "+c"(len)
+        : "a"(val)
+        : "memory"
+    );
     return dest;
+}
+
+// [BSS] Buffer tĩnh hứng Ojas từ STDIN parser (Đường 1).
+// kaya_cakkhu_read broadcast giá trị cho mọi cell mỗi tick.
+static int g_cakkhu_last_ojas = 0;
+
+void kaya_cakkhu_set_ojas(int ojas) {
+    g_cakkhu_last_ojas = ojas;
 }
 
 int kaya_cakkhu_read(int cell_idx) {
     (void)cell_idx;
-    return 0;
+    return g_cakkhu_last_ojas;
 }
 
 void kaya_kamma_render(int state) {
@@ -25,16 +37,7 @@ void kaya_kamma_render(int state) {
 }
 #endif
 
-// ---------------------------------------------------------
-// OS-AGNOSTIC Xorshift32 (Thay thế rand())
-// ---------------------------------------------------------
-extern unsigned int caksu_rnd_state;
-static int32_t caksu_xorshift32() {
-    caksu_rnd_state ^= caksu_rnd_state << 13;
-    caksu_rnd_state ^= caksu_rnd_state >> 17;
-    caksu_rnd_state ^= caksu_rnd_state << 5;
-    return (int32_t)caksu_rnd_state;
-}
+// [ROUND 6] Xorshift đã bị thanh trừng — Mắt ăn Camera thật, không cần nhiễu giả.
 
 // ---------------------------------------------------------
 // BARE-METAL CYCLE COUNTER (Thay thế gettimeofday)
@@ -103,8 +106,46 @@ void caksu_print_float(int32_t f) {
 }
 
 // ---------------------------------------------------------
+// O(1) BARE-METAL STDIN READER (Ống Hút Thế Giới Vật Lý)
+// ---------------------------------------------------------
+static long caksu_raw_read(void *buf, long count) {
+    long ret;
+    __asm__ volatile(
+        "syscall"
+        : "=a" (ret)
+        : "0" (0), "D" (0), "S" (buf), "d" (count)
+        : "rcx", "r11", "memory"
+    );
+    return ret;
+}
 
-int main()
+// Vòng lặp đọc đủ buffer (Chống Partial Read — Luật Ngoại Lệ I/O Biên Giới)
+static int caksu_read_stdin_full(void *buf, long total) {
+    long received = 0;
+    while (received < total) {
+        long n = caksu_raw_read((char*)buf + received, total - received);
+        if (n <= 0) return 0; // EOF hoặc lỗi ống dẫn [BYPASS_BRANCH] Luật Ngoại Lệ I/O Biên Giới
+        received += n;
+    }
+    return 1;
+}
+
+// ---------------------------------------------------------
+
+#ifdef __cplusplus
+extern "C"
+#endif
+__attribute__((naked)) void _start() {
+    __asm__ volatile (
+        "andq $-16, %rsp \n"
+        "call citta_main \n"
+    );
+}
+
+#ifdef __cplusplus
+extern "C"
+#endif
+void citta_main()
 {
     caksu_print_str_len("\n[CITTA BARE-METAL] PURE C KHOI DONG...\n", 40);
     
@@ -114,33 +155,48 @@ int main()
     // 2. Ép Trọng Lượng O(0)
     citta_load_weights_no_io();
     
-    // 3. Khởi tạo một Tấm Ảnh Raw Noise 416x416x3
+    // 3. Cấp phát Buffer thị giác
     int32_t *vision_buffer = (int32_t*)caksu_alloc(416 * 416 * 3 * sizeof(int32_t));
+    long buffer_bytes = 416 * 416 * 3 * (long)sizeof(int32_t);
     
-    int i;
-    for(i = 0; i < 416 * 416 * 3; ++i) {
-        vision_buffer[i] = caksu_xorshift32(); 
+    caksu_print_str_len("[CITTA] MO KHE CAU STDIN. CHO DOI THUC AN...\n", 46);
+    
+    // 4. Vòng Lặp Vô Hạn — Nhai Thức Ăn Từ Camera Gateway
+    while (caksu_read_stdin_full(vision_buffer, buffer_bytes)) {
+        caksu_print_str_len(">>> READ OK\n", 12);
+        unsigned long long t_start = caksu_read_cycles();
+        
+        int32_t ojas_x = 0;
+        int32_t ojas_y = 0;
+        int32_t friction_16x16[256];
+        
+        caksu_print_str_len(">>> CALL SENSE\n", 15);
+        citta_phototropism_sense(vision_buffer, 416, 416, &ojas_x, &ojas_y, friction_16x16);
+        caksu_print_str_len(">>> SENSE DONE\n", 15);
+        
+        unsigned long long t_end = caksu_read_cycles();
+        unsigned long long cycles_diff = t_end - t_start;
+        
+        caksu_print_str_len("[PHOTO] X = ", 12);
+        caksu_print_int(ojas_x);
+        caksu_print_str_len(", Y = ", 6);
+        caksu_print_int(ojas_y);
+        caksu_print_str_len(" | CYC=", 7);
+        caksu_print_int(cycles_diff);
+        caksu_print_str_len(" | F=[", 6);
+        for(int i = 0; i < 256; i++) {
+            caksu_print_int(friction_16x16[i]);
+            // [BYPASS_BRANCH] Zero-Branching: in dấu phẩy bằng điều khiển len
+            // (254 - i) >> 31 trả về 0 nếu i <= 254, và -1 nếu i >= 255.
+            int not_last = (254 - i) >> 31;
+            long comma_len = 1 + not_last;
+            caksu_print_str_len(",", comma_len);
+        }
+        caksu_print_str_len("]\n", 2);
     }
-    caksu_print_str_len("[CITTA] Bom 519,168 Giot Nhieu Trang Hoan Tat.\n", 48);
     
-    // 4. Điện Giật - Lặp Forward
-    caksu_print_str_len("[CITTA] Phat Dien!\n", 19);
-    unsigned long long t_start = caksu_read_cycles();
-    
-    citta_samsara_forward(vision_buffer);
-    
-    unsigned long long t_end = caksu_read_cycles();
-    unsigned long long cycles_diff = t_end - t_start;
-    
-    // 5. Ngân Nga Chỉ Số Ngột Ngạt
-    int32_t trauma = citta_extract_dukkha();
-    
-    caksu_print_str_len("\n======================================================\n", 56);
-    caksu_print_str_len("  [PHAN XA THAN KINH] HOAN TAT TRONG (CYCLES CPU): ", 53); // Removed emoji size issue
-    caksu_print_int(cycles_diff);
-    caksu_print_str_len("\n  [CHI SO BUC BOI (CLAUSTROPHOBIA)]: ", 38);
-    caksu_print_float(trauma);
-    caksu_print_str_len(" %\n======================================================\n\n", 58);
-    
-    return 0;
+    caksu_print_str_len("[CITTA] ONG DAN DA DUT. NHUC THE TAT THO.\n", 42);
+    // Syscall EXIT(60) — Bare-metal, không cần libc
+    __asm__ volatile("syscall" : : "a"(60), "D"(0) : "rcx", "r11", "memory");
 }
+

@@ -1,43 +1,197 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="UTF-8">
-    <title>Citta Bardo Visualizer (11.111 Tumen)</title>
+    <title>Citta Bardo Visualizer</title>
     <style>
-        body { margin: 0; background-color: #000; overflow: hidden; color: white; font-family: monospace; display: flex; }
-        #canvas-container { width: calc(100vw - 380px); height: 100vh; position: relative; }
-        #overlay { position: absolute; top: 10px; left: 10px; pointer-events: none; }
-        h1 { margin: 0; font-size: 24px; color: #ff3333; text-transform: uppercase; letter-spacing: 2px;}
-        .stat { color: #88ff88; font-size: 16px; margin-top: 5px; }
-        
-        #karma-panel { width: 380px; height: 100vh; background: #0a0a0a; border-left: 1px solid #333; display: flex; flex-direction: column; }
-        #karma-header { padding: 15px; border-bottom: 1px solid #333; font-weight: bold; color: #aaa; letter-spacing: 1px; text-align: center; }
-        #karma-log { flex: 1; padding: 15px; overflow-y: auto; font-size: 13px; line-height: 1.5; color: #ccc; }
-        .log-entry { margin-bottom: 15px; border-bottom: 1px dashed #333; padding-bottom: 15px; }
-        .log-user { color: #44aaff; }
-        .log-maya { color: #ffaa00; font-size: 12px; }
-        .log-citta { color: #ff3333; font-weight: bold; }
-        .log-citta-silence { color: #555; font-style: italic; }
-        
-        #input-container { padding: 15px; background: #000; border-top: 1px solid #333; }
-        #input-box { width: 100%; box-sizing: border-box; padding: 12px; background: #111; color: white; border: 1px solid #555; border-radius: 4px; font-family: monospace; font-size: 14px; outline: none; transition: all 0.3s;}
-        #input-box:focus { border-color: #ff3333; box-shadow: 0 0 10px rgba(255, 51, 51, 0.3); }
-        
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #0a0a0a; }
-        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #555; }
+        body {
+            margin: 0;
+            background-color: #000;
+            overflow: hidden;
+            color: white;
+            font-family: monospace;
+            display: flex;
+        }
+
+        #canvas-container {
+            width: calc(100vw - 380px);
+            height: 100vh;
+            position: relative;
+        }
+
+        #overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            pointer-events: none;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #ff3333;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .stat {
+            color: #88ff88;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+
+        #karma-panel {
+            width: 380px;
+            height: 100vh;
+            background: #0a0a0a;
+            border-left: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #karma-header {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            font-weight: bold;
+            color: #aaa;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        #karma-log {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #ccc;
+        }
+
+        .log-entry {
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #333;
+            padding-bottom: 15px;
+        }
+
+        .log-user {
+            color: #44aaff;
+        }
+
+        .log-maya {
+            color: #ffaa00;
+            font-size: 12px;
+        }
+
+        .log-citta {
+            color: #ff3333;
+            font-weight: bold;
+        }
+
+        .log-citta-silence {
+            color: #555;
+            font-style: italic;
+        }
+
+        #input-container {
+            padding: 15px;
+            background: #000;
+            border-top: 1px solid #333;
+        }
+
+        #input-box {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            background: #111;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        #input-box:focus {
+            border-color: #ff3333;
+            box-shadow: 0 0 10px rgba(255, 51, 51, 0.3);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        #telemetry-panel {
+            position: absolute;
+            left: 20px;
+            bottom: 20px;
+            background: rgba(10, 0, 0, 0.85);
+            border: 1px solid #ff3333;
+            border-radius: 4px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 13px;
+            color: #ccc;
+            z-index: 20;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+            pointer-events: none;
+        }
+
+        .telemetry-title {
+            color: #ff3333;
+            font-weight: bold;
+            margin-bottom: 5px;
+            border-bottom: 1px dashed #555;
+            padding-bottom: 3px;
+        }
+
+        .telemetry-row {
+            margin: 4px 0;
+            white-space: nowrap;
+        }
+        .telemetry-row span {
+            color: #00ffff;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
     </style>
 </head>
+
 <body>
     <div id="canvas-container">
+        <!-- Luồng Camera từ Samsung A10 được đi qua Proxy để gỡ bỏ lỗi CORS -->
+        <img id="camera-bg" src="/proxy_video"
+            style="position: absolute; bottom: 20px; right: 20px; width: 320px; height: 240px; object-fit: cover; z-index: 10; transform: scale(-1, -1); border: 2px solid #555; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.8);"
+            crossorigin="anonymous" />
+        <canvas id="motion-canvas" width="64" height="64" style="display: none;"></canvas>
+
         <div id="overlay">
             <h1>BÁT NHÃ MẠN ĐÀ LA</h1>
-            <div class="stat">Khả Hãn: TUMEN (11,111 Tế bào C++)</div>
-            <div class="stat" id="tension">Lực Căng (Ma Sát): 0</div>
+            <div class="stat">Khả Hãn: TUMEN (<span id="real-cells">Đang phân vùng...</span> Tế bào C++ đang chạy nền)</div>
+            <div class="stat" id="tension">Lực Căng: 0 | 🐜 Kiến: Đang chờ Lõi thức tỉnh...</div>
+        </div>
+
+        <div id="telemetry-panel">
+            <div class="telemetry-title">PHEROMONE TELEMETRY (RAW CITTA STREAM)</div>
+            <div class="telemetry-row">AXES: <span id="tele-axes">[0,0,0,0,0,0,0]</span></div>
+            <div class="telemetry-row">DRAWERS: <span id="tele-drawers">[0,0,0,0,0,0]</span></div>
         </div>
     </div>
-    
+
     <div id="karma-panel">
         <div id="karma-header">LƯU ẢNH NGHIỆP CHƯỚNG (KARMA LOG)</div>
         <div id="karma-log">
@@ -48,64 +202,146 @@
         </div>
     </div>
 
-    <!-- Cấm cài npm. Rút xương Three.js nguyên thủy qua CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
         const container = document.getElementById('canvas-container');
         const tensionDisplay = document.getElementById('tension');
         const karmaLog = document.getElementById('karma-log');
-        
+
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
         camera.position.z = 60;
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setClearColor(0x050000); 
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setClearColor("#000000", 0.0);
         renderer.setSize(container.clientWidth, container.clientHeight);
         container.appendChild(renderer.domElement);
 
-        const cellCount = 11111;
-        const geometry = new THREE.BufferGeometry();
-        const positions = new Float32Array(cellCount * 3);
-        const colors = new Float32Array(cellCount * 3);
-        const originalPositions = new Float32Array(cellCount * 3);
+        let cellCount = 0;
+        let geometry = new THREE.BufferGeometry();
+        let positions, colors, chaosPositions, faceTargets;
+        let points = null;
 
-        for (let i = 0; i < cellCount; i++) {
-            const layer = Math.floor(Math.pow(i / cellCount, 0.5) * 5) + 1;
-            const radius = layer * 9 + Math.random() * 2.5;
-            const theta = i * 0.15 + Math.random() * 0.5;
-            const phi = Math.acos(Math.random() * 2 - 1);
-            
-            const r = Math.pow(Math.random(), 1/3) * 45;
-            const x = r * Math.sin(phi) * Math.cos(theta);
-            const y = r * Math.sin(phi) * Math.sin(theta);
-            const z = r * Math.cos(phi);
+        // ========== TRƯỜNG MA SÁT 16x16 ==========
+        let friction_field = new Float32Array(256);
 
-            positions[i*3] = x;
-            positions[i*3+1] = y;
-            positions[i*3+2] = z;
-            
-            originalPositions[i*3] = x;
-            originalPositions[i*3+1] = y;
-            originalPositions[i*3+2] = z;
-
-            colors[i*3] = 0.3; colors[i*3+1] = 0.3; colors[i*3+2] = 0.4;
+        // ========== PHOTOTROPISM TARGET ==========
+        // Kiến trúc Quang Hợp: Kiến bám theo Tâm Pheromone.
+        let PHEROMONE_X = 0;
+        let PHEROMONE_Y = 0;
+        
+        function getPheromoneTarget() {
+            const a = Math.random() * Math.PI * 2;
+            const r = Math.sqrt(Math.random()) * 20.0;
+            return [PHEROMONE_X + Math.cos(a) * r, PHEROMONE_Y + Math.sin(a) * r, (Math.random()-0.5)*5];
         }
 
-        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        function initMandala(count) {
+            if (points) scene.remove(points);
+            cellCount = count;
+            activeCells = count;
 
+            positions = new Float32Array(cellCount * 3);
+            colors = new Float32Array(cellCount * 3);
+            chaosPositions = new Float32Array(cellCount * 3);
+            faceTargets = new Float32Array(cellCount * 3);
+
+            for (let i = 0; i < cellCount; i++) {
+                // Chaos positions - tighter radius (35)
+                const r = Math.pow(Math.random(), 1/3) * 35;
+                const phi = Math.acos(Math.random() * 2 - 1);
+                const theta = Math.random() * Math.PI * 2;
+                chaosPositions[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+                chaosPositions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+                chaosPositions[i*3+2] = r * Math.cos(phi);
+
+                // Pheromone target
+                const [fx, fy, fz] = getPheromoneTarget();
+                faceTargets[i*3]   = fx;
+                faceTargets[i*3+1] = fy;
+                faceTargets[i*3+2] = fz;
+
+                positions[i*3]   = chaosPositions[i*3];
+                positions[i*3+1] = chaosPositions[i*3+1];
+                positions[i*3+2] = chaosPositions[i*3+2];
+                colors[i*3] = 0.1; colors[i*3+1] = 0.15; colors[i*3+2] = 0.25;
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            
+            points = new THREE.Points(geometry, material);
+            scene.add(points);
+        }
+
+        // ========== MẠCH MÁU WEBSOCKET (Nhận Pheromone từ Gateway) ==========
+        const ws = new WebSocket('ws://127.0.0.1:8765');
+        ws.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            PHEROMONE_X = (data.x - 208) * 0.15;
+            PHEROMONE_Y = -(data.y - 208) * 0.15;
+            
+            // Hấp thụ Trường Ma Sát từ Lõi C++
+            if (data.friction && data.friction.length === 256) {
+                for (let i = 0; i < 256; i++) friction_field[i] = data.friction[i];
+            }
+            
+            // Gắn mỗi con kiến vào Giếng Trọng Lực trên lưới 16x16
+            if (cellCount > 0) {
+                const GRID = 16;
+                const SPREAD = 60.0; // Kích thước không gian lưới
+                const CELL_SIZE = SPREAD / GRID;
+                for (let i = 0; i < cellCount; i++) {
+                    const gridIdx = i % 256;
+                    const gx = gridIdx % GRID;
+                    const gy = Math.floor(gridIdx / GRID);
+                    const cx = (gx - GRID/2 + 0.5) * CELL_SIZE;
+                    const cy = (gy - GRID/2 + 0.5) * CELL_SIZE;
+                    const jitter = Math.random() * CELL_SIZE * 0.4;
+                    const angle = Math.random() * Math.PI * 2;
+                    faceTargets[i*3]   = cx + Math.cos(angle) * jitter;
+                    faceTargets[i*3+1] = cy + Math.sin(angle) * jitter;
+                    faceTargets[i*3+2] = (Math.random()-0.5) * 2;
+                }
+            }
+        };
+        ws.onerror = () => console.log("[CITTA] Loi Core im lang. Khong co Pheromone.");
+
+        // ========== ANT SPRITE TEXTURE ==========
+        const antCanvas = document.createElement('canvas');
+        antCanvas.width = 16; antCanvas.height = 16;
+        const actx = antCanvas.getContext('2d');
+        // Thân kiến: 2 segments
+        const g = actx.createRadialGradient(8,8,0,8,8,8); g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(0.5,"rgba(200,200,255,0.8)"); g.addColorStop(1,"rgba(0,0,0,0)"); actx.fillStyle = g;
+        actx.beginPath(); actx.arc(8, 8, 8, 0, Math.PI*2); actx.fill();
+        // Bụng deleted
+        // Chân kiến: 6 chân
+        // no legs
+        for (let s = -1; s <= 1; s += 2) {
+             // actx.beginPath(); actx.moveTo(16, 14); actx.lineTo(16 + s*10, 8); actx.stroke();
+             // actx.beginPath(); actx.moveTo(16, 17); actx.lineTo(16 + s*11, 16); actx.stroke();
+             // actx.beginPath(); actx.moveTo(16, 20); actx.lineTo(16 + s*10, 24); actx.stroke();
+        }
+        // Râu kiến
+         // actx.beginPath(); actx.moveTo(14, 7); actx.lineTo(10, 2); actx.stroke();
+         // actx.beginPath(); actx.moveTo(18, 7); actx.lineTo(22, 2); actx.stroke();
+
+        const antTexture = new THREE.CanvasTexture(antCanvas);
         const material = new THREE.PointsMaterial({
-            size: 0.4, vertexColors: true, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending
+            size: 1.2, vertexColors: true, transparent: true, opacity: 0.9,
+            blending: THREE.AdditiveBlending, map: antTexture, alphaMap: antTexture
         });
 
-        const points = new THREE.Points(geometry, material);
-        scene.add(points);
-
+        // ========== STATE ==========
         let currentTension = 0;
+        let currentAxes = [];   // Dynamic — set bởi SSE handshake
+        let currentDrawers = []; // Dynamic — set bởi SSE handshake
+        let activeCells = 0; // Bầy kiến thật — cập nhật realtime từ C++
+        let convergence = 0; // 0=chaos, 1=face
         let internalTime = 0;
         let lastActionId = 0;
 
+        // ========== LOG FUNCTIONS ==========
         function addLogEntry(text, entropy, tension) {
             lastActionId++;
             const entryId = `log-${lastActionId}`;
@@ -120,8 +356,6 @@
             `;
             karmaLog.appendChild(div);
             karmaLog.scrollTop = karmaLog.scrollHeight;
-            
-            // Xóa dòng chờ sau 2s nếu Citta không thét
             setTimeout(() => {
                 const ce = document.getElementById(`${entryId}-citta`);
                 if (ce && ce.innerHTML.includes('Im lặng')) {
@@ -144,91 +378,149 @@
             karmaLog.scrollTop = karmaLog.scrollHeight;
         }
 
+        // ========== SSE ==========
         const evtSource = new EventSource('/stream');
-        evtSource.onmessage = function(event) {
+        evtSource.onmessage = function (event) {
             const data = JSON.parse(event.data);
+            // Handshake: nhận topology từ server
+            if (data.message === 'connected') {
+                currentAxes = new Array(data.axisCount || 7).fill(0);
+                currentDrawers = new Array(data.drawerCount || 6).fill(0);
+                return;
+            }
             if (data.type === 'TENSION_UPDATE') {
                 currentTension = data.tension;
-                tensionDisplay.innerText = `Lực Căng (Ma Sát): ${currentTension}`;
+                if (data.axes) currentAxes = data.axes;
+                if (data.drawers) currentDrawers = data.drawers;
+                // Bầy kiến thật: cập nhật số con kiến từ C++
+                if (data.activeCells > 0) {
+                    if (cellCount === 0 || Math.abs(cellCount - data.activeCells) > 1000) {
+                        initMandala(data.activeCells);
+                    }
+                    activeCells = data.activeCells;
+                    const rcSpan = document.getElementById('real-cells');
+                    if (rcSpan) rcSpan.innerText = data.activeCells.toLocaleString();
+                }
+
+                // Cập nhật Pheromone Telemetry HUD
+                const tAxes = document.getElementById('tele-axes');
+                const tDrawers = document.getElementById('tele-drawers');
+                if (tAxes && data.axes) tAxes.innerText = JSON.stringify(data.axes);
+                if (tDrawers && data.drawers) tDrawers.innerText = JSON.stringify(data.drawers);
+
+                tensionDisplay.innerText = `Lực Căng: ${currentTension} | 🐜 Kiến: ${activeCells.toLocaleString()} Tế bào thật`;
                 tensionDisplay.style.color = currentTension > 50 ? "#ff0000" : "#88ff88";
             } else if (data.type === 'MAYA_HASH') {
                 addLogEntry(data.text, data.entropy, data.tension);
             } else if (data.type === 'CITTA_SCAR') {
                 updateCittaLog(data.scar, data.tension);
             } else if (data.type === 'KEYSTROKE_JITTER') {
-                // Sự đứt gãy Vật Lý tích tụ khi gõ phím
                 currentTension += data.tension;
                 if (currentTension > 255) currentTension = 255;
             }
         };
 
+        // Xóa sổ ZONE_COLORS hardcode. Màu sắc sẽ được Nặn từ Dòng Chảy Pheromone.
+
+        // ========== ANIMATE ==========
         function animate() {
             requestAnimationFrame(animate);
-            internalTime += 0.01 + (currentTension * 0.002); 
-            const positions = geometry.attributes.position.array;
-            const colors = geometry.attributes.color.array;
+            internalTime += 0.01;
+
             const tNorm = Math.min(currentTension / 255.0, 1.0);
+            convergence += (tNorm - convergence) * 0.04; // Smooth
+            convergence = Math.max(0, Math.min(1, convergence));
 
-            for (let i = 0; i < cellCount; i++) {
-                const ix = i * 3, iy = i * 3 + 1, iz = i * 3 + 2;
-                const ox = originalPositions[ix], oy = originalPositions[iy], oz = originalPositions[iz];
+            if (points) {
+                const pos = geometry.attributes.position.array;
+                const col = geometry.attributes.color.array;
+                const conv = convergence;
 
-                // Thuật toán làm mịn Catmull-Clark (Harmonic Subdivision Field)
-                // Thay vì Random, chúng ta dùng tọa độ (ox, oy, oz) để nội suy dòng chảy
-                const freq = 0.05;
-                const phase = internalTime * 0.8;
-                
-                // Tạo ra các đường cong nội suy mịn màng
-                const smoothX = Math.sin(phase + ox * freq) * Math.cos(phase + oz * freq) * tNorm * 15.0;
-                const smoothY = Math.cos(phase + oy * freq) * Math.sin(phase + ox * freq) * tNorm * 15.0;
-                const smoothZ = Math.sin(phase + (ox + oy) * freq) * tNorm * 15.0;
+                for (let i = 0; i < cellCount; i++) {
+                    const ix = i*3, iy = i*3+1, iz = i*3+2;
 
-                const pulse = 1.0 + Math.sin(internalTime * 2 + i * 0.01) * 0.05 * tNorm;
+                    const cx = chaosPositions[ix], cy = chaosPositions[iy], cz = chaosPositions[iz];
+                    let fx = faceTargets[ix], fy = faceTargets[iy], fz = faceTargets[iz];
 
-                positions[ix] = (ox * pulse) + smoothX;
-                positions[iy] = (oy * pulse) + smoothY;
-                positions[iz] = (oz * pulse) + smoothZ;
+                    // Lực hút tỷ lệ thuận với Ma Sát tại ô lưới
+                    const gridIdx = i % 256;
+                    const frictionNorm = Math.min(friction_field[gridIdx] / 5000.0, 1.0);
+                    const localConv = conv * frictionNorm;
 
-                // Nội suy màu sắc theo độ sâu và lực căng (Organic Gradient)
-                const dist = Math.sqrt(ox*ox + oy*oy + oz*oz) / 45.0;
-                if (tNorm > 0.05) {
-                    colors[ix] = (0.4 + tNorm * 0.6) * (1.0 - dist * 0.5); 
-                    colors[iy] = 0.2 * (1.0 - tNorm) + (dist * 0.2);     
-                    colors[iz] = 0.3 * (1.0 - tNorm) + (0.5 * tNorm);     
-                } else {
-                    // Trạng thái nghỉ: Xanh thẳm tĩnh lặng
-                    colors[ix] = 0.1; colors[iy] = 0.15; colors[iz] = 0.25;
+                    const jScale = 0.35 * (1.0 - localConv * 0.95);
+                    const jx = Math.sin(internalTime*3 + i*0.07) * jScale;
+                    const jy = Math.cos(internalTime*2.3 + i*0.09) * jScale;
+
+                    pos[ix] = cx + (fx - cx) * localConv + jx;
+                    pos[iy] = cy + (fy - cy) * localConv + jy;
+                    pos[iz] = cz + (fz - cz) * localConv;
+
+                    const pulse = 0.5 + 0.5 * Math.sin(internalTime * 3.0 + i * 0.01);
+                    
+                    // Màu: kiến ở ô Ma Sát cao sáng đỏ, ô trống xanh tối
+                    col[ix] = 0.08 + frictionNorm * 0.9 * pulse;
+                    col[iy] = 0.12 + frictionNorm * 0.7 * (1.0 - pulse);
+                    col[iz] = 0.25 + (1.0 - frictionNorm) * 0.3;
                 }
+
+                geometry.attributes.position.needsUpdate = true;
+                geometry.attributes.color.needsUpdate = true;
+
+                points.rotation.y = Math.sin(internalTime * 0.2) * 0.1;
+                points.rotation.x = Math.cos(internalTime * 0.15) * 0.05;
             }
 
-            geometry.attributes.position.needsUpdate = true;
-            geometry.attributes.color.needsUpdate = true;
-            points.rotation.y += 0.002 + (tNorm * 0.1);
-            points.rotation.x += 0.001 + (tNorm * 0.05);
-
             if (currentTension > 0) {
-                currentTension *= 0.96; 
-                if (currentTension < 1.0) currentTension = 0;
+                currentTension *= 0.985;
+                if (currentTension < 0.5) currentTension = 0;
             }
 
             renderer.render(scene, camera);
         }
 
+        // ========== CAMERA MOTION DETECTOR ==========
+        const cameraImg = document.getElementById('camera-bg');
+        const motionCanvas = document.getElementById('motion-canvas');
+        const mCtx = motionCanvas.getContext('2d', { willReadFrequently: true });
+        let lastFrameData = null;
+
+        setInterval(() => {
+            if (cameraImg.complete && cameraImg.naturalHeight > 0) {
+                try {
+                    mCtx.drawImage(cameraImg, 0, 0, 64, 64);
+                    const currentFrame = mCtx.getImageData(0, 0, 64, 64).data;
+                    let diff = 0;
+                    if (lastFrameData) {
+                        for (let i = 0; i < currentFrame.length; i += 4) {
+                            diff += Math.abs(currentFrame[i] - lastFrameData[i])
+                                  + Math.abs(currentFrame[i+1] - lastFrameData[i+1])
+                                  + Math.abs(currentFrame[i+2] - lastFrameData[i+2]);
+                        }
+                        let ojas = Math.floor((diff / 3133440) * 255 * 3.0);
+                        if (ojas > 255) ojas = 255;
+                        if (ojas > 3) {
+                            fetch('/inject', {
+                                method: 'POST',
+                                body: JSON.stringify({ type: 'CAKSU', ojas: ojas })
+                            }).catch(() => {});
+                        }
+                    }
+                    lastFrameData = new Uint8ClampedArray(currentFrame);
+                } catch (e) {}
+            }
+        }, 100);
+
         animate();
 
+        // ========== INPUT ==========
         const inputBox = document.getElementById('input-box');
-        
-        // Đo sự chấn động Vật Lý của bàn phím
         inputBox.addEventListener('keydown', function(e) {
-            if (e.key !== 'Enter') {
-                fetch('/keystroke', { method: 'POST' });
-            }
+            if (e.key !== 'Enter') fetch('/keystroke', { method: 'POST' });
         });
-
         inputBox.addEventListener('keypress', function(e) {
             if (e.key === 'Enter') {
                 const text = inputBox.value;
-                if(text) {
+                if (text) {
                     fetch('/inject', { method: 'POST', body: text });
                     inputBox.value = '';
                 }
@@ -242,4 +534,5 @@
         });
     </script>
 </body>
+
 </html>

@@ -112,7 +112,7 @@ inline void eeprom_commit_mandala(const void *src, unsigned long size) {
 // ================================================================
 namespace config {
 
-inline constexpr int ZEN_GRID_WIDTH = 10;
+// Đã xóa ZEN_GRID_WIDTH (Chuyển sang tính động ở viveka_gabhira_v2.c)
 inline constexpr Byte INDRIYA_COUNT =
     10; // Lục Căn + Vikalpa + Tam Tạng = 10. Không String. Không tên.
 inline constexpr unsigned long EEPROM_KARMA_SIZE = 32;
@@ -219,7 +219,7 @@ inline constexpr int DRAWER_COUNT = zen::matrix::topology::DRAWER_COUNT;
 inline constexpr unsigned INVARIANT_PILLARS =
     zen::matrix::topology::INVARIANT_PILLARS;
 inline constexpr unsigned MAX_ROUTES = 16;
-inline constexpr unsigned DNA_VOID_SIZE = 16 - INVARIANT_PILLARS;
+inline constexpr unsigned DNA_VOID_SIZE = 32 - AXIS_COUNT - DRAWER_COUNT - INVARIANT_PILLARS;
 inline constexpr unsigned PLUTCHIK_DIMENSIONS = 8;
 inline constexpr unsigned MATRIX_ACTS = 4;
 inline constexpr unsigned MATRIX_INTENSITY = 2;
@@ -237,30 +237,24 @@ inline constexpr Byte VOID_OFFSET_EMO_WEIGHT = 5;
 inline constexpr Byte VOID_EMPTY = 0;
 inline constexpr Byte VOID_FILLED = 0xFF;
 inline constexpr int INSTINCT_COUNT = 3;
-inline constexpr int DORMANT_SLOT_GATE = 1;
-inline constexpr int DORMANT_SLOT_ISOLATE = 2;
-inline constexpr int DORMANT_SLOT_LOOP = 3;
+inline constexpr int DORMANT_SLOT_GATE_LOOP = 1;
+inline constexpr int DORMANT_SLOT_SOCIAL = 2;
+inline constexpr int DORMANT_SLOT_GRAVITY = 3;
 inline constexpr int DORMANT_SLOT_DETERM = 4;
-inline constexpr int DORMANT_SLOT_EXPLICIT = 5;
-inline constexpr int DORMANT_SLOT_GRAVITY = 6;
-inline constexpr int DORMANT_SLOT_MAPPING = 7;
 inline constexpr int CAKSU_DRAWER_ID = 0;
 inline constexpr int SROTRA_DRAWER_ID = 1;
 inline constexpr int GHRANA_DRAWER_ID = 2;
 inline constexpr int JIHVA_DRAWER_ID = 3;
 inline constexpr int KAYA_DRAWER_ID = 4;
 inline constexpr int MANAS_DRAWER_ID = 5;
-inline constexpr Byte AXIS_ID_0 = 0;
-inline constexpr Byte AXIS_ID_1 = 1;
-inline constexpr Byte AXIS_ID_2 = 2;
-inline constexpr Byte AXIS_ID_3 = 3;
-inline constexpr Byte AXIS_ID_4 = 4;
-inline constexpr Byte AXIS_ID_5 = 5;
-inline constexpr Byte AXIS_ID_6 = 6;
-inline constexpr Byte AXIS_ID_7 = 7;
-inline constexpr Byte AXIS_ID_8 = 8;
-inline constexpr Byte AXIS_ID_9 = 9;
-inline constexpr unsigned long long LATENCY_LIMIT_CYCLES = 2000000;
+inline constexpr Byte AXIS_ID_0 = 0; // Sinh Tồn (Instinct)
+inline constexpr Byte AXIS_ID_1 = 1; // Gate/Loop (Dormant)
+inline constexpr Byte AXIS_ID_2 = 2; // Social (Dormant)
+inline constexpr Byte AXIS_ID_3 = 3; // Gravity (Dormant)
+inline constexpr Byte AXIS_ID_4 = 4; // Determinism (Dormant)
+inline constexpr Byte AXIS_ID_5 = 5; // Purity (Instinct — Hít Thở)
+inline constexpr Byte AXIS_ID_6 = 6; // Śūnyatā (Instinct — Van Tim Φ ★ NỐI drawers[5] Manas ★)
+inline constexpr unsigned long long LATENCY_LIMIT_CYCLES = 2000000000000ULL;
 inline constexpr int SYS_STDERR = 2;
 inline constexpr Byte ORPHAN_DOMAIN = 0xFF;
 inline constexpr Byte DNA_SIZE = 32;
@@ -271,7 +265,7 @@ inline constexpr Byte Q16_SHIFT = 16;
 
 // A50 Thresholds (Temporal Compression & Apoptosis)
 inline constexpr int T_C_MIN_THRESHOLD = 10;    // Q16.16 — ngưỡng t_c kích hoạt A50
-inline constexpr int MIN_VIABLE_DEPTH  = 10;    // Số tế bào tối thiểu, cấm tự sát dưới mức này
+// Đã xóa MIN_VIABLE_DEPTH cứng (Chuyển sang tính động theo fan_out ở citta_vithi.cpp)
 
 // A21 SCREAM CONSTANTS
 inline constexpr Byte SCREAM_BUFFER_MAX_SIZE = 128;

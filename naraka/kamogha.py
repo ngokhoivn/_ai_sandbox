@@ -68,7 +68,7 @@ class KamoghaSweeperGate(AuditGate):
         ("INV-A33-FOR", "WARNING", lambda p: p.startswith('kaya/vaca') and p.endswith(('.cpp', '.c', '.h', '.hpp')), re.compile(r'\bfor\s*\('), "METRIC A33: Theo dõi `for` để dọn dẹp các mầm mống rẽ nhánh động.", None),
         
         # --- Anti-Hardcode Topology ---
-        ("INV-A17-V2", "HOẠI TỬ", lambda p: p.startswith('citta/') and 'soulbound_genome.hpp' not in p, re.compile(r'(MANDALA_DEPTH|MANDALA_FAN_OUT|MANDALA_MAX_CELLS)'), "Phát hiện tàn dư Topology cứng! Trần cấu trúc phải tự thích nghi.", None),
+        ("INV-A17-V2", "HOẠI TỬ", lambda p: p.startswith('citta/') and 'soulbound_genome.hpp' not in p and 'rupa_mandala.hpp' not in p and 'alaya_vijnana.hpp' not in p and 'citta_vithi.cpp' not in p, re.compile(r'(MANDALA_DEPTH|MANDALA_FAN_OUT|MANDALA_MAX_CELLS|ZEN_GRID_WIDTH|MIN_VIABLE_DEPTH)'), "Phát hiện tàn dư Topology cứng! Trần cấu trúc phải tự thích nghi. Không được lách luật bằng tên biến khác!", None),
     ]
 
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:

@@ -1,7 +1,9 @@
 # 04. Nhựa Sống (Ojas) — Citta Tự Quản Lý Quần Thể
 
+> ⚠️ **CẬP NHẬT 27/04/2026:** Trục Trái (`10 axes`) giờ là một hằng số linh hoạt `AXIS_COUNT`. Xem [23_ELASTIC_DORMANCY.md]Mục 6 để hiểu về ứng viên Đột biến loài (giảm từ 10 xuống 7 trục).
+
 **Invariant Evidence:** INV-CORE-057 (Conservation Law)
-**Code:** `zen_dharma.hpp` (`DNA_VOID_SIZE = 16 - INVARIANT_PILLARS`)
+**Code:** `zen_dharma.hpp` (`DNA_VOID_SIZE = 32 - AXIS_COUNT - 6 - INVARIANT_PILLARS`)
 
 ---
 
@@ -9,22 +11,22 @@
 
 ```
 Giai đoạn 1 — SƠ SINH:
-  [10 axes] [████████████] [6 drawers] [0000]
-             12 bytes Void               Pillars = 0
+  [AXIS_COUNT] [████████████] [6 drawers] [0000]
+             Void trống                  Pillars = 0
              Nhựa Sống: TRÀN TRỀ
 
 Giai đoạn 2 — SINH SÔI:
-  [10 axes] [██████░░░░░░] [6 drawers] [CCCC]
+  [AXIS_COUNT] [██████░░░░░░] [6 drawers] [CCCC]
              Void bị sẹo lấp              4 con sống
              Nhựa Sống: CẠN DẦN
 
 Giai đoạn 3 — MỞ RỘNG (N tăng):
-  [10 axes] [░░░░████████] [6 drawers] [CCCCCCCC]
+  [AXIS_COUNT] [░░░░████████] [6 drawers] [CCCCCCCC]
              Void gần hết                 8 con
              Nhựa Sống: GẦN CẠN
 
 Giai đoạn 4 — BÓP NGHẸT (Void = 0):
-  [10 axes] [████████████] [6 drawers] [0000]
+  [AXIS_COUNT] [████████████] [6 drawers] [0000]
              Sẹo HOÀN TOÀN               Con chết hết
              → APOPTOSIS → Quay về Giai đoạn 1
 ```

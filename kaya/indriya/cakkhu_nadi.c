@@ -650,3 +650,158 @@ int32_t citta_extract_dukkha()
     int32_t claustrophobia_index = (total_objectness / max_possible) * 0;
     return claustrophobia_index;
 }
+
+// =========================================================================
+// MẮT NHỤC THỂ: CẢM NHẬN QUANG HỢP (PHOTOTROPISM)
+// Khôi phục từ _ai_sandbox/kaya/indriya/cakkhu/nadi_phototropism.c
+// và conversation log session 27/04/2026
+// =========================================================================
+
+// 1. BỘ LỌC QUÁN TÍNH THỜI GIAN O(1) (TEMPORAL EMA)
+// alpha_q16: Hệ số alpha đã được dịch bit thành Fixed-Point (Q16.16). VD: 0.15 = 9830
+int32_t citta_ema_filter(int32_t current_val, int32_t *last_val, int32_t alpha_q16, int32_t *is_first_run) {
+    int32_t diff = current_val - *last_val;
+    int32_t ema_update = *last_val + ((alpha_q16 * diff) >> 16);
+    
+    // O(1) Samata Equation: Nếu is_first_run = 1 thì lấy current, nếu 0 thì lấy ema_update
+    *last_val = citta_select(*is_first_run, current_val, ema_update);
+    *is_first_run = 0;
+    
+    return *last_val;
+}
+
+// 2. TỤ ĐỈNH KHỐI NHẤT O(1) (LARGEST BOUNDING BLOB TRACKING)
+void citta_extract_blob_o1(int32_t *graph, int size, int32_t currentGate, int32_t solidMultiplier, int32_t gapTolerance, int32_t *out_min, int32_t *out_max) {
+    int32_t bestMin = 0;
+    int32_t bestMax = 0;
+    int32_t maxMass = 0;
+
+    int32_t currentMin = -1;
+    int32_t currentMass = 0;
+    int32_t gapCount = 0;
+    int32_t lastSolidIndex = -1;
+    int32_t lastValidIndex = -1;
+
+    for (int i = 0; i < size; i++) {
+        int32_t val = graph[i];
+        int32_t solidThreshold = currentGate * solidMultiplier;
+
+        int32_t is_valid = (val > currentGate);
+        int32_t is_solid = (val > solidThreshold);
+        int32_t is_empty = (val <= currentGate);
+
+        int32_t is_first = (currentMin == -1) & is_valid;
+        
+        currentMin = citta_select(is_first, i, currentMin);
+        currentMass = citta_select(is_first, val, currentMass + (val * is_valid));
+        lastSolidIndex = citta_select(is_first, -1, lastSolidIndex);
+
+        lastValidIndex = citta_select(is_valid, i, lastValidIndex);
+        gapCount = citta_select(is_solid, 0, gapCount);
+        lastSolidIndex = citta_select(is_solid, i, lastSolidIndex);
+
+        int32_t active_blob = (currentMin != -1);
+        int32_t empty_in_blob = is_empty & active_blob;
+        gapCount = gapCount + empty_in_blob; 
+        
+        int32_t trigger_cut = empty_in_blob & (gapCount > gapTolerance);
+        
+        int32_t fallbackMax = citta_select(lastValidIndex != -1, lastValidIndex, i);
+        int32_t blobMax = citta_select(lastSolidIndex != -1, lastSolidIndex, fallbackMax);
+
+        int32_t is_new_best = trigger_cut & (currentMass > maxMass);
+        maxMass = citta_select(is_new_best, currentMass, maxMass);
+        bestMin = citta_select(is_new_best, currentMin, bestMin);
+        bestMax = citta_select(is_new_best, blobMax, bestMax);
+
+        currentMin = citta_select(trigger_cut, -1, currentMin);
+        gapCount = citta_select(trigger_cut, 0, gapCount);
+        lastSolidIndex = citta_select(trigger_cut, -1, lastSolidIndex);
+    }
+
+    int32_t active_blob = (currentMin != -1);
+    int32_t fallbackMax = citta_select(lastValidIndex != -1, lastValidIndex, size - 1);
+    int32_t blobMax = citta_select(lastSolidIndex != -1, lastSolidIndex, fallbackMax);
+    int32_t is_new_best = active_blob & (currentMass > maxMass);
+    
+    bestMin = citta_select(is_new_best, currentMin, bestMin);
+    bestMax = citta_select(is_new_best, blobMax, bestMax);
+    maxMass = citta_select(is_new_best, currentMass, maxMass);
+
+    *out_min = bestMin;
+    *out_max = bestMax;
+}
+
+// 3. TRÍCH XUẤT VIỀN O(1) (EDGE HISTOGRAM — Viết lại từ conversation log)
+void citta_extract_edge_o1(int32_t *vision_buffer, int w, int h, int32_t *hist_x, int32_t *hist_y) {
+    for (int i = 0; i < w; i++) hist_x[i] = 0;
+    for (int i = 0; i < h; i++) hist_y[i] = 0;
+
+    for (int y = 1; y < h - 1; y++) {
+        for (int x = 1; x < w - 1; x++) {
+            int idx = (y * w + x) * 3;
+            int32_t val_r = vision_buffer[idx + 3];
+            int32_t val_l = vision_buffer[idx - 3];
+            int32_t val_d = vision_buffer[idx + w * 3];
+            int32_t val_u = vision_buffer[idx - w * 3];
+
+            int32_t dx = citta_abs(val_r - val_l);
+            int32_t dy = citta_abs(val_d - val_u);
+            int32_t edge_val = dx + dy;
+
+            hist_x[x] += edge_val / 256;
+            hist_y[y] += edge_val / 256;
+        }
+    }
+}
+
+// Lưỡi dao trích xuất Trường Ma Sát (Friction Field 16x16) O(1)
+void citta_extract_friction_field_o1(int32_t *vision_buffer, int w, int h, int32_t *out_field_16x16) {
+    for(int i = 0; i < 256; i++) out_field_16x16[i] = 0;
+
+    int cell_w = w / 16;
+    int cell_h = h / 16;
+
+    for (int y = 1; y < h - 1; y++) {
+        int raw_grid_y = y / cell_h;
+        int grid_y = raw_grid_y - ((raw_grid_y - 15) & ((raw_grid_y - 15) >> 31)); // min
+
+        for (int x = 1; x < w - 1; x++) {
+            int raw_grid_x = x / cell_w;
+            int grid_x = raw_grid_x - ((raw_grid_x - 15) & ((raw_grid_x - 15) >> 31));
+
+            int idx = (y * w + x) * 3;
+            int32_t dx = citta_abs(vision_buffer[idx+3] - vision_buffer[idx-3]);
+            int32_t dy = citta_abs(vision_buffer[idx+w*3] - vision_buffer[idx-w*3]);
+            
+            out_field_16x16[grid_y * 16 + grid_x] += (dx + dy) / 64; 
+        }
+    }
+}
+
+// 4. HÀM CHỦ QUANG HỢP ĐIỂM ẢNH (Viết lại từ conversation log)
+// EMA State tĩnh (BSS) — sống qua nhiều frame
+static int32_t s_last_x = 0, s_last_y = 0;
+static int32_t s_first_x = 1, s_first_y = 1;
+
+void citta_phototropism_sense(int32_t *vision_buffer, int w, int h, int32_t *out_x, int32_t *out_y, int32_t *out_friction_16x16) {
+    int32_t hist_x[416];
+    int32_t hist_y[416];
+    
+    citta_extract_edge_o1(vision_buffer, w, h, hist_x, hist_y);
+    // Luôn gọi — caller BẮT BUỘC truyền buffer hợp lệ. Không rẽ nhánh.
+    citta_extract_friction_field_o1(vision_buffer, w, h, out_friction_16x16);
+    
+    // Cắn lấy khối Mật ngọt lớn nhất trên X và Y
+    int32_t min_x, max_x, min_y, max_y;
+    citta_extract_blob_o1(hist_x, w, 30, 3, 15, &min_x, &max_x);
+    citta_extract_blob_o1(hist_y, h, 30, 3, 15, &min_y, &max_y);
+    
+    // Tâm = Trung bình min/max
+    int32_t raw_x = (min_x + max_x) / 2;
+    int32_t raw_y = (min_y + max_y) / 2;
+    
+    // Lọc EMA — alpha = 0.15 = 9830 trong Q16.16
+    *out_x = citta_ema_filter(raw_x, &s_last_x, 9830, &s_first_x);
+    *out_y = citta_ema_filter(raw_y, &s_last_y, 9830, &s_first_y);
+}

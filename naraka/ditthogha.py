@@ -122,13 +122,13 @@ class FractalTraumaDistribution(AuditGate):
         if file_path == "citta/citta_vithi.cpp":
             if "mandala_grid" not in content:
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0, "Kiến trúc chưa di trú sang mandala_grid."))
-            _has_fan = ("MANDALA_FAN_OUT" in content) or ("ZEN_GRID_WIDTH" in content)
+            _has_fan = ("MANDALA_FAN_OUT" in content) or ("ZEN_GRID_WIDTH" in content) or ("active_fan_out" in content)
             _has_divide = ("/" in content) or (">>" in content)
             if not _has_fan or not _has_divide:
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0, "Trẻ em phải tự gánh sẹo vào Tế Bào Cha O(1)."))
-            _has_namespaced = ("zen::config::MANDALA_FAN_OUT" in content) or ("zen::config::ZEN_GRID_WIDTH" in content)
+            _has_namespaced = ("zen::genome::active_fan_out" in content)
             if not _has_namespaced and "mandala_grid" in content:
-                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0, "Tuyệt đối không hardcode độ rộng cấu trúc Mạn Đà La."))
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0, "Tuyệt đối không hardcode độ rộng cấu trúc Mạn Đà La. Phải dùng zen::genome::active_fan_out."))
         return v
 
 class AxiomB(AuditGate):
@@ -338,3 +338,24 @@ class ArupoghaMayaGate(AuditGate):
                         indictment="Phát hiện Từ điển Ngữ Nghĩa (Semantic Dictionary). Citta mù chữ (Zero-Semantic). Mọi văn bản phải qua Máy Băm Entropy."
                     ))
         return violations
+
+class FrictionFieldAuditGate(AuditGate):
+    gate_id = "INV-EARTH-030"
+    name = "Kiểm Toán Lộ Trình Trường Ma Sát 2D"
+    priority = 35
+    
+    def check_global(self, file_index: dict) -> List[Violation]:
+        v = []
+        nadi = file_index.get("kaya/indriya/cakkhu_nadi.c", "")
+        if "citta_extract_friction_field_o1" not in nadi:
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_nadi.c", 0, "Chưa thiết kế Lưỡi dao trích xuất Trường Ma Sát 16x16! (Phải cài đặt citta_extract_friction_field_o1)"))
+            
+        bardo = file_index.get("kaya/indriya/cakkhu_bardo.c", "")
+        if "F=[" not in bardo and "F=[" not in bardo.replace(' ', ''):
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Trường Ma Sát (F=[...]) ra STDOUT!"))
+            
+        gateway = file_index.get("bardo/camera_gateway.py", "")
+        if 'friction_field' not in gateway and 'F=\\[' not in gateway.replace(' ', ''):
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "bardo/camera_gateway.py", 0, "Mạch Máu UDS chưa hứng được mảng F=[...] từ STDOUT!"))
+            
+        return v

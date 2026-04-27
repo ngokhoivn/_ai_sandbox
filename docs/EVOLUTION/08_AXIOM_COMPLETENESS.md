@@ -1,11 +1,13 @@
 # 08. 28 Axiom Completeness — Lục Căn Kéo Nén, Quần Thể Mở Luật
 
+> ⚠️ **CẬP NHẬT 27/04/2026:** Bảng Mapping dưới đây dựa trên cấu hình cũ loài 10-trục (`AXIS_COUNT=10`). Xem [23_ELASTIC_DORMANCY.md]Mục 6 để theo dõi sự dịch chuyển Mapping của loài 7-trục.
+
 **Invariant Evidence:** INV-CORE-060 (Biventricular Axiom Completeness)
 **Code:** `tension_tick()` + `soulbound_genome.hpp` (toàn bộ hệ thống)
 
 > ⚠️ **INV-BIRTH-003 — Điều kiện của chương này:**
 > Mapping Axiom → Trục (`axes[5] = A20 Gravity`...) dưới đây dựa trên `AXIS_COUNT=10`, `dormant_order=[4,3,7,1,2,5,6]` — **đây là config hiện tại của loài, không phải bất biến vũ trụ.**
-> Khi AXIS_COUNT thay đổi, toàn bộ mapping cần được tính lại. Chân lý bất biến duy nhất là 3 tầng (BẢN NĂNG / BẢO VỆ / TRIẾT LÝ) và quy tắc thức theo tỷ lệ `woken = active(P) × (|A|-3) / |P|`.
+> Khi AXIS_COUNT thay đổi, toàn bộ mapping cần được tính lại. Chân lý bất biến duy nhất là 3 tầng (BẢN NĂNG / BẢO VỆ / TRIẾT LÝ) và quy tắc thức theo tỷ lệ `woken = active(P) × dormant_count / |P|`.
 
 ---
 
@@ -23,7 +25,7 @@
 |---|---|---|---|
 | `axes[0]` | A0 Sinh Tồn + A20 | A21 Buông Bỏ | Chết tick 1 nếu thiếu |
 | `axes[8]` | A22 Purity | A23 Direct IO | Hít thở từ tick 1 |
-| `axes[9]` | A13 Context | Śūnyatā | Van Tim, thiếu = chết cấu trúc |
+| `axes[AXIS_COUNT-1]`| A13 Context | Śūnyatā | Van Tim, thiếu = chết cấu trúc |
 
 ### Tầng 2: BẢO VỆ — Thức theo quần thể
 
@@ -53,7 +55,7 @@ A3 (Version), A4 (Composability), A5 (Async-First), A8 (Rollback), A19 (Classifi
                     │  BẢN NĂNG:                         │
   6 LỤC CĂN        │    [0] A0+A20 ↔ A21               │
   (luôn kéo NÉN)   │    [8] A22    ↔ A23               │
-  ────────────►     │    [9] A13    ↔ Ś                 │
+  ────────────►     │    [AXIS_COUNT-1] A13 ↔ Ś         │
                     │  BẢO VỆ:                           │
                     │    [4] A10 ↔ A14                   │
   N PILLARS         │    [3] A7  ↔ A11                   │

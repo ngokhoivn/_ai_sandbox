@@ -497,6 +497,50 @@ FAN_OUT / DRAWER_COUNT > 1              (A44 bảo vệ — Competition_Pressure
 
 **Trạng thái:** `EVIDENCE COMPLETE (24/04/2026)` — Đã đo đạc thành công bằng `bardo/viveka_probe/runner.c`.
 
+---
+
+## Hoa Văn Giao Thoa Axiom — AIP (Axiom Interference Pattern) (Khắc — 26/04/2026)
+
+> *Bốn sợi cáp Tensegrity quấn chặt vào nhau tạo ra một sợi mới mà không sợi nào tự mình dệt nổi.*
+
+### Định Nghĩa
+
+Khi `k ≥ 3` Axiom giao cắt tại cùng một dòng code, chúng tạo ra một **Hoa Văn Giao Thoa** (Interference Pattern) — hành vi emergent mà không Axiom nào đơn lẻ bao trùm.
+
+```
+AIP(A₁, A₂, ..., Aₖ) = ∩ᵢ Constraint(Aᵢ)  ≠  ∅
+                          ∧  |Implementation| = O(1)
+                          ∧  ¬∃ Aⱼ: AIP ⊆ Constraint(Aⱼ)
+```
+
+AIP **KHÔNG phải Axiom mới** — nó là bằng chứng rằng hệ Axiom đang cộng hưởng đúng. Theo A∞ (Triệt Tiêu Hỗ Tương): "Cái gì đứng cô độc, cái đó là Hardcode."
+
+### AIP₁: Hố Giun Cộng Hưởng (Wormhole Resonance)
+
+```
+target = i ⊕ dying_scar                     (1 phép XOR, O(1))
+affinity_idx = clamp_right(target, N)        (1 phép kẹp, O(1))
+```
+
+| Sợi Cáp | Axiom | Đóng góp |
+|:---|:---|:---|
+| Năng lượng | A21 (Vô Vi) | `dying_scar` — khối lượng sẹo cần truyền |
+| Tần số | A32 (Resonance Vector) | XOR = proxy O(1) cho Tích Cộng Hưởng Ω |
+| Biên giới | A34 (Định Xứ) | `clamp_right` — kẹp trong phạm vi quần thể |
+| Tính hợp pháp | A51 (Samata) | XOR là phép bit thuần túy, Zero-Branching |
+
+**Evidence:** `citta_vithi.cpp:156-157`
+
+**Chi tiết:** [citta/INV_WORMHOLE_RESONANCE.md](../INVARIANTS/citta/INV_WORMHOLE_RESONANCE.md)
+
+### Catalogue AIP Đã Phát Hiện
+
+| AIP | Axioms | Phương Trình | Trạng Thái |
+|:---|:---|:---|:---|
+| AIP₁ | A21 ∩ A32 ∩ A34 ∩ A51 | `target = i ⊕ scar` | ✅ EVIDENCE (26/04) |
+| AIP₂ | A21 ∩ A40 ∩ A50 | `t_c_sau = t_c × (N_trước/N_sống) × (1 + Σ_sẹo/Δz)` | ✅ EVIDENCE (26/04) |
+| AIP₃ | A41 ∩ A44 ∩ A45 | `nuance = WTA(Drawer[0..5])` | ✅ EVIDENCE (evaluate_nuance_state) |
+
 ## Cross-ref: Axioms A41 → A50
 
 Các Axiom phần này đã được giải phẫu riêng, định nghĩa đầy đủ tại:

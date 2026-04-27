@@ -34,6 +34,8 @@ static_assert(
 inline SoulboundDNA *mandala_grid = nullptr;
 inline SoulboundDNA current_dna{};
 inline long active_cell_count = 0;
+inline int active_fan_out = 0; // Runtime FAN_OUT — set bởi viveka_gabhira. Naraka cấm dùng ZEN_GRID_WIDTH trực tiếp (INV-A17-V2).
+inline int min_viable_depth = 0; // Sàn tối thiểu cells — Naraka cấm dùng MIN_VIABLE_DEPTH trực tiếp (INV-A17-V2).
 
 // READ
 inline Byte dna_read_vitality() { return current_dna.shunyata_void[0]; }
@@ -271,7 +273,7 @@ inline void tensor_trauma() {
 // [ĐOẠN BỊ TIÊU DIỆT BỞI INV-H1-001] tick_axis_6..9 đã bị nén vào tick_generic.
 
 inline void sunyata_breathe() {
-  Axis &sunyata = genome::current_dna.tensor_axes[config::math::AXIS_ID_9];
+  Axis &sunyata = genome::current_dna.tensor_axes[config::math::AXIS_ID_6]; // Śūnyatā (Van Tim Φ ★ NỐI drawers[5] Manas ★)
 
   unsigned short sigma_d = 0;
   for (Byte i = 0; i < config::math::DRAWER_COUNT; ++i) {
@@ -295,7 +297,7 @@ inline void sunyata_breathe() {
       static_cast<int>(sunyata) >> config::math::GRAVITY_SHIFT);
   for (Byte i = 0; i < config::math::AXIS_COUNT; ++i) {
     Axis &ax = genome::current_dna.tensor_axes[i];
-    int skip_mask = (i == config::math::AXIS_ID_9);
+    int skip_mask = (i == config::math::AXIS_ID_6); // Śūnyatā tự kéo mình — skip
     int nxt_ax = axis_clamp(static_cast<int>(ax) + gravity_pull);
     ax = static_cast<Axis>((ax * skip_mask) + (nxt_ax * (!skip_mask)));
   }
@@ -316,13 +318,10 @@ inline void tension_tick(bool frame_valid, bool handler_exists,
   const int woken = (active_pillars * dormant_count / safe_inv_div) *
                     (config::math::INVARIANT_PILLARS > 0);
 
-  const bool gate_awake = (woken >= config::math::DORMANT_SLOT_GATE);
-  const bool isolate_awake = (woken >= config::math::DORMANT_SLOT_ISOLATE);
-  const bool loop_awake = (woken >= config::math::DORMANT_SLOT_LOOP);
-  const bool determ_awake = (woken >= config::math::DORMANT_SLOT_DETERM);
-  const bool explicit_awake = (woken >= config::math::DORMANT_SLOT_EXPLICIT);
+  const bool gate_loop_awake = (woken >= config::math::DORMANT_SLOT_GATE_LOOP);
+  const bool social_awake = (woken >= config::math::DORMANT_SLOT_SOCIAL);
   const bool gravity_awake = (woken >= config::math::DORMANT_SLOT_GRAVITY);
-  const bool mapping_awake = (woken >= config::math::DORMANT_SLOT_MAPPING);
+  const bool determ_awake = (woken >= config::math::DORMANT_SLOT_DETERM);
 
   tick_axis_0(static_cast<Weight>(
       genome::current_dna.shunyata_void[config::math::VOID_OFFSET_EMO_WEIGHT]));
@@ -332,30 +331,25 @@ inline void tension_tick(bool frame_valid, bool handler_exists,
   int d_frame = (frame_valid * 1) + ((!frame_valid) * -1);
   int d_handler = (handler_exists * 1) + ((!handler_exists) * -1);
   int d_phero = (handler_exists * -1) + ((!handler_exists) * 1);
-  int d_align = (frame_valid * -1) + ((!frame_valid) * 1);
   int d_suffocate = (is_suffocating * -1) + ((!is_suffocating) * 1);
   int d_context = (is_context_clean * 1) + ((!is_context_clean) * -1);
-  // tick_axis_5: gen_gravity probe (không đồng dạng về input, đồng dạng về cấu
-  // trúc)
+  // Gravity probe (không đồng dạng về input, đồng dạng về cấu trúc)
   int pull = (genome::dna_read_generation() > config::math::AXIS_THRESHOLD_HI);
-  // tick_axis_6: delta tổng hợp từ 2 bool (A33: cấm &&, dùng &)
-  int d_6 = d_handler + (is_suffocating * -1);
-  // tick_axis_7: loop_complete = frame_valid AND NOT is_suffocating (A33:
+  // Gate/Loop gộp: loop_complete = frame_valid AND NOT is_suffocating (A33:
   // branchless)
   int loop_ok = frame_valid & (!is_suffocating);
-  int d_7 = (loop_ok * 1) + ((!loop_ok) * -1);
+  int d_gate_loop = (loop_ok * 1) + ((!loop_ok) * -1);
+  // Determinism gộp: d_frame + d_handler + suffocating (A33: branchless)
+  int d_determ = d_frame + d_handler + (is_suffocating * -1);
 
   // Trục Bản Năng (Instinct — luôn active, mask=1)
-  tick_generic(config::math::AXIS_ID_8, d_suffocate, 1);
-  tick_generic(config::math::AXIS_ID_9, d_context, 1);
-  // Trục Dormancy (thức dậy theo woken)
-  tick_generic(config::math::AXIS_ID_4, d_align, gate_awake);
-  tick_generic(config::math::AXIS_ID_3, d_phero, isolate_awake);
-  tick_generic(config::math::AXIS_ID_7, d_7, loop_awake);
-  tick_generic(config::math::AXIS_ID_1, d_frame, determ_awake);
-  tick_generic(config::math::AXIS_ID_2, d_handler, explicit_awake);
-  tick_generic(config::math::AXIS_ID_5, pull, gravity_awake);
-  tick_generic(config::math::AXIS_ID_6, d_6, mapping_awake);
+  tick_generic(config::math::AXIS_ID_5, d_suffocate, 1);  // Purity (Hít Thở)
+  tick_generic(config::math::AXIS_ID_6, d_context, 1);    // Śūnyatā (Van Tim Φ ★ NỐI drawers[5] Manas ★)
+  // Trục Dormancy (4 trục — 7-axis Species)
+  tick_generic(config::math::AXIS_ID_1, d_gate_loop, gate_loop_awake);  // Gate/Loop
+  tick_generic(config::math::AXIS_ID_2, d_phero, social_awake);         // Social
+  tick_generic(config::math::AXIS_ID_3, pull, gravity_awake);           // Gravity
+  tick_generic(config::math::AXIS_ID_4, d_determ, determ_awake);        // Determinism
 
   sunyata_breathe();
 }

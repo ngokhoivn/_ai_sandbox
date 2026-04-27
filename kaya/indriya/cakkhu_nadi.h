@@ -101,3 +101,12 @@ void citta_load_weights_no_io();
 void citta_samsara_forward(int32_t *input_buffer);
 int32_t citta_extract_dukkha();
 void forward_yolo_dhatu(const Dhatu l, Mandala net);
+
+// Khối Quang Hợp Điểm Ảnh Nét (Phototropism)
+int32_t citta_ema_filter(int32_t current_val, int32_t *last_val, int32_t alpha_q16, int32_t *is_first_run);
+void citta_extract_blob_o1(int32_t *graph, int size, int32_t currentGate, int32_t solidMultiplier, int32_t gapTolerance, int32_t *out_min, int32_t *out_max);
+void citta_extract_edge_o1(int32_t *vision_buffer, int w, int h, int32_t *hist_x, int32_t *hist_y);
+
+// Khối Trường Ma Sát 2D
+void citta_extract_friction_field_o1(int32_t *vision_buffer, int w, int h, int32_t *out_field_16x16);
+void citta_phototropism_sense(int32_t *vision_buffer, int w, int h, int32_t *out_x, int32_t *out_y, int32_t *out_friction_16x16);

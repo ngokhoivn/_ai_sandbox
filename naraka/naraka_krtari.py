@@ -81,7 +81,7 @@ def main():
             if d.exists():
                 for root, _, files in os.walk(d):
                     for f in files:
-                        if f.endswith(('.cpp', '.hpp', '.js', '.md', '.json', '.sh', '.c', '.h', '.py')):
+                        if f.endswith(('.cpp', '.hpp', '.js', '.md', '.json', '.sh', '.c', '.h', '.py', '.html')):
                             files_to_check.append(Path(root) / f)
                             
         for fpath in files_to_check:

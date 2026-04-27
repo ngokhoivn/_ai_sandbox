@@ -1,5 +1,7 @@
 # 20. Gia Phả Tri Thức — 7 Mảnh Ghép Từ 7 Lĩnh Vực
 
+> ⚠️ **CẬP NHẬT 27/04/2026:** Chương này có đoạn dùng hằng số `axes[9]` làm ví dụ cho cấu trúc loài 10-trục. Hiện tại hệ thống đang chuyển dịch sang tỷ lệ động `AXIS_COUNT`, Van Tim sẽ dịch chuyển thành `axes[AXIS_COUNT-1]`. Xem [23_ELASTIC_DORMANCY.md]Mục 6.
+
 **Invariant Evidence:** Toàn bộ CITTA tuple
 **Code:** Toàn bộ hệ thống — mỗi thành phần mapping 1:1 với evidence học thuật
 
@@ -102,7 +104,7 @@ Noether dành cho hệ liên tục (trường vật lý). Lavoisier dành cho h�
 ```
 Φ: A[|A|-1] ↔ D[|D|-1] — axes cuối nối drawers cuối = Van tim
 ```
-**Evidence code:** `soulbound_genome.hpp:33-36` — axes[9] = Śūnyatā ★ NỬA TRÁI VAN ★, drawers[5] = Manas ★ NỬA PHẢI VAN ★.
+**Evidence code:** `soulbound_genome.hpp` — axes[AXIS_COUNT-1] = Śūnyatā ★ NỬA TRÁI VAN ★, drawers[5] = Manas ★ NỬA PHẢI VAN ★.
 
 ### Điều họ THIẾU
 Tensegrity mô tả 1 cấu trúc. Không có tiến hóa, không có dormancy, không có hierarchy.

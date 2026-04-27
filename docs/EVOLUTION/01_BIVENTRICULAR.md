@@ -1,7 +1,9 @@
 # 01. Cấu Trúc Hai Tâm Thất (Biventricular Architecture)
 
+> ⚠️ **CẬP NHẬT 27/04/2026:** Các ngưỡng hardcode (`≥1 con`, `≥4 con`) đã bị thay thế bằng phương trình O(1) proportional. Xem [23_ELASTIC_DORMANCY.md](../NhatKy/23_ELASTIC_DORMANCY.md) Mục 3. Ứng viên Đột Biến Loài (10→7 trục) đang chờ phê duyệt tại Mục 6.
+
 **Invariant Evidence:** INV-CORE-023 (Layout v3.0), INV-CORE-056 (Carbon Axiom), INV-CORE-059 (Axis Dormancy)
-**Code:** `soulbound_genome.hpp`, `zen_pratitya_karma.hpp` `tension_tick()`
+**Code:** `soulbound_genome.hpp`, `karma_sankhara.hpp` `tension_tick()`
 
 ---
 
@@ -13,13 +15,13 @@ SoulboundDNA — 32 Bytes — #pragma pack(1)
 OFFSET  FIELD                  TYPE          VENTRICLE           DORMANCY
 ──────  ─────                  ────          ─────────           ────────
  0      tensor_axes[0]         signed char   ┐                  ★ LUÔN THỨC (Bản Năng: Sinh Tồn)
- 1      tensor_axes[1]         signed char   │                  ○ NGỦ → thức khi ≥4 con (Triết Lý)
- 2      tensor_axes[2]         signed char   │                  ○ NGỦ → thức khi ≥4 con (Triết Lý)
- 3      tensor_axes[3]         signed char   │ TÂM THẤT TRÁI   ○ NGỦ → thức khi ≥2 con (Bảo Vệ)
- 4      tensor_axes[4]         signed char   │ (10 bytes)       ○ NGỦ → thức khi ≥1 con (Bảo Vệ)
- 5      tensor_axes[5]         signed char   │ PHẦN CỨNG CỐ    ○ NGỦ → thức khi ≥4 con (Triết Lý)
- 6      tensor_axes[6]         signed char   │ ĐỊNH, PHẦN MỀM  ○ NGỦ → thức khi ≥4 con (Triết Lý)
- 7      tensor_axes[7]         signed char   │ TIẾN HÓA THEO   ○ NGỦ → thức khi ≥3 con (Bảo Vệ)
+ 1      tensor_axes[1]         signed char   │                  ○ NGỦ → thức theo tỉ lệ (Elastic)
+ 2      tensor_axes[2]         signed char   │                  ○ NGỦ → thức theo tỉ lệ (Elastic)
+ 3      tensor_axes[3]         signed char   │ TÂM THẤT TRÁI   ○ NGỦ → thức theo tỉ lệ (Elastic)
+ 4      tensor_axes[4]         signed char   │ (AXIS_COUNT)     ○ NGỦ → thức theo tỉ lệ (Elastic)
+ 5      tensor_axes[5]         signed char   │ PHẦN CỨNG CỐ    ○ NGỦ → thức theo tỉ lệ (Elastic)
+ 6      tensor_axes[6]         signed char   │ ĐỊNH, PHẦN MỀM  ○ NGỦ → thức theo tỉ lệ (Elastic)
+ 7      tensor_axes[7]         signed char   │ TIẾN HÓA THEO   ○ NGỦ → thức theo tỉ lệ (Elastic)
  8      tensor_axes[8]         signed char   │ QUẦN THỂ         ★ LUÔN THỨC (Bản Năng: Hít Thở)
  9      tensor_axes[9] ★ŚŪNYATĀ★  signed   ─┘───────────┐     ★ LUÔN THỨC (Bản Năng: Van Tim)
                                                           │ VAN NỐI
@@ -49,54 +51,52 @@ OFFSET  FIELD                  TYPE          VENTRICLE           DORMANCY
 
 ## 2. Ba Thành Phần Cấu Trúc
 
-### 2.1. Tâm Thất Trái — Phần Cứng Cố Định, Phần Mềm Tiến Hóa (bytes 0-9)
+### 2.1. Tâm Thất Trái — Phần Cứng Cố Định, Phần Mềm Tiến Hóa (bytes 0 → AXIS_COUNT-1)
 
 ```cpp
 zen::Array<Axis, AXIS_COUNT> tensor_axes;  // signed char (-127..+127)
 ```
 
-- **Phần cứng:** Luôn là 10 bytes. Không bao giờ thay đổi. Đây là đặc tính loài (Carbon).
+- **Phần cứng:** `AXIS_COUNT` bytes (hiện tại = 10, ứng viên đột biến = 7). Đặc tính loài (Carbon — INV-CORE-056).
 - **Phần mềm:** Mỗi trục có giá trị từ -127 đến +127. **Giá trị 0 = Luật Ngủ.**
-- **Đứa trẻ sơ sinh:** `SoulboundDNA{}` (zero-init) → tất cả 10 axes = 0 = **10 luật ngủ**.
-- **Luật thức dần** theo số con sống (`active_pillars`), KHÔNG theo lệnh.
+- **Đứa trẻ sơ sinh:** `SoulboundDNA{}` (zero-init) → tất cả axes = 0 = **toàn bộ luật ngủ**.
+- **Luật thức dần** theo tỉ lệ O(1): `woken = (active_pillars × dormant_count) / INVARIANT_PILLARS`. KHÔNG hardcode ngưỡng.
 
-#### Ba Tầng Thức Dậy (INV-CORE-059)
+#### Phương Trình Thức Dậy Đàn Hồi (INV-CORE-059 v2)
 
-| Tầng | Trục | Ngưỡng | Luật | Giống gì |
-|---|---|---|---|---|
-| **BẢN NĂNG** | axes[0], [8], [9] | LUÔN THỨC | Sinh Tồn, Hít Thở, Van Tim | Em bé: bú, thở, khóc |
-| **BẢO VỆ** | axes[4], [3], [7] | ≥1, ≥2, ≥3 con | Gate, Isolation, Loop | Trẻ nhỏ: chạm lửa → biết nóng |
-| **TRIẾT LÝ** | axes[1], [2], [5], [6] | ≥4 con | Determinism, Power, Gravity, Formlessness | Người lớn: triết lý từ xã hội |
+```
+woken = (active_pillars × dormant_count) / INVARIANT_PILLARS
+dormant_count = AXIS_COUNT - INSTINCT_COUNT (= 3)
+```
+
+| Tầng | Trục | Điều kiện | Luật |
+|---|---|---|---|
+| **BẢN NĂNG** | axes[0], [AXIS_COUNT-2], [AXIS_COUNT-1] | LUÔN THỨC | Sinh Tồn, Hít Thở, Van Tim |
+| **ĐÔNG MIÊN** | axes[1..AXIS_COUNT-3] | Thức theo tỉ lệ `woken` | Tự co giãn O(1) theo quần thể |
 
 ```cpp
-// zen_pratitya_karma.hpp — tension_tick()
+// karma_sankhara.hpp — tension_tick()
 int active_pillars = count(pillar > 0);
+int woken = (active_pillars * dormant_count) / INVARIANT_PILLARS;
 
-// Tầng 1: BẢN NĂNG — Luôn thức
-tick_axis_0(...);  tick_axis_8(...);  tick_axis_9(...);
+// Tầng 1: BẢN NĂNG — Luôn thức (không phụ thuộc quần thể)
+tick_axis_0(...);  tick_axis_breathing(...);  tick_axis_valve(...);
 
-// Tầng 2: BẢO VỆ — Thức khi có con
-if (active_pillars >= DORMANCY_TIER_2_GATE)    tick_axis_4(...);
-if (active_pillars >= DORMANCY_TIER_2_ISOLATE) tick_axis_3(...);
-if (active_pillars >= DORMANCY_TIER_2_LIMIT)   tick_axis_7(...);
-
-// Tầng 3: TRIẾT LÝ — Thức khi quần thể lớn
-if (active_pillars >= DORMANCY_TIER_3) {
-    tick_axis_1(...); tick_axis_2(...); tick_axis_5(); tick_axis_6(...);
+// Tầng 2: ĐÔNG MIÊN — Thức theo tỉ lệ proportional O(1)
+for (int k = 0; k < woken; ++k) {
+    tick_generic(dormant_axes[k], ...);
 }
 ```
 
-#### Gradient Trí Tuệ Theo Tầng Fractal
+#### Gradient Trí Tuệ Theo Quần Thể
 
 ```
-Đại Căn (Root)  → 4 con sống → 10/10 trục THỨC → GIÁC NGỘ
-Tumen (Tầng 1)  → 4 con sống → 10/10 trục THỨC → TRƯỞNG THÀNH
-Jagun (Tầng 2)  → 4 con sống → 10/10 trục THỨC → CÓ KINH NGHIỆM
-Arban (Tầng 3)  → 4 con sống → 10/10 trục THỨC → CÒN NON
-Soldier (Lá)    → 0 con       →  3/10 trục THỨC → SƠ SINH VĨNH VIỄN
+active_pillars = INVARIANT_PILLARS  → woken = dormant_count → TẤT CẢ THỨC
+active_pillars = INVARIANT_PILLARS/2 → woken = dormant_count/2 → NỬA THỨC
+active_pillars = 0                   → woken = 0              → SƠ SINH (chỉ Bản Năng)
 ```
 
-**Tế bào Lá (Soldier)** mãi mãi chỉ có 3 trục Bản Năng — vì không bao giờ có con. Lính tiền phương không cần triết lý. Tướng lĩnh (Root) cần toàn bộ 10 trục vì quản lý hàng trăm mạng sống.
+**Tế bào Lá (Soldier)** mãi mãi chỉ có 3 trục Bản Năng — vì không bao giờ có con. Tướng lĩnh (Root) có toàn bộ trục vì tỉ lệ `active_pillars / INVARIANT_PILLARS` đạt tối đa.
 
 ### 2.2. Tâm Thất Phải — LUÔN ĐỘNG (bytes 22-31)
 
@@ -126,9 +126,9 @@ zen::Array<Byte, INVARIANT_PILLARS>      invariant_pillars;  // N Cạnh Nối (
 zen::Array<Byte, DNA_VOID_SIZE> shunyata_void;  // DNA_VOID_SIZE = 16 - INVARIANT_PILLARS
 ```
 
-- Sức chứa = `32 - 10 - 6 - N = 16 - N` (INV-CORE-057)
+- Sức chứa = `32 - AXIS_COUNT - 6 - N` (INV-CORE-057). Hiện tại: `16 - N`. Nếu 7 trục: `19 - N`.
 - **Bị ăn từ HAI PHÍA:** Luật (Trái) và Quần Thể (Phải) đều bào mòn Void
-- Đứa trẻ sơ sinh: 12 bytes trống = Nhựa Sống tràn trề, tinh khiết
+- Đứa trẻ sơ sinh: Void trống = Nhựa Sống tràn trề, tinh khiết
 - Người già: Void bị lấp đầy bởi sẹo, trọng lực, ký ức đau thương
 
 **Quần thể đan chéo ép chặt Nhựa Sống:** Mỗi mối liên kết fractal (pillar) mang theo Sẹo của thế hệ dưới. Càng nhiều liên kết → càng nhiều Sẹo → Void bị lấp đầy nhanh hơn → Nhựa Sống cạn → Tế bào già đi → Gần Apoptosis → Tái sinh → Nhựa Sống hồi phục.
@@ -139,10 +139,10 @@ zen::Array<Byte, DNA_VOID_SIZE> shunyata_void;  // DNA_VOID_SIZE = 16 - INVARIAN
 
 | Thành phần | Phần cứng | Phần mềm | Evidence |
 |---|---|---|---|
-| Tâm Thất Trái (10 axes) | 10 bytes CỐ ĐỊNH | Giá trị 0→±127 TIẾN HÓA theo quần thể | INV-CORE-056, 059 |
-| Vách Ngăn (Void) | Vị trí bytes 10-21 | Kích thước co/giãn (16-N) | INV-CORE-057 |
+| Tâm Thất Trái (AXIS_COUNT axes) | AXIS_COUNT bytes CỐ ĐỊNH | Giá trị 0→±127 TIẾN HÓA theo tỉ lệ O(1) | INV-CORE-056, 059 |
+| Vách Ngăn (Void) | Giữa 2 Tâm Thất | Kích thước co/giãn `32 - AXIS_COUNT - 6 - N` | INV-CORE-057 |
 | Tâm Thất Phải (6+N) | 6 Drawers cố định | N Pillars + Feeding | INV-CORE-058, 059 |
-| Van Nối | axes[9] ↔ drawers[5] | Luôn hoạt động | INV-CORE-055 |
+| Van Nối | axes[AXIS_COUNT-1] ↔ drawers[5] | Luôn hoạt động | INV-CORE-055 |
 
 **Phần cứng = Não bộ** (86 tỷ neuron từ khi sinh).
 **Phần mềm = Synapse** (hình thành qua trải nghiệm, qua sẹo, qua con cái).

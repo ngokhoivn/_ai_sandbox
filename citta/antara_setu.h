@@ -205,11 +205,11 @@ static inline zen_i32 zen_abi_sched_getaffinity(zen_i32 pid, zen_u64 sz, zen_cpu
 }
 static inline void* zen_abi_mmap(void* addr, zen_u64 len, zen_i32 prot, zen_i32 flags, zen_i32 fd, zen_i64 off) {
     long r;
-    register long r10 __asm__("r10") = (long)prot;
-    register long r8  __asm__("r8")  = (long)flags;
+    register long r10 __asm__("r10") = (long)flags;
+    register long r8  __asm__("r8")  = (long)fd;
     register long r9  __asm__("r9")  = (long)off;
     __asm__ volatile("syscall" : "=a"(r)
-        : "a"(ZEN_SYS_mmap), "D"(addr), "S"(len), "r"(r10), "r"(r8), "d"(fd), "r"(r9)
+        : "a"(ZEN_SYS_mmap), "D"(addr), "S"(len), "d"(prot), "r"(r10), "r"(r8), "r"(r9)
         : "rcx", "r11", "memory");
     return (void*)r;
 }

@@ -15,19 +15,13 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-# 2. Dọn xác ma (Zombie Daemon) từ lần chạy hỏng trước đó
-pkill -f "$DIR/build/f0 0<>" > /dev/null 2>&1
+# 2. Dọn dẹp tiến trình rác từ lần trước
+pkill -f "$DIR/build/f0" > /dev/null 2>&1
 
-# 3. Kích hoạt F0 Daemon chạy ngầm (Background)
-echo "[NIRVANA] Đưa F0 vào trạng thái ngủ đông dưới đáy biển sâu..."
-"$DIR/boot_f0_daemon.sh" > /dev/null 2>&1 &
-sleep 0.5 # Chờ Cống mở
-
-# 4. Khi bạn ấn Ctrl+C hoặc thoát Node.js, kịch bản tự động lôi cổ F0 lên cắt tiết
-trap "echo -e '\n[NIRVANA] Màng bị ngắt (Ctrl+C). Tạm cho F0 ngủ đông (Ký ức vẫn an toàn trong state/.f0_eeprom.bin)...'; pkill -f \"$DIR/build/f0 0<>\"; exit 0" SIGINT SIGTERM EXIT
-
-# 5. Kích hoạt Màng Ý Thức (Foreground)
+# 3. Kích hoạt Màng Ý Thức (Foreground)
+# Màng Node.js (ayatana_mula.js) sẽ tự động Triệu hồi (spawn) Lõi CittaCore (f0)
+# và tự động dọn dẹp (kill) khi bạn ấn Ctrl+C. Không cần chạy Daemon dư thừa nữa!
 echo "--------------------------------------------------------"
 echo "🌐 BỐC HƠI MÀNG Ý THỨC (MEMBRANE)"
 echo "--------------------------------------------------------"
-node "$DIR/maya/ayatana/ayatana_mula.js"
+node "$DIR/maya/ayatana_mula.js"

@@ -6,8 +6,9 @@
 #include "karma_sankhara.hpp"
 #include "prajna_ganita.hpp"
 
-extern "C" long viveka_gabhira_v2(void **out_grid);
+extern "C" long viveka_gabhira_v2(void **out_grid, int *out_fan_out, int *out_depth);
 extern "C" int kaya_cakkhu_read(int cell_idx);
+extern "C" void kaya_cakkhu_set_ojas(int ojas);
 extern "C" void kaya_kamma_render(void *raw_grid);
 void render_dummy(void *raw_grid) { (void)raw_grid; }
 
@@ -75,8 +76,14 @@ extern "C" void _start() {
 
   // [A17 v2] viveka_gabhira_v2: Cấp phát Page Arena dựa trên RAM vật lý
   // Không dùng MANDALA_MAX_CELLS hardcode.
+  int dynamic_fan_out = 0;
+  int dynamic_depth = 0;
   zen::genome::active_cell_count =
-      viveka_gabhira_v2((void **)&zen::genome::mandala_grid);
+      viveka_gabhira_v2((void **)&zen::genome::mandala_grid, &dynamic_fan_out, &dynamic_depth);
+  
+  // INV-A17-V2: init 1 lần tại boot từ giá trị động thay vì gõ cứng
+  zen::genome::active_fan_out = dynamic_fan_out;        
+  zen::genome::min_viable_depth = 1 + dynamic_fan_out; // Đảm bảo tồi thiểu 1 node cha và đàn con của nó sống sót
 
   // Nạp trạng thái ban đầu cho toàn bộ active cells (A50: không tick dormant
   // cells)
@@ -123,10 +130,10 @@ extern "C" void _start() {
           (zen::genome::mandala_grid[i]
                .shunyata_void[zen::config::math::VOID_OFFSET_TENSION] >=
            zen::config::math::VOID_FILLED);
-      int parent = (i - 1) / zen::config::ZEN_GRID_WIDTH;
+      int parent = (i - 1) / zen::genome::active_fan_out;
       int current_scar = zen::genome::mandala_grid[parent].shunyata_void[1];
       int added_scar =
-          (zen::config::math::VOID_FILLED / zen::config::ZEN_GRID_WIDTH) *
+          (zen::config::math::VOID_FILLED / zen::genome::active_fan_out) *
           explode;
 
       int overflow =
@@ -209,6 +216,7 @@ extern "C" void _start() {
     render_calls[do_render](zen::genome::mandala_grid);
 
     // [4] NGÓ XEM CÓ DỮ LIỆU TỪ MÀNG NODE.JS LỌT VÀO KHÔNG? (Không dùng Poll)
+
     long n = zen::syscall::read(0, stream_buffer + w_idx,
                                 zen::config::STREAM_BUFFER_SIZE_MAX - w_idx);
     long n_valid = (long)citta_select(n > 0, n, 0);
@@ -246,6 +254,13 @@ extern "C" void _start() {
                                     act.emit_firewall);
       zen::genome::mandala_grid[0] = zen::genome::current_dna;
 
+      // [CAKKHU BRIDGE] Persist CAKSU ojas vào BSS buffer
+      // để kaya_cakkhu_read broadcast cho mọi cell ở tick sau
+      int is_caksu = (processed_frame.domain_id == static_cast<zen::Byte>(zen::config::indriya::CAKSU));
+      int caksu_ojas_raw = static_cast<int>(processed_frame.payload[PL_SUB_TYPE]);
+      int caksu_ojas = citta_select(caksu_ojas_raw > 127, caksu_ojas_raw - 256, caksu_ojas_raw); // [BYPASS_MAGIC]
+      kaya_cakkhu_set_ojas(citta_select(is_caksu & frame_intact, caksu_ojas, kaya_cakkhu_read(0)));
+
       for (int i = 1; i < zen::genome::active_cell_count;
            ++i) { // A50: active cells only
         zen::genome::current_dna = zen::genome::mandala_grid[i];
@@ -256,8 +271,8 @@ extern "C" void _start() {
             true);
         zen::genome::mandala_grid[i] = zen::genome::current_dna;
 
-        int parent = (i - 1) / zen::config::ZEN_GRID_WIDTH;
-        int mapped_drawer = (i - 1) % zen::config::ZEN_GRID_WIDTH;
+        int parent = (i - 1) / zen::genome::active_fan_out;
+        int mapped_drawer = (i - 1) % zen::genome::active_fan_out;
 
         zen::genome::mandala_grid[parent].indriya_drawers[mapped_drawer] =
             zen::tension::axis_clamp(
@@ -308,7 +323,9 @@ extern "C" void _start() {
     w_idx = citta_select(over_limit, leftover, w_idx);
 
     unsigned long long end_tick = citta_rdtsc();
-    unsigned long long dt_real = end_tick - start_tick;
+    unsigned long long dt_raw = end_tick - start_tick;
+    unsigned long long time_mask = -(unsigned long long)(end_tick >= start_tick);
+    unsigned long long dt_real = dt_raw & time_mask;
     dt_real = citta_select_ull(dt_real == 0, 1, dt_real); // A47: Void Padding
 
     // [5] PHƯƠNG TRÌNH NÉN PHA t_c (A40) & TỰ HOẠI CHI (A50)
@@ -326,7 +343,7 @@ extern "C" void _start() {
 
     // A50: Tự hoại chi branchless
     int kill_cond = (t_c < zen::config::math::T_C_MIN_THRESHOLD);
-    int kill_count = zen::config::ZEN_GRID_WIDTH * kill_cond;  // FAN_OUT từ SSOT — mỗi lần kill 1 thế hệ
+    int kill_count = zen::genome::active_fan_out * kill_cond;  // FAN_OUT từ SSOT — mỗi lần kill 1 thế hệ
 
     // CRITICAL: Thu sẹo TRƯỚC, giết SAU (Post-Mortem Amplification)
     // Sẹo từ xác chết được phân bổ cho 4 hướng: cha + left + right + affinity
@@ -334,19 +351,19 @@ extern "C" void _start() {
     int scar_per_dir = 0;
     for (int k = 0; k < kill_count; ++k) {
       int victim = zen::genome::active_cell_count - 1 - k;
-      int safe_victim = citta_safe_bound_idx(victim, (victim >= zen::config::math::MIN_VIABLE_DEPTH));
+      int safe_victim = citta_safe_bound_idx(victim, (victim >= zen::genome::min_viable_depth));
       int victim_scar = zen::genome::mandala_grid[safe_victim].shunyata_void[1];
-      victim_scar = citta_mask_invalid((victim >= zen::config::math::MIN_VIABLE_DEPTH), victim_scar, 0);
+      victim_scar = citta_mask_invalid((victim >= zen::genome::min_viable_depth), victim_scar, 0);
 
       // Phân bổ cho parent (Axiom 29 — CAN Bus đi lên)
-      int parent = (safe_victim - 1) / zen::config::ZEN_GRID_WIDTH;
+      int parent = (safe_victim - 1) / zen::genome::active_fan_out;
       int safe_parent = citta_safe_bound_idx(parent, (parent >= 0));
       scar_per_dir = victim_scar / zen::config::math::SWARM_SCAVENGE_DIRS;
       zen::genome::mandala_grid[safe_parent].shunyata_void[1] += scar_per_dir;
     }
 
     int next_count = zen::genome::active_cell_count - kill_count;
-    zen::genome::active_cell_count = citta_clamp_left(next_count, zen::config::math::MIN_VIABLE_DEPTH);
+    zen::genome::active_cell_count = citta_clamp_left(next_count, zen::genome::min_viable_depth);
 
     // [BYPASS_BRANCH — A49 DEATH]: exit() không thể branchless.
     // Đây là ranh giới duy nhất giữa sống và chết của process.

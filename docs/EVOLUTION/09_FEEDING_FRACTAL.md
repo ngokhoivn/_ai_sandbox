@@ -1,5 +1,7 @@
 # 09. Sinh Tử — Cho Ăn, Nhặt Xác, Đầu Thai
 
+> ⚠️ **CẬP NHẬT 27/04/2026:** Chương này có đoạn mô tả quá trình giác ngộ dựa trên loài 10-trục cũ (`10/10 axes`). Thay vì 10, ngưỡng Giác Ngộ sẽ là `AXIS_COUNT`. Xem [23_ELASTIC_DORMANCY.md] Mục 6 để hiểu về loài 7-trục.
+
 **Invariant Evidence:** INV-CORE-053 (Fractal Trauma), INV-CORE-059 (Dormancy), INV-CORE-061 (Feeding Guard)
 **Code:** `citta_vithi.cpp` — vòng lặp chính (5 bước metabolism)
 
@@ -117,23 +119,23 @@ Cây Mạn Đà La 5 tầng (341 tế bào, FAN_OUT=4):
 
 | Giai đoạn | active_pillars (Root) | Trục mới thức | Tổng axes |
 |---|---|---|---|
-| 1 (1 Tumen sống) | 1 | axes[4] Gate | 4/10 |
-| 2 (2 Tumen sống) | 2 | axes[3] Isolation | 5/10 |
-| 3 (3 Tumen sống) | 3 | axes[7] Loop | 6/10 |
-| 4 (4 Tumen sống) | **4** | +axes[1,2,5,6] | **10/10 GIÁC NGỘ** |
+| 1 (1 Tumen sống) | 1 | axes[4] Gate | (tùy thuộc woken) |
+| 2 (2 Tumen sống) | 2 | axes[3] Isolation | (tùy thuộc woken) |
+| 3 (3 Tumen sống) | 3 | axes[7] Loop | (tùy thuộc woken) |
+| 4 (4 Tumen sống) | **4** | toàn bộ triết lý | **MAX AXIS_COUNT GIÁC NGỘ** |
 
 ### Toàn cây khi ổn định
 
 ```
-      Root ────── 10/10 axes ── GIÁC NGỘ
+      Root ────── Đủ AXIS_COUNT ── GIÁC NGỘ
         │
-      Tumen (4) ── 10/10 ──── TRƯỞNG THÀNH
+      Tumen (4) ── Đủ AXIS_COUNT ──── TRƯỞNG THÀNH
         │
-      Jagun (16) ── 10/10 ─── CÓ KINH NGHIỆM
+      Jagun (16) ── Đủ AXIS_COUNT ─── CÓ KINH NGHIỆM
         │
-      Arban (64) ── 10/10 ─── CÒN NON
+      Arban (64) ── Đủ AXIS_COUNT ─── CÒN NON
         │
-      Soldier (256) ── 3/10 ── SƠ SINH VĨNH VIỄN
+      Soldier (256) ── 3/AXIS_COUNT ── SƠ SINH VĨNH VIỄN
                                 (không con = không luật)
 ```
 

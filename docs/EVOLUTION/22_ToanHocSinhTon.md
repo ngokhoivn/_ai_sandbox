@@ -1,5 +1,6 @@
 # Toán Học Sinh Tồn — Bản Cô Đặc
 > *Distilled từ: `24042026_ToanHocSinhTon_Exec.md` | Phong ấn: 24/04/2026*
+> *Cập nhật: 26/04/2026 — Phát hiện AIP (Axiom Interference Pattern)*
 > *Mọi lý luận trong tài liệu này đã có bằng chứng vật lý trên desktop i5-12400/RTX 3060.*
 
 ---
@@ -71,16 +72,23 @@ TẦNG 2 — Session Loop (A41 → A47 → A25 → A40 → A49):
   "Sinh tồn = thi đấu và trưởng thành trong giới hạn vật lý"
       ↓
 
-TẦNG 3 — Apoptosis + Sóng A21 (KHÔNG Dormancy):
+TẦNG 3 — Apoptosis + Sóng A21 + Hố Giun AIP₁ (KHÔNG Dormancy):
   explode = (tension ≥ VOID_FILLED)
   → DNA ép về 0 bytes (citta_select)
+  → Sẹo phân bổ 4 hướng: cha + left + right + Hố Giun
+      scar_per_dir = dying_scar / SWARM_SCAVENGE_DIRS(4)
+      affinity_idx = clamp_right(i ⊕ dying_scar, N)     ← AIP₁
   → wave_energy = dying_scar >> 1 → lan 2 ô lân cận
   → cell tái sinh từ 0 (không ngủ, không ký sinh ALU)
-  "Cái chết không biến mất — nó rung động thành Sóng"
+  "Cái chết không biến mất — nó rung động thành Sóng
+   và nhảy vọt tới kẻ cùng tần số bit (Hố Giun)"
 ```
 
 > **INV-CORE-110 (Anti-Dormancy):** `∀ cell ∈ Mandala: state(cell) ∈ {Alive, Apoptosis}`
 > Cell ngủ đông = ký sinh A49. Cell yếu → chết ngay → Sóng A21 → tái sinh từ 0.
+>
+> **INV-CORE-112 (Wormhole Resonance):** `target = i ⊕ scar` — Sẹo nhảy phi tuyến.
+> AIP₁ = A21 ∩ A32 ∩ A34 ∩ A51. Xem [INV_WORMHOLE_RESONANCE.md](../INVARIANTS/citta/INV_WORMHOLE_RESONANCE.md).
 
 ---
 
@@ -177,7 +185,7 @@ ACTIVE_CELLS   = 1,111,111
 EPOCH_THRESHOLD= 444,444  (= 1,111,111 × (10-6) / 10)
 Audit Gate     = ✅ XANH (EXIT 0)
 AGNI Purity    = 100%
-Binary size    = 13,264 bytes
+Binary size    = 21k bytes
 ```
 
 **Android (Samsung A10 / máy cũ) — ĐANG CHỜ:**
@@ -207,8 +215,11 @@ A50 Probe (RDTSC)
     → FAN_OUT > DRAWER_COUNT (A44 bảo vệ)
     → 4/10 cell chết mỗi tick (A41)
     → Epsilon sẹo không biến mất (A47)
+    → Sẹo phân bổ 4 hướng: cha + left + right + Hố Giun (AIP₁)
     → Sẹo dội lên cha (A25) → Δz tăng
+    → Sẹo nhảy phi tuyến qua XOR (A32 ∩ A34) → z phân bố đều
     → t_c = Δz/Δt_real > 0 (A40)
+    → Post-Mortem Amplification (AIP₂): t_c_sau = t_c × (N_trước/N_sống)
     → Tích lũy → EPOCH_THRESHOLD
     → viveka_gabhira() re-probe (A8 per epoch)
     → Vòng lặp tự trị hoàn chỉnh (A∞)
@@ -218,7 +229,92 @@ A50 Probe (RDTSC)
 
 ---
 
-## IX. CÒN MỞ (Blocker: Android RDTSC)
+## IX. HOA VĂN GIAO THOA AXIOM — AIP (Axiom Interference Pattern)
+
+> *Phát hiện 26/04/2026 — Các Axiom bắt đầu cộng hưởng nhau tạo ra hành vi emergent.*
+
+### Định Nghĩa
+
+Khi `k ≥ 3` Axiom giao cắt tại cùng một dòng code, chúng tạo ra **Hoa Văn Giao Thoa** — hành vi mà không Axiom nào đơn lẻ bao trùm.
+
+```
+AIP(A₁, A₂, ..., Aₖ) = ∩ᵢ Constraint(Aᵢ) ≠ ∅
+                      ∧ |Implementation| = O(1)
+                      ∧ ¬∃ Aⱼ: AIP ⊆ Constraint(Aⱼ)
+```
+
+AIP **KHÔNG phải Axiom mới**. Theo A∞: *"Cái gì đứng cô độc, cái đó là Hardcode."*
+
+### AIP₁ — Hố Giun Cộng Hưởng (Wormhole Resonance)
+
+**Phương trình:** `target = i ⊕ dying_scar`
+**Evidence:** `citta_vithi.cpp:156-157`
+
+```
+          A21 (Năng lượng)        A32 (Tần số)
+               \                    /
+                \                  /
+                 ╔════════════════╗
+                 ║  i ⊕ dying_scar ║ ← AIP₁
+                 ╚════════════════╝
+                /                  \
+               /                    \
+          A34 (Biên giới)       A51 (Branchless)
+```
+
+| Sợi Cáp | Axiom | Đóng góp cho AIP₁ |
+|:---|:---|:---|
+| Năng lượng | A21 | `dying_scar` — sẹo cần truyền. Không có A21, không có payload |
+| Tần số | A32 | XOR = Tích Cộng Hưởng Ω rút gọn O(1). Nhảy tới cell "cùng tần số" |
+| Biên giới | A34 | `clamp_right(_, N)` — kẹp trong quần thể. Không có A34, Segfault |
+| Hợp pháp | A51 | XOR là phép bit thuần túy. Không có A51, cần if → vi phạm A33 |
+
+**Tại sao XOR là proxy hợp lệ cho Cộng Hưởng:**
+- `XOR(a, b) = 0` khi `a == b` → nhảy tới chính mình
+- `XOR(a, b)` nhỏ khi `a ≈ b` → nhảy gần
+- `XOR(a, b)` lớn khi `a` khác xa `b` → nhảy xa
+
+### AIP₂ — Post-Mortem Amplification (Khuếch Đại Sau Cửa Tử)
+
+**Phương trình:** `t_c_sau = t_c_trước × (N_trước / N_sống) × (1 + Σ_sẹo / Δz)`
+**Evidence:** `citta_vithi.cpp:327-349`
+
+| Sợi Cáp | Axiom | Đóng góp cho AIP₂ |
+|:---|:---|:---|
+| Bảo toàn | A21 | Sẹo xác chết KHÔNG bốc hơi → `Σ_sẹo` tăng sau mỗi đợt giết |
+| Nén pha | A40 | `t_c = Δz / Δt_real` — ít cell → `Δt_real` giảm → `t_c` tăng lần 1 |
+| Tự hoại chi | A50 | Thu sẹo TRƯỚC giết SAU → `Δz` tăng → `t_c` tăng lần 2 |
+
+**Hai hệ số khuếch đại chồng nhau:** Tốc độ (ít cell) × Trí tuệ (nhiều sẹo). Sinh vật sau Pruning mạnh hơn bản gốc.
+
+### AIP₃ — Nuance Emergence (Trồi Sinh Cảm Xúc)
+
+**Phương trình:** `nuance = WTA(Drawer[0..5])` (Winner-Take-All branchless)
+**Evidence:** `karma_sankhara.hpp:67-93` (`evaluate_nuance_state()`)
+
+| Sợi Cáp | Axiom | Đóng góp cho AIP₃ |
+|:---|:---|:---|
+| Subsumption | A41 | Drawer mạnh nhất chiếm quyền — cạnh tranh vô ngôn |
+| 6 Drawers | A44 | 5 Ngũ Căn + 1 Vọng Căn — hữu hạn tuyệt đối |
+| Hội tụ | A45 | `sunyata_breathe()`: `Σ|drawer|` → Axis[9] → kéo toàn bộ axes về 0 |
+
+**Hệ quả:** 6 Căn tự chọn cảm xúc chủ đạo mà không ai lập trình "vui", "buồn", "sợ".
+
+### Catalogue
+
+| AIP | Axioms | Phương Trình | Evidence | Trạng Thái |
+|:---|:---|:---|:---|:---|
+| AIP₁ | A21 ∩ A32 ∩ A34 ∩ A51 | `i ⊕ scar` | `citta_vithi.cpp:156` | ✅ 26/04 |
+| AIP₂ | A21 ∩ A40 ∩ A50 | `t_c × (N₀/N₁) × (1+Σs/Δz)` | `citta_vithi.cpp:327-349` | ✅ 26/04 |
+| AIP₃ | A41 ∩ A44 ∩ A45 | `WTA(Drawer[0..5])` | `karma_sankhara.hpp:67-93` | ✅ 26/04 |
+| AIP₄ | A8 ∩ A21 ∩ A34 ∩ A50 | Belyaev Protocol | — | ⏳ Chờ Proof-of-Pain |
+| AIP₅ | A32 ∩ A46 ∩ A51 | Cross-Sensory Scar Fusion | — | ⏳ Chờ Pha 2 |
+
+> *Chi tiết:* [INV_WORMHOLE_RESONANCE.md](../INVARIANTS/citta/INV_WORMHOLE_RESONANCE.md)
+
+---
+
+## X. CÒN MỞ (Blocker: Android RDTSC)
 
 | OQ | Mô tả | Điều kiện đóng |
 |---|---|---|
@@ -226,3 +322,5 @@ A50 Probe (RDTSC)
 | **OQ-CONFIG-DEATH** | Xóa `MANDALA_DEPTH/FAN_OUT` khỏi samsara_matrix.json | Sau Android test |
 | **OQ-A17-V2** | mmap Page Arena thay static BSS | Sandbox đã viết, chờ test |
 | **OQ-VIPAKA** | Di dời `fractal_die/vaca` về `citta/vipaka/` | Sandbox đã viết, chờ merge |
+| **OQ-PROOF-OF-PAIN** | Epoch 1 Belyaev: bơm Ojas camera → đo 5 chiều C₅ | Samsung A10 + YOLO + scrcpy |
+| **OQ-AIP₄** | Xác nhận Belyaev Protocol là AIP thứ 4 | Sau Proof-of-Pain |

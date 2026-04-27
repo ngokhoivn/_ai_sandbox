@@ -28,7 +28,7 @@
         "INVARIANT_PILLARS": 4,
         "PILLAR_OFFSET": 25,
         "CHECKSUM_OFFSET": 31,
-        "AXIS_COUNT": 10,
+        "AXIS_COUNT": 7,
         "DRAWER_COUNT": 6,
         "PACKET_OFFSET_AXIS": 2
     },

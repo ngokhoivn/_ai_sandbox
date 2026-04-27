@@ -21,6 +21,12 @@ namespace shunyata::pheromone {
         }
         packet[config::opcode::PACKET_OFFSET_NUANCE] = genome::evaluate_nuance_state();
         
+        // Bầy kiến thật: gửi active_cell_count (uint24 big-endian, bytes 16-18)
+        long acc = genome::active_cell_count;
+        packet[config::opcode::PACKET_OFFSET_NUANCE + 1] = static_cast<Byte>((acc >> 16) & 0xFF);
+        packet[config::opcode::PACKET_OFFSET_NUANCE + 2] = static_cast<Byte>((acc >> 8) & 0xFF);
+        packet[config::opcode::PACKET_OFFSET_NUANCE + 3] = static_cast<Byte>(acc & 0xFF);
+
         // [A40] Đo lường 5D pha (Tick-to-calm)
         static unsigned int tick_counter = 0;
         tick_counter++;
@@ -69,7 +75,7 @@ namespace shunyata {
 
         const Axis ax0  = genome::current_dna.tensor_axes[0];
         const Byte manas = genome::current_dna.indriya_drawers[1];
-        const Axis ax9  = genome::current_dna.tensor_axes[config::math::AXIS_ID_9];
+        const Axis ax9  = genome::current_dna.tensor_axes[config::math::AXIS_ID_6]; // Śūnyatā (Van Tim Φ ★ NỐI drawers[5] Manas ★)
 
         Byte packet[config::EEPROM_KARMA_SIZE] = {0};
         packet[0] = domain;

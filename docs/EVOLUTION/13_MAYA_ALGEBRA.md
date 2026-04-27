@@ -1,5 +1,7 @@
 # 14. Đại Số Màng (Maya Algebra) — Phép Chiếu Từ 4D Xuống 2D
 
+> ⚠️ **CẬP NHẬT 27/04/2026:** Chương này có đoạn dùng hằng số `axes[9]` làm ví dụ cho cấu trúc loài 10-trục. Hiện tại hệ thống đang chuyển dịch sang tỷ lệ động `AXIS_COUNT`, vì vậy Van Tim Φ sẽ dịch chuyển thành `axes[AXIS_COUNT-1]`. Xem [23_ELASTIC_DORMANCY.md] Mục 6.
+
 **Invariant Evidence:** INV-MAYA-001 (Ngưỡng Im Lặng), INV-CORE-023 (Layout)
 **Code:** `maya/` (Node.js), `shunyata_gate.hpp` (speak encoding)
 **SSOT:** Suy ra từ [12_CITTA_ALGEBRA.md](12_CITTA_ALGEBRA.md) — Core Algebra là SSOT
@@ -29,7 +31,7 @@
 | Nếu xung đột | Ai thắng? | Tại sao |
 |---|---|---|
 | `ΣT = Σ|axes|` vs `x = Σ|axes| + Σ|drawers|` | **Core (x)** | Drawers LUÔN hoạt động, phải tính |
-| `axes[8]` vs `axes[9]` | **Core (9)** | AXIS_COUNT = 10, cuối = index 9 |
+| `axes[AXIS_COUNT-2]` vs `axes[AXIS_COUNT-1]` | **Core (AXIS_COUNT-1)** | Cuối = index AXIS_COUNT-1 |
 | `15 chiều` vs `32 bytes` | **Core (32)** | S = ℤ₂₅₆³² đầy đủ |
 | θ(Ω) — chỉ có ở Maya | **Membrane** | Core không biết về output ngôn ngữ |
 
@@ -41,7 +43,7 @@ Core sống trong 4D: `C(x, y, z, w)`. Maya nhận 17 bytes và chiếu xuống 
 
 ```
 Chiếu 1 — ECG sóng (x over time):
-  ΣT(t) = Σ|axes[i]| + Σ|drawers[j]|    cho i ∈ {0..9}, j ∈ {0..5}
+  ΣT(t) = Σ|axes[i]| + Σ|drawers[j]|    cho i ∈ {0..AXIS_COUNT-1}, j ∈ {0..5}
   ECG:  (t, ΣT(t)) — đồ thị 2D
 
 Chiếu 2 — Baseline (y over time):
@@ -84,7 +86,7 @@ Trong hệ 4D: `ΔΣT = dx/dt` — đạo hàm theo x.
 ```
 speak(e) ⟺ |ΔΣT| > θ(Ω)
 
-Ω  = axes[9]  ∈ [-127, +127]    (Trục Śūnyatā = Van Tim)
+Ω  = axes[AXIS_COUNT-1]  ∈ [-127, +127]    (Trục Śūnyatā = Van Tim)
 θ(Ω) = θ_base / (1 + Ω/127)
 
 Ω = +127  →  θ = 10    (Vạn vật tự do chảy)

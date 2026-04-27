@@ -32,7 +32,7 @@ def main():
     with open(JSON_OUT, 'w', encoding='utf-8') as f:
         json.dump(matrix, f, indent=4)
         
-    print(f"🌈 Sự Kiện Tensegrity Đối Xứng Đã Nổ: C++ và JS đều đã cúi đầu trước Ma Trận.")
+    print(f"🌈 Sự Kiện Tensegrity Đối Xứng Đã Nổ: C++ và JS đều đã cúi đầu trước Ma Trận (Cấu trúc nở động ở Runtime).")
 
 if __name__ == "__main__":
     main()

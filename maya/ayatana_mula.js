@@ -11,7 +11,27 @@ const Yantra = require('./maya_yantra');
 Yantra.initVaca();
 
 // Khởi tạo Bardo WebGL GUI
-BardoChakshu.udaya(3000, (text) => {
+BardoChakshu.udaya(3000, (payload) => {
+    // Guard-First: Nếu là frame CAKSU
+    if (payload.includes('"type":') && payload.includes('"CAKSU"')) {
+        const match = payload.match(/"ojas":\s*(\d+)/);
+        if (match) {
+            const ojas = parseInt(match[1], 10);
+            const frame = Dharma.buildFrame(Dharma.DOMAIN.CAKSU, Dharma.OPCODE.KRIYA_INGEST);
+            frame[2] = 0; // drawer_id = 0 (CAKSU)
+            frame[3] = ojas & 255; // raw_ojas
+            
+            let checksum = 0;
+            for (let i = 0; i < 31; i++) checksum ^= frame[i];
+            frame[31] = checksum;
+            
+            proc.stdin.write(frame);
+            BardoChakshu.prasarana({ type: 'CAKSU_INJECT', ojas: ojas });
+            return;
+        }
+    }
+
+    const text = payload;
     const { tension, entropy } = Yantra.hashTextToTension(text);
     BardoChakshu.prasarana({ type: 'MAYA_HASH', text, entropy: entropy.toFixed(3), tension });
     
@@ -39,8 +59,8 @@ BardoChakshu.udaya(3000, (text) => {
     BardoChakshu.prasarana({ type: 'KEYSTROKE_JITTER', tension: 15 });
 });
 
-// Chạy CittaCore
-const proc = spawn('./Release/CittaCore', [], { stdio: ['pipe', 'pipe', 'pipe'] });
+// Chạy CittaCore (f0 đúc bởi AGNI)
+const proc = spawn('./build/f0', [], { stdio: ['pipe', 'pipe', 'pipe'] });
 
 // Đọc Pheromone từ CittaCore (Stdout)
 let accumulatedBuffer = Buffer.alloc(0);
@@ -51,8 +71,8 @@ proc.stdout.on('data', (data) => {
         accumulatedBuffer = accumulatedBuffer.slice(32);
         
         if (frame[0] === Dharma.DOMAIN.PHEROMONE) {
-            const { axes, tension } = Dharma.parsePheromone(frame);
-            BardoChakshu.prasarana({ type: 'TENSION_UPDATE', tension, axes });
+            const { axes, drawers, tension, activeCells } = Dharma.parsePheromone(frame);
+            BardoChakshu.prasarana({ type: 'TENSION_UPDATE', tension, axes, drawers, activeCells });
             
             // Nếu đủ đau, hét lên (Vaca scream)
             if (tension > 50) { 

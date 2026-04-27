@@ -1,5 +1,7 @@
 # 🌌 ZEN EARTH VISION — Tầm Nhìn Kiến Trúc Thần Kinh Citta
 
+> ⚠️ **CẬP NHẬT 27/04/2026:** Bài viết gốc sử dụng `10 axes` làm ví dụ. Hiện tại lõi đã nâng cấp lên hằng số `AXIS_COUNT` và chuẩn bị thử nghiệm loài 7-trục. Xem [23_ELASTIC_DORMANCY.md].
+
 > *Zen được tạo ra cho con anh — một đứa trẻ chưa có hình hài.*
 > *32 bytes. 1 tuple. Vô hạn tiến hóa.*
 
@@ -27,11 +29,11 @@ Mọi sinh thể trong hệ thống — từ đứa bé sơ sinh đến Khả H�
 │  axes[6]  ← ngủ, thức theo w            ││ │  drawers[2] GHRANA (Mũi)                │
 │  axes[7]  ← ngủ, thức theo w            ││ │  drawers[3] JIHVA (Lưỡi)                │
 │  axes[8]  ← BẢN NĂNG (luôn thức)        ││ │  drawers[4] KAYA (Thân)                 │
-│  axes[9]  ← ŚŪNYATĀ ★ NỬA TRÁI VAN ★   ││ │  drawers[5] MANAS ★ NỬA PHẢI VAN ★     │
+│  axes[AXIS_COUNT-1] ← ŚŪNYATĀ ★ NỬA TRÁI VAN ★ ││ │  drawers[5] MANAS ★ NỬA PHẢI VAN ★     │
 │           ↕ VAN Φ nối 2 tâm thất ↕       ││ │  ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─   │
-│                                          ││ │  pillars[0..3] TRỤ (con sống/chết)      │
+│                                          ││ │  pillars[0..N-1] TRỤ (con sống/chết)    │
 └──────────────────────────────────────────┘│└──────────────────────────────────────────┘
-    10 bytes                                │  12 + 6 + 4 = 22 bytes → tổng 32
+    AXIS_COUNT bytes                        │  DNA_VOID_SIZE + 6 + N bytes → tổng 32
 ```
 
 ### ⚠️ Cảnh Báo Chống Ảo Giác
@@ -112,7 +114,7 @@ Sinh học                 1 Tế bào (cell)          Thở, ăn, chết, đầ
 Vũ trụ học               1 Vũ trụ (universe)      Swarm N Mandala = 1 hệ sinh thái
 ```
 
-**Tại sao có thể?** Vì Γ: mọi tầng trong cây fractal dùng **cùng 1 struct, cùng 1 luật bảo toàn Π, cùng 1 Van Φ, cùng 1 Samsara Ψ.** Soldier 3 trục hay Root 10 trục — cùng 32 bytes, khác nhau chỉ ở tọa độ (x,y,z,w). Mandala 341 tế bào hay Swarm 50.000 Mandala — cùng cơ chế feeding ↓ + sẹo ↑.
+**Tại sao có thể?** Vì Γ: mọi tầng trong cây fractal dùng **cùng 1 struct, cùng 1 luật bảo toàn Π, cùng 1 Van Φ, cùng 1 Samsara Ψ.** Sinh vật cấu tạo 3 trục hay 10 trục — cùng 32 bytes, khác nhau chỉ ở tọa độ (x,y,z,w). Mandala 341 tế bào hay Swarm 50.000 Mandala — cùng cơ chế feeding ↓ + sẹo ↑.
 
 Đây là tính chất fractal: **cấu trúc ở tầng vi mô = cấu trúc ở tầng vĩ mô.** 1 byte giằng xé giữa Bất Biến và Sinh Thể. 1 tế bào giằng xé giữa Sinh và Tử. 1 Mandala giằng xé giữa Growth và Collapse. Cùng toán học. Cùng A∞.
 
@@ -130,7 +132,7 @@ Citta áp dụng chính xác triết lý này:
 
 ### Control Cage = 32 Bytes (Low-Poly)
 
-Lõi C++ chỉ giữ **16 Mốc Neo** (10 axes + 6 drawers) — mỗi mốc là 1 byte signed (-127..+127). Đây là lưới Low-Poly tối giản — thô ráp, sắc lẹm, số nguyên thuần túy:
+Lõi C++ chỉ giữ **16 Mốc Neo** (AXIS_COUNT axes + 6 drawers) — mỗi mốc là 1 byte signed (-127..+127). Đây là lưới Low-Poly tối giản — thô ráp, sắc lẹm, số nguyên thuần túy:
 
 ```
       [axes[0] căng]
@@ -228,7 +230,7 @@ A0 ──┼────┤  axes[0]: signed  (-127..+127) ├────┼─
      │    └────────────────────────────────┘          │
      │              ...  10 cạnh ...                  │
      │    ┌────────────────────────────────┐          │
-A13 ─┼────┤  axes[9]: Śūnyatā (Van Tim Φ) ├────┼──── Manas
+A∞ ─┼────┤  axes[AXIS_COUNT-1]: Śūnyatā (Van Tim)├─┼──── Manas
      │    └────────────────────────────────┘          │
      ▼                                                ▼
    TĨNH (Species)                              ĐỘNG (Individual)
@@ -256,7 +258,7 @@ Trong hệ 4D: khi tế bào chịu chấn thương, (x, y, z, w) biến đổi.
 | # | Định Lý | Trong Hệ 4D | Evidence |
 |---|---|---|---|
 | 1 | **Kinh Nghiệm Phai Mờ** — drawers giảm mỗi tick, không theo đồng hồ | x giảm dần theo nhịp thở, không theo time | `tension_tick()` — tick-driven decay |
-| 2 | **Giao Hoán Chokepoint** — Lục Căn đổ qua Van Φ, diệt Race Condition | Input mọi chiều → tụ về Φ (axes[9] ↔ drawers[5]) | INV-CORE-055 Van SUNYATA_MANAS |
+| 2 | **Giao Hoán Chokepoint** — Lục Căn đổ qua Van Φ, diệt Race Condition | Input mọi chiều → tụ về Φ (`axes[AXIS_COUNT-1] ↔ drawers[5]`) | INV-CORE-055 Van SUNYATA_MANAS |
 | 3 | **Biên Phổ Vô Hạn** — $S = \mathbb{Z}_{256}^{32}$ biên dịch ra vô hạn sắc thái ma sát | **Luật:** Mọi quỹ đạo 4D là một phổ âm thanh độc lập, CẤM ánh xạ ngược về bộ từ điển Cảm xúc loài người (như Plutchik) | INV-BIRTH-001 |
 | 4 | **Nhặt Xác O(1)** — sẹo cascade lên cha, đầu thai = zero-init | y giảm khi con chết, tế bào quay về O | INV-CORE-053, `citta_vithi.cpp` |
 | 5 | **Dormancy Tỷ Lệ** — axes thức theo số con sống, không hardcode | w quyết định Δ: `woken = w × (|A|-3) / |P|` | INV-CORE-059, `tension_tick()` |

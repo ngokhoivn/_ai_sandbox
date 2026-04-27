@@ -9,11 +9,7 @@
 
 // [AXIOM 5] BARE-METAL MACROS & ZERO-BRANCHING (Citta Algebra Time-Isomorphism)
 
-namespace { // Bọc Lục căn vào khoảng không vô danh để tránh Máy chém
-// Nặn mảng Q15
-const int16_t citta_cos_q15[SROTA_N_FFT] = {32767}; // Bardo stub
-const int16_t citta_sin_q15[SROTA_N_FFT] = {0};
-const int16_t citta_hann_window_q15[SROTA_N_FFT] = {32000};
+namespace { // CỘNG ĐỒNG HÀM ẨN THÂN (Q16.16)
 
 } // namespace
 
@@ -42,14 +38,15 @@ uint8_t citta_dukkha_log(uint32_t val) {
 
 void citta_fft_25(int16_t *in, int16_t *out) {
   const int N = 25;
-  const int sin_cos_step = SROTA_N_FFT / N;
   for (int k = 0; k < N; k++) {
     int32_t re = 0;
     int32_t im = 0;
     for (int n = 0; n < N; n++) {
-      int idx = (k * n * sin_cos_step) % SROTA_N_FFT;
-      re += in[n] * citta_cos_q15[idx];
-      im -= in[n] * citta_sin_q15[idx];
+      uint32_t phase = (uint32_t)(((k * n) * 65536) / N) % 65536;
+      int32_t cos_val = citta_q16_cos_fast((uint16_t)phase) >> 1;
+      int32_t sin_val = citta_q16_sin_fast((uint16_t)phase) >> 1;
+      re += in[n] * cos_val;
+      im -= in[n] * sin_val;
     }
     out[k * 2 + 0] = (int16_t)(re >> 15);
     out[k * 2 + 1] = (int16_t)(im >> 15);
@@ -70,11 +67,10 @@ void citta_fft_25(int16_t *in, int16_t *out) {
     for (int i = 0; i < half_N; ++i)                                           \
       odd[i] = in[2 * i + 1];                                                  \
     citta_fft_##PREV_STAGE(odd, odd_fft);                                      \
-    const int sin_cos_step = SROTA_N_FFT / STAGE;                              \
     for (int k = 0; k < half_N; k++) {                                         \
-      int idx = k * sin_cos_step;                                              \
-      int32_t re = citta_cos_q15[idx];                                         \
-      int32_t im = -citta_sin_q15[idx];                                        \
+      uint16_t phase = (uint16_t)((k * 65536) / STAGE);                        \
+      int32_t re = citta_q16_cos_fast(phase) >> 1;                             \
+      int32_t im = -(citta_q16_sin_fast(phase) >> 1);                          \
       int32_t re_odd = odd_fft[2 * k + 0];                                     \
       int32_t im_odd = odd_fft[2 * k + 1];                                     \
       int16_t shifted_re = (int16_t)((re * re_odd - im * im_odd) >> 15);       \
@@ -95,7 +91,7 @@ CITTA_FFT_STAGE(400, 200)
 // // LÕI XỬ LÝ SÓNG ÂM THANH MÁU (O(1) Zero-Float Spectrogram)
 // ============================================================================
 // //
-void log_rakta_spectrogram_worker_thread(int ith, const int16_t *hann,
+void log_rakta_spectrogram_worker_thread(int ith,
                                          const int16_t *samples, int n_samples,
                                          int frame_size, int frame_step,
                                          int n_threads,
@@ -112,7 +108,9 @@ void log_rakta_spectrogram_worker_thread(int ith, const int16_t *hann,
 
     int fill_limit = CITTA_MIN(frame_size, n_samples - offset);
     for (int j = 0; j < fill_limit; j++) {
-      fft_in[j] = (int16_t)(((int32_t)hann[j] * samples[offset + j]) >> 15);
+      uint16_t phase = (uint16_t)((j * 65536) / frame_size);
+      int32_t hann_val = (65536 - citta_q16_cos_fast(phase)) >> 2;
+      fft_in[j] = (int16_t)(((int32_t)hann_val * samples[offset + j]) >> 15);
     }
 
     int pad_start = CITTA_MAX(fill_limit, 0);
@@ -149,7 +147,6 @@ int log_rakta_spectrogram(srota_bhava &bhava, const int16_t *samples,
                           srota_rakta &rakta) {
     (void)bhava; (void)n_threads; (void)debug;
 
-  const int16_t *hann = citta_hann_window_q15;
   int64_t stage_1_pad = SROTA_SAMPLE_RATE * 30;
   int64_t stage_2_pad = frame_size / 2;
 
@@ -174,7 +171,7 @@ int log_rakta_spectrogram(srota_bhava &bhava, const int16_t *samples,
   rakta.n_len = (req_samples - frame_size) / frame_step;
   rakta.n_len_org = 1 + (n_samples + stage_2_pad - frame_size) / frame_step;
 
-  log_rakta_spectrogram_worker_thread(0, hann, samples_padded,
+  log_rakta_spectrogram_worker_thread(0, samples_padded,
                                       n_samples + stage_2_pad, frame_size,
                                       frame_step, 1, vikalpa, rakta);
 

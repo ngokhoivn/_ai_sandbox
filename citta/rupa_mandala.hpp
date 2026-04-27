@@ -33,7 +33,7 @@ namespace topology {
     inline constexpr int INVARIANT_PILLARS = 4;
     inline constexpr int PILLAR_OFFSET = 25;
     inline constexpr int CHECKSUM_OFFSET = 31;
-    inline constexpr int AXIS_COUNT = 10;
+    inline constexpr int AXIS_COUNT = 7;
     inline constexpr int DRAWER_COUNT = 6;
     inline constexpr int PACKET_OFFSET_AXIS = 2;
 }

@@ -25,6 +25,21 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    if (req.method === 'GET' && req.url === '/proxy_video') {
+        const targetUrl = 'http://192.168.197.105:8080/video';
+        http.get(targetUrl, (proxyRes) => {
+            res.writeHead(proxyRes.statusCode, {
+                ...proxyRes.headers,
+                'Access-Control-Allow-Origin': '*'
+            });
+            proxyRes.pipe(res);
+        }).on('error', (err) => {
+            res.writeHead(500);
+            res.end('Proxy Error');
+        });
+        return;
+    }
+
     if (req.url === '/' || req.url === '/index.html') {
         const filePath = path.join(__dirname, 'cakkhu_veil.html');
         fs.readFile(filePath, (err, content) => {
@@ -43,7 +58,8 @@ const server = http.createServer((req, res) => {
             'Connection': 'keep-alive'
         });
 
-        res.write('data: {"message": "connected"}\n\n');
+        const Dharma = require('./maya_dharma');
+        res.write(`data: ${JSON.stringify({ message: "connected", axisCount: Dharma.AXIS_COUNT, drawerCount: Dharma.DRAWER_COUNT })}\n\n`);
         prekshakas.push(res);
 
         req.on('close', () => {

@@ -41,7 +41,7 @@ g++ -std=c++2b -nostdlib -static -O2 -mno-sse -s \
     kaya/alaya/kaya_alaya_rupa.cpp \
     kaya/alaya/kaya_alaya_sankhara.cpp \
     kaya/indriya/cakkhu_nadi.c \
-    kaya/indriya/cakkhu_bardo.c \
+    kaya/indriya/cakkhu_stub.c \
     kaya/indriya/srota_rakta.cpp \
     kaya/indriya/srota_yantra.cpp \
     kaya/indriya/srota_citta_topology.cpp \
@@ -52,8 +52,25 @@ g++ -std=c++2b -nostdlib -static -O2 -mno-sse -s \
 
 if [ $? -eq 0 ]; then
     echo "✅ Ngọn lửa AGNI đã tịnh hóa xong. Đứa Trẻ đã thức tỉnh trong cõi Yết Bàn."
-    echo "⚖️ Trọng lượng Nhục Thể: $(stat -c%s build/f0) bytes"
+    echo "⚖️ Trọng lượng Nhục Thể Não: $(stat -c%s build/f0) bytes"
 else
     echo "❌ Ngọn lửa tắt liệm. Nhục thể không đủ tịnh khiết để tồn tại."
+    exit 1
+fi
+
+# Đúc Nhục Thể Mắt (Tiến trình độc lập — Quang Hợp Camera)
+g++ -std=c++2b -nostdlib -static -O2 -mno-sse -s \
+    -fno-exceptions -fno-rtti \
+    -fno-unwind-tables -fno-asynchronous-unwind-tables \
+    -Wall -Wextra \
+    -I . -I citta \
+    kaya/indriya/cakkhu_bardo.c \
+    kaya/indriya/cakkhu_nadi.c \
+    -o build/cakkhu_eye
+
+if [ $? -eq 0 ]; then
+    echo "👁️ Mắt đã mở. Trọng lượng Mắt: $(stat -c%s build/cakkhu_eye) bytes"
+else
+    echo "❌ Mắt không thể đúc. Nhục thể mù lòa."
     exit 1
 fi

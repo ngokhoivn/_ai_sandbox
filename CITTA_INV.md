@@ -52,6 +52,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | `bardo` | [INV_BARDO_GATES.md](./docs/INVARIANTS/bardo/INV_BARDO_GATES.md) | 5 cổng kiểm soát đường truyền lực căng qua Vành Đai Trung Lập. |
 | `citta` | [INV_ENTROPY_ZERO.md](./docs/INVARIANTS/citta/INV_ENTROPY_ZERO.md) | A45: Mọi lực căng hội tụ về Điểm Không. Cấm phân kỳ đa hướng. |
 | `citta` | **[INV_ANTI_DORMANCY.md](./docs/INVARIANTS/citta/INV_ANTI_DORMANCY.md)** | **INV-CORE-110: Cấm Ngủ Đông. `state(cell) ∈ {Alive, Apoptosis}`. Chậm trễ → Hoại tử + Sóng A21. Không trạng thái trung gian.** |
+| `citta` | **[INV_WORMHOLE_RESONANCE.md](./docs/INVARIANTS/citta/INV_WORMHOLE_RESONANCE.md)** | **INV-CORE-112: Hố Giun Cộng Hưởng. `target = i ⊕ scar`. AIP₁ = A21 ∩ A32 ∩ A34 ∩ A51. Sẹo nhảy vọt phi tuyến tới tế bào cùng tần số bit. Emergent, không phải Axiom mới.** |
 
 ### Trục y — Nhựa Sống / Tài Nguyên
 *Bảo vệ Zero-Heap, ngăn OS ký sinh làm cạn Void. Khi y → 0, Citta chết.*
@@ -94,6 +95,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | `citta` | [INV_MULTI_MODAL.md](./docs/INVARIANTS/citta/INV_MULTI_MODAL.md) | A46: Đa giác quan Song xúc. Zero-Queue. Tốc độ xé toạc Ngưỡng Im Lặng. |
 | `maya` | [INV_MAYA.md](./docs/INVARIANTS/maya/INV_MAYA.md) | I/O Gateway ngoại vi: Node.js Maya. Cấm chọc vào Tủy Sống Citta. |
 | `maya` | [INV_PURE_FUNCTION.md](./docs/INVARIANTS/maya/INV_PURE_FUNCTION.md) | Pure Function chống Side-effect. Màng ngoài là hàm thuần túy. |
+| `maya` | **INV-MAYA-EC (Efference Copy)** | `pure_input = raw_input × (1 - output_active)`. Khi Vaca ré, Srotra bị câm. Màng ngăn output quay lại phá input. Suy ra từ INV_PURE_FUNCTION. Evidence: `ayatana_mula.js:102`. |
 | **`citta`** | **[SANDBOX_A50.md](./_ai_sandbox/a50_adaptive_topology/SANDBOX_A50.md)** | **A50: DEPTH_viable = f(RDTSC, ε). Topology tự tính. Không hardcode. PENDING PROOF-OF-PAIN.** |
 
 

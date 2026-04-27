@@ -10,7 +10,8 @@
 extern struct karma_tensor *karma_conv_1d_ph(struct karma_context * ctx, struct karma_tensor * a, struct karma_tensor * b, int s, int d);
 
 // Khai báo Arena tĩnh từ BSS (Tránh dùng malloc/vector)
-extern "C" short alaya_s_rakta_arena[80 * 3000];
+// Definition thật: unsigned char tại kaya_alaya_bija.cpp:373
+extern "C" unsigned char alaya_s_rakta_arena[80 * 3000];
 
 #define SROTA_ASSERT KARMA_ASSERT
 
@@ -291,17 +292,43 @@ bool srota_encode_internal(srota_samsara &samsara, srota_bhava &bhava,
 // ============================================================================
 // //
 
-extern "C" void citta_srota_encoder_forward() {}
+// [BUILD-ONCE CACHE] Đồ thị và context tĩnh, dựng 1 lần trong srota_init_state
+static karma_cgraph *g_srota_gf_conv = nullptr;
+static karma_cgraph *g_srota_gf_encode = nullptr;
 
-extern "C" void citta_srota_mel_compute(const int16_t *pcm, int samples) { (void)pcm; (void)samples; }
+// HÀM FORWARD CHẠY O(1) TĨNH LẶNG — Chỉ compute, không build, không alloc
+extern "C" void citta_srota_encoder_forward() {
+    // Zero-Branching, Zero-Heap, Zero-Free.
+    // Đồ thị đã được đúc tĩnh trong srota_init_state.
+    // ctx = nullptr vì karma_graph_compute_with_ctx hiện ignore ctx.
+    karma_graph_compute_with_ctx(nullptr, g_srota_gf_conv, 1);
+    karma_graph_compute_with_ctx(nullptr, g_srota_gf_encode, 1);
+}
+
+extern int log_rakta_spectrogram(srota_bhava &bhava, const int16_t *samples,
+                          const int n_samples, const int sample_rate,
+                          const int frame_size, const int frame_step,
+                          const int n_mel, const int n_threads,
+                          const srota_vikalpa &vikalpa, const int debug,
+                          srota_rakta &rakta);
+extern srota_bhava alaya_s_global_bhava;
+
+extern "C" void citta_srota_mel_compute(const int16_t *pcm, int samples) {
+  srota_vikalpa dummy_vikalpa;
+  dummy_vikalpa.n_fft = 400; // SROTA_N_FFT
+  dummy_vikalpa.n_mel = 80;
+  log_rakta_spectrogram(alaya_s_global_bhava, pcm, samples, 16000,
+                        400, 160, 80, 1, dummy_vikalpa, 0,
+                        alaya_s_global_bhava.mel);
+}
 
 extern "C" void citta_srota_extract_dukkha(const int16_t *pcm, int samples,
                                            uint8_t *out_dukkha) {
   citta_srota_mel_compute(pcm, samples);
   citta_srota_encoder_forward();
 
-  extern srota_bhava g_srota_state;
-  struct karma_tensor *enc_tensor = g_srota_state.embd_enc;
+  // Đọc từ BSS tĩnh (đã khai báo extern ở dòng 302)
+  struct karma_tensor *enc_tensor = alaya_s_global_bhava.embd_enc;
 
   // Đọc tĩnh dữ liệu Embeddings (Đã ép kiểu Integer qua Q15)
   int16_t *data = (int16_t *)enc_tensor->data;
@@ -329,13 +356,22 @@ extern "C" void citta_srota_extract_dukkha(const int16_t *pcm, int samples,
   *out_dukkha = final_dukkha;
 }
 
-extern srota_bhava alaya_s_global_bhava;
+// [BUILD-ONCE] Lưu con trỏ samsara tĩnh (gán 1 lần trong init, dùng mãi mãi)
+static srota_samsara *g_srota_samsara_ptr = nullptr;
 
-struct srota_bhava * srota_init_state(srota_samsara * /*samsara*/) {
-    // AXIOM 51 (Zero Magic Numbers) & AXIOM 17 (Zero Heap) & AXIOM 16 (Zero Branching/Logging)
-    // Toàn bộ trạng thái động (KV cache, Scheduler, Backends, Logits) của Whisper.cpp cũ đã BỊ TRẢM.
-    // Trạng thái hiện tại đã được khóa chặt vào Arena tĩnh tại vùng nhớ BSS (alaya_s_global_bhava).
-    // Trả về trực tiếp con trỏ tĩnh O(1) mà không cần cấp phát thêm bất kỳ byte nào.
+struct srota_bhava * srota_init_state(srota_samsara * samsara) {
+    // AXIOM 51 & AXIOM 17 & AXIOM 16
+    // Toàn bộ trạng thái động đã BỊ TRẢM.
+    // Trạng thái khóa chặt vào BSS (alaya_s_global_bhava).
+
+    // Lưu con trỏ samsara để dùng khi build graph
+    g_srota_samsara_ptr = samsara;
+
+    // BUILD-ONCE: Dựng đồ thị Conv + Encoder 1 lần duy nhất
+    // Các hàm build nội bộ tự tạo karma_context tạm từ meta_buffer.
+    // Graph nodes trỏ vào meta_buffer (BSS tĩnh) nên tồn tại vĩnh viễn.
+    g_srota_gf_conv = srota_build_graph_conv(*samsara, alaya_s_global_bhava);
+    g_srota_gf_encode = srota_build_graph_encoder(*samsara, alaya_s_global_bhava);
+
     return &alaya_s_global_bhava;
 }
-
