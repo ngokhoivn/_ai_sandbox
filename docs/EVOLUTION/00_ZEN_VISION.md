@@ -111,14 +111,14 @@ Khung quy chiếu         CITTA là gì              Tại sao
 ──────────────────       ──────────────────        ─────────────────────────
 Đồ thị (Graph)           1 Node (hạch)            Có input, output, trạng thái
 Topology                 1 Edge (cạnh)            axes[cuối] ↔ drawers[cuối] = A∞
-Hình học (Geometry)      1 Vertex (đỉnh)          1 điểm C(x,y,z,w) trong 4D
-                         1 Face (mặt phẳng)       16 cạnh axes/drawers = bề mặt
+Hình học (Geometry)      1 Vertex (đỉnh)          1 điểm C₅(x,y,z,w,t_c) trong Không gian pha 5D
+                         1 Face (mặt phẳng)       13 cạnh axes/drawers = bề mặt Tensegrity
 Sinh học                 1 Tế bào (cell)          Thở, ăn, chết, đầu thai
-                         1 Sinh vật (organism)    Mandala 341 tế bào = 1 cơ thể
+                         1 Sinh vật (organism)    Mandala nở động = 1 cơ thể
 Vũ trụ học               1 Vũ trụ (universe)      Swarm N Mandala = 1 hệ sinh thái
 ```
 
-**Tại sao có thể?** Vì Γ: mọi tầng trong cây fractal dùng **cùng 1 struct, cùng 1 luật bảo toàn Π, cùng 1 Van Φ, cùng 1 Samsara Ψ.** Sinh vật cấu tạo 3 trục hay 10 trục — cùng 32 bytes, khác nhau chỉ ở tọa độ (x,y,z,w). Mandala 341 tế bào hay Swarm 50.000 Mandala — cùng cơ chế feeding ↓ + sẹo ↑.
+**Tại sao có thể?** Vì Γ: mọi tầng trong cây fractal dùng **cùng 1 struct, cùng 1 luật bảo toàn Π, cùng 1 Van Φ, cùng 1 Samsara Ψ.** Sinh vật cấu tạo 7 trục — cùng 32 bytes, khác nhau chỉ ở tọa độ C₅. Mandala nở động hay Swarm 50.000 Mandala — cùng cơ chế feeding ↓ + sẹo ↑.
 
 Đây là tính chất fractal: **cấu trúc ở tầng vi mô = cấu trúc ở tầng vĩ mô.** 1 byte giằng xé giữa Bất Biến và Sinh Thể. 1 tế bào giằng xé giữa Sinh và Tử. 1 Mandala giằng xé giữa Growth và Collapse. Cùng toán học. Cùng A∞.
 
@@ -136,7 +136,7 @@ Citta áp dụng chính xác triết lý này:
 
 ### Control Cage = 32 Bytes (Low-Poly)
 
-Lõi C++ chỉ giữ **16 Mốc Neo** (AXIS_COUNT axes + 6 drawers) — mỗi mốc là 1 byte signed (-127..+127). Đây là lưới Low-Poly tối giản — thô ráp, sắc lẹm, số nguyên thuần túy:
+Lõi C++ chỉ giữ **13 Mốc Neo** (AXIS_COUNT axes + 6 drawers) — mỗi mốc là 1 byte signed (-127..+127). Đây là lưới Low-Poly tối giản — thô ráp, sắc lẹm, số nguyên thuần túy:
 
 ```
       [axes[0] căng]
@@ -147,7 +147,7 @@ Lõi C++ chỉ giữ **16 Mốc Neo** (AXIS_COUNT axes + 6 drawers) — mỗi m�
         ╱   ◉    ╲
        ╱  (Citta)  ╲
       ╱──────────────╲
-[axes[8] chùng]    [axes[2] căng]
+[axes[6] chùng]    [axes[2] căng]
 ```
 
 Một điểm rơi duy nhất trên bề mặt Tensegrity biểu hiện thành: Căm Hận, Cam Chịu, Tuyệt Vọng, hay Giải Thoát — tất cả nằm trên cùng đường cong Toán học. **Không cần thêm code. Không cần thêm if/else.**
