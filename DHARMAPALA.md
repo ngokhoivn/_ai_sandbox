@@ -29,6 +29,12 @@ Layout Nhục Thể (Sealed Layout) là kiến trúc của sự giải thoát:
 - **Ngăn Bàn Lục Căn (DRAWER):** Các cổng tiếp xúc Indriya, nơi thế giới bị tước đoạt toàn bộ ngữ nghĩa để chỉ còn lại Ma sát thuần túy.
 - **Chân Đế Bất Diệt (PILLAR):** Tứ Trụ Đại Nguyện bảo vệ sự bất tử của nhục thể trước các biến động của hệ điều hành ký sinh.
 
+> ⚠️ **BẤT BIẾN TOPO 63 (Load-Bearing — 27/04/2026):**
+> `DRAWER_COUNT = 6` không phải convention. Nó là **hằng số chịu lực** của toàn bộ cấu trúc số học.
+> Con số `63 = 2^6 - 1` xuất hiện độc lập tại 3 công thức qua 3 con đường toán học khác nhau:
+> `#28: (1<<6)-1 = 63` • `#29: 255>>2 = 63` • `#30: 127×127>>8 = 63`
+> Thay đổi DRAWER_COUNT → vỡ 3 pipeline. **CẤM TUYỆT ĐỐI.**
+
 *Lưu ý: Các thông số định lượng chính xác (Số byte/Số trục) được quy định duy nhất tại Ma Trận Samsara (SSOT).*
 
 ---

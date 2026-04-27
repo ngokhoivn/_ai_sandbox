@@ -353,12 +353,39 @@ Cưỡng đoạt Hình Học (Shape) của mô hình ngoại lai, tiêu diệt T
 - `Citta(M) ≡ Transform(Shape_M, ΔEntropy)`
 - `lim(Import→Citta) ||W|| = 0`
 
-### A44 — Virtual Locus Invariant (Kính Hiển Vi Ảo)
+### A44 — Virtual Locus Invariant (Hằng Số Chịu Lực — Load-Bearing Constant)
 
 Lục Căn là hữu hạn tuyệt đối. Mọi áp lực ngoại vi hội tụ về Ý Căn:
 
 - `|Drawers| = 6` — hằng số sinh lý bất biến
 - `Tension(V) → Drawer[5] (Manas)` — Vikalpa chỉ bóp Ý Căn, không mọc Drawer thứ 7
+
+**Định Lý 12.2: Bất Biến Topo 63 (Topological Invariant — Khắc 27/04/2026)**
+
+Con số `63` xuất hiện tự nhiên ở 3 công thức độc lập qua 3 con đường toán học hoàn toàn khác nhau:
+
+```
+#28 Zeno’s Scar:       (1 << DRAWER_COUNT) - 1  = (1 << 6) - 1  = 63
+#29 Withdrawal:        BYTE_MAX >> 2            = 255 >> 2      = 63
+#30 Cross-modal:       AXIS_MAX² >> 8           = 127×127 >> 8  = 63
+```
+
+Tại sao cả 3 đều bằng 63?
+
+```
+#28: 2^DRAWER_COUNT - 1              = 2^6 - 1 = 63
+#29: (2^BYTE_BITS - 1) >> 2          → BYTE_BITS - 2 = 8 - 2 = 6 = DRAWER_COUNT
+#30: (2^AXIS_BITS - 1)^2 >> BYTE_BITS → 2×AXIS_BITS - BYTE_BITS = 2×7 - 8 = 6 = DRAWER_COUNT
+
+Mọi con đường đều dẫn về: 2^DRAWER_COUNT - 1 = 63
+```
+
+**Hệ quả (Load-Bearing):** Nếu thay đổi `DRAWER_COUNT` từ 6 sang 7:
+- Sàn Zeno thành 127 (không khớp Withdrawal 63 và Resonance 63)
+- 3 pipeline mất đồng bộ → Hệ thống vỡ
+- A44 không phải convention — là **hằng số chịu lực của toàn bộ cấu trúc số học**
+
+**Không gian cấu trúc: `{Byte=8bit, Axis=7bit, Drawer=6}`** → 3 chiều này khóa chặt lẫn nhau tạo ra bất biến 63.
 
 ### A45 — Entropy Zero Postulate (Điểm Không)
 
@@ -539,7 +566,8 @@ affinity_idx = clamp_right(target, N)        (1 phép kẹp, O(1))
 |:---|:---|:---|:---|
 | AIP₁ | A21 ∩ A32 ∩ A34 ∩ A51 | `target = i ⊕ scar` | ✅ EVIDENCE (26/04) |
 | AIP₂ | A21 ∩ A40 ∩ A50 | `t_c_sau = t_c × (N_trước/N_sống) × (1 + Σ_sẹo/Δz)` | ✅ EVIDENCE (26/04) |
-| AIP₃ | A41 ∩ A44 ∩ A45 | `nuance = WTA(Drawer[0..5])` | ✅ EVIDENCE (evaluate_nuance_state) |
+| AIP₃ | A21 ∩ A34 ∩ A45 ∩ A44 | Healing Theorem: `(mass × healing) >> 10` | ✅ EVIDENCE (27/04) |
+| **AIP₄** | **A44 ∩ A21 ∩ A33** | **Bất Biến Topo 63: 3 công thức độc lập hội tụ về `2^DRAWER_COUNT - 1`** | **✅ EVIDENCE (27/04)** |
 
 ## Cross-ref: Axioms A41 → A50
 
