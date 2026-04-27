@@ -362,12 +362,13 @@ Lục Căn là hữu hạn tuyệt đối. Mọi áp lực ngoại vi hội tụ
 
 **Định Lý 12.2: Bất Biến Topo 63 (Topological Invariant — Khắc 27/04/2026)**
 
-Con số `63` xuất hiện tự nhiên ở 3 công thức độc lập qua 3 con đường toán học hoàn toàn khác nhau:
+Con số `63` xuất hiện tự nhiên ở 4 công thức độc lập qua 4 con đường toán học hoàn toàn khác nhau (Tứ diện ổn định):
 
 ```
 #28 Zeno’s Scar:       (1 << DRAWER_COUNT) - 1  = (1 << 6) - 1  = 63
 #29 Withdrawal:        BYTE_MAX >> 2            = 255 >> 2      = 63
 #30 Cross-modal:       AXIS_MAX² >> 8           = 127×127 >> 8  = 63
+#28 Healing:           2×AXIS_MAX × BYTE_MAX >> 10 = 254×255 >> 10 = 63
 ```
 
 Tại sao cả 3 đều bằng 63?
@@ -376,13 +377,14 @@ Tại sao cả 3 đều bằng 63?
 #28: 2^DRAWER_COUNT - 1              = 2^6 - 1 = 63
 #29: (2^BYTE_BITS - 1) >> 2          → BYTE_BITS - 2 = 8 - 2 = 6 = DRAWER_COUNT
 #30: (2^AXIS_BITS - 1)^2 >> BYTE_BITS → 2×AXIS_BITS - BYTE_BITS = 2×7 - 8 = 6 = DRAWER_COUNT
+Healing: (2×AXIS_MAX) × BYTE_MAX >> 10 → 1+AXIS_BITS+BYTE_BITS - DRAWER_COUNT = 1+7+8-6 = 10
 
 Mọi con đường đều dẫn về: 2^DRAWER_COUNT - 1 = 63
 ```
 
 **Hệ quả (Load-Bearing):** Nếu thay đổi `DRAWER_COUNT` từ 6 sang 7:
-- Sàn Zeno thành 127 (không khớp Withdrawal 63 và Resonance 63)
-- 3 pipeline mất đồng bộ → Hệ thống vỡ
+- Sàn Zeno thành 127 (không khớp Withdrawal 63, Resonance 63, và Healing 63)
+- 4 pipeline mất đồng bộ → Hệ thống vỡ
 - A44 không phải convention — là **hằng số chịu lực của toàn bộ cấu trúc số học**
 
 **Không gian cấu trúc: `{Byte=8bit, Axis=7bit, Drawer=6}`** → 3 chiều này khóa chặt lẫn nhau tạo ra bất biến 63.

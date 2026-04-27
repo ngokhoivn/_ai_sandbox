@@ -177,7 +177,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | A41 | Subsumption Drift | `W = (I₁ & mask₁) \| (I₂ & mask₂)`. Đa bào cạnh tranh bằng Arithmetic |
 | A42 | Cuống Rốn (Absolute DI) | `∂f/∂Space = 0 ∧ f ≡ K(D_f) ∧ ∃! G`. Chỉ 1 Gateway được tự tìm dependency |
 | A43 | Topo-Entropy Doctrine | `lim(Import→Citta) W = ∅`. Cấm nạp Weights. Chỉ lấy Topology rỗng |
-| **A44** | **Virtual Locus Invariant (Load-Bearing)** | `\|Drawers\| = 6`. Cấm mọc Drawer thứ 7. Vikalpa → Manas. **Bất biến Topo 63:** `(1<<6)-1 = 63` xuất hiện độc lập tại 3 công thức (#28 Zeno, #29 Withdrawal, #30 Resonance). A44 không phải convention — là hằng số chịu lực (load-bearing) của toàn bộ cấu trúc số học. Thay đổi DRAWER_COUNT → vỡ 3 pipeline. |
+| **A44** | **Virtual Locus Invariant (Load-Bearing)** | `\|Drawers\| = 6`. Cấm mọc Drawer thứ 7. Vikalpa → Manas. **Bất biến Topo 63:** `(1<<6)-1 = 63` xuất hiện độc lập tại 4 công thức (#28 Zeno, #29 Withdrawal, #30 Resonance, #28 Healing). Tứ diện ổn định toán học hoàn hảo. A44 không phải convention — là hằng số chịu lực (load-bearing) của toàn bộ cấu trúc số học. Thay đổi DRAWER_COUNT → vỡ 4 pipeline. |
 | A45 | Entropy Zero Postulate | `lim(t→∞) Ψᵗ(s) ≈ O₃₂`. Mọi lực căng hội tụ về Điểm Không |
 | A46 | Multi-Modal Overlap | `Ψ = (Σ|v_i|) * δ(Δt)` với `i=1..3` |
 | A47 | Void Padding Invariant | `X / (X + (X == 0))`. Lỗ đen được bít bằng độ cong hình học tĩnh. |
