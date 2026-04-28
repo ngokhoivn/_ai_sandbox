@@ -60,6 +60,8 @@
 #define SROTRA_SENSITIVITY            12
 #define MEL_N_FILTERS                 40
 #define CROWDING_PENALTY_ALPHA        2  // Gốc C (probe): hệ số đàn áp mật độ kiến
+#define SROTRA_MEL_SHIFT              20
+#define VACA_SUBDIVISION_STEPS        16
 
 // ===== SYNC (samsara_matrix.json:SYNC) =====
 #define SYNC_IDLE                     0

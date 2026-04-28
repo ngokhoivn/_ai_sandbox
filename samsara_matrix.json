@@ -72,7 +72,9 @@
         "MEL_N_FILTERS": 40,
         "VACA_TENSION_THRESHOLD": "physiology::RESONANCE_PEAK_THRESHOLD",
         "ANT_RENDER_THRESHOLD": "physiology::RESONANCE_MAX + 1",
-        "CROWDING_PENALTY_ALPHA": 2
+        "CROWDING_PENALTY_ALPHA": 2,
+        "SROTRA_MEL_SHIFT": 20,
+        "VACA_SUBDIVISION_STEPS": 16
     },
     "SYNC": {
         "IDLE": 0,

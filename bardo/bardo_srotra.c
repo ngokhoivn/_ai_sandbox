@@ -53,7 +53,7 @@ int32_t bardo_srotra_compute_ojas(const int16_t* pcm, int32_t n_samples) {
 #define FFT_LOG2  9  // log2(512) — TODO: tính từ FFT_N
 
 // sin(2π·k/512) * 65536, k = 0..255
-// TODO: sinh bằng mandala_weaver.py thay vì hard-code
+// Gốc A: sin(2π·k/512) × 2^16. Verify: SIN_TABLE[128] = 65536 = sin(π/2) × Q16
 static const int32_t SIN_TABLE[FFT_HALF] = {
     0, 804, 1608, 2412, 3216, 4019, 4821, 5623,
     6424, 7224, 8022, 8820, 9616, 10411, 11204, 11996,
@@ -154,13 +154,15 @@ void bardo_srotra_fft(const int16_t* pcm) {
 // ============================================================================
 // MEL_N_FILTERS đã define tại bardo_shm.h (= 40)
 
-// TODO: sinh bằng mandala_weaver.py thay vì hard-code
+// Gốc A: mel_to_bin(hz, 16kHz, 512-pt FFT)
+// mel(f) = 2595 × log10(1 + f/700), bin(f) = floor(f × FFT_N / SAMPLE_RATE)
+// Config: SROTA_SAMPLE_RATE=16000, FFT_N=512, MEL_N_FILTERS=40
 static const int32_t MEL_BINS[MEL_N_FILTERS + 2] = {
-    0, 2, 4, 6, 8, 10, 12, 14, 17, 19,
-    22, 25, 28, 31, 35, 39, 43, 47, 52, 57,
-    62, 68, 74, 81, 88, 96, 104, 113, 123, 133,
-    144, 156, 169, 183, 198, 214, 231, 250, 270, 291,
-    314, 257
+      0,   1,   2,   4,   6,   8,   9,  12,  14,  16,
+     19,  21,  24,  27,  30,  33,  37,  41,  45,  49,
+     54,  59,  64,  69,  75,  81,  88,  95, 102, 110,
+    119, 128, 137, 147, 158, 170, 182, 195, 209, 223,
+    239, 256,
 };
 
 static int32_t mel_energy[MEL_N_FILTERS];
@@ -201,8 +203,9 @@ int32_t bardo_srotra_process(const int16_t* pcm, int32_t n_samples) {
     for (int32_t m = 0; m < MEL_N_FILTERS; ++m) {
         mel_total += mel_energy[m];
     }
-    // [CALIBRATION: >>20 — Nhóm D nợ kỹ thuật]
-    int32_t mel_dukkha = (int32_t)(mel_total >> 20);
+    // Gốc C (probe): >>20 calibration shift cho 16-bit PCM → [0,255]
+    // SROTRA_MEL_SHIFT = 20 (SSOT: samsara_matrix.json:BARDO)
+    int32_t mel_dukkha = (int32_t)(mel_total >> SROTRA_MEL_SHIFT);
     mel_dukkha = mel_dukkha & ~(mel_dukkha >> 31);
     int32_t mask255 = (255 - mel_dukkha) >> 31;
     mel_dukkha = (mel_dukkha & ~mask255) | (255 & mask255);

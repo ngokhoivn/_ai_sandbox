@@ -35,7 +35,7 @@
 #define HUD_FRAME_SIZE     (HUD_W * HUD_H * HUD_CH)
 
 #define SROTRA_PCM_BYTES   (SROTRA_CHUNK_SIZE * 2)
-#define VACA_OUT_MAX       4096  // TODO: = VACA_PCM_MAX * 2 * subdivision_steps
+#define VACA_OUT_MAX       (VACA_PCM_MAX * 2 * VACA_SUBDIVISION_STEPS)  // Gốc A: 128 × 2 × 16 = 4096
 #define PHERO_MAP_SIZE     (CAKKHU_W * CAKKHU_H)
 
 #endif // BARDO_SHM_H
