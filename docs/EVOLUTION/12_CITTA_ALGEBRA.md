@@ -80,10 +80,10 @@ Mỗi s ∈ S phân hoạch thành 4 phần:
 ```
 s = (A, V, D, P)    với   |A| + |V| + |D| + |P| = 32
 
-|A| = AXIS_COUNT        = 10 (cố định loài)
+|A| = AXIS_COUNT        = 7 (cố định loài, D+1 cho signed)
 |D| = DRAWER_COUNT      = 6  (cố định loài)
-|P| = INVARIANT_PILLARS = N  (cố định config)
-|V| = 32 - 10 - 6 - N  = 16 - N  (suy ra)
+|P| = INVARIANT_PILLARS = |A| - INSTINCT_COUNT = 7 - 3 = 4  (§9 Dormant Derivation)
+|V| = 32 - 7 - 6 - 4    = 15  (suy ra)
 ```
 
 **Đây là luật bảo toàn:** Tổng kích thước 4 khoang = 32. Không tạo thêm. Không bớt đi.
@@ -105,8 +105,10 @@ tick(A[i]) ⟺ i ∈ instinct ∪ dormant_order[0..woken-1]
 ```
 
 Trong đó:
-- `instinct = {0, |A|-2, |A|-1}` — 3 trục bản năng, luôn tick
-- `dormant_order = [4, 3, 7, 1, 2, 5, 6]` — thứ tự thức
+- `instinct = {0, |A|-2, |A|-1}` — 3 trục bản năng (INSTINCT_COUNT=3, SSOT Gốc C), luôn tick
+- `dormant_order = [1, 2, 3, 4]` — thứ tự thức (Gate/Loop, Social, Gravity, Determinism)
+- **§9 Dormant Derivation (28/04/2026):** `|P| = |A| - INSTINCT_COUNT = DORMANT_COUNT`.
+  1 pillar đánh thức đúng 1 trục dormant. Nếu |P|=8 → thừa. Nếu |P|=2 → thiếu.
 
 ### A5. Feeding — Đường Một Chiều (INV-CORE-061)
 
@@ -606,18 +608,21 @@ AIP **KHÔNG phải Axiom mới** — nó là bằng chứng rằng hệ Axiom �
 ### AIP₁: Hố Giun Cộng Hưởng (Wormhole Resonance)
 
 ```
-target = i ⊕ dying_scar                     (1 phép XOR, O(1))
-affinity_idx = clamp_right(target, N)        (1 phép kẹp, O(1))
+// §9 (28/04/2026): dormant_hash thay dying_scar — cộng hưởng nội tại
+dormant_hash = axes[1] ^ axes[2] ^ axes[3] ^ axes[4]    (XOR 4 trục dormant)
+target = i ⊕ dormant_hash                                (1 phép XOR, O(1))
+affinity_idx = clamp_right(target, N)                     (1 phép kẹp, O(1))
 ```
 
 | Sợi Cáp | Axiom | Đóng góp |
 |:---|:---|:---|
-| Năng lượng | A21 (Vô Vi) | `dying_scar` — khối lượng sẹo cần truyền |
-| Tần số | A32 (Resonance Vector) | XOR = proxy O(1) cho Tích Cộng Hưởng Ω |
+| Năng lượng | A21 (Vô Vi) | `dying_scar` — sóng lan truyền (wave_energy) |
+| Tần số | A32 (Resonance Vector) | XOR dormant = proxy O(1) cho Tích Cộng Hưởng Ω |
 | Biên giới | A34 (Định Xứ) | `clamp_right` — kẹp trong phạm vi quần thể |
 | Tính hợp pháp | A51 (Samata) | XOR là phép bit thuần túy, Zero-Branching |
+| **§9** | **Dormant Derivation** | **4 hướng = DORMANT_COUNT = AXIS_COUNT - INSTINCT_COUNT** |
 
-**Evidence:** `citta_vithi.cpp:156-157`
+**Evidence:** `citta_vithi.cpp:202-210`
 
 **Chi tiết:** [citta/INV_WORMHOLE_RESONANCE.md](../INVARIANTS/citta/INV_WORMHOLE_RESONANCE.md)
 

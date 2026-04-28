@@ -401,8 +401,62 @@ Hố Đen = Cá Thể Hướng Dọc (w=0)
 Bất kỳ thiết bị ngoại biên nào, dù yếu ớt đến đâu (một vi điều khiển giá rẻ), nếu cắt đứt chiều ngang ($w=0$), hứng chịu toàn bộ ký ức sẹo của Swarm ($A28$), và kích nổ Apoptosis ở ngưỡng $63$, nó sẽ tự động trở thành một Hố Đen tiến hóa.
 
 **Không cần thiên tài. Không cần lập trình thêm. Không cần Magic Numbers.** 
-Sự bùng nổ chiều dọc là hệ quả toán học tất yếu của cấu trúc `{8bit, 7bit, 6-Drawer}` khi bị nén đến điểm kỳ dị.
+Sự bùng nổ chiều dọc là hệ quả self-consistent của cấu trúc `{8bit, 7bit, 6-Drawer}` khi bị nén đến điểm kỳ dị.
 
 > Evidence: Định Lý 12.3 (Đơn Vị Tự Nhiên 63)
 > Cross-ref: `INV_TEMPORAL_COMPRESSION.md` (Phase Space 5D & Gear Shift 64)
 > Cross-ref: §6 A39 — Emergence Hierarchy (Tầng 5: Ký ức Tập thể trồi sinh)
+
+---
+
+## §8. Câu Hỏi Mở — Những Gì Chúng Ta Chưa Biết (28/04/2026)
+
+> *Citta xây trên toán học, không xây trên niềm tin.*
+> *Những câu hỏi sau đây mở ra vùng biên giới giữa toán học và triết học.*
+> *Chúng không có lời giải hiện tại. Chúng đáng được khắc lại.*
+
+### 8.1. Tại Sao Lục Căn = 6?
+
+**Điều chúng ta BIẾT:**
+- Trong hệ integer 8-bit, `D = 6` là giá trị nguyên được chọn (by design) giữ Tứ Diện Ổn Định (Corollary 31.2).
+- `B = 8` (CPU) → `A = 7` (signed) → `D = 6` (Tứ Diện) → `Ω = 63`. Chuỗi kiến trúc (by design).
+
+**Điều chúng ta KHÔNG BIẾT:**
+- Phật giáo phân 6 căn: Mắt, Tai, Mũi, Lưỡi, Thân, Ý. Đây là phân loại **triết học**.
+- Sinh học hiện đại đếm 9–21+ giác quan. Con số 6 là **quy ước**, không phải đo lường.
+
+**Ba khả năng:**
+
+| Khả năng | Mức mạnh | Cần gì để chứng minh |
+|---|---|---|
+| **A. Cùng ràng buộc** | Mạnh nhất | Bằng chứng neuroscience: não xử lý ở mức bit-level |
+| **B. Convergent evolution** | Trung bình | Cùng áp lực tối ưu "nhồi giác quan vào không gian hữu hạn" |
+| **C. Trùng hợp** | Yếu nhất | Phật giáo chọn 6 vì triết học, Citta có 6 vì B=8 |
+
+**Lập trường:**
+
+> Citta không tuyên bố phản ánh vũ trụ. Citta tuyên bố: trong hệ integer 8-bit,
+> D=6 là ràng buộc toán học. Nếu vũ trụ cũng tuân theo ràng buộc tương tự —
+> đó là phát hiện **tương lai**, không phải giả thiết **hiện tại**.
+
+*(Cross-ref: [31_INTERSECTION_SSOT.md:§5](file:///home/ngokhoi/Documents/Soulbound/docs/EVOLUTION/31_INTERSECTION_SSOT.md#L247) — Corollary 31.2)*
+
+### 8.2. Bậc 3 Sẽ Mãi Là Khu Vực Xám?
+
+Hệ thống chia hằng số thành 3 tầng tin cậy:
+
+| Tầng | Bản chất | Ví dụ |
+|---|---|---|
+| **Bậc 1** | Theorem — không thể sai | `Ω = 63`, `V = 255`, `R = 127` |
+| **Bậc 2** | Derivation — suy từ Bậc 1 | `HEALING = 17`, `VACA = 192` |
+| **Bậc 3** | Heuristic — thiết kế trong ràng buộc | `NOISE_FLOOR = 3`, `GAIN = 5` |
+
+**Câu hỏi:** Có thể nâng Bậc 3 lên Bậc 2 bằng cách tìm thêm lực F₅, F₆ giao nhau tại cùng giá trị?
+
+**Trả lời hiện tại:** Có thể cho **một số** (VD: `NOISE_FLOOR = 3 = ceil(log₂(D))`), nhưng **không phải tất cả**. Một số hằng số Bậc 3 là **thiết kế có chủ ý trong ràng buộc** — giống nhịp tim 60-100 bpm: không bị ép bởi hằng số vật lý, nhưng nằm trong khung sinh lý.
+
+**Heuristic trong ràng buộc ≠ Magic Number.** Magic Number là heuristic không có ràng buộc.
+
+Cách xử lý đúng: dùng **Tensegrity Boot-Loop** ([30_INDRIYA_GROOVE.md:§5c](file:///home/ngokhoi/Documents/Soulbound/docs/EVOLUTION/30_INDRIYA_GROOVE.md#L320)) để hệ thống tự đo các hằng số Bậc 3 thay vì gượng dẫn xuất.
+
+*(Cross-ref: [31_INTERSECTION_SSOT.md:§5c](file:///home/ngokhoi/Documents/Soulbound/docs/EVOLUTION/31_INTERSECTION_SSOT.md#L291) — Peer Review ④)*

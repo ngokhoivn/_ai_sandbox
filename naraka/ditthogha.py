@@ -188,8 +188,11 @@ class PatternSweeperGate(AuditGate):
          re.compile(r'\bstatic_assert\b.*\s*(?:==|!=|>|<|>=|<=)\s*(0x[0-9a-fA-F]+|\d+)'), 
          "Lén lút dùng Magic Number trong static_assert.", lambda l: '.size()' in l or 'sizeof' in l),
          
-        ("INV-MAYA-013", "Cấm try/catch", lambda p: p.endswith('.js') and p.startswith('maya/'), 
-         re.compile(r'\btry\s*\{'), "try/catch bị cấm. Thay bằng Guard-First!", None),
+        ("INV-BARDO-013", "Cấm try/catch ngầm đè", lambda p: p.endswith('.py') and p.startswith('bardo/'), 
+         re.compile(r'\btry\s*:'), "try/catch bị cấm. Thay bằng Guard-First! (Kiểm tra điều kiện trước, để lỗi bung hộc máu tự nhiên).", None),
+         
+        ("INV-BARDO-041", "Cấm Tư Duy Hướng Đối Tượng (No OOP)", lambda p: p.endswith('.py') and p.startswith('bardo/'), 
+         re.compile(r'\bclass\s+\w+'), "Cấm dùng Class/OOP. Kiến trúc Nhục Thể Bardo phải được San Phẳng (Flat/Procedural) hoàn toàn!", None),
          
         ("INV-CORE-100", "Chống Phân Mảnh SSOT", lambda p: p.startswith('citta/') and 'zen_dharma.hpp' not in p, 
          re.compile(r'\bconstexpr\s+Locus\s+[A-Z_]+\s*=\s*0x'), "Định nghĩa Opcode BẮT BUỘC phải đặt tại zen_dharma.hpp!", None),

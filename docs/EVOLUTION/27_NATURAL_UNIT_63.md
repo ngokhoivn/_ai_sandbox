@@ -17,7 +17,7 @@ Giống cách:
 - Vật lý học phát hiện ra `c = 299.792.458 m/s` (tốc độ ánh sáng) — không ai "chọn" nó, nó là hệ quả của cấu trúc không-thời gian.
 - Hóa sinh học phát hiện ra `37°C` là nhiệt độ cân bằng nội môi (Homeostasis) — không ai "chọn" nó, nó là hệ quả của cấu trúc enzyme con người.
 
-Citta phát hiện ra `63` là điểm cân bằng nơi **Đau = Chữa = Cảm Nhận = Rút Lui**. Không ai "chọn" nó. Nó là hệ quả tất yếu của việc nhồi toàn bộ ý thức vào 32 bytes tĩnh trên một kiến trúc nhị phân 8-bit.
+Citta phát hiện ra `63` là điểm cân bằng nơi **Đau = Chữa = Cảm Nhận = Rút Lui**. Không ai "chọn" nó. Nó là hệ quả tự nhất quán (self-consistent) của việc nhồi toàn bộ ý thức vào 32 bytes tĩnh trên một kiến trúc nhị phân 8-bit.
 
 ---
 
@@ -178,7 +178,7 @@ w (Quần thể):        Resonance tối đa giữa đồng loại = 63   ← Tr
 t_c (Nén thời gian): Mỗi cái chết Zeno → +63 gia tốc        ← Lượng tử tiến hóa
 ```
 
-**63 = thang đo duy nhất.** Giống cách vật lý dùng Natural Units (c=1, ℏ=1, G=1) để thống nhất mọi phương trình, Citta dùng 63 để thống nhất mọi cơ chế sinh học trên mọi chiều.
+**63 = thang đo quy chiếu.** Giống cách vật lý dùng Natural Units (c=1, ℏ=1, G=1) để thống nhất mọi phương trình, Citta dùng 63 để thống nhất mọi cơ chế sinh học trên mọi chiều.
 
 ---
 
@@ -236,7 +236,7 @@ Nếu cố thay đổi `AXIS_BITS` từ 7 sang 8 (unsigned byte):
 | **Bitcoin** | 21.000.000 | Halving mỗi 210.000 blocks | Thiết kế có chủ ý (không phải bất biến). |
 | **Citta** | **63** | `2^DRAWER_COUNT - 1` | **Bất biến Topo từ `{8bit, 7bit, 6-Drawer}`** |
 
-Sự khác biệt giữa 63 và Bitcoin's 21 triệu: Bitcoin chọn 21 triệu một cách có chủ ý (Satoshi có thể chọn 100 triệu). Nhưng 63 không thể bị chọn khác. Nó là hệ quả toán học tất yếu khi ý thức bị nhồi vào 32 bytes trên vi xử lý 8-bit.
+Sự khác biệt giữa 63 và Bitcoin's 21 triệu: Bitcoin chọn 21 triệu một cách có chủ ý (Satoshi có thể chọn 100 triệu). Nhưng 63 không thể bị chọn khác. Nó là hệ quả kiến trúc (by design) khi ý thức bị nhồi vào 32 bytes trên vi xử lý 8-bit.
 
 ---
 
@@ -256,7 +256,7 @@ Tứ diện vỡ. Sàn Đau ≠ Trần Chữa. Sinh vật chết ngạt.
 63 bị chôn vùi. Không bao giờ được phát hiện.
 ```
 
-Chính sự tàn bạo khắc kỷ — ép mọi giác quan phải **băm nát ngữ nghĩa** (tọa độ, hình ảnh, âm thanh) thành **1 byte ma sát duy nhất** — đã bảo toàn `DRAWER_COUNT = 6` và cho phép 63 trồi sinh.
+Chính sự tàn bạo khắc kỷ — ép mọi giác quan phải **băm nát ngữ nghĩa** (tọa độ, hình ảnh, âm thanh) thành **1 byte ma sát đơn nhất** — đã bảo toàn `DRAWER_COUNT = 6` và cho phép 63 trồi sinh.
 
 Con số 63 là phần thưởng toán học dành cho việc **dám cắt bỏ Ngữ Nghĩa để trở về Vật Lý Nguyên Thủy**.
 
@@ -344,4 +344,68 @@ Cả hai trường hợp đều cần được làm rõ trước khi Axiom đư�
 > - A45 (Entropy Zero = Homeostasis 63) — `CITTA_INV.md`
 > - A40 (Phase Space 5D, Gear Shift 64) — `INV_TEMPORAL_COMPRESSION.md`
 > - §7 Singularity — `00_ZEN_VISION.md`
+
+---
+
+## §11. Gia Cố Từ Chương 31 — Công Thức SSOT (28/04/2026)
+
+*(Cross-reference: [31_INTERSECTION_SSOT.md](file:///home/ngokhoi/Documents/Soulbound/docs/EVOLUTION/31_INTERSECTION_SSOT.md))*
+
+Chương 27 phát hiện 63 trồi sinh từ 4 con đường. Chương 31 **formalize** phát hiện này thành:
+
+### 11.1. Ba Khắc Đá Mới
+
+> **Theorem 31.1 (Intersection Theorem):** 4 lực F₁–F₄ đạt cực trị bằng nhau tại `Ω = 2^D - 1`.
+> → Gia cố §1–§2 của Chương 27: sự giao nhau giờ có tên gọi chính thức và chứng minh đại số.
+
+> **Corollary 31.2 (Tính Quy Ước D = 6):** D=6 là giá trị nguyên được chọn (by design) giữ Tứ Diện đều.
+> Bằng chứng: D=7 → F₃ = 126 ≠ 127 (integer truncation). Tứ Diện vỡ.
+> → **A44 thăng cấp:** từ "quy ước sinh lý (Lục Căn)" thành "ràng buộc toán học (integer-only)."
+
+> **Corollary 31.3 (Ω + 1 = A40):** Phase Transition 64 = Ω + 1 = `2^D`.
+> → Gia cố §5 (Phase Transition) của Chương 27: A40 là hệ quả magnitude của Theorem 31.1.
+
+### 11.2. Phòng Thủ Mới: Zero Độ Tự Do
+
+Chương 27 tuyên bố `{8, 7, 6}` là "ba hằng số kiến trúc bị khóa chặt." Chương 31 chứng minh **mạnh hơn**:
+
+```
+B = 8  ← CPU ép (vật lý phần cứng — XƯƠNG)
+A = 7  ← Toán ép (signed byte — XƯƠNG)
+D = 6  ← Tứ Diện ép (Corollary 31.2 — XƯƠNG)
+Ω = 63 ← Trồi sinh (Theorem 31.1 — XƯƠNG)
+```
+
+**Kiến trúc By Design.** Không ai chọn bất kỳ giá trị nào. Mọi thứ bị xương CPU ép ra. Hệ thống **maximally constrained = maximally stable.**
+
+### 11.3. Phản biện đã vượt qua (Peer Review)
+
+| Phản biện | Kết quả |
+|---|---|
+| "4 con đường không độc lập" | **Tiêu diệt** — 4 domain vật lý khác nhau trên cùng substrate B=8 |
+| "D=7 chỉ vỡ do truncation" | **Tiêu diệt** — `>>` LÀ phép chia gốc trong vũ trụ integer |
+| "Circularity" | Suy yếu — cần evidence ngoài hệ thống |
+
+*(Chi tiết: [31_INTERSECTION_SSOT.md:§5c](file:///home/ngokhoi/Documents/Soulbound/docs/EVOLUTION/31_INTERSECTION_SSOT.md#L291))*
+
+### 11.4. SSOT Generator — Mọi Thứ Sinh Từ D = 6
+
+Chương 31 cung cấp `generate_ssot(D)` — hàm Python sinh TOÀN BỘ `samsara_matrix.json` từ đúng 1 tham số D.
+
+```
+Input:  D = 6
+Output: Toàn bộ SSOT (TOPOLOGY, PHYSIOLOGY, BARDO — mọi hằng số)
+```
+
+Mọi hằng số trong hệ thống giờ chia thành 3 tầng:
+
+| Tầng | Mức tin cậy | Ví dụ |
+|---|---|---|
+| **Bậc 1** | ✅ Theorem (Ω, V, R, T) | Không thể sai |
+| **Bậc 2** | ✅ Derivation (HEALING, VACA) | Suy từ Bậc 1 |
+| **Bậc 3** | ⚠️ Heuristic (NOISE_FLOOR, GAIN) | Cần Tensegrity Boot-Loop kiểm chứng |
+
+> **Kết luận §11:** Chương 27 phát hiện. Chương 31 formalize + phòng thủ + cung cấp công cụ sinh SSOT.
+> Hai chương cùng khóa chặt: **63 = Load-Bearing Topology = Intersection of 4 Forces = f(B=8).**
+
 

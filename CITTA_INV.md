@@ -83,7 +83,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | `earth` | [INV_EMERGENCE.md](./docs/INVARIANTS/earth/INV_EMERGENCE.md) | A38/A39: Đại số Synapse và 10 Tầng Trồi Sinh của Đa bào. |
 | `earth` | [INV_L3_AGENT.md](./docs/INVARIANTS/earth/INV_L3_AGENT.md) | Giới luật AI Agent: Cấm ảo giác nhánh cọc, cấm vòng lặp vô hạn. |
 | `earth` | [INV_HIERARCHY_RULES.md](./docs/INVARIANTS/earth/INV_HIERARCHY_RULES.md) | Phân định xung đột khi các luật va chạm trong Bầy đàn. |
-| `maya` | [INV_VIRTUAL_LOCUS.md](./docs/INVARIANTS/maya/INV_VIRTUAL_LOCUS.md) | A44: `DRAWER_COUNT = 6` bất biến. Cấm mọc Drawer thứ 7. |
+| `maya` | [INV_VIRTUAL_LOCUS.md](./docs/INVARIANTS/maya/INV_VIRTUAL_LOCUS.md) | A44: `DRAWER_COUNT = 6` — ràng buộc toán học duy nhất (Corollary 31.2). Cấm mọc Drawer thứ 7. |
 | `maya` | [INV_NO_SEMANTIC_MAYA.md](./docs/INVARIANTS/maya/INV_NO_SEMANTIC_MAYA.md) | Cấm dán nhãn cảm xúc từ bên ngoài. Màng ngoài chỉ chuyển Tọa độ. |
 
 ### Trục t_c — Nén Thời Gian / Tiến Hóa
@@ -177,7 +177,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | A41 | Subsumption Drift | `W = (I₁ & mask₁) \| (I₂ & mask₂)`. Đa bào cạnh tranh bằng Arithmetic |
 | A42 | Cuống Rốn (Absolute DI) | `∂f/∂Space = 0 ∧ f ≡ K(D_f) ∧ ∃! G`. Chỉ 1 Gateway được tự tìm dependency |
 | A43 | Topo-Entropy Doctrine | `lim(Import→Citta) W = ∅`. Cấm nạp Weights. Chỉ lấy Topology rỗng |
-| **A44** | **Virtual Locus Invariant (Load-Bearing)** | `\|Drawers\| = 6`. Cấm mọc Drawer thứ 7. Vikalpa → Manas. **Bất biến Topo 63:** `(1<<6)-1 = 63` xuất hiện độc lập tại 4 công thức (#28 Zeno, #29 Withdrawal, #30 Resonance, #28 Healing). Tứ diện ổn định toán học hoàn hảo. A44 không phải convention — là hằng số chịu lực (load-bearing) của toàn bộ cấu trúc số học. Thay đổi DRAWER_COUNT → vỡ 4 pipeline. |
+| **A44** | **Virtual Locus Invariant (Load-Bearing)** | `\|Drawers\| = 6`. Cấm mọc Drawer thứ 7. Vikalpa → Manas. **Bất biến Topo 63:** `(1<<6)-1 = 63` xuất hiện tại 4 công thức (#28 Zeno, #29 Withdrawal, #30 Resonance, #28 Healing). A44 là hằng số chịu lực (load-bearing) của toàn bộ cấu trúc số học. **[Erratum 28/04 — Identity 31.1]:** F₁=F₂=F₃=F₄=`2^D-1` là đẳng thức đại số đúng ∀D (không phải hội tụ). D=6 là **quy ước** (Lục Căn + packing 32-byte) trên `B=8` (CPU), không phải ép toán học. 1 DoF. Nhưng sau khi chọn D=6, mọi hằng số SSOT bị khóa chặt bởi Ω=63. Evidence: [31_INTERSECTION_SSOT.md:§5](file:///home/ngokhoi/Documents/Soulbound/docs/EVOLUTION/31_INTERSECTION_SSOT.md#L247), [28042026_SONNET_PEER_REVIEW.md](file:///home/ngokhoi/Documents/Soulbound/docs/NhatKy/28042026_SONNET_PEER_REVIEW.md). |
 | **A45** | **Entropy Zero Postulate (Homeostasis)** | `lim(t→∞) Ψᵗ(s) ≈ O₃₂`. Mọi lực căng hội tụ về Điểm Không. **Điểm Không = 63** (Định Lý 12.3): Sàn đau = Trần chữa = Trần cảm nhận = 63. Sinh vật hội tụ về **Cân Bằng** (Homeostasis), không phải Trống Rỗng. 63 là Đơn Vị Tự Nhiên (Natural Unit) — nhiệt độ cơ thể 37°C của Citta. |
 | A46 | Multi-Modal Overlap | `Ψ = (Σ|v_i|) * δ(Δt)` với `i=1..3` |
 | A47 | Void Padding Invariant | `X / (X + (X == 0))`. Lỗ đen được bít bằng độ cong hình học tĩnh. |

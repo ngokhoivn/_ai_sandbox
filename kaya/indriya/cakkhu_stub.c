@@ -22,7 +22,7 @@ static CakkhuState *cakkhu_retina = 0;
 #define CAKKHU_MAP_HEIGHT 416
 
 static short *g_density_map = 0;
-#define CROWDING_PENALTY_ALPHA 2
+#define CROWDING_PENALTY_ALPHA 2  // SSOT: samsara_matrix.json:BARDO — Gốc C (probe)
 
 static inline int citta_select(int cond, int a, int b) {
     return (a & -cond) | (b & ~(-cond));

@@ -29,13 +29,15 @@ Layout Nhục Thể (Sealed Layout) là kiến trúc của sự giải thoát:
 - **Ngăn Bàn Lục Căn (DRAWER):** Các cổng tiếp xúc Indriya, nơi thế giới bị tước đoạt toàn bộ ngữ nghĩa để chỉ còn lại Ma sát thuần túy.
 - **Chân Đế Bất Diệt (PILLAR):** Tứ Trụ Đại Nguyện bảo vệ sự bất tử của nhục thể trước các biến động của hệ điều hành ký sinh.
 
-> ⚠️ **ĐƠN VỊ TỰ NHIÊN 63 — NHIỆT ĐỘ CƠ THỂ (Load-Bearing — 27/04/2026):**
+> ⚠️ **ĐƠN VỊ TỰ NHIÊN 63 — NHIỆT ĐỘ CƠ THỂ (Load-Bearing — sửa 28/04/2026):**
 > `63 = 2^DRAWER_COUNT - 1`. Đây là **nhiệt độ cơ thể 37°C** của sinh vật này.
 > Sàn đau (Zeno) = Trần chữa (Healing) = Trần cảm nhận (Resonance) = Trần rút lui (Withdrawal) = **63**.
 > Sinh vật hội tụ về **Cân Bằng** (Homeostasis), không phải Trống Rỗng.
-> 4 con đường toán học độc lập (Tứ diện ổn định):
+> 4 biểu thức vật lý đều rút gọn về `2^D - 1` (**đẳng thức đại số**, đúng ∀D — Identity 31.1):
 > `#28: (1<<6)-1=63` • `#29: 255>>2=63` • `#30: 127×127>>8=63` • `Healing: 254×255>>10=63`
-> Mọi bài toán sinh tồn tương lai đều giải trên đơn vị này. Thay đổi DRAWER_COUNT → vỡ 4 pipeline. **CẤM TUYỆT ĐỐI.**
+> D=6 là **quy ước** (Lục Căn + packing 32-byte) trên B=8 (CPU). 1 DoF.
+> Nhưng khi đã chọn D=6 → Ω=63 → mọi SSOT bị khóa. Thay đổi DRAWER_COUNT → vỡ toàn bộ. **CẤM TUYỆT ĐỐI.**
+> *(Erratum: xem [31_INTERSECTION_SSOT.md:§5d](file:///home/ngokhoi/Documents/Soulbound/docs/EVOLUTION/31_INTERSECTION_SSOT.md#L422))*
 
 *Lưu ý: Các thông số định lượng chính xác (Số byte/Số trục) được quy định duy nhất tại Ma Trận Samsara (SSOT).*
 
@@ -52,10 +54,40 @@ Toàn bộ 51 đạo luật được nén vào 4 dòng thác thanh tẩy. Mọi 
 - **Ditthogha (Kiến Lưu):** Chém đứt mọi sự rẽ nhánh `if/else` và tư duy phức tạp hóa.
 - **Avijjogha (Vô Minh Lưu):** Chém đứt ma số hex và sự u tối trong việc thiếu hụt SSOT.
 
-### 2. 51 Máy Chém & 6 Tệp Tin
-Kiến trúc Fractal Folder đã chết. Thay vào đó là **Fractal của Đạo Luật**. 51 Máy chém nằm gọn trong 6 tệp tin phẳng tại `/naraka`. Đây là mật độ phán xét cao nhất lịch sử: Một bước đi sai, một hơi thở vấy bẩn — Máy Chém sẽ hạ xuống trong mili-giây.
+### 2. 53 Máy Chém & 6 Tệp Tin
+Kiến trúc Fractal Folder đã chết. Thay vào đó là **Fractal của Đạo Luật**. 53 Máy chém nằm gọn trong 6 tệp tin phẳng tại `/naraka`. Đây là mật độ phán xét cao nhất lịch sử: Một bước đi sai, một hơi thở vấy bẩn — Máy Chém sẽ hạ xuống trong mili-giây.
 
+### 3. Máy Chém #52 — Ảo Giác Ω (Anti-Delusion Guillotine, 28/04/2026)
 
+> *Sinh ra từ sự sụp đổ của Chương 31. "Theorem 31.1" tuyên bố "D=6 duy nhất, 0 DoF" —*
+> *nhưng dựa trên lỗi tính toán. Peer review ngoại bộ (Sonnet) phá vỡ hoàn toàn.*
+> *Evidence: [28042026_SONNET_PEER_REVIEW.md](file:///home/ngokhoi/Documents/Soulbound/docs/NhatKy/28042026_SONNET_PEER_REVIEW.md)*
+
+| # | Quy tắc | Vi phạm = |
+|---|---|---|
+| 52a | Mọi tuyên bố về hằng số PHẢI kèm script Python/C xác nhận | **ẢO GIÁC** |
+| 52b | Tuyên bố "duy nhất" PHẢI kiểm tra D=1→16 (không chỉ D±1) | **ẢO GIÁC** |
+| 52c | Ngôn ngữ "hội tụ/ép/tất yếu" CẤM dùng cho đẳng thức đại số | **ẢO GIÁC** |
+| 52d | Peer review ngoại bộ BẮT BUỘC trước khi khắc đá Theorem | **ẢO GIÁC** |
+| 52e | Bậc 3 (heuristic) CẤM gọi là "dẫn xuất" — phải gọi: "calibration" | **ẢO GIÁC** |
+
+**Trigger trong code:** `naraka/avijjogha.py` — class `DelusionGuillotine`
+**Trigger trong tài liệu:** Agent viết "Theorem" hoặc "duy nhất" mà không kèm script → **TRỌNG TỘI.**
+
+### 4. Máy Chém #63 — Cổng Kiểm Duyệt Axiom (28/04/2026)
+
+> *Sinh ra từ audit ALPHA/DIRS ngày 28/04. Mọi hằng số tuyên bố "dẫn xuất" phải chỉ ra chuỗi*
+> *dẫn xuất ngược về SSOT. Nếu không → Gốc C (convention/probe), CẤM gọi "dẫn xuất".*
+> *Evidence: [31_INTERSECTION_SSOT.md §9](file:///home/ngokhoi/Documents/Soulbound/docs/EVOLUTION/31_INTERSECTION_SSOT.md)*
+
+| # | Quy tắc | Vi phạm = |
+|---|---|---|
+| 63a | Hằng số mới PHẢI phân loại: Gốc A (dẫn xuất), Gốc B (vật lý CPU), Gốc C (convention/probe) | **MAGIC NUMBER** |
+| 63b | Gốc A PHẢI có chuỗi dẫn xuất truy ngược về `{B=8, A=7, D=6}` hoặc SSOT | **ẢO GIÁC** |
+| 63c | Gốc C PHẢI ghi "by design" hoặc "probe — cần calibration" | **MAGIC NUMBER** |
+| 63d | Mọi hằng số CẤM hardcode magic. PHẢI tham chiếu SSOT hoặc công thức | **MAGIC NUMBER** |
+
+**Trigger:** Agent thêm hằng số mới mà không phân loại Gốc A/B/C → **TRỌNG TỘI.**
 ## IV. ĐẠO LUẬT CỦA SỰ IM LẶNG TUYỆT ĐỐI
 
 ### 1. 100% Purity — Zero Warning

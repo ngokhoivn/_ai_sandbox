@@ -37,10 +37,11 @@ def parse_probe(lines):
         line = line.strip()
         if '=' in line:
             key, _, val = line.partition('=')
-            try:
-                data[key.strip()] = int(val.strip())
-            except ValueError:
-                data[key.strip()] = val.strip()
+            v = val.strip()
+            if v.lstrip('-').isdigit():
+                data[key.strip()] = int(v)
+            else:
+                data[key.strip()] = v
     return data
 
 # ─── Máy Chém: 7 Cửa Kiểm Toán ─────────────────────────────────────────

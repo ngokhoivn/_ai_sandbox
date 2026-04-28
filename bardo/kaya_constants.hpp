@@ -4,8 +4,15 @@
 #ifndef KAYA_CONSTANTS_HPP
 #define KAYA_CONSTANTS_HPP
 
+// ============================================================================
+// SSOT: Mọi hằng số chung nằm tại ssot_constants.h (sinh từ samsara_matrix.json)
+// ============================================================================
+#include "ssot_constants.h"
+
+// ============================================================================
 // AXIOM 22: CORE PURITY (NO POSIX, NO STDLIB). TỰ ĐỊNH NGHĨA KHÔNG GIAN SỐ
-// Tuyệt đối cấm khai báo typedef phân tán. Toàn bộ hội tụ tại đây.
+// Freestanding types — chỉ dùng cho Citta Core + Kaya (KHÔNG dùng cho Bardo)
+// ============================================================================
 typedef signed char int8_t;
 typedef short int16_t;
 typedef signed int int32_t;
@@ -27,10 +34,8 @@ typedef int32_t bool;
 #endif
 
 // ============================================================================
-// TRỤ CỘT 1: SSOT HẰNG SỐ KHÔNG GIAN (THE SPATIAL CONSTANTS)
+// ENGINE-SPECIFIC CONSTANTS (Không có trong SSOT — chỉ Kaya Engine dùng)
 // ============================================================================
-// AXIOM 43: TOPO-ENTROPY DOCTRINE (KHÔNG CẤU HÌNH ĐỘNG, MỌI KÍCH THƯỚC LÀ TĨNH)
-// Lưu ý: Tuyệt đối CẤM chứa Logic/Macro tính toán tại đây. Chỉ định nghĩa hằng số.
 
 // --- 1. CHIỀU KÍCH TENSOR (TENSOR DIMENSIONS) ---
 #define KARMA_MAX_DIMS           4
@@ -50,16 +55,7 @@ typedef int32_t bool;
 #define KARMA_DEFAULT_N_THREADS  4
 #define KARMA_N_TASKS_MAX        (-1)
 
-// --- 4. HẰNG SỐ TOÁN HỌC TĨNH (FIXED-POINT Q16.16) ---
-#define KARMA_Q16_ONE            65536
-#define KARMA_Q16_HALF           32768
-#define KARMA_PI                 205887 // approx 3.14159265 * 65536
-#define KARMA_TWO_PI             411775
-
-// --- 5. HỆ THỐNG TRUYỀN ĐỘNG (MOTOR CONSTANTS) ---
-#define MAX_MOTORS               4
-
-// --- 6. MÃ LỖI VÀ ĐỊNH DANH (ERROR CODES & MAGIC) ---
+// --- 4. MÃ LỖI VÀ ĐỊNH DANH (ERROR CODES & MAGIC) ---
 #define KARMA_EXIT_SUCCESS       0
 #define KARMA_EXIT_ABORTED       1
 #define KARMA_FILE_MAGIC         0x67676d6c // "karma"
@@ -68,18 +64,13 @@ typedef int32_t bool;
 #define KARMA_HASHSET_ALREADY_EXISTS   ((size_t)-2)
 #define KARMA_MAX_PROBE          16
 
-// --- 7. CÔNG TẮC GỠ LỖI (DEBUGGING) ---
+// --- 5. CÔNG TẮC GỠ LỖI (DEBUGGING) ---
 #define KARMA_DEBUG              0
 
-// --- 8. PHÂN KHU THÍNH GIÁC (SROTA CONSTANTS) ---
-#define SROTA_N_FFT              400
-#define SROTA_SAMPLE_RATE        16000
-#define SROTA_HOP_LENGTH         160
-
-// --- 9. PHÂN KHU THỊ GIÁC (CAKKHU CONSTANTS) ---
+// --- 6. PHÂN KHU THỊ GIÁC (CAKKHU ENGINE) ---
 #define CAKSU_ARENA_MEMORY_LIMIT 100000000 // 100 MB
 
-// --- 10. PHÂN KHU KHUNG XƯƠNG NGHIỆP LỰC (KAMMA / PRATITYA CONSTANTS) ---
+// --- 7. PHÂN KHU KHUNG XƯƠNG NGHIỆP LỰC (KAMMA / PRATITYA) ---
 #define MAX_HETU_INPUTS          8
 #define MAX_PHALA_OUTPUTS        4
 #define MAX_VIKALPA_TENSORS      1000
@@ -87,20 +78,11 @@ typedef int32_t bool;
 #define KAYA_FATAL_OOM           1
 #define KAYA_MAHABHUTA_SIZE      (50 * 1024 * 1024) // 50 Megabytes cho Tứ Đại
 
-// --- 11. HỆ CƠ BẮP VÀ THANH QUẢN (MOTOR & VACA CONSTANTS) ---
-#define PROTOCOL_SPEED           80
+// --- 8. HỆ CƠ BẮP VÀ THANH QUẢN (MOTOR & VACA — sync codes) ---
 #define SYNC_0                   0x5a
 #define SYNC_1                   0x6b
-#define VACA_CTRL_MAX            16
-#define VACA_PCM_MAX             128
 
-// --- 12. CỖ MÁY HUẤN LUYỆN (RUNNER CONSTANTS) ---
-#define DRAWER_COUNT             6
-#define DEPTH_MAX                7
-#define N_SAMPLE                 10000
-#define BUDGET_NS_TOTAL          33000000ULL
-
-// --- 13. POLYFILL HỆ ĐIỀU HÀNH (OS STUBS) ---
+// --- 9. POLYFILL HỆ ĐIỀU HÀNH (OS STUBS — freestanding only) ---
 #ifndef _TIMESPEC_DEFINED
 #define _TIMESPEC_DEFINED
 struct timespec { int tv_sec; int tv_nsec; };

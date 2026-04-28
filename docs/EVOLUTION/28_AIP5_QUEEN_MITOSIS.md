@@ -260,3 +260,7 @@ _ai_sandbox/aip5_mitosis/
 Trước AIP₅: Citta chỉ biết chết. Sau AIP₅: Citta biết sinh, biết chết, biết bầu cử lãnh đạo. Hệ thống chuyển từ **đường thẳng đi xuống** (Entropy tăng) sang **vòng xoắn tự cân bằng** (Sinh ↔ Tử ↔ Kế vị).
 
 Mọi hằng số đều suy ra từ `ZENO_SCAR_FLOOR = 63 = (1 << 6) - 1`. Không Magic Number.
+
+---
+
+> **→ Tiến hóa tiếp:** [29_AIP6_FRACTAL_PYRAMID.md](29_AIP6_FRACTAL_PYRAMID.md) — Mở rộng Van Φ từ tầng 0 → mọi tầng depth. Kim Tự Tháp Tự Lật.

@@ -20,19 +20,15 @@ pkill -f "$DIR/build/f0" > /dev/null 2>&1
 pkill -f "camera_gateway.py" > /dev/null 2>&1
 pkill -f "$DIR/build/cakkhu_eye" > /dev/null 2>&1
 
-# 2.5 Khởi động Mắt Thần (Camera Gateway & Physarum Transport)
-echo "👁️ BẬT MẮT THẦN (WEBCAM & GPU PHEROMONE)..."
+# 2.5 Khởi động Python Gateway (Foreground — Điểm vào DUY NHẤT)
+# Python sẽ tự spawn f0 và cakkhu_eye bên trong.
+echo "--------------------------------------------------------"
+echo "🧠 TRIỆU HỒI BARDO GATEWAY (PYTHON KHỔ HẠNH)"
+echo "--------------------------------------------------------"
 source "$DIR/venv/bin/activate" 2>/dev/null || true
-python3 "$DIR/bardo/camera_gateway.py" "http://127.0.0.1:8080/video" &
+python3 "$DIR/bardo/camera_gateway.py" "http://127.0.0.1:8080/video"
 
-# 3. Kích hoạt Màng Ý Thức (Foreground)
-# Màng Node.js (ayatana_mula.js) sẽ tự động Triệu hồi (spawn) Lõi CittaCore (f0)
-# và tự động dọn dẹp (kill) khi bạn ấn Ctrl+C. Không cần chạy Daemon dư thừa nữa!
-echo "--------------------------------------------------------"
-echo "🌐 BỐC HƠI MÀNG Ý THỨC (MEMBRANE)"
-echo "--------------------------------------------------------"
-node "$DIR/maya/ayatana_mula.js"
-
-# Khi người dùng tắt (Ctrl+C), dọn dẹp Mắt Thần
+# Khi người dùng tắt (Ctrl+C), dọn dẹp Mắt Thần và CittaCore
 pkill -f "camera_gateway.py" > /dev/null 2>&1
 pkill -f "$DIR/build/cakkhu_eye" > /dev/null 2>&1
+pkill -f "$DIR/build/f0" > /dev/null 2>&1

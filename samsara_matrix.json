@@ -55,6 +55,31 @@
         "DRAWER_THRESHOLD_30": "RESONANCE_MAX / topology::INVARIANT_PILLARS",
         "SHUNYATA_VOID_200": "TENSION_MAX - BASE_TENSION_QUANTA",
         "SHUNYATA_VOID_INC": "BASE_TENSION_QUANTA >> 2",
-        "DEATH_APOPTOSIS_MAX": 254
+        "DEATH_APOPTOSIS_MAX": 254,
+        "INSTINCT_COUNT": 3
+    },
+    "BARDO": {
+        "CAKKHU_W": 416,
+        "CAKKHU_H": 416,
+        "CAKKHU_CH": 3,
+        "HUD_PANEL_WIDTH": 300,
+        "CAKKHU_OJAS_GAIN": 5,
+        "CAKKHU_NOISE_FLOOR": 3,
+        "HABITUATION_SHIFT": 3,
+        "SROTRA_CHUNK_SIZE": 512,
+        "SROTRA_BASELINE_RMS": 1500,
+        "SROTRA_SENSITIVITY": 12,
+        "MEL_N_FILTERS": 40,
+        "VACA_TENSION_THRESHOLD": "physiology::RESONANCE_PEAK_THRESHOLD",
+        "ANT_RENDER_THRESHOLD": "physiology::RESONANCE_MAX + 1",
+        "CROWDING_PENALTY_ALPHA": 2
+    },
+    "SYNC": {
+        "IDLE": 0,
+        "CAM_READY": 1,
+        "MIC_READY": 2,
+        "HUD_READY": 16,
+        "VACA_READY": 32,
+        "KEY_READY": 64
     }
 }

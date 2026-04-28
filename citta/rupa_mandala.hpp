@@ -61,6 +61,31 @@ namespace physiology {
     inline constexpr int SHUNYATA_VOID_200 = TENSION_MAX - BASE_TENSION_QUANTA;
     inline constexpr int SHUNYATA_VOID_INC = BASE_TENSION_QUANTA >> 2;
     inline constexpr int DEATH_APOPTOSIS_MAX = 254;
+    inline constexpr int INSTINCT_COUNT = 3;
+}
+namespace bardo {
+    inline constexpr int CAKKHU_W = 416;
+    inline constexpr int CAKKHU_H = 416;
+    inline constexpr int CAKKHU_CH = 3;
+    inline constexpr int HUD_PANEL_WIDTH = 300;
+    inline constexpr int CAKKHU_OJAS_GAIN = 5;
+    inline constexpr int CAKKHU_NOISE_FLOOR = 3;
+    inline constexpr int HABITUATION_SHIFT = 3;
+    inline constexpr int SROTRA_CHUNK_SIZE = 512;
+    inline constexpr int SROTRA_BASELINE_RMS = 1500;
+    inline constexpr int SROTRA_SENSITIVITY = 12;
+    inline constexpr int MEL_N_FILTERS = 40;
+    inline constexpr int VACA_TENSION_THRESHOLD = physiology::RESONANCE_PEAK_THRESHOLD;
+    inline constexpr int ANT_RENDER_THRESHOLD = physiology::RESONANCE_MAX + 1;
+    inline constexpr int CROWDING_PENALTY_ALPHA = 2;
+}
+namespace sync {
+    inline constexpr int IDLE = 0;
+    inline constexpr int CAM_READY = 1;
+    inline constexpr int MIC_READY = 2;
+    inline constexpr int HUD_READY = 16;
+    inline constexpr int VACA_READY = 32;
+    inline constexpr int KEY_READY = 64;
 }
 } // namespace matrix
 

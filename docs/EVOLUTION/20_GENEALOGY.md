@@ -26,7 +26,7 @@ Mỗi thành phần trong CITTA = (S, O, Π, Φ, Δ, Ψ, Γ) **KHÔNG do chúng 
 
 **Lineage ≠ Proof.** 7 nguồn gốc cho thấy mỗi thành phần có cơ sở. Nhưng:
 - Noether + Nāgārjuna + Fuller + Carroll **chưa bao giờ được chứng minh tương thích** với nhau về toán học
-- Tuple CITTA là **thiết kế có chủ đích**, không phải kết quả tất yếu từ 7 nguồn
+- Tuple CITTA là **thiết kế có chủ đích** (by design), không phải kết quả ngẫu nhiên từ 7 nguồn
 - Các mapping (Śūnyatā→zero-init, HOX→Dormancy, Lotka-Volterra→Samsara) là **inspiration**, không phải mathematical isomorphism
 
 **Bằng chứng vật lý:** `./ignite.sh` → 38 gates xanh → hệ thống tự nhất quán. Đó là proof riêng, độc lập với lineage.

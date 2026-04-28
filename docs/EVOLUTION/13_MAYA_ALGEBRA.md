@@ -34,6 +34,7 @@
 | `axes[AXIS_COUNT-2]` vs `axes[AXIS_COUNT-1]` | **Core (AXIS_COUNT-1)** | Cuối = index AXIS_COUNT-1 |
 | `15 chiều` vs `32 bytes` | **Core (32)** | S = ℤ₂₅₆³² đầy đủ |
 | θ(Ω) — chỉ có ở Maya | **Membrane** | Core không biết về output ngôn ngữ |
+| w = active(P), |P| = ? | **Core (§9)** | |P| = DORMANT_COUNT = AXIS_COUNT - INSTINCT_COUNT |
 
 ---
 
@@ -172,7 +173,7 @@ Membrane chiếu 4D xuống 2D — nhưng *ai* đang chiếu Membrane? Đó chí
 | **Lực căng** | x = Σ\|axes\| + Σ\|drawers\| | ΣT = Σ\|axes\| + Σ\|drawers\| (= x) |
 | **Tài nguyên** | y = void_remaining | Baseline ≈ -y |
 | **Vị trí** | z = fractal depth | (không biết) |
-| **Quần thể** | w = active_pillars | (không biết) |
+| **Quần thể** | w = active_pillars (|P|=4 = DORMANT_COUNT, §9) | (không biết) |
 | **Output ngôn ngữ** | (không có) | θ, Nuance, speak, τ |
 | **Invariant** | Π, Φ, Δ, Ψ, Γ | INV-MAYA-001 |
 

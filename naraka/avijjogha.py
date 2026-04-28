@@ -185,3 +185,62 @@ class ZeroTypedefDuplication(AuditGate):
                     "Nghiêm cấm khai báo typedef phân tán. Toàn bộ Primitive Types phải quy về Một Nguồn Chân Lý duy nhất: bardo/kaya_constants.hpp!"
                 ))
         return violations
+
+# @dukkha: Sinh ra từ sự sụp đổ của Chương 31 (28/04/2026).
+# "Theorem 31.1" tuyên bố D=6 duy nhất, 0 DoF — dựa trên lỗi tính toán.
+# Peer review ngoại bộ (Sonnet) phá vỡ hoàn toàn.
+# Máy Chém này đảm bảo: không bao giờ lặp lại ảo giác đó.
+class DelusionGuillotine(AuditGate):
+    gate_id = "INV-OMEGA-052"
+    name = "Máy Chém Ảo Giác Ω (Anti-Delusion Guillotine)"
+    priority = 1
+
+    # 52c: Ngôn ngữ "tất yếu/0 DoF" — CẤM trong mọi ngữ cảnh kiến trúc
+    _absolute_ban = re.compile(
+        r'\b(tất yếu|0\s*degrees?\s*of\s*freedom|0\s*DoF)\b',
+        re.IGNORECASE
+    )
+
+    # 52a: "duy nhất" CHỈ bắt khi đi kèm ngữ cảnh toán học
+    _math_context = re.compile(
+        r'(D\s*=|Ω|omega|63|theorem|hằng số|toán học|intersection|corollary)',
+        re.IGNORECASE
+    )
+    _unique_word = re.compile(r'\b(duy nhất|DUY NHẤT)\b')
+
+    _has_script = re.compile(r'```(python|c|bash)')
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        if not file_path.startswith('docs/EVOLUTION/') or not file_path.endswith('.md'):
+            return []
+        # Exempt: file peer review ghi lại lỗi, không tạo lỗi
+        if 'PEER_REVIEW' in file_path or 'SONNET' in file_path:
+            return []
+
+        violations = []
+        has_script = bool(self._has_script.search(content))
+
+        for i, line in enumerate(content_lines):
+            if '~~' in line or 'ERRATUM' in line or 'SAI' in line:
+                continue
+
+            # 52c: Ngôn ngữ tuyệt đối — luôn bắt
+            abs_match = self._absolute_ban.search(line)
+            if abs_match:
+                violations.append(Violation(
+                    self.gate_id, "ẢO GIÁC", file_path, i + 1,
+                    f"Ngôn ngữ '{abs_match.group(0)}' bị CẤM. "
+                    f"Rule 52c: Dùng 'self-consistent' hoặc 'by design'."
+                ))
+
+            # 52a: "duy nhất" + ngữ cảnh toán học + không có script
+            if self._unique_word.search(line) and self._math_context.search(line):
+                if not has_script:
+                    violations.append(Violation(
+                        self.gate_id, "ẢO GIÁC", file_path, i + 1,
+                        f"Tuyên bố 'duy nhất' trong ngữ cảnh toán học "
+                        f"mà KHÔNG kèm script kiểm chứng. Rule 52a."
+                    ))
+
+        return violations
+

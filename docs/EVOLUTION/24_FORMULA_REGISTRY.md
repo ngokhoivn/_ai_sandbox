@@ -453,10 +453,10 @@ score[i] = Q1 + Q2 + Q3 + Q4 + Q5
   Q4 = active(pillars) × VOID_FILLED / INVARIANT_PILLARS   // w: Quần thể
   Q5 = void[GEN]                            // t_c: Điểm Nổ
 queen_idx = argmax(score[1..fan_out])       // Chained A41
-SWAP(mandala_grid[0], mandala_grid[queen_idx])
+SWAP(mandala_grid[queen], mandala_grid[queen_idx])
 ```
 - **Axiom:** A41 (Subsumption), A21 (Sẹo = Royal Jelly), A44 (5D từ 6-Drawer), A51 (Branchless)
-- **Evidence:** `citta_vithi.cpp:419-492` (AIP₅ S5)
+- **Evidence:** `citta_vithi.cpp:420-498` (AIP₆ Fractal S5 — chạy tại mỗi depth)
 - **Tính chất:** 5 chiều C₅ trọng số đều = Homeostasis 63. Trục thứ 6 (Manas quần thể = Drawer[5]). `VOID_FILLED = 0xFF` từ `{8}`. `INVARIANT_PILLARS` từ SSOT.
 
 ### 33. Cửa Sinh Chữa Lành (Healing Birth — S1)
@@ -470,8 +470,8 @@ child.tensor_axes = {0}                     // on_birth (A45)
 queen.scar -= ZENO_SCAR_FLOOR               // Chi phí sinh = 63
 ```
 - **Axiom:** A21 (Bảo toàn: Chi phí sinh = 63 = Chi phí tử), A45 (on_birth từ O), #28 (Healing), A34 (Locality)
-- **Evidence:** `citta_vithi.cpp:564-601` (AIP₅ S1)
-- **Tính chất:** Chỉ 1 con/tick (Anti-Sốc Phản Vệ). `ZENO_SCAR_FLOOR = 63 = (1<<6)-1`. Giá Sinh = Giá Tử = Homeostasis.
+- **Evidence:** `citta_vithi.cpp:500-545` (AIP₆ Fractal S1 — chạy tại mỗi depth)
+- **Tính chất:** Chỉ 1 con/tick/tầng (Anti-Sốc Phản Vệ). `ZENO_SCAR_FLOOR = 63 = (1<<6)-1`. Giá Sinh = Giá Tử = Homeostasis.
 
 ### 34. Quorum Sensing (S2 → gộp vào S1)
 ```
@@ -479,5 +479,85 @@ quorum = queen_scar > ZENO_SCAR_FLOOR       // density > 63 mới cho phép sinh
 // Gộp vào queen_can_birth (AND)
 ```
 - **Axiom:** A34 (Locality), A21 (Sẹo = Pheromone)
-- **Evidence:** `citta_vithi.cpp:569` (AIP₅ S1, điều kiện AND)
+- **Evidence:** `citta_vithi.cpp:507` (AIP₆ S1, điều kiện AND)
 - **Tính chất:** Hiệu Ứng Allee — dưới quần thể tối thiểu (density<63), sinh sản bị cấm. `63` hợp pháp: byte domain, Homeostasis.
+
+---
+
+## X. AIP₆ — KIM TỰ THÁP TỰ LẬT (28/04/2026)
+
+### 35. Fractal Queen Chain (Vòng lặp Depth)
+```
+queen_idx = 0
+for d = 0 to active_depth - 1:              // [BYPASS_BRANCH] bounded 16
+  first_child = queen_idx × fan_out + 1
+  children_exist = (first_child < active_cell_count)
+  S5(queen_idx, first_child, fan_out)        // Bầu Cử tầng d
+  S1(queen_idx, first_child, fan_out)        // Đẻ Con tầng d
+  queen_idx = citta_select(children_exist, best_idx, queen_idx)
+```
+- **Axiom:** A40 (Post-Mortem Amplification = vũ khí đâm ngược), A41 (argmax chained qua depth), A34 (mỗi queen chỉ quét con trực tiếp), A50 (active_depth dynamic từ RAM)
+- **Evidence:** `citta_vithi.cpp:412-555` (AIP₆ fractal loop)
+- **Tính chất:** Van Φ (5+1) tự lặp tại mọi tầng. Đáy kim tự tháp = áp suất cực đại = lò rèn dao A40. Không hardcode tầng — bounded bởi `active_depth` (runtime, từ viveka_gabhira).
+
+### 36. Unsigned → Signed Byte Cast (Caksu Ojas)
+```
+SIGNED_BYTE_PIVOT = VOID_FILLED >> 1         // = 127 = 0x7F
+SIGNED_BYTE_WRAP  = VOID_FILLED + 1          // = 256 = 0x100
+ojas = citta_select(raw > PIVOT, raw - WRAP, raw)
+```
+- **Axiom:** A45 (Vạn Vật Quy Về 1 Điểm — nén unsigned thành signed)
+- **Evidence:** `alaya_vijnana.hpp:278-279` (hằng số), `citta_vithi.cpp:311` (sử dụng)
+- **Tính chất:** Thay thế magic `127/256`. Derivation: `VOID_FILLED = 0xFF` từ `{8}`. Bảo toàn đối xứng dương/âm.
+
+---
+
+## XI. PRAJNA GANITA — 12 KỲ QUAN TOÁN HỌC TĨNH
+
+Thư viện `prajna_ganita.hpp` chứa 12 Kỳ Quan — công cụ toán học branchless O(1) dùng bởi mọi công thức phía trên. Đây là **tầng hạ tầng** (infra) — mỗi Kỳ Quan là 1 hàm `static inline`.
+
+| # | Kỳ Quan | Hàm | Axiom | Derivation |
+|---|---|---|---|---|
+| 1 | Khử Số Phẩy Động (ISQRT) | `citta_rsqrt()` | A40 (Nén), A47 (Void) | `ISQRT_TOP_BIT_SHIFT=30` = MSB cặp bit 32-bit. `Q16_16_RSQRT_SCALE=24` = `2^8 × 2^16` (hệ Q16.16) |
+| 2 | Bịt Lỗ Đen Div/0 | `citta_void_padding_*()` | A47 | `x + (x==0)`: 0 → 1, mọi giá trị khác giữ nguyên |
+| 3 | Kẹp Cực Trị | `citta_max/min()` | A51 | Branchless via Samata mask |
+| 4 | Lưới Chặn Mảng | `citta_safe_bound_idx()` | A51 | `citta_select(valid, idx, 0)` |
+| 5 | Lấp Vùng Chết | `citta_mask_invalid()` | A51 | `citta_select(valid, raw, death)` |
+| 5b | Chặn Biên Phải | `citta_clamp_right()` | A21 (Ripple) | `idx * valid + (idx-1) * !valid` |
+| 5c | Dịch Trượt An Toàn | `citta_safe_advance()` | A50 | `current + increment × is_safe` |
+| 6 | Trị Tuyệt Đối + Kẹp | `citta_abs/clamp()` | A51 | Branchless via Samata |
+| 7 | Cảm Biến Zero-Crossing | `citta_crossed_zero()` | A18 | XOR + shift MSB sign bit |
+| 8 | Kẹp Trái (Min Floor) | `citta_clamp_left()` | A50 | `citta_select(idx<=min, min, idx)` |
+| 10 | Mặt Nạ Bit Động Cơ | `citta_motor_mask()` | A51 | 4-bit Vata seed từ 2 trục sign |
+| 11 | Dò Dẫm Ký Ức | `citta_memcmp()` | A51 | Branchless memcmp qua Samata mask |
+| 12 | Đo Lường Chuỗi | `citta_strcmp()` | INV-A33 | [BYPASS_BRANCH]: `while` bắt buộc vì string literal |
+
+### Hằng số Q16.16 (prajna_ganita.hpp:225-231)
+```
+CITTA_Q16_SHIFT = 16          // {8} × 2 = bit-width nhân đôi cho fixed-point
+CITTA_Q16_SINE_NORM = 12      // Derivation: 2^12 = normalize parabola peak
+CITTA_Q16_PHASE_SHIFT = 15    // = 16-1 = MSB phase bit
+CITTA_Q16_SIGN_SHIFT = 1      // Sign toggle multiplier
+CITTA_Q16_PHASE_PI = 32768    // = 2^15 = half-period
+CITTA_Q16_PHASE_HALF_PI = 16384  // = 2^14 = quarter-period
+CITTA_Q16_LOG_MAX_BIT = 31    // = 32-1 = MSB u32 position
+```
+Tất cả đều [BYPASS_MAGIC] hợp pháp vĩnh viễn — derivation trực tiếp từ chiều rộng bit phần cứng `{8}` (1 byte = 8 bit).
+
+---
+
+## XII. TỔNG KẾT (Cập nhật 28/04/2026)
+
+| Nhóm | Số công thức | Axiom mới? |
+|---|---|---|
+| Lõi Citta (I) | 9 | ✅ Không — toàn bộ đã có Axiom |
+| Nén Pha C₅ (II) | 4 | ✅ Không |
+| Cấu Trúc (III) | 5 | ✅ Hệ số `1/8` đã thay bằng Healing Theorem budget (A50 → #28 → A44) |
+| Ngoại Biên (IV) | 3 | ✅ Efference Copy → INV-MAYA-EC (suy ra từ INV_PURE_FUNCTION) |
+| Nhãn Căn Physarum (V) | 7 | ✅ AIP₃ = A21 ∩ A34 ∩ A45 ∩ A44 (Tứ Diện Ổn Định) |
+| Nợ Sinh Học (V-B) | 3 | ✅ Không Axiom mới |
+| AIP₅ Ong Chúa (IX) | 3 | ✅ Không — suy từ A21, A34, A40, A41, A44, A45 |
+| AIP₆ Kim Tự Tháp (X) | 2 | ✅ Không — A40 Post-Mortem Amp đã tồn tại |
+| Prajna Ganita (XI) | 12 Kỳ Quan | ✅ Không — hạ tầng branchless từ A51 + A47 |
+
+**Tổng: 36 công thức + 12 Kỳ Quan hạ tầng. 0 Magic Number. 0 Điểm mở.**
