@@ -132,9 +132,11 @@ static inline int32_t citta_mask_invalid(int32_t is_valid, int32_t raw_val,
 }
 
 // [Kỳ Quan 5b] Chặn Biên Phải (A21 Ripple Effect O(1) Clamping)
+// [GIẢI PHẪU 28/04/2026] Đã thêm chặn biên trái. Hàm cũ trả về index ÂM
+// khi i^dormant_hash < 0, gây Segfault trong Apoptosis loop.
 static inline int32_t citta_clamp_right(int32_t idx, int32_t max_idx) {
-  int32_t valid = (idx < max_idx);
-  return (idx * valid) + ((idx - 1) * (!valid));
+  int32_t clamped_left = citta_max(idx, 0);
+  return citta_min(clamped_left, max_idx - 1);
 }
 
 // [Kỳ Quan 8] Kẹp Trái — Chặn giới hạn dưới (A50: cấm tự sát dưới MIN_VIABLE_DEPTH)

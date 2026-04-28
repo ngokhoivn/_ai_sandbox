@@ -17,7 +17,8 @@ typedef struct {
     short mass;
 } CakkhuState;
 
-static CakkhuState *cakkhu_retina = 0;
+static CakkhuState *cakkhu_retina = 0; // [BYPASS_BSS] mmap vào SHM
+static int g_retina_shm_size = 0;
 #define CAKKHU_MAP_WIDTH  416
 #define CAKKHU_MAP_HEIGHT 416
 
@@ -29,19 +30,37 @@ static inline int citta_select(int cond, int a, int b) {
 }
 
 void kaya_cakkhu_init(int max_cells, void* retina_ptr) {
-    cakkhu_retina = (CakkhuState*)retina_ptr;
-    
-    int fd = zen_abi_open("/dev/shm/citta_pheromone.bin", ZEN_O_RDONLY, 0);
-    long valid_fd = -(fd > 0);
-    long fd_use = (fd & valid_fd) | (-1 & ~valid_fd);
+    // [INV-KAYA-014] mmap retina vào SHM — Kính quan sát, không can thiệp đàn kiến
+    (void)retina_ptr;
+    g_retina_shm_size = max_cells * sizeof(CakkhuState);
+    int fd = zen_abi_open("/dev/shm/bardo_cakkhu.bin",
+                          ZEN_O_RDWR | ZEN_O_CREAT, 0666);
+    if (fd > 0) { // [BYPASS_BRANCH] Guard I/O
+        zen_abi_ftruncate(fd, g_retina_shm_size);
+        cakkhu_retina = (CakkhuState*)zen_abi_mmap(
+            0, g_retina_shm_size,
+            ZEN_PROT_READ | ZEN_PROT_WRITE,
+            ZEN_MAP_SHARED, fd, 0);
+        zen_abi_close(fd);
+    }
+
+    // Pheromone map (read-only)
+    int pfd = zen_abi_open("/dev/shm/citta_pheromone.bin", ZEN_O_RDONLY, 0);
+    long valid_fd = -(pfd > 0);
+    long fd_use = (pfd & valid_fd) | (-1 & ~valid_fd);
     g_shared_map = (zen_u8*)zen_abi_mmap(0, CAKKHU_MAP_WIDTH * CAKKHU_MAP_HEIGHT, ZEN_PROT_READ, ZEN_MAP_SHARED, fd_use, 0);
-    
+    if (pfd > 0) { // [BYPASS_BRANCH] Guard I/O syscall
+        zen_abi_close(pfd);
+    }
+
+    // Density map (private, read-write)
     g_density_map = (short*)zen_abi_mmap(0,
         CAKKHU_MAP_WIDTH * CAKKHU_MAP_HEIGHT * sizeof(short),
         ZEN_PROT_READ | ZEN_PROT_WRITE,
         ZEN_MAP_ANONYMOUS | ZEN_MAP_PRIVATE,
         -1, 0);
-    
+
+    // Init retina positions (scatter)
     for(int i = 0; i < max_cells; ++i) {
         unsigned int rx = (i * 2654435761U) % (unsigned int)CAKKHU_MAP_WIDTH;
         unsigned int ry = (i * 19349663U)   % (unsigned int)CAKKHU_MAP_HEIGHT;
@@ -50,7 +69,6 @@ void kaya_cakkhu_init(int max_cells, void* retina_ptr) {
         cakkhu_retina[i].mass = 1;
     }
 }
-
 static short citta_clamp_density(int val) {
     int temp = citta_select(val > 32767, 32767, val);
     return (short)citta_select(temp < -32767, -32767, temp);
@@ -129,12 +147,17 @@ int kaya_cakkhu_read(int cell_idx) {
     long do_retry = is_bad & (long)(g_mmap_retry_counter >= MMAP_RETRY_INTERVAL);
     g_mmap_retry_counter = g_mmap_retry_counter * (1 - (int)do_retry);
     
-    int retry_fd_raw = zen_abi_open("/dev/shm/citta_pheromone.bin", ZEN_O_RDONLY, 0);
-    long retry_valid = -(retry_fd_raw > 0) & do_retry;
-    int retry_fd = (int)(((long)retry_fd_raw & retry_valid) | ((long)(-1) & ~retry_valid));
-    zen_u8* new_map = (zen_u8*)zen_abi_mmap(0, CAKKHU_MAP_WIDTH * CAKKHU_MAP_HEIGHT, ZEN_PROT_READ, ZEN_MAP_SHARED, retry_fd, 0);
-    long new_valid = -((long)new_map > 0) & retry_valid;
-    g_shared_map = (zen_u8*)(((long)new_map & new_valid) | ((long)g_shared_map & ~new_valid));
+    // CHỈ mở file và mmap khi thực sự cần retry (tránh rò rỉ FD + mmap vô ích)
+    if (do_retry) { // [BYPASS_BRANCH] Guard I/O syscall — Chống rò rỉ FD
+        int retry_fd_raw = zen_abi_open("/dev/shm/citta_pheromone.bin", ZEN_O_RDONLY, 0);
+        if (retry_fd_raw > 0) { // [BYPASS_BRANCH] Guard I/O syscall
+            zen_u8* new_map = (zen_u8*)zen_abi_mmap(0, CAKKHU_MAP_WIDTH * CAKKHU_MAP_HEIGHT, ZEN_PROT_READ, ZEN_MAP_SHARED, retry_fd_raw, 0);
+            zen_abi_close(retry_fd_raw);
+            // Chỉ cập nhật g_shared_map nếu mmap thành công
+            long new_valid = -((long)new_map > 0);
+            g_shared_map = (zen_u8*)(((long)new_map & new_valid) | ((long)g_shared_map & ~new_valid));
+        }
+    }
 
     // A33: Branchless safe check. Nếu cakkhu_retina chưa khởi tạo thì trả về 0 Ojas
     long valid_retina = -((long)cakkhu_retina > 0);

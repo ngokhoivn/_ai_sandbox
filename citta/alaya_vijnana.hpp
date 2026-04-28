@@ -268,6 +268,26 @@ inline constexpr Byte AXIOM_49_ID = 0x49;
 inline constexpr Byte RDTSC_SHIFT_32 = 32;
 inline constexpr Byte Q16_SHIFT = 16;
 
+// [DEBUG BEACONS] Độ dài chuỗi hiệu cho truy vết Segfault
+inline constexpr int DEBUG_TICK_LIMIT = 100;
+inline constexpr int BEACON_LEN_B1 = 15; // "[B1] VIVEKA OK\n"
+inline constexpr int BEACON_LEN_B2 = 15; // "[B2] CAKKHU OK\n"
+inline constexpr int BEACON_LEN_B3 = 15; // "[B3] EEPROM OK\n"
+inline constexpr int BEACON_LEN_B4 = 10; // "[B4] TICK\n"
+inline constexpr int BEACON_LEN_B5 = 11; // "[B5] CELLS\n"
+inline constexpr int BEACON_LEN_B6 = 10; // "[B6] APOP\n"
+inline constexpr int BEACON_LEN_B7 = 11; // "[B7] STDIN\n"
+inline constexpr int BEACON_LEN_B8 = 9;  // "[B8] END\n"
+// Sub-beacons trong Apoptosis loop
+inline constexpr int BEACON_LEN_B5A = 11; // "[B5a] SCR\n" — Scar calc
+inline constexpr int BEACON_LEN_B5B = 11; // "[B5b] NBR\n" — Neighbor write
+inline constexpr int BEACON_LEN_B5C = 11; // "[B5c] WAV\n" — Wave energy
+inline constexpr int BEACON_LEN_B5D = 11; // "[B5d] URG\n" — Unregister
+inline constexpr int BEACON_LEN_B5E = 11; // "[B5e] ZRO\n" — Zero DNA
+inline constexpr int BEACON_LEN_B9 = 14;  // "[B9] H=. I=.\n"
+inline constexpr int B9_OFF_HAS = 7;      // Position of '.' for has_frame byte
+inline constexpr int B9_OFF_INT = 12;     // Position of '.' for intact byte
+
 // [AIP₅] Healing Birth Threshold: ceil(1024/ZENO_SCAR_FLOOR)
 // Chain: A44 (6 Drawers) → #28 Healing Theorem → ZENO_SCAR_FLOOR = 63
 // Khi healing_force >= threshold: Ong Chúa đủ sức sinh sản (S1)

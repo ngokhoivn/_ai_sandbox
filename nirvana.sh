@@ -25,8 +25,11 @@ pkill -f "$DIR/build/cakkhu_eye" > /dev/null 2>&1
 echo "--------------------------------------------------------"
 echo "🧠 TRIỆU HỒI BARDO GATEWAY (PYTHON KHỔ HẠNH)"
 echo "--------------------------------------------------------"
+echo "[*] Thong ong cap quang ADB (Port 8080)..."
+adb forward tcp:8080 tcp:8080 || true
+
 source "$DIR/venv/bin/activate" 2>/dev/null || true
-python3 "$DIR/bardo/camera_gateway.py" "http://127.0.0.1:8080/video"
+python3 "$DIR/bardo/camera_gateway.py" "http://127.0.0.1:8080/shot.jpg"
 
 # Khi người dùng tắt (Ctrl+C), dọn dẹp Mắt Thần và CittaCore
 pkill -f "camera_gateway.py" > /dev/null 2>&1

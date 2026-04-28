@@ -5,6 +5,10 @@ import numpy as np
 import time
 import sys
 import os
+
+# Tắt cảnh báo rác của OpenCV QT Font
+os.environ["QT_LOGGING_RULES"] = "qt.qpa.fonts.warning=false"
+
 import json
 
 # Đọc SSOT Matrix
@@ -24,19 +28,28 @@ DRAWER_COUNT = MATRIX['TOPOLOGY']['DRAWER_COUNT']
 PACKET_OFFSET_AXIS = MATRIX['TOPOLOGY']['PACKET_OFFSET_AXIS']
 PACKET_OFFSET_DRAWER = PACKET_OFFSET_AXIS + AXIS_COUNT
 
-# Spawn Lõi CittaCore (f0) và Mắt Thần (cakkhu_eye)
-f0_path = os.path.join(ROOT_DIR, 'build', 'f0')
+# Mắt Thần (cakkhu_eye) PHẢI khởi động trước để tạo các file SHM (/dev/shm/citta_eye_bardo.bin)!
 eye_path = os.path.join(ROOT_DIR, 'build', 'cakkhu_eye')
+eye_process = None
+if os.path.exists(eye_path):
+    eye_process = subprocess.Popen([eye_path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=False)
 
+# Chờ Mắt Thần tạo xong thực thể vật lý (SHM)
+time.sleep(0.5)
+
+# Đảm bảo Bardo Cakkhu (Nơi chứa thân xác bầy kiến thật) tồn tại
+cakkhu_bardo_path = '/dev/shm/bardo_cakkhu.bin'
+if not os.path.exists(cakkhu_bardo_path):
+    with open(cakkhu_bardo_path, 'wb') as f:
+        f.write(b'\x00' * (6 * 1024 * 1024)) # 6MB for CakkhuStates
+
+# Spawn Lõi CittaCore (f0)
+f0_path = os.path.join(ROOT_DIR, 'build', 'f0')
 if not os.path.exists(f0_path):
     print(f"LỖI CHÍ MẠNG: {f0_path} không tồn tại! Chạy AGNI.sh trước.")
     sys.exit(1)
 
 f0_process = subprocess.Popen([f0_path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=False)
-
-eye_process = None
-if os.path.exists(eye_path):
-    eye_process = subprocess.Popen([eye_path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=False)
 
 citta_logs = []
 current_input = ""
@@ -46,10 +59,17 @@ citta_active_cells = 0
 def f0_stdout_reader():
     global citta_tension, citta_active_cells, citta_logs
     while f0_process.poll() is None:
-        frame = f0_process.stdout.read(32)
+        frame = f0_process.stdout.read(32)  # [BYPASS_STDOUT] domain/opcode filter bên dưới (INV-MAYA-054)
         if not frame or len(frame) < 32:
             break
         
+        # [GIẢI PHẪU 28/04/2026] CHỈ parse heartbeat packets (domain=160=PHEROMONE, opcode=161=HEARTBEAT)
+        # Firewall packets (domain=137 etc) xen kẽ trên STDOUT → ghi đè active_cells=0 nếu parse mù
+        PHEROMONE_DOMAIN = MATRIX['DOMAIN'].get('PHEROMONE', 160)
+        HEARTBEAT_OPCODE = MATRIX['OPCODE'].get('PHEROMONE_HEARTBEAT', 161)
+        if frame[0] != PHEROMONE_DOMAIN or frame[1] != HEARTBEAT_OPCODE:
+            continue  # Bỏ qua non-heartbeat packets
+
         # Parse Pheromone frame (32 bytes)
         axes = []
         for i in range(AXIS_COUNT):
@@ -62,6 +82,15 @@ def f0_stdout_reader():
         nuance_off = PACKET_OFFSET_DRAWER + DRAWER_COUNT
         if nuance_off + 3 <= 32:
             citta_active_cells = (frame[nuance_off+1] << 16) | (frame[nuance_off+2] << 8) | frame[nuance_off+3]
+
+        # [DEBUG] In 5 frame đầu
+        if not hasattr(f0_stdout_reader, '_dbg_count'):
+            f0_stdout_reader._dbg_count = 0
+        if f0_stdout_reader._dbg_count < 5:
+            print(f"[DBG-PY] frame[0:4]={list(frame[:4])} nuance_off={nuance_off} "
+                  f"raw=[{frame[nuance_off+1]},{frame[nuance_off+2]},{frame[nuance_off+3]}] "
+                  f"cells={citta_active_cells} tension={citta_tension}", flush=True)
+            f0_stdout_reader._dbg_count += 1
 
         if citta_tension > 200:
             citta_logs.append(f"[TENSION SIKHARA] {citta_tension}")
@@ -89,31 +118,48 @@ def peshana_crush(text_bytes):
         mardana = ((mardana << 3) | (mardana >> 5)) & 0xFF
     return mardana
 
+CHECKSUM_OFFSET = MATRIX['TOPOLOGY']['CHECKSUM_OFFSET']  # = 31
+
+def stamp_checksum(frame):
+    """[TH-001] Dấu Ấn Tự Sinh: XOR bytes 0..30, ghi vào byte 31."""
+    checksum = 0
+    for i in range(CHECKSUM_OFFSET):
+        checksum ^= frame[i]
+    frame[CHECKSUM_OFFSET] = checksum
+
 def build_text_frame(text):
     friction = peshana_crush(text.encode('utf-8'))
     frame = bytearray(32)
     frame[0] = MATRIX['DOMAIN'].get('VIKALPA', 0x50)
     frame[1] = MATRIX['OPCODE'].get('INJECT', 0x01)
     frame[PACKET_OFFSET_AXIS] = friction
+    stamp_checksum(frame)
     return bytes(frame)
 
 def inject_ojas_to_f0(ojas_value):
     if f0_process.poll() is not None: return
     frame = bytearray(32)
-    frame[0] = MATRIX['DOMAIN'].get('CAKSU', 0x10)
-    frame[1] = MATRIX['OPCODE'].get('INJECT', 0x01)
+    frame[0] = MATRIX['DOMAIN'].get('CAKSU', 5)
+    frame[1] = MATRIX['OPCODE'].get('KRIYA_INGEST', 170)
     frame[PACKET_OFFSET_AXIS] = min(ojas_value, 255)
+    stamp_checksum(frame)
     f0_process.stdin.write(bytes(frame))
     f0_process.stdin.flush()
 
 camera_source = sys.argv[1] if len(sys.argv) > 1 else 0
 
-if isinstance(camera_source, str) and camera_source.isdigit():
-    camera_source = int(camera_source)
+use_urllib = False
+if isinstance(camera_source, str) and camera_source.startswith("http"):
+    import urllib.request
+    use_urllib = True
+    print(f"\n[GATEWAY] Su dung URLLIB boc tach anh tho tu {camera_source}")
+    cap = None
+else:
+    if isinstance(camera_source, str) and camera_source.isdigit():
+        camera_source = int(camera_source)
+    cap = cv2.VideoCapture(camera_source)
 
-cap = cv2.VideoCapture(camera_source)
-
-use_simulated = cap is None or not cap.isOpened()
+use_simulated = (not use_urllib) and (cap is None or not cap.isOpened())
 if use_simulated:
     print("\n[GATEWAY] ⚠️ KHONG MO DUOC CAMERA GOC! CHUYEN SANG CHE DO GIA LAP...")
 else:
@@ -129,11 +175,23 @@ def main():
     while True:
         frame = None
         if not use_simulated:
-            if cap:
+            if use_urllib:
+                # [A50 - APOPTOSIS] Khong dung try/catch. Neu A10 chet, Citta phai hoc mau va chet theo!
+                img_resp = urllib.request.urlopen(camera_source, timeout=2)
+                imgnp = np.array(bytearray(img_resp.read()), dtype=np.uint8)
+                frame_cap = cv2.imdecode(imgnp, -1)
+                if frame_cap is not None:
+                    # Xoay kép 180 độ (lật ngang + lật dọc) cho Samsung A10
+                    frame_cap = cv2.flip(frame_cap, -1)
+                    frame = cv2.resize(frame_cap, (800, 600))
+                else:
+                    use_simulated = True
+            elif cap:
                 ret, frame_cap = cap.read()
                 if not ret:
                     use_simulated = True
                 else:
+                    frame_cap = cv2.flip(frame_cap, -1)
                     frame = cv2.resize(frame_cap, (800, 600))
                     
         if frame is None or use_simulated:
@@ -164,20 +222,44 @@ def main():
                 attenuation = similarity >> 3
                 ojas = max(0, ojas - attenuation)
                 shadow_ojas = ojas
-                inject_ojas_to_f0(ojas)
+            else:
+                ojas = 0
+            
+            # [A40 - Nén Thời Gian] Phải bơm thức ăn (dù Ojas = 0) ở mọi khung hình để Citta đập nhịp tim!
+            inject_ojas_to_f0(ojas)
                     
         last_frame_gray = gray
 
+        # Vẽ Bản đồ Mồi (Ojas) do Mắt Thần tiết ra (Màu Xanh nhạt)
         pheromone_path = '/dev/shm/citta_pheromone.bin'
         if os.path.exists(pheromone_path):
             with open(pheromone_path, 'rb') as f:
                 map_bytes = f.read(173056)
                 if len(map_bytes) == 173056:
                     ph_array = np.frombuffer(map_bytes, dtype=np.uint8).reshape((416, 416))
-                    noise = np.random.randint(0, 255, (416, 416), dtype=np.uint8)
-                    ants_array = np.where(noise < ph_array, 255, 0).astype(np.uint8)
-                    ants_resized = cv2.resize(ants_array, (800, 600), interpolation=cv2.INTER_NEAREST)
-                    frame[ants_resized > 0] = [0, 0, 255]
+                    ph_resized = cv2.resize(ph_array, (800, 600), interpolation=cv2.INTER_NEAREST)
+                    # Chồng phổ mồi (Ojas) lên khung hình thật với cường độ vừa phải
+                    frame[:, :, 1] = np.clip(frame[:, :, 1].astype(np.int16) + (ph_resized >> 2), 0, 255).astype(np.uint8)
+
+        # Vẽ BẦY KIẾN THẬT TỪ C++ CORE
+        import struct
+        cakkhu_bardo_path = '/dev/shm/bardo_cakkhu.bin'
+        if citta_active_cells > 0 and os.path.exists(cakkhu_bardo_path):
+            bytes_to_read = citta_active_cells * 6
+            if os.path.getsize(cakkhu_bardo_path) >= bytes_to_read:
+                with open(cakkhu_bardo_path, 'rb') as f:
+                    # Mỗi cell là CakkhuState (6 bytes: x(2), y(2), mass(2))
+                    cell_data = f.read(bytes_to_read)
+                    for i in range(citta_active_cells):
+                        offset = i * 6
+                        if offset + 6 <= len(cell_data):
+                            cx, cy, mass = struct.unpack('<HHh', cell_data[offset:offset+6])
+                            if mass > 0:
+                                # Tọa độ map là 416x416, màn hình là 800x600
+                                screen_x = int(cx * 800 / 416)
+                                screen_y = int(cy * 600 / 416)
+                                if 0 <= screen_x < 800 and 0 <= screen_y < 600:
+                                    cv2.circle(frame, (screen_x, screen_y), 2, (0, 0, 255), -1)
 
         hud = np.zeros((600, 1100, 3), dtype=np.uint8)
         hud[0:600, 0:800] = frame

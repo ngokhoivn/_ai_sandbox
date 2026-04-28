@@ -21,8 +21,8 @@ namespace shunyata::pheromone {
         }
         packet[config::opcode::PACKET_OFFSET_NUANCE] = genome::evaluate_nuance_state();
         
-        // Bầy kiến thật: gửi active_cell_count (uint24 big-endian, bytes 16-18)
-        long acc = genome::active_cell_count;
+        // Bầy kiến thật: gửi alive_count (uint24 big-endian, bytes 16-18)
+        long acc = genome::alive_count; // [INV-CORE-114] Kênh quan sát
         packet[config::opcode::PACKET_OFFSET_NUANCE + 1] = static_cast<Byte>((acc >> 16) & 0xFF);
         packet[config::opcode::PACKET_OFFSET_NUANCE + 2] = static_cast<Byte>((acc >> 8) & 0xFF);
         packet[config::opcode::PACKET_OFFSET_NUANCE + 3] = static_cast<Byte>(acc & 0xFF);
@@ -44,14 +44,14 @@ namespace shunyata::pheromone {
         packet[1] = config::opcode::TELEMETRY_AXIOM;
         packet[2] = axiom_id;
         packet[config::opcode::PACKET_OFFSET_WEIGHT] = current_weight;
-        syscall::write(1, packet, config::EEPROM_KARMA_SIZE);
+        syscall::write(config::math::SYS_STDERR, packet, config::EEPROM_KARMA_SIZE);
     }
 
     inline void emit_tension_rebound() {
         Byte packet[config::EEPROM_KARMA_SIZE] = {0};
         packet[0] = config::opcode::GATEWAY_EMIT;
         packet[1] = config::opcode::TELEMETRY_REBOUND;
-        syscall::write(1, packet, config::EEPROM_KARMA_SIZE);
+        syscall::write(config::math::SYS_STDERR, packet, config::EEPROM_KARMA_SIZE);
     }
 
     inline void emit_latency_death() {
@@ -60,7 +60,7 @@ namespace shunyata::pheromone {
         packet[1] = config::opcode::SYSTEM_RESET_APOPTOSIS;
         packet[2] = config::math::AXIOM_49_ID;
         syscall::write(config::math::SYS_STDERR, "💀 A49: LATENCY DEATH\n", config::math::LATENCY_DEATH_MSG_LEN);
-        syscall::write(1, packet, config::EEPROM_KARMA_SIZE);
+        syscall::write(config::math::SYS_STDERR, packet, config::EEPROM_KARMA_SIZE);
     }
 } // namespace shunyata::pheromone
 
@@ -84,7 +84,8 @@ namespace shunyata {
         packet[config::opcode::PACKET_OFFSET_MANAS_ECHO] = manas;
         packet[config::opcode::PACKET_OFFSET_VOID_ECHO] = static_cast<Byte>(ax9);
         
-        int safe_fd = citta_select(write_mask, 1, -1);
+        int safe_fd = citta_select(write_mask, config::math::SYS_STDERR, -1);
+        // [INV-MAYA-054] Firewall → STDERR, STDOUT thuần heartbeat
         syscall::write(safe_fd, packet, config::EEPROM_KARMA_SIZE); 
     }
 } // namespace shunyata

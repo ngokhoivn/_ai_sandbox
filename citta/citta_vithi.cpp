@@ -87,10 +87,14 @@ extern "C" void _start() {
   zen::genome::active_cell_count =
       viveka_gabhira_v2((void **)&zen::genome::mandala_grid, &dynamic_fan_out, &dynamic_depth);
 
+  // [DEBUG BEACON] B1: Sau viveka
+  zen::syscall::write(zen::config::math::SYS_STDERR, "[B1] VIVEKA OK\n", zen::config::math::BEACON_LEN_B1);
+
   // [PHA 4] KHỞI ĐỘNG NHÃN CĂN BẰNG ĐỘ PHÂN GIẢI GỐC (NATIVE RESOLUTION)
   // Tính con trỏ retina liền kề sau mandala_grid (mỗi cell chiếm sizeof DNA)
   void* retina_ptr = (void*)((zen::Byte*)zen::genome::mandala_grid + (zen::genome::active_cell_count * sizeof(zen::genome::SoulboundDNA)));
   kaya_cakkhu_init(zen::genome::active_cell_count, retina_ptr);
+  zen::syscall::write(zen::config::math::SYS_STDERR, "[B2] CAKKHU OK\n", zen::config::math::BEACON_LEN_B2);
   
   // INV-A17-V2: init 1 lần tại boot từ giá trị động thay vì gõ cứng
   zen::genome::active_fan_out = dynamic_fan_out;        
@@ -113,6 +117,7 @@ extern "C" void _start() {
       kaya_cakkhu_register(i);
     }
   }
+  zen::syscall::write(zen::config::math::SYS_STDERR, "[B3] EEPROM OK\n", zen::config::math::BEACON_LEN_B3);
 
   // Vòng đệm khổng lồ hứng I/O (Chỉ 1 vòng đệm duy nhất)
   alignas(sizeof(unsigned long long)) static zen::Byte
@@ -128,8 +133,15 @@ extern "C" void _start() {
 
   static unsigned long long prev_z_avg = 0;  // State cho Δz
 
+  static int dbg_tick = 0;
+  constexpr int DBG_TICK_LIMIT = zen::config::math::DEBUG_TICK_LIMIT;
+
   while (true) {
     unsigned long long start_tick = citta_rdtsc();
+
+    // [DEBUG BEACON] B4: Đầu tick (branchless: write to fd=2 khi tick<limit, fd=-1 khi không)
+    int dbg_fd_b4 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+    zen::syscall::write(dbg_fd_b4, "[B4] TICK\n", zen::config::math::BEACON_LEN_B4);
 
     // [1] LUÔN MỞ CỬA CHO NHỊP TIM ĐẬP ĐỒNG BỘ MẠNG LƯỚI (A50: chỉ tick active cells)
     for (int i = 0; i < zen::genome::active_cell_count; ++i) {
@@ -156,6 +168,9 @@ extern "C" void _start() {
       zen::medulla::do_metabolism_heartbeat();
       zen::genome::mandala_grid[i] = zen::genome::current_dna;
     }
+    // [DEBUG BEACON] B5: Qua cell loop 1
+    int dbg_fd_b5 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+    zen::syscall::write(dbg_fd_b5, "[B5] CELLS\n", zen::config::math::BEACON_LEN_B5);
 
     // [2] SOFT APOPTOSIS & FRACTAL TRAUMA (A50: chỉ cascade trong active cells)
     int scream_idx = 0;
@@ -183,6 +198,10 @@ extern "C" void _start() {
       int apply_scar = (!overflow) & explode;
       int apply_death = overflow & explode;
 
+      // [SUB-BEACON] B5a: Scar calc done
+      int dbg_fd_b5a = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5a, "[B5a] SCR\n", zen::config::math::BEACON_LEN_B5A);
+
       // [BẦY KIẾN NHẶT XÁC] Phân phối sẹo cho 4 hướng: cha + left + right +
       // affinity (A21+A34)
       int scar_per_neighbor =
@@ -209,20 +228,47 @@ extern "C" void _start() {
       int affinity_idx =
           citta_clamp_right(i ^ dormant_hash, zen::genome::active_cell_count);
 
+      // [SUB-BEACON] B5a1: Index calc OK — ghi parent
+      int dbg_fd_b5a1 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5a1, "[B5a1]IDX\n", zen::config::math::BEACON_LEN_B5A);
+
       zen::genome::mandala_grid[parent].shunyata_void[1] +=
           ((scar_per_neighbor + scar_remainder) * apply_scar);
+
+      // [SUB-BEACON] B5a2: parent write OK — ghi left
+      int dbg_fd_b5a2 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5a2, "[B5a2]PAR\n", zen::config::math::BEACON_LEN_B5A);
+
       zen::genome::mandala_grid[left_n].shunyata_void[1] +=
           (scar_per_neighbor * apply_scar);
+
+      // [SUB-BEACON] B5a3: left write OK — ghi right
+      int dbg_fd_b5a3 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5a3, "[B5a3]LFT\n", zen::config::math::BEACON_LEN_B5A);
+
       zen::genome::mandala_grid[right_n].shunyata_void[1] +=
           (scar_per_neighbor * apply_scar);
+
+      // [SUB-BEACON] B5a4: right write OK — ghi affinity
+      int dbg_fd_b5a4 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5a4, "[B5a4]RGT\n", zen::config::math::BEACON_LEN_B5A);
+
       zen::genome::mandala_grid[affinity_idx].shunyata_void[1] +=
           (scar_per_neighbor * apply_scar);
+
+      // [SUB-BEACON] B5a5: affinity write OK — parent_tension
+      int dbg_fd_b5a5 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5a5, "[B5a5]AFF\n", zen::config::math::BEACON_LEN_B5A);
 
       zen::Byte &parent_tension =
           zen::genome::mandala_grid[parent]
               .shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
       parent_tension = citta_select(apply_death, zen::config::math::VOID_FILLED,
                                     parent_tension);
+
+      // [SUB-BEACON] B5b: Neighbor writes done
+      int dbg_fd_b5b = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5b, "[B5b] NBR\n", zen::config::math::BEACON_LEN_B5B);
 
       // --- A21 SÓNG TẦN SỐ VÀ TIẾNG KHÓC ---
       int dying_scar = zen::genome::mandala_grid[i].shunyata_void[1] * explode;
@@ -242,12 +288,20 @@ extern "C" void _start() {
           zen::config::math::SCREAM_BUFFER_SAFE_LIMIT);
       // -------------------------------------
 
+      // [SUB-BEACON] B5c: Wave energy done
+      int dbg_fd_b5c = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5c, "[B5c] WAV\n", zen::config::math::BEACON_LEN_B5C);
+
       // [PHASE 4.6] Xóa khối lượng sẹo khỏi Density Map TRƯỚC khi DNA bị zeroed
       // (Ngăn Hố Đen Vĩnh Cửu — LH3)
       int do_unregister = explode;
       // Hack branchless: gọi unregister qua mảng function pointer
       void (*unreg_table[2])(int) = {kaya_cakkhu_noop, kaya_cakkhu_unregister};
       unreg_table[do_unregister](i);
+
+      // [SUB-BEACON] B5d: Unregister done
+      int dbg_fd_b5d = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5d, "[B5d] URG\n", zen::config::math::BEACON_LEN_B5D);
 
       // Gộp 4 vòng lặp rườm rà thành 1 khối Đại số Động lực O(1) (A51)
       // 32 bytes = 4 * 8 bytes (unsigned long long)
@@ -258,14 +312,34 @@ extern "C" void _start() {
            ++k) {
         cell_blocks[k] = citta_select(explode, 0, cell_blocks[k]);
       }
+
+      // [SUB-BEACON] B5e: Zero DNA done
+      int dbg_fd_b5e = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5e, "[B5e] ZRO\n", zen::config::math::BEACON_LEN_B5E);
     }
-    zen::syscall::write(1, scream_buffer, scream_idx);
+    // [GIẢI PHẪU 28/04/2026] Scream phải ghi STDERR (fd=2), KHÔNG PHẢI STDOUT (fd=1).
+    // Scream packets 4-byte xen kẽ heartbeat 32-byte trên STDOUT gây lệch pha
+    // → Python reader đọc 32 bytes bị trộn scream+heartbeat → parse sai → active_cells=0.
+    zen::syscall::write(zen::config::math::SYS_STDERR, scream_buffer, scream_idx);
+
+    // [INV-CORE-114] Kênh quan sát: đếm cells còn sống (branchless)
+    // KHÔNG ảnh hưởng vòng lặp hay hành vi đàn kiến
+    int alive_acc = 0;
+    for (int i = 0; i < zen::genome::active_cell_count; ++i) { // [BYPASS_POPULATION]
+      int is_alive = (zen::genome::mandala_grid[i].shunyata_void[0] != 0xEE); // [BYPASS_MAGIC]
+      alive_acc += is_alive;
+    }
+    zen::genome::alive_count = alive_acc;
 
     // [GIẢI PHẪU 28/04/2026] Khối render dispatch đã bị cắt bỏ.
     // Lý do: render_dummy = no-op. kaya_kamma_render = no-op (cả stub lẫn bardo).
     // Render thật do Python HUD đọc /dev/shm/citta_pheromone.bin.
     // RENDER_INTERVAL=200 là Magic Number BYPASS_MAGIC — xóa = giảm Entropy.
     // Nếu cần render callback tương lai: tái triển khai tại thời điểm đó.
+
+    // [DEBUG BEACON] B6: Qua apoptosis loop
+    int dbg_fd_b6 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+    zen::syscall::write(dbg_fd_b6, "[B6] APOP\n", zen::config::math::BEACON_LEN_B6);
 
     // [4] NGÓ XEM CÓ DỮ LIỆU TỪ MÀNG NODE.JS LỌT VÀO KHÔNG? (Không dùng Poll)
 
@@ -274,11 +348,32 @@ extern "C" void _start() {
     long n_valid = (long)citta_select(n > 0, n, 0);
     w_idx += n_valid;
 
+    // [DEBUG BEACON] B7: stdin read
+    int dbg_fd_b7 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+    zen::syscall::write(dbg_fd_b7, "[B7] STDIN\n", zen::config::math::BEACON_LEN_B7);
+
     for (int frame_iter = 0; frame_iter < 2;
          ++frame_iter) { // MAX_FRAMES_PER_TICK = 2
       int has_frame = ((w_idx - r_idx) >= zen::config::EEPROM_KARMA_SIZE);
       int frame_intact = is_frame_intact(stream_buffer + r_idx) & has_frame;
       int frame_skip = (!frame_intact) & has_frame;
+
+      // [DEBUG] Đếm frame intact / has_frame (chỉ report 1 lần)
+      static long dbg_intact_count = 0;
+      static long dbg_has_frame_count = 0;
+      dbg_intact_count += frame_intact;
+      dbg_has_frame_count += has_frame;
+      // Report tại tick = DEBUG_TICK_LIMIT
+      static int dbg_frame_reported = 0;
+      int should_report = (dbg_tick == DBG_TICK_LIMIT) & (!dbg_frame_reported);
+      int report_fd = citta_select(should_report, zen::config::math::SYS_STDERR, -1);
+      // [BYPASS_MAGIC] Ghi chuỗi tĩnh + 2 con số 1-byte diagnostic
+      // Byte 0 = has_frame count (mod 256), Byte 1 = intact count (mod 256)
+      static zen::Byte b9_diag[] = "[B9] H=. I=.\n";
+      b9_diag[zen::config::math::B9_OFF_HAS] = (zen::Byte)(dbg_has_frame_count & zen::config::opcode::VIKALPA_MASK_BYTE);
+      b9_diag[zen::config::math::B9_OFF_INT] = (zen::Byte)(dbg_intact_count & zen::config::opcode::VIKALPA_MASK_BYTE);
+      zen::syscall::write(report_fd, b9_diag, zen::config::math::BEACON_LEN_B9);
+      dbg_frame_reported += should_report;
 
       zen::medulla::ZenFrame dummy_frame{};
       dummy_frame.domain_id = zen::config::math::ORPHAN_DOMAIN;
@@ -391,6 +486,11 @@ extern "C" void _start() {
     }
     r_idx = citta_select(over_limit, 0, r_idx);
     w_idx = citta_select(over_limit, leftover, w_idx);
+
+    // [DEBUG BEACON] B8: End of tick
+    int dbg_fd_b8 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
+    zen::syscall::write(dbg_fd_b8, "[B8] END\n", zen::config::math::BEACON_LEN_B8);
+    dbg_tick++;
 
     unsigned long long end_tick = citta_rdtsc();
     unsigned long long dt_raw = end_tick - start_tick;

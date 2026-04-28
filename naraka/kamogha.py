@@ -70,6 +70,14 @@ class KamoghaSweeperGate(AuditGate):
         
         # --- Anti-Hardcode Topology ---
         ("INV-A17-V2", "HOẠI TỬ", lambda p: p.startswith('citta/') and 'soulbound_genome.hpp' not in p and 'rupa_mandala.hpp' not in p and 'alaya_vijnana.hpp' not in p and 'citta_vithi.cpp' not in p, re.compile(r'(MANDALA_DEPTH|MANDALA_FAN_OUT|MANDALA_MAX_CELLS|ZEN_GRID_WIDTH|MIN_VIABLE_DEPTH)'), "Phát hiện tàn dư Topology cứng! Trần cấu trúc phải tự thích nghi. Không được lách luật bằng tên biến khác!", None),
+
+        # --- [28/04/2026] Máy Chém Ngày 12: Chokepoint Thiếu ---
+        # INV-CORE-114: Population Counter phải phản ánh trạng thái thực
+        ("INV-CORE-114", "HOẠI TỬ", lambda p: p.startswith('citta/') and p.endswith(('.hpp', '.cpp')), re.compile(r'active_cell_count\b.*(?:packet|emit|heartbeat|telemetry|acc\b)'), "Biến quần thể active_cell_count đang dùng cho telemetry! Phải dùng alive_count thay thế — active_cell_count là arena size, không phản ánh cells còn sống.", lambda l: "[BYPASS_POPULATION]" not in l),
+        # INV-KAYA-014: CẤM để tọa độ Indriya chết kẹt trong BSS
+        ("INV-KAYA-014", "HOẠI TỬ", lambda p: p.startswith('kaya/') and p.endswith(('.c', '.h')), re.compile(r'\bstatic\s+\w+\s*\*\s*\w*retina\b'), "Phát hiện mảng retina (tọa độ cell) tĩnh trong BSS! PHẢI có kênh đẩy ra SHM/fd cho Màng đọc. Dữ liệu chết kẹt = Kiến vô hình!", lambda l: "[BYPASS_BSS]" not in l),
+        # INV-MAYA-054: CẤM parse mù packet trên STDOUT
+        ("INV-MAYA-054", "HOẠI TỬ", lambda p: p.startswith('bardo/') and p.endswith('.py'), re.compile(r'\.stdout\.read\s*\(\s*\d+\s*\)'), "Phát hiện read(N) mù từ STDOUT! PHẢI kiểm tra domain+opcode header trước khi parse. CẤM parse mù — firewall/scream sẽ ghi đè heartbeat!", lambda l: "[BYPASS_STDOUT]" not in l and "# [BYPASS_STDOUT]" not in l),
     ]
 
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
