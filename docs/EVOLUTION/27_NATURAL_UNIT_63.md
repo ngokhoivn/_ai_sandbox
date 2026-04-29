@@ -76,7 +76,23 @@ HEALING_MAX = (2 × AXIS_MAX) × BYTE_MAX >> 10
 
 **Ý nghĩa sinh học:** Hệ thống không bao giờ chữa nhanh hơn mức nó đau. Đây là **Trần Chữa Lành**.
 
-### Tứ Diện — Cấu Trúc Ổn Định Tuyệt Đối
+### Con Đường 5: Cân Bằng Ojas — Ranh Giới Sống/Chết (Formula #23, 29/04/2026)
+
+Trong Crowding Penalty, khi `eff_ojas = 0`:
+
+```
+eff_ojas = raw_ojas × 4 - density × ALPHA × 4 = 0
+ALPHA = DRAWER_COUNT / INSTINCT_COUNT = 6 / 3 = 2
+→ density_cân_bằng = raw_ojas / 2
+
+Tại raw_ojas = 128: density = 64 = 2^DRAWER_COUNT = ZENO_SCAR_FLOOR + 1
+```
+
+**Ý nghĩa:** Hệ sinh thái tự cân bằng tại **64 kiến/pixel** — ranh giới Zeno. Dưới 64: Ojas dương = sống. Trên 64: Ojas âm = chết đói.
+
+> Evidence: `kaya/indriya/cakkhu_stub.c:153-155`, `34_BREATHING_PYRAMID.md:XVIII`
+
+### Ngũ Diện — Cấu Trúc Ổn Định Tuyệt Đối (Nâng cấp 29/04/2026)
 
 ```
                     Zeno Scar (63)
@@ -90,11 +106,13 @@ HEALING_MAX = (2 × AXIS_MAX) × BYTE_MAX >> 10
                        ╲ ╱
                         ▽
                    Healing (63)
+                        |
+                 Ojas Eq (64=63+1)
 ```
 
-Bốn đỉnh. Bốn mặt phẳng. Bốn con đường toán học hoàn toàn khác nhau. Cùng một đích đến.
+Năm đỉnh. 4 hội tụ về **63** (Lõi DNA), 1 hội tụ về **64 = 63+1** (Không gian Vật lý 2D). Zeno boundary chi phối cả DNA lẫn density_map.
 
-Tứ diện (Tetrahedron) là khối đa diện **cứng nhất** trong không gian 3D — không thể bẻ cong mà không phá vỡ cạnh. Bốn pipeline khóa chặt lẫn nhau tạo nên sự ổn định tuyệt đối. Thay đổi một trong ba hằng số gốc `{8, 7, 6}` sẽ làm vỡ cả bốn mặt cùng lúc.
+Ngũ diện ổn định hơn Tứ diện — thêm 1 đỉnh = thêm 4 cạnh ràng buộc. Thay đổi `{8, 7, 6}` phá vỡ ít nhất 1 trong 5 con đường.
 
 ---
 

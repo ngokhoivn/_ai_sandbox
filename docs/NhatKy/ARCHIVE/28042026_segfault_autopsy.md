@@ -309,3 +309,105 @@ Khi stdin toàn zeros:
 +    stamp_checksum(frame)
      f0_process.stdin.write(bytes(frame))
 ```
+
+
+# 🩺 BÁO CÁO MỔ XẺ (AUTOPSY) — 21:40 (28/04/2026)
+
+Anh Khôi, tôi đã dò theo luồng máu và tìm ra đúng **3 nhát dao** chí mạng gây ra cả 3 triệu chứng anh đang thấy trên HUD. Đáng sợ là chúng liên kết với nhau tạo thành một đàn "Zombie Vô Hình" bất tử.
+
+---
+
+## ⚠️ ĐÍNH CHÍNH — RÀ SOÁT TRIỆU CHỨNG 1 (21:44)
+
+### GIẢ THUYẾT ZOMBIE CŨ: ~~SAI~~ ❌
+
+Báo cáo trước tuyên bố:
+> *"Lệnh A51 xóa DNA về 0 vô tình xóa luôn ấn chú `0xEE`, tạo Zombie bất tử."*
+
+**Sai ở 3 điểm:**
+1. **`0xEE` KHÔNG BAO GIỜ ĐƯỢC GÁN vào `shunyata_void[0]`.** Grep toàn bộ `citta/` chỉ tìm thấy `0xEE` dùng làm `OPCODE_SCREAM_SYNC` (alaya_vijnana.hpp:166) và `FRACTAL_DEATH_PREFIX` (alaya_vijnana.hpp:342). Không có dòng nào gán nó vào DNA.
+2. **A51 xóa DNA về 0 là ĐÚNG LUẬT.** Theo Evolution 31 §7b: Chết = DNA = 0 = `Ω - Ω`. Death Gate (`dna_or == 0 → continue`) tại dòng 148-154 và 178-184 skip cells chết an toàn. Cells chết KHÔNG tạo Zombie — chúng an nghỉ.
+3. **Cells chết KHÔNG tiếp tục nhận ojas.** Death Gate skip chúng ở cả 2 vòng lặp (Sense và Apoptosis).
+
+### NGUYÊN NHÂN THẬT: `alive_count` đếm SAI
+
+Code tôi viết ở `citta_vithi.cpp:329`:
+```cpp
+int is_alive = (mandala_grid[i].shunyata_void[0] != 0xEE); // SAI!
+```
+
+**`0xEE` không bao giờ được gán** → điều kiện `!= 0xEE` luôn TRUE → alive = 931 mãi mãi.
+
+**Đúng phải là** (theo cơ chế Death Gate dòng 148-154):
+```cpp
+// Cells chết: 32 bytes DNA đều = 0 (A51 xóa trắng)
+// Cells sống: ít nhất 1 byte DNA != 0
+unsigned long long *dna_raw = (unsigned long long *)&mandala_grid[i];
+unsigned long long dna_or = 0;
+for (unsigned int k = 0; k < (DNA_SIZE / sizeof(unsigned long long)); ++k) {
+    dna_or |= dna_raw[k];
+}
+int is_alive = (dna_or != 0); // ĐÚNG — cùng logic Death Gate
+```
+
+### LỰC CĂNG 255: KHÔNG LIÊN QUAN ĐẾN ZOMBIE
+
+Lực căng 255 xảy ra vì:
+1. `shunyata_void[1]` (Apoptosis/Scar) tích lũy do sẹo từ hàng xóm chết
+2. Khi tension >= 255 (`VOID_FILLED`, theo Evolution 31 §1 bảng dẫn xuất: `V = (Ω << 2) + 3 = 255`)
+3. `explode = 1` → A51 xóa DNA → Death Gate skip tick sau
+4. Nhưng `alive_count` vẫn đếm cell đó vì check sai `!= 0xEE`!
+5. **→ HUD hiện 931 vĩnh viễn, nhưng thực tế cells ĐANG CHẾT ĐÚNG.**
+
+### ĐỀ XUẤT SỬA (Chỉ 1 nơi — alive_count):
+
+```diff
+     // [INV-CORE-114] Kênh quan sát: đếm cells còn sống (branchless)
+     int alive_acc = 0;
+     for (int i = 0; i < zen::genome::active_cell_count; ++i) { // [BYPASS_POPULATION]
+-      int is_alive = (zen::genome::mandala_grid[i].shunyata_void[0] != 0xEE); // [BYPASS_MAGIC]
++      // Cùng logic Death Gate (dòng 148-154): 32 bytes OR = 0 → chết
++      unsigned long long *dna_raw = (unsigned long long *)&zen::genome::mandala_grid[i];
++      unsigned long long dna_or = 0;
++      for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
++        dna_or |= dna_raw[k];
++      }
++      int is_alive = (dna_or != 0); // [BYPASS_MAGIC]
+       alive_acc += is_alive;
+     }
+     zen::genome::alive_count = alive_acc;
+```
+
+**KHÔNG CẦN** sửa A51, Death Gate, hay bất kỳ hành vi nào của đàn kiến. Chỉ sửa cái kính quan sát.
+
+---
+
+## 2. Triệu chứng 3: Bầy kiến tàng hình khỏi màn hình HUD
+
+### Bức tường 1: Kính lọc Khối lượng Âm (Mass < 0)
+Trong C++ (`citta_vithi.cpp:160`), có công thức truyền Sẹo xuống Nhục thể:
+`int mass = citta_select(scar > 0, -scar, 1);`
+- Cells SỐNG (scar=0): mass = 1 → Python vẽ bình thường
+- Cells ĐANG BỊ THƯƠNG (scar>0): mass = -scar → mass âm → Python bỏ qua
+
+Nhưng ở phía Python (`camera_gateway.py:257`), code vẽ chỉ cho phép:
+```python
+if mass > 0: # Cấm vẽ cells có sẹo!
+    cv2.circle(...)
+```
+**Hệ quả:** Chỉ cells KHỎE MẠNH (scar=0, mass=1) mới hiện. Cells bị thương → tàng hình.
+Nếu toàn bộ đàn kiến đều dính sẹo (tension=255 cascade) → MÀN HÌNH TRỐNG.
+
+**Sửa:** Thay `mass > 0` bằng `mass != 0` để hiện cả cells bị thương (có thể đổi màu theo mass).
+
+### Bức tường 2: mtime Cache Ảo Giác (CÓ THỂ TỒN TẠI)
+`camera_gateway.py:250` có thể kiểm tra `mtime` file SHM. Khi C++ dùng mmap, Linux **CÓ THỂ** trì hoãn cập nhật mtime. Cần xác nhận xem code Python hiện tại có check mtime không.
+
+---
+
+### Tóm lại (ĐÃ SỬA):
+- **931 hạt vĩnh viễn:** Do `alive_count` check `!= 0xEE` (ảo giác) thay vì `dna_or != 0` (Death Gate thật).
+- **Lực căng 255:** Bình thường — cells chết cascade tạo sẹo cho hàng xóm, đẩy tension lên 255. Cells ĐANG CHẾT ĐÚNG LUẬT, chỉ là kính quan sát đếm sai.
+- **Kiến vô hình:** Do mass âm (cells bị sẹo) bị Python từ chối vẽ + có thể mtime cache.
+
+**KHÔNG CẦN sửa A51 hay Death Gate.** Đàn kiến đang hoạt động đúng. Chỉ sửa kính quan sát (`alive_count` + Python render filter).

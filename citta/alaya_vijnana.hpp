@@ -237,8 +237,10 @@ inline constexpr Byte VOID_OFFSET_EMO_WEIGHT = 5;
 // [S4] Withdrawal: Bóng ký ức Drawer[0] — lưu snapshot tick trước
 // A47: shunyata_void[2] trống. A34: nằm trong DNA cục bộ.
 inline constexpr Byte VOID_OFFSET_SHADOW_D0 = 2;
+inline constexpr Byte VOID_OFFSET_EPIGENETIC = 3; // [PISTON] Túi sẹo kế thừa
 inline constexpr Byte VOID_EMPTY = 0;
 inline constexpr Byte VOID_FILLED = 0xFF;
+inline constexpr Byte PISTON_FACTOR = 3; // Chia 3 hướng
 inline constexpr int INSTINCT_COUNT = 3; // SSOT Gốc C: 3 trục bản năng (Axis 0, 5, 6)
 inline constexpr int SWARM_SCAVENGE_DIRS =
     AXIS_COUNT - INSTINCT_COUNT; // §9 Dormant Derivation: 1 hướng per dormant axis

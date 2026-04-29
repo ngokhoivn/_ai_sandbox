@@ -78,6 +78,14 @@ class KamoghaSweeperGate(AuditGate):
         ("INV-KAYA-014", "HOẠI TỬ", lambda p: p.startswith('kaya/') and p.endswith(('.c', '.h')), re.compile(r'\bstatic\s+\w+\s*\*\s*\w*retina\b'), "Phát hiện mảng retina (tọa độ cell) tĩnh trong BSS! PHẢI có kênh đẩy ra SHM/fd cho Màng đọc. Dữ liệu chết kẹt = Kiến vô hình!", lambda l: "[BYPASS_BSS]" not in l),
         # INV-MAYA-054: CẤM parse mù packet trên STDOUT
         ("INV-MAYA-054", "HOẠI TỬ", lambda p: p.startswith('bardo/') and p.endswith('.py'), re.compile(r'\.stdout\.read\s*\(\s*\d+\s*\)'), "Phát hiện read(N) mù từ STDOUT! PHẢI kiểm tra domain+opcode header trước khi parse. CẤM parse mù — firewall/scream sẽ ghi đè heartbeat!", lambda l: "[BYPASS_STDOUT]" not in l and "# [BYPASS_STDOUT]" not in l),
+
+        # --- [28/04/2026] Máy Chém Ngày 13: Xiềng Xích GPU (3 Bức Tường Thép) ---
+        # INV-GPU-001: Scalar Wall — Cấm GPU API lọt vào Lõi Citta và Giác Quan
+        ("INV-GPU-001", "HOẠI TỬ", lambda p: (p.startswith('citta/') or p.startswith('kaya/indriya/')) and p.endswith(('.hpp','.cpp','.h','.c')), re.compile(r'\b(cuda|cl_mem|clCreate|vulkan|vkCreate|glCreate|glBind|cuLaunchKernel|cudaMalloc|cudaMemcpy|clEnqueue)\b', re.I), "SCALAR WALL: GPU API lọt vào Lõi/Giác Quan! GPU chỉ là Nô lệ vòng ngoài (maya/bardo). Lõi chỉ nhận 1 byte scalar.", None),
+        # INV-GPU-002: Async Fire-and-Forget — Cấm đồng bộ GPU
+        ("INV-GPU-002", "HOẠI TỬ", lambda p: p.endswith(('.hpp','.cpp','.h','.c','.py','.js')), re.compile(r'\b(cudaDeviceSynchronize|cudaStreamSynchronize|glFinish|glFlush|clFinish|clFlush|cuCtxSynchronize)\s*\('), "ASYNC FIRE-AND-FORGET: Cấm đồng bộ GPU! CPU bị stall chờ GPU → Δt_real phình → A40 méo mó. Dùng async callback hoặc dữ liệu cũ (A47 Void Padding).", None),
+        # INV-GPU-003: Anti-Semantic Funnel — Cấm ngữ nghĩa lọt từ GPU vào Kaya
+        ("INV-GPU-003", "HOẠI TỬ", lambda p: p.startswith('kaya/') and not p.startswith('kaya/kamma/') and p.endswith(('.hpp','.cpp','.h','.c')), re.compile(r'\b(class_name|label_text|category_str|embedding_vec|feature_vector|detection_label|predict_class)\b', re.I), "ANTI-SEMANTIC FUNNEL: Phát hiện biến ngữ nghĩa (label/embedding) trong Kaya! Mọi dữ liệu GPU phải qua Maya Hasher nghiền thành 1 scalar trước.", None),
     ]
 
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:

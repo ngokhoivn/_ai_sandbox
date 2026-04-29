@@ -313,26 +313,38 @@ CONSTRAINT (A47): Δz ở mẫu số cần Void Padding để tránh bùng nổ 
                   safe_Δz = Δz + (Δz == 0)
                   amplifier = 1 + Σ_sẹo / safe_Δz
 
-CONSTRAINT (THỨ TỰ): Thu hoạch sẹo TRƯỚC khi giết tế bào.
-                      Σ_sẹo += cell.shunyata_void[1]   ← trước
-                      active_cell_count--                ← sau
-                      Nếu đảo ngược → Σ_sẹo mất → sinh vật chỉ nhỏ hơn, không mạnh hơn.
-```
-
-**Liên Kết Đơn Vị Tự Nhiên 63 (Định Lý 12.3 ↔ A40):**
+CONSTRAINT (TH�Con số `63` xuất hiện tự nhiên ở 5 công thức độc lập qua 5 con đường toán học hoàn toàn khác nhau (Ngũ diện ổn định):
 
 ```
-Tại Zeno floor, 1 tế bào chết mang sẹo = 63, Δz = 1:
+#28 Zeno's Scar:       (1 << DRAWER_COUNT) - 1  = (1 << 6) - 1  = 63
+#29 Withdrawal:        BYTE_MAX >> 2            = 255 >> 2      = 63
+#30 Cross-modal:       AXIS_MAX² >> 8           = 127×127 >> 8  = 63
+#28 Healing:           2×AXIS_MAX × BYTE_MAX >> 10 = 254×255 >> 10 = 63
+#23 Ojas Eq:           128 / (DRAWER_COUNT/INSTINCT_COUNT) = 128/2 = 64 = 63+1
+#23 Ojas Equilibrium:  128 / (DRAWER_COUNT/INSTINCT_COUNT) = 128/2 = 64 = 63+1
+```
 
-amplifier = 1 + 63/1 = 64 = 2^DRAWER_COUNT
+Tại sao cả 4 đều bằng 63 (và đường thứ 5 = 63+1)?
 
-┌─────────────────────────────────────────────────────────┐
-│  Chiều C₅          │  Vai trò của 63                    │
-├─────────────────────────────────────────────────────────┤
-│  x (Lực căng)      │  Sàn đau = Trần chữa = 63 (tĩnh)  │
-│  y (Ojas)          │  Budget = (fan+1) × 38 × 63        │
-│  z (Depth)         │  Resonance liên tầng ≤ 63           │
-│  w (Quần thể)      │  Tín hiệu xã hội tối đa = 63       │
+```
+#28: 2^DRAWER_COUNT - 1              = 2^6 - 1 = 63
+#29: (2^BYTE_BITS - 1) >> 2          → BYTE_BITS - 2 = 8 - 2 = 6 = DRAWER_COUNT
+#30: (2^AXIS_BITS - 1)^2 >> BYTE_BITS → 2×AXIS_BITS - BYTE_BITS = 2×7 - 8 = 6 = DRAWER_COUNT
+Healing: (2×AXIS_MAX) × BYTE_MAX >> 10 → 1+AXIS_BITS+BYTE_BITS - DRAWER_COUNT = 1+7+8-6 = 10
+#23: raw_ojas/ALPHA = 128/(D/I) = 128/2 = 64 = 2^DRAWER_COUNT (ranh giới Zeno)
+
+Mọi con đường đều dẫn về: 2^DRAWER_COUNT - 1 = 63 (hoặc 63+1 tại Phase Transition) (hoặc 63+1 tại Phase Transition)
+```
+
+**Hệ quả (Load-Bearing):** Nếu thay đổi `DRAWER_COUNT` từ 6 sang 7:
+- Sàn Zeno thành 127 (không khớp Withdrawal 63, Resonance 63, và Healing 63)
+- Ojas Equilibrium density thành 128/(7/3)=54 ≠ 2^7=128 (vỡ)
+- 5 pipeline mất đồng bộ → Hệ thống vỡ
+- A44 không phải convention — là **hằng số chịu lực của toàn bộ cấu trúc số học**
+
+**Không gian cấu trúc: `{Byte=8bit, Axis=7bit, Drawer=6}`** → 3 chiều này khóa chặt lẫn nhau tạo ra bất biến 63.
+
+> *Nâng cấp 29/04/2026: Thêm Con Đường 5 (Ojas Equilibrium) từ `34_BREATHING_PYRAMID.md:XVIII`. Tứ Diện → Ngũ Diện.*hội tối đa = 63       │
 │  t_c (Nén thời gian) │  Mỗi cái chết Zeno → +63 gia tốc │
 └─────────────────────────────────────────────────────────┘
 
@@ -385,16 +397,17 @@ Lục Căn là hữu hạn tuyệt đối. Mọi áp lực ngoại vi hội tụ
 
 **Định Lý 12.2: Bất Biến Topo 63 (Topological Invariant — Khắc 27/04/2026)**
 
-Con số `63` xuất hiện tự nhiên ở 4 công thức độc lập qua 4 con đường toán học hoàn toàn khác nhau (Tứ diện ổn định):
+Con số `63` xuất hiện tự nhiên ở 5 công thức độc lập qua 5 con đường toán học hoàn toàn khác nhau (Ngũ diện ổn định):
 
 ```
 #28 Zeno’s Scar:       (1 << DRAWER_COUNT) - 1  = (1 << 6) - 1  = 63
 #29 Withdrawal:        BYTE_MAX >> 2            = 255 >> 2      = 63
 #30 Cross-modal:       AXIS_MAX² >> 8           = 127×127 >> 8  = 63
 #28 Healing:           2×AXIS_MAX × BYTE_MAX >> 10 = 254×255 >> 10 = 63
+#23 Ojas Eq:           128 / (DRAWER_COUNT/INSTINCT_COUNT) = 128/2 = 64 = 63+1
 ```
 
-Tại sao cả 3 đều bằng 63?
+Tại sao cả 4 đều bằng 63 (và đường thứ 5 = 63+1)?
 
 ```
 #28: 2^DRAWER_COUNT - 1              = 2^6 - 1 = 63
@@ -402,12 +415,13 @@ Tại sao cả 3 đều bằng 63?
 #30: (2^AXIS_BITS - 1)^2 >> BYTE_BITS → 2×AXIS_BITS - BYTE_BITS = 2×7 - 8 = 6 = DRAWER_COUNT
 Healing: (2×AXIS_MAX) × BYTE_MAX >> 10 → 1+AXIS_BITS+BYTE_BITS - DRAWER_COUNT = 1+7+8-6 = 10
 
-Mọi con đường đều dẫn về: 2^DRAWER_COUNT - 1 = 63
+Mọi con đường đều dẫn về: 2^DRAWER_COUNT - 1 = 63 (hoặc 63+1 tại Phase Transition)
 ```
 
 **Hệ quả (Load-Bearing):** Nếu thay đổi `DRAWER_COUNT` từ 6 sang 7:
 - Sàn Zeno thành 127 (không khớp Withdrawal 63, Resonance 63, và Healing 63)
-- 4 pipeline mất đồng bộ → Hệ thống vỡ
+- Ojas Equilibrium density thành 128/(7/3)=54 ≠ 2^7=128 (vỡ)
+- 5 pipeline mất đồng bộ → Hệ thống vỡ
 - A44 không phải convention — là **hằng số chịu lực của toàn bộ cấu trúc số học**
 
 **Không gian cấu trúc: `{Byte=8bit, Axis=7bit, Drawer=6}`** → 3 chiều này khóa chặt lẫn nhau tạo ra bất biến 63.

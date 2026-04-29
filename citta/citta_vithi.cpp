@@ -6,10 +6,11 @@
 #include "karma_sankhara.hpp"
 #include "prajna_ganita.hpp"
 
-extern "C" long viveka_gabhira_v2(void **out_grid, int *out_fan_out, int *out_depth);
+extern "C" long viveka_gabhira_v2(void **out_grid, int *out_fan_out,
+                                  int *out_depth);
 extern "C" int kaya_cakkhu_read(int cell_idx);
 extern "C" void kaya_cakkhu_set_ojas(int ojas);
-extern "C" void kaya_cakkhu_init(int max_cells, void* retina_ptr);
+extern "C" void kaya_cakkhu_init(int max_cells, void *retina_ptr);
 extern "C" void kaya_cakkhu_register(int cell_idx);
 extern "C" void kaya_cakkhu_set_mass(int cell_idx, short mass);
 extern "C" int kaya_cakkhu_get_mass(int cell_idx);
@@ -84,40 +85,48 @@ extern "C" void _start() {
   // Không dùng MANDALA_MAX_CELLS hardcode.
   int dynamic_fan_out = 0;
   int dynamic_depth = 0;
-  zen::genome::active_cell_count =
-      viveka_gabhira_v2((void **)&zen::genome::mandala_grid, &dynamic_fan_out, &dynamic_depth);
+  zen::genome::active_cell_count = viveka_gabhira_v2(
+      (void **)&zen::genome::mandala_grid, &dynamic_fan_out, &dynamic_depth);
 
   // [DEBUG BEACON] B1: Sau viveka
-  zen::syscall::write(zen::config::math::SYS_STDERR, "[B1] VIVEKA OK\n", zen::config::math::BEACON_LEN_B1);
+  zen::syscall::write(zen::config::math::SYS_STDERR, "[B1] VIVEKA OK\n",
+                      zen::config::math::BEACON_LEN_B1);
 
   // [PHA 4] KHỞI ĐỘNG NHÃN CĂN BẰNG ĐỘ PHÂN GIẢI GỐC (NATIVE RESOLUTION)
   // Tính con trỏ retina liền kề sau mandala_grid (mỗi cell chiếm sizeof DNA)
-  void* retina_ptr = (void*)((zen::Byte*)zen::genome::mandala_grid + (zen::genome::active_cell_count * sizeof(zen::genome::SoulboundDNA)));
+  void *retina_ptr = (void *)((zen::Byte *)zen::genome::mandala_grid +
+                              (zen::genome::active_cell_count *
+                               sizeof(zen::genome::SoulboundDNA)));
   kaya_cakkhu_init(zen::genome::active_cell_count, retina_ptr);
-  zen::syscall::write(zen::config::math::SYS_STDERR, "[B2] CAKKHU OK\n", zen::config::math::BEACON_LEN_B2);
-  
+  zen::syscall::write(zen::config::math::SYS_STDERR, "[B2] CAKKHU OK\n",
+                      zen::config::math::BEACON_LEN_B2);
+
   // INV-A17-V2: init 1 lần tại boot từ giá trị động thay vì gõ cứng
-  zen::genome::active_fan_out = dynamic_fan_out;        
-  zen::genome::min_viable_depth = 1 + dynamic_fan_out; // Đảm bảo tồi thiểu 1 node cha và đàn con của nó sống sót
+  zen::genome::active_fan_out = dynamic_fan_out;
+  zen::genome::min_viable_depth =
+      1 + dynamic_fan_out; // Đảm bảo tồi thiểu 1 node cha và đàn con của nó
+                           // sống sót
   zen::genome::active_depth = dynamic_depth;
 
-  // Nạp trạng thái ban đầu cho toàn bộ active cells (A50: không tick dormant cells)
+  // Nạp trạng thái ban đầu cho toàn bộ active cells (A50: không tick dormant
+  // cells)
   for (int i = 0; i < zen::genome::active_cell_count; ++i) {
     zen::genome::current_dna = zen::genome::mandala_grid[i];
     zen::genome::dna_load_from_eeprom();
     zen::genome::mandala_grid[i] = zen::genome::current_dna;
-    
+
     // [PHA 4.5] Đăng ký density CHỈ cho cell sống (FIX LỖ HỔNG 3)
     zen::Byte dna_or = 0;
     for (int b = 0; b < (int)sizeof(zen::genome::SoulboundDNA); ++b) {
-      dna_or |= ((zen::Byte*)&zen::genome::mandala_grid[i])[b];
+      dna_or |= ((zen::Byte *)&zen::genome::mandala_grid[i])[b];
     }
     int is_alive = (dna_or != 0);
     if (is_alive) { // [BYPASS_BRANCH] Death Gate đăng ký
       kaya_cakkhu_register(i);
     }
   }
-  zen::syscall::write(zen::config::math::SYS_STDERR, "[B3] EEPROM OK\n", zen::config::math::BEACON_LEN_B3);
+  zen::syscall::write(zen::config::math::SYS_STDERR, "[B3] EEPROM OK\n",
+                      zen::config::math::BEACON_LEN_B3);
 
   // Vòng đệm khổng lồ hứng I/O (Chỉ 1 vòng đệm duy nhất)
   alignas(sizeof(unsigned long long)) static zen::Byte
@@ -131,7 +140,7 @@ extern "C" void _start() {
   static long w_idx = 0;          // Viết vào đâu
   static unsigned long r_idx = 0; // Đọc ở đâu
 
-  static unsigned long long prev_z_avg = 0;  // State cho Δz
+  static unsigned long long prev_z_avg = 0; // State cho Δz
 
   static int dbg_tick = 0;
   constexpr int DBG_TICK_LIMIT = zen::config::math::DEBUG_TICK_LIMIT;
@@ -139,19 +148,27 @@ extern "C" void _start() {
   while (true) {
     unsigned long long start_tick = citta_rdtsc();
 
-    // [DEBUG BEACON] B4: Đầu tick (branchless: write to fd=2 khi tick<limit, fd=-1 khi không)
-    int dbg_fd_b4 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-    zen::syscall::write(dbg_fd_b4, "[B4] TICK\n", zen::config::math::BEACON_LEN_B4);
+    // [DEBUG BEACON] B4: Đầu tick (branchless: write to fd=2 khi tick<limit,
+    // fd=-1 khi không)
+    int dbg_fd_b4 = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                 zen::config::math::SYS_STDERR, -1);
+    zen::syscall::write(dbg_fd_b4, "[B4] TICK\n",
+                        zen::config::math::BEACON_LEN_B4);
 
-    // [1] LUÔN MỞ CỬA CHO NHỊP TIM ĐẬP ĐỒNG BỘ MẠNG LƯỚI (A50: chỉ tick active cells)
+    // [1] LUÔN MỞ CỬA CHO NHỊP TIM ĐẬP ĐỒNG BỘ MẠNG LƯỚI (A50: chỉ tick active
+    // cells)
     for (int i = 0; i < zen::genome::active_cell_count; ++i) {
       // Death Gate Branch: Skip dead cells (Branch Predictor hit 99%)
-      unsigned long long *dna_raw = (unsigned long long *)&zen::genome::mandala_grid[i];
+      unsigned long long *dna_raw =
+          (unsigned long long *)&zen::genome::mandala_grid[i];
       unsigned long long dna_or = 0;
-      for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+      for (unsigned int k = 0;
+           k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
+           ++k) {
         dna_or |= dna_raw[k];
       }
-      if (dna_or == 0) continue; // [BYPASS_BRANCH]
+      if (dna_or == 0)
+        continue; // [BYPASS_BRANCH]
 
       zen::genome::current_dna = zen::genome::mandala_grid[i];
 
@@ -165,23 +182,90 @@ extern "C" void _start() {
       int ojas = kaya_cakkhu_read(i);
       zen::tension::feed_ojas(0, ojas); // Bơm Ojas vào Drawer 0
 
+      // ════════════════════════════════════════════════════════
+      // [DENSITY CRUSH — NGÒI NỔ HÔ HẤP]
+      // Khi 5D bị nén (density > 2^D → ojas < 0), áp suất mật
+      // độ BƠM TRỰC TIẾP vào tension. Đây là cơ chế hô hấp:
+      //   ojas < 0 = không gian bị nén = áp suất tăng
+      //   tension += |ojas| / PISTON_FACTOR
+      //   tension >= 255 → PHÁT NỔ → Death Cascade → THỞ RA
+      //
+      // Axiom: A40 (Phase Transition khi nén đến kỳ dị)
+      //        A21 (Nổ → sóng xung kích bảo toàn)
+      //        A45 (Homeostasis 63 = điểm cân bằng)
+      // Evidence: breathing.md §III, 00_ZEN_VISION.md §7
+      // ════════════════════════════════════════════════════════
+      int crush = citta_select(ojas < 0, -ojas, 0);
+      int crush_pressure = crush / zen::config::math::PISTON_FACTOR;
+      int cur_t = zen::genome::mandala_grid[i]
+                      .shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
+      int nxt_t = cur_t + crush_pressure;
+      zen::genome::mandala_grid[i]
+          .shunyata_void[zen::config::math::VOID_OFFSET_TENSION] =
+          (zen::Byte)citta_select(
+              nxt_t > zen::config::math::VOID_FILLED,
+              zen::config::math::VOID_FILLED, nxt_t);
+
       zen::medulla::do_metabolism_heartbeat();
       zen::genome::mandala_grid[i] = zen::genome::current_dna;
     }
     // [DEBUG BEACON] B5: Qua cell loop 1
-    int dbg_fd_b5 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-    zen::syscall::write(dbg_fd_b5, "[B5] CELLS\n", zen::config::math::BEACON_LEN_B5);
+    int dbg_fd_b5 = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                 zen::config::math::SYS_STDERR, -1);
+    zen::syscall::write(dbg_fd_b5, "[B5] CELLS\n",
+                        zen::config::math::BEACON_LEN_B5);
+
+    // ============================================================
+    // [PHASE 0.5 — PISTON] Sẹo Bimodal + Đẩy Excess (mỗi tick, mỗi cell)
+    // ============================================================
+    for (int pi = 1; pi < zen::genome::active_cell_count; ++pi) {
+      unsigned long long *pi_dna = (unsigned long long *)&zen::genome::mandala_grid[pi];
+      unsigned long long pi_or = 0;
+      for (unsigned int pk = 0; pk < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++pk) {
+        pi_or |= pi_dna[pk];
+      }
+      int pi_alive = (pi_or != 0);
+
+      int raw_scar = zen::genome::mandala_grid[pi].shunyata_void[1];
+      int below_zeno = (raw_scar < zen::config::math::ZENO_SCAR_FLOOR);
+
+      // Excess = phần tràn trên ZENO (0 nếu dưới ngưỡng)
+      int excess = citta_select(below_zeno, 0, raw_scar - zen::config::math::ZENO_SCAR_FLOOR);
+      int push_a = excess / zen::config::math::PISTON_FACTOR;  // Hướng A: Tensor
+      // Hướng B: push_a (Pheromone) — TẠM HOÃN
+      int push_c = excess / zen::config::math::PISTON_FACTOR;  // Hướng C: Epigenetic reserve
+
+      // Bimodal: xóa (0) hoặc ghim trần (63)
+      zen::genome::mandala_grid[pi].shunyata_void[1] =
+          (zen::Byte)citta_select(pi_alive, citta_select(below_zeno, 0, zen::config::math::ZENO_SCAR_FLOOR), 0);
+
+      // HƯỚNG A: excess/3 → tensor_axes[6] (Van Tim Manas↔Śūnyatā)
+      int cur_ax6 = (int)zen::genome::mandala_grid[pi].tensor_axes[zen::config::math::AXIS_ID_6];
+      int next_ax6 = cur_ax6 + citta_select(pi_alive, push_a, 0);
+      zen::genome::mandala_grid[pi].tensor_axes[zen::config::math::AXIS_ID_6] =
+          (zen::Axis)citta_select(next_ax6 > zen::config::math::SIGNED_BYTE_PIVOT, zen::config::math::SIGNED_BYTE_PIVOT, next_ax6);
+
+      // HƯỚNG C: excess/3 → void[3] (Epigenetic Reserve cho thế hệ sau)
+      int cur_res = zen::genome::mandala_grid[pi].shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC];
+      int next_res = cur_res + citta_select(pi_alive, push_c, 0);
+      zen::genome::mandala_grid[pi].shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC] =
+          (zen::Byte)citta_select(next_res > zen::config::math::VOID_FILLED, zen::config::math::VOID_FILLED, next_res);
+    }
 
     // [2] SOFT APOPTOSIS & FRACTAL TRAUMA (A50: chỉ cascade trong active cells)
     int scream_idx = 0;
     for (int i = 1; i < zen::genome::active_cell_count; ++i) {
       // Death Gate Branch: Skip dead cells (Branch Predictor hit 99%)
-      unsigned long long *dna_raw = (unsigned long long *)&zen::genome::mandala_grid[i];
+      unsigned long long *dna_raw =
+          (unsigned long long *)&zen::genome::mandala_grid[i];
       unsigned long long dna_or = 0;
-      for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+      for (unsigned int k = 0;
+           k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
+           ++k) {
         dna_or |= dna_raw[k];
       }
-      if (dna_or == 0) continue; // [BYPASS_BRANCH]
+      if (dna_or == 0)
+        continue; // [BYPASS_BRANCH]
 
       int explode =
           (zen::genome::mandala_grid[i]
@@ -199,8 +283,10 @@ extern "C" void _start() {
       int apply_death = overflow & explode;
 
       // [SUB-BEACON] B5a: Scar calc done
-      int dbg_fd_b5a = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-      zen::syscall::write(dbg_fd_b5a, "[B5a] SCR\n", zen::config::math::BEACON_LEN_B5A);
+      int dbg_fd_b5a = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                    zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5a, "[B5a] SCR\n",
+                          zen::config::math::BEACON_LEN_B5A);
 
       // [BẦY KIẾN NHẶT XÁC] Phân phối sẹo cho 4 hướng: cha + left + right +
       // affinity (A21+A34)
@@ -210,7 +296,8 @@ extern "C" void _start() {
           added_scar -
           scar_per_neighbor * zen::config::math::SWARM_SCAVENGE_DIRS;
 
-      // [OUROBOROS RING] Bỏ qua 0 (Khả Hãn), vòng kiến thợ từ 1 đến N-1 khép vòng
+      // [OUROBOROS RING] Bỏ qua 0 (Khả Hãn), vòng kiến thợ từ 1 đến N-1 khép
+      // vòng
       int is_first_ant = (i == 1);
       int left_n = (i - 1) * (!is_first_ant) +
                    (zen::genome::active_cell_count - 1) * is_first_ant;
@@ -220,45 +307,58 @@ extern "C" void _start() {
 
       // [HỐ GIUN CỘNG HƯỞNG §9] Nhảy tới tế bào cùng trạng thái dormant
       // Dormant hash = XOR 4 trục dormant → cộng hưởng nội tại thay vì XOR mù
-      int dormant_hash =
-          (int)zen::genome::mandala_grid[i].tensor_axes[zen::config::math::AXIS_ID_1] ^
-          (int)zen::genome::mandala_grid[i].tensor_axes[zen::config::math::AXIS_ID_2] ^
-          (int)zen::genome::mandala_grid[i].tensor_axes[zen::config::math::AXIS_ID_3] ^
-          (int)zen::genome::mandala_grid[i].tensor_axes[zen::config::math::AXIS_ID_4];
+      int dormant_hash = (int)zen::genome::mandala_grid[i]
+                             .tensor_axes[zen::config::math::AXIS_ID_1] ^
+                         (int)zen::genome::mandala_grid[i]
+                             .tensor_axes[zen::config::math::AXIS_ID_2] ^
+                         (int)zen::genome::mandala_grid[i]
+                             .tensor_axes[zen::config::math::AXIS_ID_3] ^
+                         (int)zen::genome::mandala_grid[i]
+                             .tensor_axes[zen::config::math::AXIS_ID_4];
       int affinity_idx =
           citta_clamp_right(i ^ dormant_hash, zen::genome::active_cell_count);
 
       // [SUB-BEACON] B5a1: Index calc OK — ghi parent
-      int dbg_fd_b5a1 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-      zen::syscall::write(dbg_fd_b5a1, "[B5a1]IDX\n", zen::config::math::BEACON_LEN_B5A);
+      int dbg_fd_b5a1 = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                     zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5a1, "[B5a1]IDX\n",
+                          zen::config::math::BEACON_LEN_B5A);
 
       zen::genome::mandala_grid[parent].shunyata_void[1] +=
           ((scar_per_neighbor + scar_remainder) * apply_scar);
 
       // [SUB-BEACON] B5a2: parent write OK — ghi left
-      int dbg_fd_b5a2 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-      zen::syscall::write(dbg_fd_b5a2, "[B5a2]PAR\n", zen::config::math::BEACON_LEN_B5A);
+      int dbg_fd_b5a2 = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                     zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5a2, "[B5a2]PAR\n",
+                          zen::config::math::BEACON_LEN_B5A);
 
       zen::genome::mandala_grid[left_n].shunyata_void[1] +=
           (scar_per_neighbor * apply_scar);
 
       // [SUB-BEACON] B5a3: left write OK — ghi right
-      int dbg_fd_b5a3 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-      zen::syscall::write(dbg_fd_b5a3, "[B5a3]LFT\n", zen::config::math::BEACON_LEN_B5A);
+      int dbg_fd_b5a3 = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                     zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5a3, "[B5a3]LFT\n",
+                          zen::config::math::BEACON_LEN_B5A);
 
       zen::genome::mandala_grid[right_n].shunyata_void[1] +=
           (scar_per_neighbor * apply_scar);
 
       // [SUB-BEACON] B5a4: right write OK — ghi affinity
-      int dbg_fd_b5a4 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-      zen::syscall::write(dbg_fd_b5a4, "[B5a4]RGT\n", zen::config::math::BEACON_LEN_B5A);
+      int dbg_fd_b5a4 = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                     zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5a4, "[B5a4]RGT\n",
+                          zen::config::math::BEACON_LEN_B5A);
 
       zen::genome::mandala_grid[affinity_idx].shunyata_void[1] +=
           (scar_per_neighbor * apply_scar);
 
       // [SUB-BEACON] B5a5: affinity write OK — parent_tension
-      int dbg_fd_b5a5 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-      zen::syscall::write(dbg_fd_b5a5, "[B5a5]AFF\n", zen::config::math::BEACON_LEN_B5A);
+      int dbg_fd_b5a5 = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                     zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5a5, "[B5a5]AFF\n",
+                          zen::config::math::BEACON_LEN_B5A);
 
       zen::Byte &parent_tension =
           zen::genome::mandala_grid[parent]
@@ -267,8 +367,10 @@ extern "C" void _start() {
                                     parent_tension);
 
       // [SUB-BEACON] B5b: Neighbor writes done
-      int dbg_fd_b5b = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-      zen::syscall::write(dbg_fd_b5b, "[B5b] NBR\n", zen::config::math::BEACON_LEN_B5B);
+      int dbg_fd_b5b = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                    zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5b, "[B5b] NBR\n",
+                          zen::config::math::BEACON_LEN_B5B);
 
       // --- A21 SÓNG TẦN SỐ VÀ TIẾNG KHÓC ---
       int dying_scar = zen::genome::mandala_grid[i].shunyata_void[1] * explode;
@@ -289,8 +391,10 @@ extern "C" void _start() {
       // -------------------------------------
 
       // [SUB-BEACON] B5c: Wave energy done
-      int dbg_fd_b5c = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-      zen::syscall::write(dbg_fd_b5c, "[B5c] WAV\n", zen::config::math::BEACON_LEN_B5C);
+      int dbg_fd_b5c = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                    zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5c, "[B5c] WAV\n",
+                          zen::config::math::BEACON_LEN_B5C);
 
       // [PHASE 4.6] Xóa khối lượng sẹo khỏi Density Map TRƯỚC khi DNA bị zeroed
       // (Ngăn Hố Đen Vĩnh Cửu — LH3)
@@ -300,8 +404,10 @@ extern "C" void _start() {
       unreg_table[do_unregister](i);
 
       // [SUB-BEACON] B5d: Unregister done
-      int dbg_fd_b5d = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-      zen::syscall::write(dbg_fd_b5d, "[B5d] URG\n", zen::config::math::BEACON_LEN_B5D);
+      int dbg_fd_b5d = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                    zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5d, "[B5d] URG\n",
+                          zen::config::math::BEACON_LEN_B5D);
 
       // Gộp 4 vòng lặp rườm rà thành 1 khối Đại số Động lực O(1) (A51)
       // 32 bytes = 4 * 8 bytes (unsigned long long)
@@ -310,36 +416,51 @@ extern "C" void _start() {
       for (unsigned int k = 0;
            k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
            ++k) {
-        cell_blocks[k] = citta_select(explode, 0, cell_blocks[k]);
+        cell_blocks[k] = citta_select_ull(explode, 0ULL, cell_blocks[k]);
       }
 
       // [SUB-BEACON] B5e: Zero DNA done
-      int dbg_fd_b5e = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-      zen::syscall::write(dbg_fd_b5e, "[B5e] ZRO\n", zen::config::math::BEACON_LEN_B5E);
+      int dbg_fd_b5e = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                    zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(dbg_fd_b5e, "[B5e] ZRO\n",
+                          zen::config::math::BEACON_LEN_B5E);
     }
-    // [GIẢI PHẪU 28/04/2026] Scream phải ghi STDERR (fd=2), KHÔNG PHẢI STDOUT (fd=1).
-    // Scream packets 4-byte xen kẽ heartbeat 32-byte trên STDOUT gây lệch pha
-    // → Python reader đọc 32 bytes bị trộn scream+heartbeat → parse sai → active_cells=0.
-    zen::syscall::write(zen::config::math::SYS_STDERR, scream_buffer, scream_idx);
+    // [GIẢI PHẪU 28/04/2026] Scream phải ghi STDERR (fd=2), KHÔNG PHẢI STDOUT
+    // (fd=1). Scream packets 4-byte xen kẽ heartbeat 32-byte trên STDOUT gây
+    // lệch pha → Python reader đọc 32 bytes bị trộn scream+heartbeat → parse
+    // sai → active_cells=0.
+    zen::syscall::write(zen::config::math::SYS_STDERR, scream_buffer,
+                        scream_idx);
 
     // [INV-CORE-114] Kênh quan sát: đếm cells còn sống (branchless)
     // KHÔNG ảnh hưởng vòng lặp hay hành vi đàn kiến
     int alive_acc = 0;
-    for (int i = 0; i < zen::genome::active_cell_count; ++i) { // [BYPASS_POPULATION]
-      int is_alive = (zen::genome::mandala_grid[i].shunyata_void[0] != 0xEE); // [BYPASS_MAGIC]
+    for (int i = 0; i < zen::genome::active_cell_count;
+         ++i) { // [BYPASS_POPULATION]
+      unsigned long long *dna_raw =
+          (unsigned long long *)&zen::genome::mandala_grid[i];
+      unsigned long long dna_or = 0;
+      for (unsigned int k = 0;
+           k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
+           ++k) {
+        dna_or |= dna_raw[k];
+      }
+      int is_alive = (dna_or != 0); // [BYPASS_MAGIC]
       alive_acc += is_alive;
     }
     zen::genome::alive_count = alive_acc;
 
     // [GIẢI PHẪU 28/04/2026] Khối render dispatch đã bị cắt bỏ.
-    // Lý do: render_dummy = no-op. kaya_kamma_render = no-op (cả stub lẫn bardo).
-    // Render thật do Python HUD đọc /dev/shm/citta_pheromone.bin.
+    // Lý do: render_dummy = no-op. kaya_kamma_render = no-op (cả stub lẫn
+    // bardo). Render thật do Python HUD đọc /dev/shm/citta_pheromone.bin.
     // RENDER_INTERVAL=200 là Magic Number BYPASS_MAGIC — xóa = giảm Entropy.
     // Nếu cần render callback tương lai: tái triển khai tại thời điểm đó.
 
     // [DEBUG BEACON] B6: Qua apoptosis loop
-    int dbg_fd_b6 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-    zen::syscall::write(dbg_fd_b6, "[B6] APOP\n", zen::config::math::BEACON_LEN_B6);
+    int dbg_fd_b6 = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                 zen::config::math::SYS_STDERR, -1);
+    zen::syscall::write(dbg_fd_b6, "[B6] APOP\n",
+                        zen::config::math::BEACON_LEN_B6);
 
     // [4] NGÓ XEM CÓ DỮ LIỆU TỪ MÀNG NODE.JS LỌT VÀO KHÔNG? (Không dùng Poll)
 
@@ -349,8 +470,10 @@ extern "C" void _start() {
     w_idx += n_valid;
 
     // [DEBUG BEACON] B7: stdin read
-    int dbg_fd_b7 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-    zen::syscall::write(dbg_fd_b7, "[B7] STDIN\n", zen::config::math::BEACON_LEN_B7);
+    int dbg_fd_b7 = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                 zen::config::math::SYS_STDERR, -1);
+    zen::syscall::write(dbg_fd_b7, "[B7] STDIN\n",
+                        zen::config::math::BEACON_LEN_B7);
 
     for (int frame_iter = 0; frame_iter < 2;
          ++frame_iter) { // MAX_FRAMES_PER_TICK = 2
@@ -366,12 +489,17 @@ extern "C" void _start() {
       // Report tại tick = DEBUG_TICK_LIMIT
       static int dbg_frame_reported = 0;
       int should_report = (dbg_tick == DBG_TICK_LIMIT) & (!dbg_frame_reported);
-      int report_fd = citta_select(should_report, zen::config::math::SYS_STDERR, -1);
+      int report_fd =
+          citta_select(should_report, zen::config::math::SYS_STDERR, -1);
       // [BYPASS_MAGIC] Ghi chuỗi tĩnh + 2 con số 1-byte diagnostic
       // Byte 0 = has_frame count (mod 256), Byte 1 = intact count (mod 256)
       static zen::Byte b9_diag[] = "[B9] H=. I=.\n";
-      b9_diag[zen::config::math::B9_OFF_HAS] = (zen::Byte)(dbg_has_frame_count & zen::config::opcode::VIKALPA_MASK_BYTE);
-      b9_diag[zen::config::math::B9_OFF_INT] = (zen::Byte)(dbg_intact_count & zen::config::opcode::VIKALPA_MASK_BYTE);
+      b9_diag[zen::config::math::B9_OFF_HAS] =
+          (zen::Byte)(dbg_has_frame_count &
+                      zen::config::opcode::VIKALPA_MASK_BYTE);
+      b9_diag[zen::config::math::B9_OFF_INT] =
+          (zen::Byte)(dbg_intact_count &
+                      zen::config::opcode::VIKALPA_MASK_BYTE);
       zen::syscall::write(report_fd, b9_diag, zen::config::math::BEACON_LEN_B9);
       dbg_frame_reported += should_report;
 
@@ -385,7 +513,7 @@ extern "C" void _start() {
       for (unsigned int k = 0;
            k < (zen::config::EEPROM_KARMA_SIZE / sizeof(unsigned long long));
            ++k) {
-        p_out[k] = citta_select(frame_intact, p_in[k], p_dummy[k]);
+        p_out[k] = citta_select_ull(frame_intact, p_in[k], p_dummy[k]);
       }
 
       zen::genome::current_dna = zen::genome::mandala_grid[0];
@@ -408,19 +536,29 @@ extern "C" void _start() {
 
       // [CAKKHU BRIDGE] Persist CAKSU ojas vào BSS buffer
       // để kaya_cakkhu_read broadcast cho mọi cell ở tick sau
-      int is_caksu = (processed_frame.domain_id == static_cast<zen::Byte>(zen::config::indriya::CAKSU));
-      int caksu_ojas_raw = static_cast<int>(processed_frame.payload[PL_SUB_TYPE]);
-      int caksu_ojas = citta_select(caksu_ojas_raw > zen::config::math::SIGNED_BYTE_PIVOT, caksu_ojas_raw - zen::config::math::SIGNED_BYTE_WRAP, caksu_ojas_raw);
-      kaya_cakkhu_set_ojas(citta_select(is_caksu & frame_intact, caksu_ojas, kaya_cakkhu_read(0)));
+      int is_caksu = (processed_frame.domain_id ==
+                      static_cast<zen::Byte>(zen::config::indriya::CAKSU));
+      int caksu_ojas_raw =
+          static_cast<int>(processed_frame.payload[PL_SUB_TYPE]);
+      int caksu_ojas = citta_select(
+          caksu_ojas_raw > zen::config::math::SIGNED_BYTE_PIVOT,
+          caksu_ojas_raw - zen::config::math::SIGNED_BYTE_WRAP, caksu_ojas_raw);
+      kaya_cakkhu_set_ojas(citta_select(is_caksu & frame_intact, caksu_ojas,
+                                        kaya_cakkhu_read(0)));
 
-      for (int i = 1; i < zen::genome::active_cell_count; ++i) { // A50: active cells only
+      for (int i = 1; i < zen::genome::active_cell_count;
+           ++i) { // A50: active cells only
         // Death Gate Branch: Skip dead cells (Branch Predictor hit 99%)
-        unsigned long long *dna_raw = (unsigned long long *)&zen::genome::mandala_grid[i];
+        unsigned long long *dna_raw =
+            (unsigned long long *)&zen::genome::mandala_grid[i];
         unsigned long long dna_or = 0;
-        for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+        for (unsigned int k = 0;
+             k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
+             ++k) {
           dna_or |= dna_raw[k];
         }
-        if (dna_or == 0) continue; // [BYPASS_BRANCH]
+        if (dna_or == 0)
+          continue; // [BYPASS_BRANCH]
 
         zen::genome::current_dna = zen::genome::mandala_grid[i];
         zen::medulla::ShunyataAction child_act =
@@ -488,13 +626,16 @@ extern "C" void _start() {
     w_idx = citta_select(over_limit, leftover, w_idx);
 
     // [DEBUG BEACON] B8: End of tick
-    int dbg_fd_b8 = citta_select(dbg_tick < DBG_TICK_LIMIT, zen::config::math::SYS_STDERR, -1);
-    zen::syscall::write(dbg_fd_b8, "[B8] END\n", zen::config::math::BEACON_LEN_B8);
+    int dbg_fd_b8 = citta_select(dbg_tick < DBG_TICK_LIMIT,
+                                 zen::config::math::SYS_STDERR, -1);
+    zen::syscall::write(dbg_fd_b8, "[B8] END\n",
+                        zen::config::math::BEACON_LEN_B8);
     dbg_tick++;
 
     unsigned long long end_tick = citta_rdtsc();
     unsigned long long dt_raw = end_tick - start_tick;
-    unsigned long long time_mask = -(unsigned long long)(end_tick >= start_tick);
+    unsigned long long time_mask =
+        -(unsigned long long)(end_tick >= start_tick);
     unsigned long long dt_real = dt_raw & time_mask;
     dt_real = citta_select_ull(dt_real == 0, 1, dt_real); // A47: Void Padding
 
@@ -504,12 +645,17 @@ extern "C" void _start() {
       total_z += zen::genome::mandala_grid[i].shunyata_void[1];
     }
 
-    unsigned long long z_avg = (total_z << zen::config::math::Q16_SHIFT) / citta_void_padding_ull(zen::genome::active_cell_count);
-    unsigned long long dz = citta_select_ull(z_avg >= prev_z_avg, z_avg - prev_z_avg, 0);
+    unsigned long long z_avg =
+        (total_z << zen::config::math::Q16_SHIFT) /
+        citta_void_padding_ull(zen::genome::active_cell_count);
+    unsigned long long dz =
+        citta_select_ull(z_avg >= prev_z_avg, z_avg - prev_z_avg, 0);
     prev_z_avg = z_avg;
 
-    unsigned long long safe_dz = citta_void_padding_ull(dz);   // A47: chống bùng nổ epoch đầu
-    unsigned long long t_c = (safe_dz << zen::config::math::Q16_SHIFT) / dt_real;
+    unsigned long long safe_dz =
+        citta_void_padding_ull(dz); // A47: chống bùng nổ epoch đầu
+    unsigned long long t_c =
+        (safe_dz << zen::config::math::Q16_SHIFT) / dt_real;
 
     // ═══════════════════════════════════════════════════════════════
     // [AIP₅] ONG CHÚA SINH SẢN — 5+1 Trục (5 Sinh/Tử + 1 Duy Trì)
@@ -529,17 +675,20 @@ extern "C" void _start() {
         int children_exist = (first_child < zen::genome::active_cell_count);
 
         // ── S5: BẦU CỬ TẦNG d ──
-        unsigned long long *q_raw = (unsigned long long *)&zen::genome::mandala_grid[queen_idx];
+        unsigned long long *q_raw =
+            (unsigned long long *)&zen::genome::mandala_grid[queen_idx];
         unsigned long long q_or = 0;
-        for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+        for (unsigned int k = 0;
+             k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
+             ++k) {
           q_or |= q_raw[k];
         }
         int q_d0 = (int)zen::genome::mandala_grid[queen_idx]
-            .indriya_drawers[zen::config::math::CAKSU_DRAWER_ID];
+                       .indriya_drawers[zen::config::math::CAKSU_DRAWER_ID];
         int q_d4 = (int)zen::genome::mandala_grid[queen_idx]
-            .indriya_drawers[zen::config::math::KAYA_DRAWER_ID];
-        int q_healing = citta_select(q_d0 > 0, q_d0, 0)
-                      + citta_select(q_d4 > 0, q_d4, 0);
+                       .indriya_drawers[zen::config::math::KAYA_DRAWER_ID];
+        int q_healing =
+            citta_select(q_d0 > 0, q_d0, 0) + citta_select(q_d4 > 0, q_d4, 0);
         int q_dead = (q_or == 0);
         int q_weak = (q_healing < zen::config::math::HEALING_BIRTH_THRESHOLD);
         int election_trigger = (q_dead | q_weak) & children_exist;
@@ -552,9 +701,12 @@ extern "C" void _start() {
           int valid = (ci < zen::genome::active_cell_count) & children_exist;
           ci = citta_select(valid, ci, 0);
 
-          unsigned long long *cr = (unsigned long long *)&zen::genome::mandala_grid[ci];
+          unsigned long long *cr =
+              (unsigned long long *)&zen::genome::mandala_grid[ci];
           unsigned long long c_or = 0;
-          for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+          for (unsigned int k = 0;
+               k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
+               ++k) {
             c_or |= cr[k];
           }
           int alive = (c_or != 0) & valid;
@@ -567,34 +719,46 @@ extern "C" void _start() {
             q1 += (unsigned short)abs_v;
           }
           q1 = (unsigned short)citta_select(q1 > zen::config::math::TENSION_MAX,
-              zen::config::math::TENSION_MAX, (int)q1);
+                                            zen::config::math::TENSION_MAX,
+                                            (int)q1);
           // Q2: Sức sống
-          unsigned short q2 = zen::config::math::VOID_FILLED - zen::genome::mandala_grid[ci]
-              .shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
+          unsigned short q2 =
+              zen::config::math::VOID_FILLED -
+              zen::genome::mandala_grid[ci]
+                  .shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
           // Q3: Sẹo (Royal Jelly = Dao đâm ngược A40)
           unsigned short q3 = zen::genome::mandala_grid[ci].shunyata_void[1];
           // Q4: Quần thể
           unsigned short active_p = 0;
-          for (unsigned int p = 0; p < zen::config::math::INVARIANT_PILLARS; ++p) {
-            active_p += (zen::genome::mandala_grid[ci].invariant_pillars[p] > 0);
+          for (unsigned int p = 0; p < zen::config::math::INVARIANT_PILLARS;
+               ++p) {
+            active_p +=
+                (zen::genome::mandala_grid[ci].invariant_pillars[p] > 0);
           }
-          unsigned short q4 = (active_p * zen::config::math::VOID_FILLED) /
+          unsigned short q4 =
+              (active_p * zen::config::math::VOID_FILLED) /
               citta_void_padding_i32((int)zen::config::math::INVARIANT_PILLARS);
           // Q5: Điểm Nổ
-          unsigned short q5 = zen::genome::mandala_grid[ci]
-              .shunyata_void[zen::config::math::VOID_OFFSET_GEN];
+          unsigned short q5 =
+              zen::genome::mandala_grid[ci]
+                  .shunyata_void[zen::config::math::VOID_OFFSET_GEN];
 
           unsigned short score = (q1 + q2 + q3 + q4 + q5) * alive;
           int is_better = (score > best_score) & alive;
-          best_score = (unsigned short)citta_select(is_better, (int)score, (int)best_score);
+          best_score = (unsigned short)citta_select(is_better, (int)score,
+                                                    (int)best_score);
           best_idx = citta_select(is_better, ci, best_idx);
         }
 
         // SWAP DNA branchless
         int do_swap = election_trigger & (best_score > 0);
-        unsigned long long *old_q = (unsigned long long *)&zen::genome::mandala_grid[queen_idx];
-        unsigned long long *heir = (unsigned long long *)&zen::genome::mandala_grid[best_idx];
-        for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+        unsigned long long *old_q =
+            (unsigned long long *)&zen::genome::mandala_grid[queen_idx];
+        unsigned long long *heir =
+            (unsigned long long *)&zen::genome::mandala_grid[best_idx];
+        for (unsigned int k = 0;
+             k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
+             ++k) {
           unsigned long long so = old_q[k];
           unsigned long long sh = heir[k];
           old_q[k] = citta_select_ull(do_swap, sh, old_q[k]);
@@ -604,39 +768,66 @@ extern "C" void _start() {
         // ── S1: ĐẺ CON TẦNG d ──
         // Tính lại healing sau SWAP (Chúa mới có healing khác)
         q_d0 = (int)zen::genome::mandala_grid[queen_idx]
-            .indriya_drawers[zen::config::math::CAKSU_DRAWER_ID];
+                   .indriya_drawers[zen::config::math::CAKSU_DRAWER_ID];
         q_d4 = (int)zen::genome::mandala_grid[queen_idx]
-            .indriya_drawers[zen::config::math::KAYA_DRAWER_ID];
-        q_healing = citta_select(q_d0 > 0, q_d0, 0)
-                  + citta_select(q_d4 > 0, q_d4, 0);
+                   .indriya_drawers[zen::config::math::KAYA_DRAWER_ID];
+        q_healing =
+            citta_select(q_d0 > 0, q_d0, 0) + citta_select(q_d4 > 0, q_d4, 0);
 
         int q_scar = zen::genome::mandala_grid[queen_idx].shunyata_void[1];
-        int q_can_birth = (q_healing >= zen::config::math::HEALING_BIRTH_THRESHOLD)
-                        & (q_scar > zen::config::math::ZENO_SCAR_FLOOR)
-                        & children_exist;
+        // [Option B — 5D Birth Gate] Queen không sinh khi ĐÓI
+        // q_d0 = Caksu drawer = Ojas từ ánh sáng. q_d0 <= 0 = đói.
+        // density > 2^D → eff_ojas < 0 → drawer < 0 → birth blocked
+        // Evidence: Nhật ký Ngày 13 §XI, Ch.35 §7
+        int q_fed = (q_d0 > 0);
+        int q_can_birth =
+            (q_healing >= zen::config::math::HEALING_BIRTH_THRESHOLD) &
+            (q_scar >= zen::config::math::ZENO_SCAR_FLOOR) &
+            q_fed &
+            children_exist;
 
         for (int c = 0; c < zen::genome::active_fan_out; ++c) {
           int ci = first_child + c;
           int valid = (ci < zen::genome::active_cell_count) & children_exist;
           ci = citta_select(valid, ci, 0);
 
-          unsigned long long *cr = (unsigned long long *)&zen::genome::mandala_grid[ci];
+          unsigned long long *cr =
+              (unsigned long long *)&zen::genome::mandala_grid[ci];
           unsigned long long c_or = 0;
-          for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+          for (unsigned int k = 0;
+               k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
+               ++k) {
             c_or |= cr[k];
           }
           int womb_empty = (c_or == 0) & valid;
           int do_birth = womb_empty & q_can_birth;
 
           // Copy DNA Chúa → tử cung (kế thừa sẹo)
-          unsigned long long *qr = (unsigned long long *)&zen::genome::mandala_grid[queen_idx];
-          for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+          unsigned long long *qr =
+              (unsigned long long *)&zen::genome::mandala_grid[queen_idx];
+          for (unsigned int k = 0;
+               k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
+               ++k) {
             cr[k] = citta_select_ull(do_birth, qr[k], cr[k]);
           }
+
+          // [PISTON BIRTH] Con nhận Sẹo Kế Thừa từ void[3] của Queen
+          // Thay vì giữ nguyên khối void[1], set thành void[3] của mẹ
+          zen::genome::mandala_grid[ci].shunyata_void[1] =
+              (zen::Byte)citta_select(do_birth, zen::genome::mandala_grid[queen_idx].shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC], zen::genome::mandala_grid[ci].shunyata_void[1]);
+          zen::genome::mandala_grid[ci].shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC] =
+              (zen::Byte)citta_select(do_birth, 0, zen::genome::mandala_grid[ci].shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC]);
+
+          // Queen xả túi thai kỳ (void[3]) sau khi sinh
+          zen::genome::mandala_grid[queen_idx].shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC] =
+              (zen::Byte)citta_select(do_birth, 0, zen::genome::mandala_grid[queen_idx].shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC]);
+
           // Reset lực căng con mới (on_birth — A45)
           for (unsigned int a = 0; a < zen::config::math::AXIS_COUNT; ++a) {
-            zen::genome::mandala_grid[ci].tensor_axes[a] = (zen::Axis)citta_select(
-                do_birth, 0, (int)zen::genome::mandala_grid[ci].tensor_axes[a]);
+            zen::genome::mandala_grid[ci].tensor_axes[a] =
+                (zen::Axis)citta_select(
+                    do_birth, 0,
+                    (int)zen::genome::mandala_grid[ci].tensor_axes[a]);
           }
           // Chi phí sinh: A21 Bảo toàn — Giá Sinh = 63 = Giá Tử
           zen::genome::mandala_grid[queen_idx].shunyata_void[1] -=
@@ -654,19 +845,18 @@ extern "C" void _start() {
     }
 
     // Tính lại healing cho S3 (luôn dùng Queen[0])
-    int queen_d0 = (int)zen::genome::mandala_grid[0].indriya_drawers[zen::config::math::CAKSU_DRAWER_ID];
-    int queen_d4 = (int)zen::genome::mandala_grid[0].indriya_drawers[zen::config::math::KAYA_DRAWER_ID];
+    int queen_d0 = (int)zen::genome::mandala_grid[0]
+                       .indriya_drawers[zen::config::math::CAKSU_DRAWER_ID];
+    int queen_d4 = (int)zen::genome::mandala_grid[0]
+                       .indriya_drawers[zen::config::math::KAYA_DRAWER_ID];
     int safe_q_d0 = citta_select(queen_d0 > 0, queen_d0, 0);
     int safe_q_d4 = citta_select(queen_d4 > 0, queen_d4, 0);
     int healing = safe_q_d0 + safe_q_d4;
 
-
-
     // [BYPASS_BRANCH — A49 DEATH]: exit() không thể branchless.
     // Đây là ranh giới duy nhất giữa sống và chết của process.
     // Naraka exempt theo A49 Latency Death Theorem.
-    if (dt_real >
-        zen::config::math::LATENCY_LIMIT_CYCLES) { // [BYPASS_BRANCH]
+    if (dt_real > zen::config::math::LATENCY_LIMIT_CYCLES) { // [BYPASS_BRANCH]
       zen::shunyata::pheromone::emit_latency_death();
       zen::syscall::exit(1);
     }

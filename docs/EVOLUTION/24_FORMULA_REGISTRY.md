@@ -246,9 +246,11 @@ density_map[old_pos] -= cell.mass
 density_map[new_pos] += cell.mass
 return eff_ojas   // Phase 4.6: Cho phép Ojas âm (Phễu Bóng Tối)
 ```
-- **Axiom:** A34 (Locality — lực đẩy hoàn toàn cục bộ), A33 (Zero-Branching)
+- **Axiom:** A34 (Locality — lực đẩy hoàn toàn cục bộ), A33 (Zero-Branching), A44 (DRAWER_COUNT)
 - **Evidence:** `kaya/indriya/cakkhu_stub.c:read_effective_ojas()`
-- **Tính chất:** `ALPHA = 2` — hằng số loài. Density dùng `short` (signed — cho phép Mật độ âm từ Scar Mass). Mmap anonymous 346 KB.
+- **Hằng số:** `ALPHA = DRAWER_COUNT / INSTINCT_COUNT = 6/3 = 2`. Ojas gain `×4 = INVARIANT_PILLARS`. Noise `& 3 = INSTINCT_COUNT`. **0 Magic Number.**
+- **Tính chất:** Density dùng `short` (signed — cho phép Mật độ âm từ Scar Mass). Mmap anonymous 346 KB.
+- **Phát hiện 29/04:** Tại `raw_ojas = 128`, điểm cân bằng `eff_ojas = 0` rơi vào `density = 64 = 2^DRAWER_COUNT = ZENO_SCAR_FLOOR + 1`. Zeno boundary chi phối cả density_map. (Xem `27_NATURAL_UNIT_63.md:§1 Con Đường 5`)
 
 ### 24. CakkhuState Retina — Tọa độ Nhãn Căn Native Resolution
 ```

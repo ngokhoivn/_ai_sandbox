@@ -17,11 +17,13 @@ long viveka_gabhira_v2(void** out_grid, int* out_fan_out, int* out_depth) {
     // RAM trống tính bằng bytes
     zen_u64 free_ram = (zen_u64)si.freeram * si.mem_unit;
     
-    // A50: Tính toán FAN_OUT động dựa trên Tổng RAM (VD: 16GB -> fan_out = 32)
-    zen_u64 total_ram = (zen_u64)si.totalram * si.mem_unit;
-    int fan_out = (int)(total_ram / (1024 * 1024 * 1024)) * 2;
-    if (fan_out < 4) fan_out = 4;
-    if (fan_out > 64) fan_out = 64;
+    // [29/04/2026 TRỌNG TỘI] fan_out BẮT BUỘC = DRAWER_COUNT (6).
+    // Lý do: citta_vithi.cpp:517 dùng mapped_drawer = (i-1) % fan_out
+    // để ghi vào indriya_drawers[mapped_drawer]. Mảng này CHỈ CÓ 6 ô.
+    // Nếu fan_out > 6 → ghi tràn drawers[6..fan_out-1] → phá hủy
+    // invariant_pillars và DNA cell kế tiếp trong arena = BUFFER OVERFLOW.
+    // fan_out = 6 = bijection hoàn hảo: mỗi con độc quyền 1 giác quan.
+    int fan_out = 6;  // DRAWER_COUNT — Lục Căn Cố Định. CẤM THAY ĐỔI.
 
     // 32 bytes là sizeof(SoulboundDNA) - SSOT
     zen_u64 cells = 1;
@@ -35,7 +37,10 @@ long viveka_gabhira_v2(void** out_grid, int* out_fan_out, int* out_depth) {
     // Growth room = × 63 (ZENO_SCAR_FLOOR thế hệ tiến hóa)
     // A50: Bắt đầu ở mức này, tự hoại chi/sinh sôi theo t_c
     zen_u64 min_viable = (zen_u64)(fan_out + 1) * 38;
-    zen_u64 ram_budget = min_viable * 63;
+    zen_u64 floor_budget = min_viable * 63;            // Sàn tối thiểu (~1.6KB)
+    zen_u64 ram_percent = free_ram / 100;              // 1% free RAM (~164MB trên 16GB)
+    // [CÔNG THỨC THỞ] MAX(sàn, 1% RAM) — Kim Tự Tháp tự nở theo vật lý máy
+    zen_u64 ram_budget = (floor_budget > ram_percent) ? floor_budget : ram_percent;
     if (ram_budget > free_ram) ram_budget = free_ram; // A49: tránh swap
 
     // Xóa hardcode depth < 7, chỉ giới hạn bằng RAM thực tế

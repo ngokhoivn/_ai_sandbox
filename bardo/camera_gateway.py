@@ -185,11 +185,11 @@ def main():
                     frame_cap = cv2.flip(frame_cap, -1)
                     frame = cv2.resize(frame_cap, (800, 600))
                 else:
-                    use_simulated = True
+                    pass # Chấp nhận rớt frame tạm thời, không khóa vĩnh viễn
             elif cap:
                 ret, frame_cap = cap.read()
                 if not ret:
-                    use_simulated = True
+                    pass # Chấp nhận rớt frame tạm thời, không khóa vĩnh viễn
                 else:
                     frame_cap = cv2.flip(frame_cap, -1)
                     frame = cv2.resize(frame_cap, (800, 600))
@@ -254,12 +254,19 @@ def main():
                         offset = i * 6
                         if offset + 6 <= len(cell_data):
                             cx, cy, mass = struct.unpack('<HHh', cell_data[offset:offset+6])
-                            if mass > 0:
+                            if mass != 0:
                                 # Tọa độ map là 416x416, màn hình là 800x600
                                 screen_x = int(cx * 800 / 416)
                                 screen_y = int(cy * 600 / 416)
                                 if 0 <= screen_x < 800 and 0 <= screen_y < 600:
-                                    cv2.circle(frame, (screen_x, screen_y), 2, (0, 0, 255), -1)
+                                    if i == 0:
+                                        # [AIP₅] Ong Chúa (Queen) - Màu tím, to và có nhãn
+                                        cv2.circle(frame, (screen_x, screen_y), 5, (255, 0, 255), -1)
+                                        cv2.putText(frame, "QUEEN", (screen_x-15, screen_y-10), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 0, 255), 1)
+                                    else:
+                                        # Ong Thợ (Worker) - Đỏ (Khỏe), Vàng (Đau/Sẹo)
+                                        color = (0, 0, 255) if mass > 0 else (0, 255, 255)
+                                        cv2.circle(frame, (screen_x, screen_y), 2, color, -1)
 
         hud = np.zeros((600, 1100, 3), dtype=np.uint8)
         hud[0:600, 0:800] = frame
