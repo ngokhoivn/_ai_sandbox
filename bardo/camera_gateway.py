@@ -5,6 +5,7 @@ import numpy as np
 import time
 import sys
 import os
+import struct
 
 # Tắt cảnh báo rác của OpenCV QT Font
 os.environ["QT_LOGGING_RULES"] = "qt.qpa.fonts.warning=false"
@@ -136,15 +137,8 @@ def build_text_frame(text):
     stamp_checksum(frame)
     return bytes(frame)
 
-def inject_ojas_to_f0(ojas_value):
-    if f0_process.poll() is not None: return
-    frame = bytearray(32)
-    frame[0] = MATRIX['DOMAIN'].get('CAKSU', 5)
-    frame[1] = MATRIX['OPCODE'].get('KRIYA_INGEST', 170)
-    frame[PACKET_OFFSET_AXIS] = min(ojas_value, 255)
-    stamp_checksum(frame)
-    f0_process.stdin.write(bytes(frame))
-    f0_process.stdin.flush()
+# [G9] inject_ojas_to_f0 ĐÃ BỊ XÓA — Mồi giả toàn cục.
+# Ojas duy nhất hợp lệ: Pheromone Map spatial (Sobel/YOLO).
 
 camera_source = sys.argv[1] if len(sys.argv) > 1 else 0
 
@@ -167,11 +161,19 @@ else:
 
 t_sim = 0
 last_frame_gray = None
-shadow_ojas = 0
+# [G9] shadow_ojas ĐÃ BỊ XÓA — Phục vụ cho mồi giả STDIN.
 
 def main():
-    global t_sim, last_frame_gray, shadow_ojas, current_input, use_simulated
+    global t_sim, last_frame_gray, current_input, use_simulated
     
+    # [G7] Guard-First: Kiểm tra mediapipe có sẵn 1 lần duy nhất
+    import importlib.util
+    main._mp_available = importlib.util.find_spec("mediapipe") is not None
+    if main._mp_available:
+        print("[G7] MediaPipe detected. Multi-Queen landmark bridge ACTIVE.")
+    else:
+        print("[G7] MediaPipe not found. Fallback: blind scatter (single colony).")
+
     while True:
         frame = None
         if not use_simulated:
@@ -196,40 +198,67 @@ def main():
                     
         if frame is None or use_simulated:
             frame = np.zeros((600, 800, 3), dtype=np.uint8)
-            cx = int(400 + 250 * np.sin(t_sim * 0.3))
-            cy = int(300 + 200 * np.sin(t_sim * 0.4))
-            # Vòng tròn lớn hơn & bay nhanh hơn để tạo đủ Ojas (>17 HEALING_BIRTH_THRESHOLD)
-            cv2.circle(frame, (cx, cy), 100, (255, 255, 255), -1)
-            t_sim += 1
+            # [G9] Không có camera = Bóng tối. Sinh vật phải Ngủ đông (Q2).
             time.sleep(0.033)
 
         resized = cv2.resize(frame, (416, 416))
-        rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
+
+        # [G7] Maya Landmark Bridge: Ghi centroid vào SHM (1 lần/frame)
+        # Guard-First: kiểm tra mediapipe có sẵn trước khi dùng
+        if hasattr(main, '_mp_available') and main._mp_available and not use_simulated:
+            if not hasattr(main, '_face_mesh'):
+                import mediapipe as mp
+                main._face_mesh = mp.solutions.face_mesh.FaceMesh(
+                    static_image_mode=False, max_num_faces=1,
+                    min_detection_confidence=0.5)
+            results = main._face_mesh.process(cv2.cvtColor(resized, cv2.COLOR_BGR2RGB))
+            if results.multi_face_landmarks:
+                lm = results.multi_face_landmarks[0].landmark
+                # 7 nhóm giác quan — Anti-Semantic: SHM chỉ chứa (x,y)
+                GROUPS = [
+                    [33, 133, 160, 159],    # eye_L
+                    [362, 263, 387, 386],   # eye_R
+                    [1, 2, 98, 327],        # nose
+                    [13, 14, 78, 308],      # mouth
+                    [10, 67, 297],          # forehead
+                    [152, 175, 199],        # chin
+                    [234, 454],             # ear
+                ]
+                centroids = []
+                for grp in GROUPS:
+                    cx = int(sum(lm[i].x for i in grp) / len(grp) * 416)
+                    cy = int(sum(lm[i].y for i in grp) / len(grp) * 416)
+                    cx = max(0, min(415, cx))
+                    cy = max(0, min(415, cy))
+                    centroids.append((cx, cy))
+                with open('/dev/shm/queen_spawn.bin', 'wb') as f:
+                    f.write(struct.pack('B', len(centroids)))
+                    for x, y in centroids:
+                        f.write(struct.pack('<HH', x, y))
+
+
+        gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
+
+        # [H31] Habituation: Trừ viền tĩnh TRƯỚC khi gửi vào cakkhu_eye
+        # Viền không đổi (tĩnh) → similarity cao → attenuation cao → gray giảm
+        # Viền mới (chớp mắt/cử động) → similarity thấp → giữ nguyên
+        # Biến Rắn Mắt từ "ăn xác chết viền tĩnh" thành "săn mồi chuyển động"
+        if last_frame_gray is not None:
+            diff = cv2.absdiff(gray, last_frame_gray)
+            similarity = np.subtract(np.uint8(255), diff, dtype=np.uint16).astype(np.uint8)
+            attenuation = similarity >> 3  # HABITUATION_SHIFT = 3 (rupa_mandala.hpp:73)
+            gray = cv2.subtract(gray, attenuation)
+
+        last_frame_gray = gray.copy()
+
+        # Rebuild RGB từ gray đã suy hao (cakkhu_eye chỉ cần Sobel = grayscale)
+        rgb_hab = cv2.merge([gray, gray, gray])
+        rgb = cv2.cvtColor(rgb_hab, cv2.COLOR_BGR2RGB)
         rgb_int32 = rgb.astype(np.int32)
 
         if eye_process and eye_process.poll() is None:
             eye_process.stdin.write(rgb_int32.tobytes())
             eye_process.stdin.flush()
-
-        gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
-        if last_frame_gray is not None:
-            diff = cv2.absdiff(gray, last_frame_gray)
-            diff_sum = int(np.sum(diff))
-            ojas = int((diff_sum / 44130240.0) * 255.0 * 5.0)
-            if ojas > 255: ojas = 255
-            
-            if ojas > 3:
-                similarity = 255 - abs(ojas - shadow_ojas)
-                attenuation = similarity >> 3
-                ojas = max(0, ojas - attenuation)
-                shadow_ojas = ojas
-            else:
-                ojas = 0
-            
-            # [A40 - Nén Thời Gian] Phải bơm thức ăn (dù Ojas = 0) ở mọi khung hình để Citta đập nhịp tim!
-            inject_ojas_to_f0(ojas)
-                    
-        last_frame_gray = gray
 
         # Vẽ Bản đồ Mồi (Ojas) do Mắt Thần tiết ra (Màu Xanh nhạt)
         pheromone_path = '/dev/shm/citta_pheromone.bin'

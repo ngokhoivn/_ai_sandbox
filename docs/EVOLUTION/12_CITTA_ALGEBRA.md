@@ -648,6 +648,7 @@ affinity_idx = clamp_right(target, N)                     (1 phép kẹp, O(1))
 | AIP₂ | A21 ∩ A40 ∩ A50 | `t_c_sau = t_c × (N_trước/N_sống) × (1 + Σ_sẹo/Δz)` | ✅ EVIDENCE (26/04) |
 | AIP₃ | A21 ∩ A34 ∩ A45 ∩ A44 | Healing Theorem: `(mass × healing) >> 10` | ✅ EVIDENCE (27/04) |
 | **AIP₄** | **A44 ∩ A21 ∩ A33** | **Bất Biến Topo 63: 3 công thức độc lập hội tụ về `2^DRAWER_COUNT - 1`** | **✅ EVIDENCE (27/04)** |
+| **AIP₅** | **A21 ∩ A34 ∩ A45 ∩ A33** | **Tường Lửa 2 Chiều Khuẩn Lạc: Withdrawal (#29) chặn từ trên xuống (Ojas cao→thấp), Density (#23) chặn từ dưới lên (Ojas thấp→cao). Ranh giới giữa các khuẩn lạc trồi sinh tự nhiên.** | **✅ EMERGENT (30/04)** |
 
 ## Cross-ref: Axioms A41 → A50
 

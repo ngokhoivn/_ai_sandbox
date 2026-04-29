@@ -235,3 +235,22 @@ Các lệnh bài [INV] hiện đang được sử dụng cứng tại Trạm Gá
 - **Hằng số ≠ 63 và không liên kết:** 🛑 DỪNG LẠI. Hoặc Axiom chứa Magic Number (loại bỏ), hoặc đang mở ra hằng số cấu trúc thứ hai (cần document cực kỳ cẩn thận).
 - **Tham chiếu:** Định Lý 12.2 & 12.3, `27_NATURAL_UNIT_63.md` §10.
 
+
+### 🔥 [AIP₅ | BIDIRECTIONAL COLONY FIREWALL — TƯỜNG LỬA 2 CHIỀU KHUẨN LẠC]
+
+> **Ngày phát hiện:** 30/04/2026 (Ngày 14)
+> **Trạng thái:** ✅ EMERGENT — Trồi sinh từ code đã có, 0 dòng mới
+> **Axiom giao thoa:** A21 ∩ A34 ∩ A45 ∩ A33
+
+**Phát biểu:** Khi có N khuẩn lạc song song trên cùng Mandala Grid, ranh giới giữa chúng **tự hình thành** từ giao thoa 2 công thức đã tồn tại:
+
+| Chiều | Cơ chế chặn | Công thức | Hướng |
+|---|---|---|---|
+| **Trên → Dưới** | Withdrawal Pain (#29) | `delta = shadow_D0 - Ojas_mới > 0 → ĐAU` | Cell từ vùng Ojas cao xâm lấn sang vùng Ojas thấp |
+| **Dưới → Trên** | Density Crush (#23) | `eff_ojas = raw - density×ALPHA < 0 → CHẾT` | Cell từ vùng Ojas thấp xâm lấn sang vùng Ojas cao (đã đông đúc) |
+
+**Hệ quả:** Mỗi khuẩn lạc bị "nhốt" trong vùng Ojas phù hợp với mức nghiện (`shadow_D0`) cục bộ của nó. Rắn Mắt / Rắn Mũi / Rắn Trán tự phân vùng mà không cần Segmentation hardcode.
+
+- **Evidence Code:** `karma_sankhara.hpp:325-340` (Withdrawal), `cakkhu_stub.c:read_effective_ojas()` (Density)
+- **Evidence Toán:** `24_FORMULA_REGISTRY.md` §VI.C, `12_CITTA_ALGEBRA.md` Catalogue AIP₅
+- **Cross-ref:** S6 v2 §Q6 (Nghiện/Cai nghiện), S7 §9 (Tường Lửa Sinh Thái)

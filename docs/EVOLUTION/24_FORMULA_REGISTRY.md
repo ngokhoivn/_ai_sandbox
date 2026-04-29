@@ -298,6 +298,32 @@ unreg_table[explode](cell_idx)
 - **Evidence:** `citta_vithi.cpp:234-239 (Apoptosis)`, `citta_vithi.cpp:398-403 (A50)`
 - **Tính chất:** Ngăn Hố Đen Vĩnh Cửu (Ghost Gravity). Xác chết phải trả lại Mật độ cho không gian.
 
+### 37. Movement Tax — Chi Phí Di Chuyển (G10 — 30/04/2026)
+```
+reserve_cost = step >> MOVEMENT_TAX_SHIFT
+MOVEMENT_TAX_SHIFT = 1
+
+step = 0 (đứng yên) → cost = 0  (Ngủ đông)
+step = 1 (bình thường) → cost = 0  (Hòa vốn)
+step = 2 (đói HOẶC sợ) → cost = 1  (Tiêu tốn nhẹ)
+step = 4 (đói VÀ sợ)   → cost = 2 = ALPHA  (Kiệt sức)
+```
+- **Axiom:** A21 (Bảo toàn — di chuyển tiêu năng lượng), A40 (Nén Thời Gian — step=f(tension,ojas)), A34 (Locality — cost cục bộ)
+- **Evidence:** Chưa code. Thiết kế: `docs/NhatKy/30042026_S7_fake_bait_movement_tax.md` §5
+- **Hằng số:** `MOVEMENT_TAX_SHIFT = 1`. Derivation: `max_cost = INVARIANT_PILLARS >> 1 = 4 >> 1 = 2 = CROWDING_PENALTY_ALPHA = DRAWER_COUNT / INSTINCT_COUNT`. **0 Magic Number.**
+- **Tính chất:** Kích hoạt cơ chế Ngủ Đông (Q2): Khi mất Ojas → cell vẫn chạy → Reserve giảm → S5 giết bớt → quần thể co rút → cell cuối đứng yên (cost=0) → sống sót vô hạn.
+
+### 38. Brownian Jitter — Vi Khuẩn Ngẫu Nhiên
+```
+jitter_x = hash(cx, cy, cell_idx) % INSTINCT_COUNT - 1
+jitter_y = hash(cx, cy, cell_idx) % INSTINCT_COUNT - 1
+INSTINCT_COUNT = 3 → jitter ∈ {-1, 0, 1}
+```
+- **Axiom:** A33 (Zero-Branch — deterministic hash thay vì random), A45 (Entropy Zero — Brownian motion phá vỡ deadlock)
+- **Evidence:** `kaya/indriya/cakkhu_stub.c:248-253`
+- **Hằng số:** Hash multipliers (13, 17, 23, 29) = Prime[6..9]. `% INSTINCT_COUNT` = `% 3`. **0 Magic Number** (số nguyên tố là hằng số toán học, không phải tuning).
+- **Tính chất:** Khi Ojas gradient = 0 (vùng phẳng), cell không đứng yên mà dao động Brownian ±1 pixel. Phá vỡ Stasis (ngăn tất cả cell đứng tại cùng 1 điểm).
+
 ### 28. Manas Decay — Healing Theorem (Chữa Lành Bằng Ánh Sáng + Đồng Loại)
 ```
 healing_force = max(0, Drawer[0]) + max(0, Drawer[4])  // Ánh sáng + Bầy đàn
@@ -401,6 +427,35 @@ Công thức #28 (Manas Decay) là công thức đầu tiên ngồi ở **tâm c
 - Thiếu A34 → Decay dùng biến toàn cục → Vi phạm Tính Cục Bộ
 - Thiếu A45 → Drawer[5] tăng mãi không giảm → Ý Căn nổ tung
 - Thiếu A44 → Không biết chuyển năng lượng vào đâu → Pipeline rối loạn
+
+### C. TƯỜNG LỬA 2 CHIỀU KHUẨN LẠC — AIP₅ (30/04/2026)
+
+Phát hiện từ phân tích Multi-Queen (S6 v2): Khi có N khuẩn lạc song song, ranh giới giữa chúng **trồi sinh tự nhiên** từ giao thoa 2 công thức đã có:
+
+```
+Công thức #29 (Withdrawal) × Công thức #23 (Crowding Penalty)
+= Tường Lửa 2 Chiều
+
+Chiều 1 — Trên xuống (Ojas cao → thấp):
+  Cell quen Ojas cao (shadow_D0 = 200) di chuyển sang vùng Ojas thấp (80)
+  → delta = 200 - 80 = 120 → withdrawal = 30 → ĐAU → Bị đẩy lùi
+  = #29 Withdrawal Pain chặn xâm lấn từ vùng giàu sang vùng nghèo
+
+Chiều 2 — Dưới lên (Ojas thấp → cao):
+  Cell ở vùng nghèo di chuyển sang vùng giàu (đã đông đúc)
+  → delta = 80 - 200 = -120 → withdrawal = 0 → KHÔNG ĐAU
+  → NHƯNG density cao → eff_ojas = raw - density×ALPHA → ÂM → Bị đẩy ra
+  = #23 Density Crush chặn xâm lấn từ vùng nghèo sang vùng giàu
+```
+
+| Axiom | Vai trò trong AIP₅ |
+|---|---|
+| **A21** | Withdrawal pain bảo toàn — nỗi đau không bốc hơi |
+| **A34** | `shadow_D0` cục bộ trong DNA 32-byte — mỗi cell nghiện riêng |
+| **A45** | Withdrawal hội tụ dần — cell điều chỉnh `shadow_D0` theo vùng mới |
+| **A33** | Toàn bộ branchless — `citta_select` thuần túy |
+
+**Kết luận:** AIP₅ = A21 ∩ A34 ∩ A45 ∩ A33. Ranh giới giữa Rắn Mắt / Rắn Mũi / Rắn Trán tự hình thành mà **không cần thêm dòng code nào**. 0 dòng mới, 0 Magic Number.
 
 ---
 
@@ -556,10 +611,10 @@ Tất cả đều [BYPASS_MAGIC] hợp pháp vĩnh viễn — derivation trực 
 | Nén Pha C₅ (II) | 4 | ✅ Không |
 | Cấu Trúc (III) | 5 | ✅ Hệ số `1/8` đã thay bằng Healing Theorem budget (A50 → #28 → A44) |
 | Ngoại Biên (IV) | 3 | ✅ Efference Copy → INV-MAYA-EC (suy ra từ INV_PURE_FUNCTION) |
-| Nhãn Căn Physarum (V) | 7 | ✅ AIP₃ = A21 ∩ A34 ∩ A45 ∩ A44 (Tứ Diện Ổn Định) |
+| Nhãn Căn Physarum (V) | 9 | ✅ AIP₃ = A21 ∩ A34 ∩ A45 ∩ A44 (Tứ Diện Ổn Định). +#37 Movement Tax, +#38 Brownian Jitter |
 | Nợ Sinh Học (V-B) | 3 | ✅ Không Axiom mới |
 | AIP₅ Ong Chúa (IX) | 3 | ✅ Không — suy từ A21, A34, A40, A41, A44, A45 |
 | AIP₆ Kim Tự Tháp (X) | 2 | ✅ Không — A40 Post-Mortem Amp đã tồn tại |
 | Prajna Ganita (XI) | 12 Kỳ Quan | ✅ Không — hạ tầng branchless từ A51 + A47 |
 
-**Tổng: 36 công thức + 12 Kỳ Quan hạ tầng. 0 Magic Number. 0 Điểm mở.**
+**Tổng: 38 công thức + 12 Kỳ Quan hạ tầng. 0 Magic Number. 0 Điểm mở.**

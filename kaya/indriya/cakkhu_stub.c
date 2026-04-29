@@ -81,6 +81,65 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
     cakkhu_retina[i].mass = 1;
   }
 }
+
+// [G8] Spawn Queen: Đọc landmark coordinates từ SHM, scatter cells theo cụm
+// Return: số segments (= số Queen). 0 nếu SHM không tồn tại → fallback.
+int kaya_spawn_from_shm(int max_cells) {
+  int fd = zen_abi_open("/dev/shm/queen_spawn.bin", ZEN_O_RDONLY, 0);
+  if (fd <= 0) return 0;  // [BYPASS_BRANCH] Không có SHM → fallback
+
+  // Đọc N (u8)
+  unsigned char n_buf[1];
+  zen_abi_read(fd, n_buf, 1);
+  int n_queens = (int)n_buf[0];
+
+  // Giới hạn: max ZENO_SCAR_FLOOR Queen, tối thiểu 1
+  int safe_n = citta_select(n_queens > 63, 63, n_queens);
+  safe_n = citta_select(safe_n < 1, 1, safe_n);
+
+  int seg_size = max_cells / safe_n;
+
+  // Đọc tọa độ và scatter cells quanh mỗi centroid
+  for (int q = 0; q < safe_n; ++q) {
+    unsigned short coords[2];
+    zen_abi_read(fd, coords, 4);
+    int cx = (int)coords[0];
+    int cy = (int)coords[1];
+
+    int start = q * seg_size;
+    int is_last_seg = -(q == safe_n - 1);
+    int end = citta_select(is_last_seg, max_cells, (q + 1) * seg_size);
+
+    // Root cell (Queen) = đặt đúng tại centroid
+    cakkhu_retina[start].x = (unsigned short)cx;
+    cakkhu_retina[start].y = (unsigned short)cy;
+    cakkhu_retina[start].mass = 1;
+
+    // Worker cells = scatter quanh centroid (bán kính ≈ ZENO_SCAR_FLOOR/2)
+    for (int i = start + 1; i < end; ++i) {
+      unsigned int hash_x = (unsigned int)i * 2654435761U;
+      hash_x ^= hash_x >> 16;
+      int dx = (int)(hash_x % 61) - 30;
+
+      unsigned int hash_y = ((unsigned int)i + (unsigned int)max_cells) * 19349663U;
+      hash_y ^= hash_y >> 16;
+      int dy = (int)(hash_y % 61) - 30;
+
+      int nx = cx + dx;
+      int ny = cy + dy;
+      nx = citta_select(nx < 0, 0, nx);
+      nx = citta_select(nx >= CAKKHU_MAP_WIDTH, CAKKHU_MAP_WIDTH - 1, nx);
+      ny = citta_select(ny < 0, 0, ny);
+      ny = citta_select(ny >= CAKKHU_MAP_HEIGHT, CAKKHU_MAP_HEIGHT - 1, ny);
+
+      cakkhu_retina[i].x = (unsigned short)nx;
+      cakkhu_retina[i].y = (unsigned short)ny;
+      cakkhu_retina[i].mass = 1;
+    }
+  }
+  zen_abi_close(fd);
+  return safe_n;
+}
 static short citta_clamp_density(int val) {
   int temp = citta_select(val > 32767, 32767, val);
   return (short)citta_select(temp < -32767, -32767, temp);
@@ -271,6 +330,15 @@ int kaya_cakkhu_read(int cell_idx) {
                                              cakkhu_retina[cell_idx].mass);
     ret_ojas = best;
   }
+
+  // [G10] Movement Tax: Di chuyển tốn Ojas. Jitter miễn thuế.
+  // actual_step: di chuyển thật = step, jitter (no_diff) = 1 → cost = 0
+  // move_cost = actual_step >> 1. max = 4 >> 1 = 2 = ALPHA
+  // Axiom: A21 (Bảo toàn), A40 (step=f(tension,ojas)), A34 (Locality)
+  // Hằng số: >> 1 = MOVEMENT_TAX_SHIFT. 0 Magic Number.
+  int actual_step = citta_select(no_diff, 1, step);
+  int move_cost = actual_step >> 1;
+  ret_ojas = ret_ojas - move_cost;
 
   return ret_ojas;
 }

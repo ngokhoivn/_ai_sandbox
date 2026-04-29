@@ -272,19 +272,7 @@ namespace medulla::kriya {
         return act;
     }
 
-    // [PHA 1] Ojas Injection — nhận Ojas từ Maya Caksu (A44+A45)
-    inline ShunyataAction kriya_ojas_injection(const Byte* payload, int mask) {
-        const Byte drawer_id = payload[PL_CATEGORY];
-        const int raw_ojas = static_cast<int>(payload[PL_SUB_TYPE]);
-        const int ojas = citta_select(raw_ojas > 127, raw_ojas - 256, raw_ojas);
-        
-        tension::feed_ojas(drawer_id, ojas * mask);
-        
-        ShunyataAction act;
-        act.emit_heartbeat = (mask > 0);
-        act.emit_firewall = false;
-        return act;
-    }
+    // [G9] kriya_ojas_injection ĐÃ BỊ XÓA — Mồi giả toàn cục vi phạm A34 (Locality).
 
 } // namespace medulla::kriya
 

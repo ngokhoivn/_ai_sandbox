@@ -16,6 +16,7 @@ extern "C" void kaya_cakkhu_register(int cell_idx);
 extern "C" void kaya_cakkhu_set_mass(int cell_idx, short mass);
 extern "C" int kaya_cakkhu_get_mass(int cell_idx);
 extern "C" void kaya_cakkhu_unregister(int cell_idx);
+extern "C" int kaya_spawn_from_shm(int max_cells); // [G8] Spawn Queen từ SHM
 extern "C" void kaya_cakkhu_noop(int cell_idx);
 extern "C" void kaya_kamma_render(void *raw_grid);
 // [GIẢI PHẪU 28/04/2026] render_dummy đã bị cắt bỏ cùng render dispatch block.
@@ -47,13 +48,7 @@ inline void ignite_medulla() {
   register_route(static_cast<Byte>(D::VIKALPA), config::opcode::KRIYA_INGEST,
                  kriya::kriya_vikalpa_rupture);
 
-  // [PHA 1] Mở cổng Mắt (Caksu) cho Ojas Injection từ Maya
-  register_route(static_cast<Byte>(D::CAKSU), config::opcode::KRIYA_INGEST,
-                 kriya::kriya_ojas_injection);
-
-  // [PHA 2] Mở cổng Tai (Srotra) cho Ojas Injection (A45: Đồng Dạng Căn)
-  register_route(static_cast<Byte>(D::SROTRA), config::opcode::KRIYA_INGEST,
-                 kriya::kriya_ojas_injection);
+  // [G9] Route Ojas STDIN đã bị xóa. Ojas đến từ Pheromone Map spatial (kaya_cakkhu_read).
 }
 } // namespace zen::medulla
 
@@ -101,6 +96,13 @@ extern "C" void _start() {
   kaya_cakkhu_init(zen::genome::active_cell_count, retina_ptr);
   zen::syscall::write(zen::config::math::SYS_STDERR, "[B2] CAKKHU OK\n",
                       zen::config::math::BEACON_LEN_B2);
+
+  // [G8] Spawn Queens từ MediaPipe landmarks (nếu SHM tồn tại)
+  // Nếu queen_spawn.bin có → scatter theo cụm, set active_segments
+  // Nếu không có → giữ Avalanche Hash scatter, active_segments = 1
+  int spawned_segments = kaya_spawn_from_shm(zen::genome::active_cell_count);
+  zen::genome::active_segments = citta_select(spawned_segments > 0,
+                                               spawned_segments, 1);
 
   // INV-A17-V2: init 1 lần tại boot từ giá trị động thay vì gõ cứng
   zen::genome::active_fan_out = dynamic_fan_out;
@@ -325,7 +327,13 @@ extern "C" void _start() {
                .shunyata_void[zen::config::math::VOID_OFFSET_TENSION] >=
            zen::config::math::VOID_FILLED);
       explode_count += explode; // [S4] Tích lũy số vụ nổ/tick
-      int parent = (i - 1) / zen::genome::active_fan_out;
+      // [G1] Segmentation: parent tính CỤC BỘ trong segment
+      int g1_seg_size_a = zen::genome::active_cell_count / zen::genome::active_segments;
+      int g1_local_i_a = i % g1_seg_size_a;
+      int g1_root_a = (i / g1_seg_size_a) * g1_seg_size_a;
+      int g1_is_root_a = (g1_local_i_a == 0);
+      int g1_local_parent_a = (g1_local_i_a - 1) / zen::genome::active_fan_out;
+      int parent = citta_select(g1_is_root_a, i, g1_root_a + g1_local_parent_a);
       int current_scar = zen::genome::mandala_grid[parent].shunyata_void[1];
       int added_scar =
           (zen::config::math::VOID_FILLED / zen::genome::active_fan_out) *
@@ -662,8 +670,14 @@ extern "C" void _start() {
 
         zen::genome::mandala_grid[i] = zen::genome::current_dna;
 
-        int parent = (i - 1) / zen::genome::active_fan_out;
-        int mapped_drawer = (i - 1) % zen::genome::active_fan_out;
+        // [G1] Segmentation: parent CỤC BỘ trong segment
+        int g1_seg_size_b = zen::genome::active_cell_count / zen::genome::active_segments;
+        int g1_local_i_b = i % g1_seg_size_b;
+        int g1_root_b = (i / g1_seg_size_b) * g1_seg_size_b;
+        int g1_is_root_b = (g1_local_i_b == 0);
+        int g1_local_parent_b = (g1_local_i_b - 1) / zen::genome::active_fan_out;
+        int parent = citta_select(g1_is_root_b, i, g1_root_b + g1_local_parent_b);
+        int mapped_drawer = (g1_local_i_b - 1) % zen::genome::active_fan_out;
 
         zen::genome::mandala_grid[parent].indriya_drawers[mapped_drawer] =
             zen::tension::axis_clamp(
@@ -720,16 +734,32 @@ extern "C" void _start() {
                         zen::config::math::BEACON_LEN_B8);
 
     // ════════════════════════════════════════════════════════
-    // [S3 — EEPROM DI CHÚC] Ghi có điều kiện (thay vì mỗi tick)
-    // CHỈ ghi khi: pop > 63 AND tension < 63 AND reserve < 251
-    // Axiom: A49 (giảm syscall), A28 (reboot = entity mới),
-    //        A33 (function pointer array = branchless)
-    // H4 fix: queen_reserve < 251 tránh reboot→S2 loop
+    // [S3v2 — BẢN LƯU KẺ MẠNH NHẤT] Ghi DNA Queen có scar cao nhất
+    // Chuyển từ "Di chúc kẻ chết (Cell 0)" sang "Bản lưu kẻ mạnh nhất"
+    // Quét N segment roots, tìm Queen có void[1] (scar) max
+    // Axiom: A41 (argmax branchless), A49 (giảm syscall),
+    //        A28 (reboot = entity mới), A33 (function pointer array)
     // ════════════════════════════════════════════════════════
     {
-      zen::Byte q_tension = zen::genome::mandala_grid[0]
+      // [S3v2] Tìm Queen mạnh nhất (scar cao nhất) bằng chained argmax
+      int best_queen_idx = 0;
+      int best_scar = (int)zen::genome::mandala_grid[0]
+          .shunyata_void[1];
+      // Quét segment roots: 0, seg_size, 2*seg_size, ...
+      // Với single-Queen: seg_size = active_cell_count → loop 0 lần → Cell 0
+      // Khi G1 merge: seg_size = active_cell_count / N_queens
+      // [G1] seg_size chia đều cho số segments
+      int seg_size = zen::genome::active_cell_count / zen::genome::active_segments;
+      for (int q = seg_size; q < zen::genome::active_cell_count; q += seg_size) {
+        int q_scar = (int)zen::genome::mandala_grid[q].shunyata_void[1];
+        int is_better = -(q_scar > best_scar);
+        best_scar = citta_select(is_better, q_scar, best_scar);
+        best_queen_idx = citta_select(is_better, q, best_queen_idx);
+      }
+
+      zen::Byte q_tension = zen::genome::mandala_grid[best_queen_idx]
           .shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
-      zen::Byte q_reserve = zen::genome::mandala_grid[0]
+      zen::Byte q_reserve = zen::genome::mandala_grid[best_queen_idx]
           .shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC];
       int pop_viable = -(zen::genome::active_cell_count >
                          zen::config::math::ZENO_SCAR_FLOOR);
@@ -740,7 +770,7 @@ extern "C" void _start() {
                          zen::config::math::INVARIANT_PILLARS));
       int do_write = pop_viable & tension_safe & reserve_safe;
 
-      zen::genome::current_dna = zen::genome::mandala_grid[0];
+      zen::genome::current_dna = zen::genome::mandala_grid[best_queen_idx];
       void (*persist[2])() = {
           []() {},
           zen::medulla::do_metabolism_heartbeat};
@@ -797,7 +827,10 @@ extern "C" void _start() {
     // Thứ tự: S5 (Bầu Cử) → S1 (Đẻ Con) tại mỗi depth, rồi S3 ở tầng 0.
     // ═══════════════════════════════════════════════════════════════
     {
-      int queen_idx = 0; // Bắt đầu từ đỉnh tháp
+      // [G1] Loop qua N segment roots
+      int g1_aip6_seg_size = zen::genome::active_cell_count / zen::genome::active_segments;
+      for (int g1_seg = 0; g1_seg < zen::genome::active_segments; ++g1_seg) {
+      int queen_idx = g1_seg * g1_aip6_seg_size; // Đỉnh tháp segment này
 
       // [BYPASS_BRANCH] bounded 16 (viveka_gabhira max). Predictor ~100%.
       for (int d = 0; d < zen::genome::active_depth; ++d) {
@@ -994,12 +1027,14 @@ extern "C" void _start() {
         // Đi sâu: Queen tầng tiếp = winner
         queen_idx = citta_select(children_exist, best_idx, queen_idx);
       }
+    } // end g1_seg loop
     }
 
-    // Tính lại healing cho S3 (luôn dùng Queen[0])
-    int queen_d0 = (int)zen::genome::mandala_grid[0]
+    // Tính lại healing cho S3 (dùng Queen segment 0 — backward compatible)
+    int g1_heal_root = 0; // Segment 0 root = Cell 0
+    int queen_d0 = (int)zen::genome::mandala_grid[g1_heal_root]
                        .indriya_drawers[zen::config::math::CAKSU_DRAWER_ID];
-    int queen_d4 = (int)zen::genome::mandala_grid[0]
+    int queen_d4 = (int)zen::genome::mandala_grid[g1_heal_root]
                        .indriya_drawers[zen::config::math::KAYA_DRAWER_ID];
     int safe_q_d0 = citta_select(queen_d0 > 0, queen_d0, 0);
     int safe_q_d4 = citta_select(queen_d4 > 0, queen_d4, 0);
