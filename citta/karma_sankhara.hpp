@@ -257,8 +257,24 @@ inline void tick_axis_0(Weight emotional_weight) {
       (ax < static_cast<Axis>(-config::math::TENSION_VOW_120)) &
       (genome::current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION] <
        static_cast<Byte>(config::math::SHUNYATA_VOID_200));
+  // ════════════════════════════════════════════════════════
+  // [S5 — STARVATION ACCELERATION]
+  // Đói thật (ojas<0 AND reserve=0 AND not Queen):
+  //   tension += VOID_INC × INVARIANT_PILLARS (= 48/tick → nổ trong 5 tick)
+  // Bình thường: tension += VOID_INC (= 12/tick → nổ trong 17 tick)
+  // Axiom: A45 (Homeostasis), A33 (branchless), A40 (t_c tăng khi đói)
+  // ════════════════════════════════════════════════════════
+  Byte s5_reserve =
+      genome::current_dna
+          .shunyata_void[config::math::VOID_OFFSET_EPIGENETIC];
+  int truly_starving =
+      -(genome::current_dna.indriya_drawers[config::math::CAKSU_DRAWER_ID] <=
+        0) &
+      -(s5_reserve == 0);
+  int starve_mult =
+      citta_select(truly_starving, config::math::INVARIANT_PILLARS, 1);
   genome::current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION] +=
-      config::math::SHUNYATA_VOID_INC * void_cond;
+      config::math::SHUNYATA_VOID_INC * starve_mult * void_cond;
   int clamp_ax_value = static_cast<int>(-config::math::TENSION_VOW_120);
   ax = static_cast<Axis>((clamp_ax_value * void_cond) + (ax * (!void_cond)));
 }

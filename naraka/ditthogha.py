@@ -260,7 +260,9 @@ class TensorChokepointGate(AuditGate):
                 if "genome::dna_set_vital_sap(" in line:
                     v.append(Violation("INV-H3-001", "HOẠI TỬ", path, i, "Vũ khí bị cấm! Bypass Chokepoint Nhựa Sống."))
                 if re.search(r'shunyata_void\[.*?OFFSET_TENSION.*?\]\s*(\+=|-=|\*=|=\s*[^=])', line):
-                    v.append(Violation("INV-H4-001", "HOẠI TỬ", path, i, "Viết thẳng vào TENSION. Bypass Chokepoint Apoptosis."))
+                    # [AIP7] Mọi ghi TENSION phải qua dna_punish_tension() (Ψ_intra)
+                    # hoặc intercellular::shockwave_tension() (Ψ_inter trong karma_intercellular.hpp)
+                    v.append(Violation("INV-H4-001", "HOẠI TỬ", path, i, "Viết thẳng vào TENSION. Dùng shockwave_tension() hoặc dna_punish_tension()."))
                     
         engine = file_index.get("citta/chetana_dvara.hpp", "")
         if engine:

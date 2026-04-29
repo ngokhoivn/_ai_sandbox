@@ -28,10 +28,24 @@ echo "--------------------------------------------------------"
 echo "[*] Thong ong cap quang ADB (Port 8080)..."
 adb forward tcp:8080 tcp:8080 || true
 
+echo "[*] Tự động bật IP Webcam trên Samsung..."
+adb shell am broadcast -a com.pas.webcam.control.START > /dev/null 2>&1 || true
+sleep 1 # Đợi server camera khởi động
+
 source "$DIR/venv/bin/activate" 2>/dev/null || true
-python3 "$DIR/bardo/camera_gateway.py" "http://127.0.0.1:8080/shot.jpg"
+
+# Tự động dò tìm Mắt Thần. Nếu mất kết nối, tự chuyển sang giả lập.
+if curl -s --connect-timeout 1 http://127.0.0.1:8080/shot.jpg >/dev/null; then
+    python3 "$DIR/bardo/camera_gateway.py" "http://127.0.0.1:8080/shot.jpg"
+else
+    echo "[!] Không tìm thấy IP Webcam (A10). Chuyển sang chế độ giả lập (Simulated Mắt Thần)..."
+    python3 "$DIR/bardo/camera_gateway.py" "sim"
+fi
 
 # Khi người dùng tắt (Ctrl+C), dọn dẹp Mắt Thần và CittaCore
 pkill -f "camera_gateway.py" > /dev/null 2>&1
 pkill -f "$DIR/build/cakkhu_eye" > /dev/null 2>&1
 pkill -f "$DIR/build/f0" > /dev/null 2>&1
+
+echo "[*] Tự động tắt IP Webcam trên Samsung..."
+adb shell am broadcast -a com.pas.webcam.control.STOP > /dev/null 2>&1 || true

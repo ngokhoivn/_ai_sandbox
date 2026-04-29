@@ -231,7 +231,7 @@ inline constexpr Byte NUANCE_HIGH_AX0 = 1;
 inline constexpr Byte NUANCE_LOW_AX0 = 2;
 inline constexpr Byte NUANCE_CAKSU_DOM = 3;
 inline constexpr Byte NUANCE_SROTRA_DOM = 4;
-inline constexpr Byte VOID_OFFSET_TENSION = 1;
+inline constexpr Byte VOID_OFFSET_TENSION = 0;
 inline constexpr Byte VOID_OFFSET_GEN = 4;
 inline constexpr Byte VOID_OFFSET_EMO_WEIGHT = 5;
 // [S4] Withdrawal: Bóng ký ức Drawer[0] — lưu snapshot tick trước
@@ -269,9 +269,10 @@ inline constexpr Byte LATENCY_DEATH_MSG_LEN = 22;
 inline constexpr Byte AXIOM_49_ID = 0x49;
 inline constexpr Byte RDTSC_SHIFT_32 = 32;
 inline constexpr Byte Q16_SHIFT = 16;
+inline constexpr Byte Q8_SHIFT = 8; // [S4] Fixed-point Q8 cho t_c thermometer
 
 // [DEBUG BEACONS] Độ dài chuỗi hiệu cho truy vết Segfault
-inline constexpr int DEBUG_TICK_LIMIT = 100;
+inline constexpr int DEBUG_TICK_LIMIT = 0;
 inline constexpr int BEACON_LEN_B1 = 15; // "[B1] VIVEKA OK\n"
 inline constexpr int BEACON_LEN_B2 = 15; // "[B2] CAKKHU OK\n"
 inline constexpr int BEACON_LEN_B3 = 15; // "[B3] EEPROM OK\n"

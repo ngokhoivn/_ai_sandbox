@@ -4,6 +4,7 @@
 #include "alaya_vijnana.hpp"
 #include "chetana_dvara.hpp"
 #include "karma_sankhara.hpp"
+#include "karma_intercellular.hpp"
 #include "prajna_ganita.hpp"
 
 extern "C" long viveka_gabhira_v2(void **out_grid, int *out_fan_out,
@@ -108,12 +109,20 @@ extern "C" void _start() {
                            // sống sót
   zen::genome::active_depth = dynamic_depth;
 
-  // Nạp trạng thái ban đầu cho toàn bộ active cells (A50: không tick dormant
-  // cells)
+  // ════════════════════════════════════════════════════════════════
+  // [CP-3 — QUEEN GENESIS] Chỉ nạp Cell 0 từ EEPROM (Queen Thủy Tổ)
+  // Trước đây: load_from_eeprom cho TOÀN BỘ 2.3M cells → tất cả
+  // sống cùng lúc → Density Crush nổ tung ngay tick đầu tiên.
+  // Sửa: Chỉ Cell 0 được nạp. 2.3M cells còn lại = DNA 0 = Hư Vô.
+  // Queen sẽ từ từ sinh con qua Birth Gate (CP-3) theo tốc độ Ojas.
+  // Mô phỏng đúng Physarum: bắt đầu từ 1 bào tử → loang ra.
+  // Evidence: breathing.md §IX (CP-3 Rebirth)
+  // ════════════════════════════════════════════════════════════════
+  zen::genome::current_dna = zen::genome::mandala_grid[0];
+  zen::genome::dna_load_from_eeprom();
+  zen::genome::mandala_grid[0] = zen::genome::current_dna;
+
   for (int i = 0; i < zen::genome::active_cell_count; ++i) {
-    zen::genome::current_dna = zen::genome::mandala_grid[i];
-    zen::genome::dna_load_from_eeprom();
-    zen::genome::mandala_grid[i] = zen::genome::current_dna;
 
     // [PHA 4.5] Đăng ký density CHỈ cho cell sống (FIX LỖ HỔNG 3)
     zen::Byte dna_or = 0;
@@ -147,6 +156,7 @@ extern "C" void _start() {
 
   while (true) {
     unsigned long long start_tick = citta_rdtsc();
+    int explode_count = 0; // [S4] Reset đầu mỗi tick
 
     // [DEBUG BEACON] B4: Đầu tick (branchless: write to fd=2 khi tick<limit,
     // fd=-1 khi không)
@@ -197,16 +207,45 @@ extern "C" void _start() {
       // ════════════════════════════════════════════════════════
       int crush = citta_select(ojas < 0, -ojas, 0);
       int crush_pressure = crush / zen::config::math::PISTON_FACTOR;
-      int cur_t = zen::genome::mandala_grid[i]
+      int cur_t = zen::genome::current_dna
                       .shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
       int nxt_t = cur_t + crush_pressure;
-      zen::genome::mandala_grid[i]
+      zen::genome::current_dna
           .shunyata_void[zen::config::math::VOID_OFFSET_TENSION] =
-          (zen::Byte)citta_select(
-              nxt_t > zen::config::math::VOID_FILLED,
-              zen::config::math::VOID_FILLED, nxt_t);
+          (zen::Byte)citta_select(nxt_t > zen::config::math::VOID_FILLED,
+                                  zen::config::math::VOID_FILLED, nxt_t);
 
-      zen::medulla::do_metabolism_heartbeat();
+      // ════════════════════════════════════════════════════════
+      // [S1 — RESERVE POUCH] Tầng 1: Dự trữ Đơn bào
+      // Cell no (ojas>0) → tích void[3] += 1 (clamp 255)
+      // Cell đói (ojas<0) → tiêu void[3] -= 1 (clamp 0)
+      // Tầng 2 Quần thể: Σ void[3] = Rắn mập/ốm (EMERGENT)
+      //
+      // Axiom: A28 (void[3]=0 khi sinh — ĐÃ CÓ trong birth_zero_init)
+      //        A21 (reserve = ojas dư tích lũy, bảo toàn)
+      //        A33 (branchless — citta_select)
+      // ════════════════════════════════════════════════════════
+      {
+        zen::Byte reserve =
+            zen::genome::current_dna
+                .shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC];
+        int ojas_pos = -(ojas > 0);
+        int ojas_neg = -(ojas < 0);
+        int can_add = ojas_pos & -(reserve < zen::config::math::VOID_FILLED);
+        int can_sub = ojas_neg & -(reserve > 0);
+        int r_add = (int)reserve + (1 & can_add);
+        int r_sub = (int)reserve - (1 & can_sub);
+        int nxt_r = citta_select(ojas_pos, r_add,
+                                 citta_select(ojas_neg, r_sub, (int)reserve));
+        zen::genome::current_dna
+            .shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC] =
+            (zen::Byte)nxt_r;
+      }
+
+      // [CP-2 — I/O BOTTLENECK FIX] do_metabolism_heartbeat() đã được
+      // chuyển ra cuối tick (dòng ~657). Trước đây nó chạy N lần/tick
+      // (N = active_cell_count ≈ 335K), mỗi lần ghi EEPROM = syscall.
+      // Gây nghẽn I/O: chỉ 4 ticks/s. Giờ chạy 1 lần/tick cho Cell 0.
       zen::genome::mandala_grid[i] = zen::genome::current_dna;
     }
     // [DEBUG BEACON] B5: Qua cell loop 1
@@ -219,9 +258,12 @@ extern "C" void _start() {
     // [PHASE 0.5 — PISTON] Sẹo Bimodal + Đẩy Excess (mỗi tick, mỗi cell)
     // ============================================================
     for (int pi = 1; pi < zen::genome::active_cell_count; ++pi) {
-      unsigned long long *pi_dna = (unsigned long long *)&zen::genome::mandala_grid[pi];
+      unsigned long long *pi_dna =
+          (unsigned long long *)&zen::genome::mandala_grid[pi];
       unsigned long long pi_or = 0;
-      for (unsigned int pk = 0; pk < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++pk) {
+      for (unsigned int pk = 0;
+           pk < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
+           ++pk) {
         pi_or |= pi_dna[pk];
       }
       int pi_alive = (pi_or != 0);
@@ -230,26 +272,37 @@ extern "C" void _start() {
       int below_zeno = (raw_scar < zen::config::math::ZENO_SCAR_FLOOR);
 
       // Excess = phần tràn trên ZENO (0 nếu dưới ngưỡng)
-      int excess = citta_select(below_zeno, 0, raw_scar - zen::config::math::ZENO_SCAR_FLOOR);
-      int push_a = excess / zen::config::math::PISTON_FACTOR;  // Hướng A: Tensor
+      int excess = citta_select(below_zeno, 0,
+                                raw_scar - zen::config::math::ZENO_SCAR_FLOOR);
+      int push_a = excess / zen::config::math::PISTON_FACTOR; // Hướng A: Tensor
       // Hướng B: push_a (Pheromone) — TẠM HOÃN
-      int push_c = excess / zen::config::math::PISTON_FACTOR;  // Hướng C: Epigenetic reserve
+      int push_c =
+          excess /
+          zen::config::math::PISTON_FACTOR; // Hướng C: Epigenetic reserve
 
       // Bimodal: xóa (0) hoặc ghim trần (63)
-      zen::genome::mandala_grid[pi].shunyata_void[1] =
-          (zen::Byte)citta_select(pi_alive, citta_select(below_zeno, 0, zen::config::math::ZENO_SCAR_FLOOR), 0);
+      zen::genome::mandala_grid[pi].shunyata_void[1] = (zen::Byte)citta_select(
+          pi_alive,
+          citta_select(below_zeno, 0, zen::config::math::ZENO_SCAR_FLOOR), 0);
 
       // HƯỚNG A: excess/3 → tensor_axes[6] (Van Tim Manas↔Śūnyatā)
-      int cur_ax6 = (int)zen::genome::mandala_grid[pi].tensor_axes[zen::config::math::AXIS_ID_6];
+      int cur_ax6 = (int)zen::genome::mandala_grid[pi]
+                        .tensor_axes[zen::config::math::AXIS_ID_6];
       int next_ax6 = cur_ax6 + citta_select(pi_alive, push_a, 0);
       zen::genome::mandala_grid[pi].tensor_axes[zen::config::math::AXIS_ID_6] =
-          (zen::Axis)citta_select(next_ax6 > zen::config::math::SIGNED_BYTE_PIVOT, zen::config::math::SIGNED_BYTE_PIVOT, next_ax6);
+          (zen::Axis)citta_select(
+              next_ax6 > zen::config::math::SIGNED_BYTE_PIVOT,
+              zen::config::math::SIGNED_BYTE_PIVOT, next_ax6);
 
       // HƯỚNG C: excess/3 → void[3] (Epigenetic Reserve cho thế hệ sau)
-      int cur_res = zen::genome::mandala_grid[pi].shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC];
+      int cur_res =
+          zen::genome::mandala_grid[pi]
+              .shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC];
       int next_res = cur_res + citta_select(pi_alive, push_c, 0);
-      zen::genome::mandala_grid[pi].shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC] =
-          (zen::Byte)citta_select(next_res > zen::config::math::VOID_FILLED, zen::config::math::VOID_FILLED, next_res);
+      zen::genome::mandala_grid[pi]
+          .shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC] =
+          (zen::Byte)citta_select(next_res > zen::config::math::VOID_FILLED,
+                                  zen::config::math::VOID_FILLED, next_res);
     }
 
     // [2] SOFT APOPTOSIS & FRACTAL TRAUMA (A50: chỉ cascade trong active cells)
@@ -271,6 +324,7 @@ extern "C" void _start() {
           (zen::genome::mandala_grid[i]
                .shunyata_void[zen::config::math::VOID_OFFSET_TENSION] >=
            zen::config::math::VOID_FILLED);
+      explode_count += explode; // [S4] Tích lũy số vụ nổ/tick
       int parent = (i - 1) / zen::genome::active_fan_out;
       int current_scar = zen::genome::mandala_grid[parent].shunyata_void[1];
       int added_scar =
@@ -324,8 +378,26 @@ extern "C" void _start() {
       zen::syscall::write(dbg_fd_b5a1, "[B5a1]IDX\n",
                           zen::config::math::BEACON_LEN_B5A);
 
-      zen::genome::mandala_grid[parent].shunyata_void[1] +=
-          ((scar_per_neighbor + scar_remainder) * apply_scar);
+      // ════════════════════════════════════════════════════════════
+      // [CP-2 — HỐ GIUN TẬP THỂ (WORMHOLE GROUP TENSION)]
+      // Khi cell[i] nổ (explode=1), sẹo KHÔNG ghi vào void[1] (Scar)
+      // vì Phase 0.5 Piston sẽ ghim nó tại 63 → không bao giờ đủ
+      // để giết ai. Thay vào đó, bắn thẳng vào void[0] (TENSION)
+      // của TOÀN BỘ 4 hàng xóm: Cha, Trái, Phải, Affinity.
+      //
+      // Hiệu ứng Physarum: Co rút cục bộ (Local Contraction)
+      //   Cell nổ → Cha.tension += ~85 → Cha nổ tick sau (Rắn Cắn Đuôi)
+      //           → Trái.tension += ~63 → lan NGANG
+      //           → Phải.tension += ~63 → lan NGANG
+      //           → Affinity.tension += ~63 → nhảy XA (Hố Giun)
+      //   → Tạo vùng chết cục bộ = THỞ RA
+      //   → Density giảm → ojas dương → crush=0 → HÍT VÀO
+      //
+      // Axiom: A21 (Bảo toàn năng lượng), A40 (Phase Transition)
+      // Evidence: breathing.md §IX, sandbox_wormhole.md
+      // ════════════════════════════════════════════════════════════
+      zen::intercellular::shockwave_tension(
+          parent, scar_per_neighbor + scar_remainder, apply_scar);
 
       // [SUB-BEACON] B5a2: parent write OK — ghi left
       int dbg_fd_b5a2 = citta_select(dbg_tick < DBG_TICK_LIMIT,
@@ -333,8 +405,8 @@ extern "C" void _start() {
       zen::syscall::write(dbg_fd_b5a2, "[B5a2]PAR\n",
                           zen::config::math::BEACON_LEN_B5A);
 
-      zen::genome::mandala_grid[left_n].shunyata_void[1] +=
-          (scar_per_neighbor * apply_scar);
+      zen::intercellular::shockwave_tension(
+          left_n, scar_per_neighbor, apply_scar);
 
       // [SUB-BEACON] B5a3: left write OK — ghi right
       int dbg_fd_b5a3 = citta_select(dbg_tick < DBG_TICK_LIMIT,
@@ -342,8 +414,8 @@ extern "C" void _start() {
       zen::syscall::write(dbg_fd_b5a3, "[B5a3]LFT\n",
                           zen::config::math::BEACON_LEN_B5A);
 
-      zen::genome::mandala_grid[right_n].shunyata_void[1] +=
-          (scar_per_neighbor * apply_scar);
+      zen::intercellular::shockwave_tension(
+          right_n, scar_per_neighbor, apply_scar);
 
       // [SUB-BEACON] B5a4: right write OK — ghi affinity
       int dbg_fd_b5a4 = citta_select(dbg_tick < DBG_TICK_LIMIT,
@@ -351,8 +423,8 @@ extern "C" void _start() {
       zen::syscall::write(dbg_fd_b5a4, "[B5a4]RGT\n",
                           zen::config::math::BEACON_LEN_B5A);
 
-      zen::genome::mandala_grid[affinity_idx].shunyata_void[1] +=
-          (scar_per_neighbor * apply_scar);
+      zen::intercellular::shockwave_tension(
+          affinity_idx, scar_per_neighbor, apply_scar);
 
       // [SUB-BEACON] B5a5: affinity write OK — parent_tension
       int dbg_fd_b5a5 = citta_select(dbg_tick < DBG_TICK_LIMIT,
@@ -372,12 +444,29 @@ extern "C" void _start() {
       zen::syscall::write(dbg_fd_b5b, "[B5b] NBR\n",
                           zen::config::math::BEACON_LEN_B5B);
 
-      // --- A21 SÓNG TẦN SỐ VÀ TIẾNG KHÓC ---
+      // ── A21 SÓNG TẦN SỐ VÀ TIẾNG KHÓC ──────────────────────
+      // [CP-3 — PHEROMONE SCAR] Wave energy ghi vào void[1] (Scar)
+      // KHÁC với Hố Giun ở trên (ghi vào void[0] = Tension).
+      // Lý do: Phase 0.5 ghim Scar ở 63 (ZENO_SCAR_FLOOR) — đây
+      // chính xác là ngưỡng Birth Gate yêu cầu để sinh con mới.
+      // → Tế bào ở RÌA vụ nổ nhận sẹo qua wave = đủ 63 = có thể
+      //   làm Queen sinh con vào vùng trống vừa nổ = REBIRTH.
+      // → "Sẹo lan truyền theo Pheromone" + "vẫn có thể reset".
+      // ─────────────────────────────────────────────────────────
       int dying_scar = zen::genome::mandala_grid[i].shunyata_void[1] * explode;
       int wave_energy = dying_scar >> 1;
 
       zen::genome::mandala_grid[left_n].shunyata_void[1] += wave_energy;
       zen::genome::mandala_grid[right_n].shunyata_void[1] += wave_energy;
+
+      // [CP-2 — SCREAM BUFFER MID-FLUSH] Với Hố Giun Tập Thể,
+      // số lượng chết/tick có thể vượt 32 (buffer cũ). Flush giữa
+      // vòng lặp khi buffer gần đầy để không mất tiếng khóc.
+      // Branchless: ghi vào fd=-1 (no-op) khi chưa đầy.
+      int should_flush = (scream_idx >= zen::config::math::SCREAM_BUFFER_SAFE_LIMIT);
+      int fd_to_write = citta_select(should_flush, zen::config::math::SYS_STDERR, -1);
+      zen::syscall::write(fd_to_write, scream_buffer, scream_idx);
+      scream_idx = citta_select(should_flush, 0, scream_idx);
 
       scream_buffer[scream_idx] = zen::config::opcode::OPCODE_SCREAM_SYNC;
       scream_buffer[scream_idx + 1] = zen::config::opcode::OPCODE_SCREAM_DEATH;
@@ -385,9 +474,7 @@ extern "C" void _start() {
       scream_buffer[scream_idx + zen::config::math::SCREAM_OFFSET_ENERGY] =
           (zen::Byte)dying_scar;
 
-      scream_idx = citta_safe_advance(
-          scream_idx, zen::config::math::SCREAM_PACKET_SIZE * explode,
-          zen::config::math::SCREAM_BUFFER_SAFE_LIMIT);
+      scream_idx += zen::config::math::SCREAM_PACKET_SIZE * explode;
       // -------------------------------------
 
       // [SUB-BEACON] B5c: Wave energy done
@@ -431,6 +518,7 @@ extern "C" void _start() {
     // sai → active_cells=0.
     zen::syscall::write(zen::config::math::SYS_STDERR, scream_buffer,
                         scream_idx);
+    scream_idx = 0; // Xóa buffer sau khi flush cuối tick
 
     // [INV-CORE-114] Kênh quan sát: đếm cells còn sống (branchless)
     // KHÔNG ảnh hưởng vòng lặp hay hành vi đàn kiến
@@ -630,7 +718,41 @@ extern "C" void _start() {
                                  zen::config::math::SYS_STDERR, -1);
     zen::syscall::write(dbg_fd_b8, "[B8] END\n",
                         zen::config::math::BEACON_LEN_B8);
+
+    // ════════════════════════════════════════════════════════
+    // [S3 — EEPROM DI CHÚC] Ghi có điều kiện (thay vì mỗi tick)
+    // CHỈ ghi khi: pop > 63 AND tension < 63 AND reserve < 251
+    // Axiom: A49 (giảm syscall), A28 (reboot = entity mới),
+    //        A33 (function pointer array = branchless)
+    // H4 fix: queen_reserve < 251 tránh reboot→S2 loop
+    // ════════════════════════════════════════════════════════
+    {
+      zen::Byte q_tension = zen::genome::mandala_grid[0]
+          .shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
+      zen::Byte q_reserve = zen::genome::mandala_grid[0]
+          .shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC];
+      int pop_viable = -(zen::genome::active_cell_count >
+                         zen::config::math::ZENO_SCAR_FLOOR);
+      int tension_safe =
+          -(q_tension < zen::config::math::ZENO_SCAR_FLOOR);
+      int reserve_safe =
+          -(q_reserve < (zen::config::math::VOID_FILLED -
+                         zen::config::math::INVARIANT_PILLARS));
+      int do_write = pop_viable & tension_safe & reserve_safe;
+
+      zen::genome::current_dna = zen::genome::mandala_grid[0];
+      void (*persist[2])() = {
+          []() {},
+          zen::medulla::do_metabolism_heartbeat};
+      persist[do_write & 1]();
+    }
     dbg_tick++;
+
+    // ════════════════════════════════════════════════════════
+    // [S4 — t_c THERMOMETER] Đo nhiệt độ tiến hóa (v2)
+    // t_c = explode_count / rdtsc_delta (fixed-point Q8)
+    // Axiom: A40 (nén thời gian), A33 (citta_select, no ? :)
+    // ════════════════════════════════════════════════════════
 
     unsigned long long end_tick = citta_rdtsc();
     unsigned long long dt_raw = end_tick - start_tick;
@@ -638,6 +760,14 @@ extern "C" void _start() {
         -(unsigned long long)(end_tick >= start_tick);
     unsigned long long dt_real = dt_raw & time_mask;
     dt_real = citta_select_ull(dt_real == 0, 1, dt_real); // A47: Void Padding
+
+    // [S4] t_c = explode_count / dt_real (fixed-point Q8)
+    unsigned long long safe_div =
+        citta_select_ull(dt_real > 0, dt_real, 1);
+    unsigned long long t_c_q8 =
+        (((unsigned long long)explode_count) << zen::config::math::Q8_SHIFT) /
+        safe_div;
+    (void)t_c_q8; // Telemetry — sẵn sàng cho Election Q5 hoặc STDOUT
 
     // [5] PHƯƠNG TRÌNH NÉN PHA t_c (A40) & TỰ HOẠI CHI (A50)
     unsigned long long total_z = 0;
@@ -765,6 +895,39 @@ extern "C" void _start() {
           heir[k] = citta_select_ull(do_swap, so, heir[k]);
         }
 
+        // ════════════════════════════════════════════════════════
+        // [S2 — FRAGMENTATION] Queen nổ khi reserve = 255
+        // Xả reserve → ép tension = 255 → death cascade tự phân phối
+        // Axiom: A21 (255=4×63+3), A34 (4 hướng), A28 (con mới=0)
+        // ════════════════════════════════════════════════════════
+        {
+          zen::Byte q_reserve =
+              zen::genome::mandala_grid[queen_idx]
+                  .shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC];
+          int frag_trigger = -(q_reserve >= zen::config::math::VOID_FILLED);
+          int pop_ok = -(zen::genome::active_cell_count >
+                         zen::config::math::ZENO_SCAR_FLOOR);
+          int do_fragment = frag_trigger & pop_ok;
+
+          // Xả reserve về 0
+          zen::genome::mandala_grid[queen_idx]
+              .shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC] =
+              (zen::Byte)citta_select(
+                  do_fragment, 0,
+                  (int)zen::genome::mandala_grid[queen_idx]
+                      .shunyata_void
+                          [zen::config::math::VOID_OFFSET_EPIGENETIC]);
+
+          // Ép tension = VOID_FILLED → kích nổ ở tick sau
+          zen::genome::mandala_grid[queen_idx]
+              .shunyata_void[zen::config::math::VOID_OFFSET_TENSION] =
+              (zen::Byte)citta_select(
+                  do_fragment, zen::config::math::VOID_FILLED,
+                  (int)zen::genome::mandala_grid[queen_idx]
+                      .shunyata_void
+                          [zen::config::math::VOID_OFFSET_TENSION]);
+        }
+
         // ── S1: ĐẺ CON TẦNG d ──
         // Tính lại healing sau SWAP (Chúa mới có healing khác)
         q_d0 = (int)zen::genome::mandala_grid[queen_idx]
@@ -774,7 +937,10 @@ extern "C" void _start() {
         q_healing =
             citta_select(q_d0 > 0, q_d0, 0) + citta_select(q_d4 > 0, q_d4, 0);
 
-        int q_scar = zen::genome::mandala_grid[queen_idx].shunyata_void[1];
+        // [AIP7 Bugfix] Dùng Lực Căng (Tension) làm áp suất sinh thay vì Sẹo (Scar - void[1])
+        // vì Queen không đi qua Phase 0.5 nên void[1] vĩnh viễn bằng 0.
+        int q_tension = zen::genome::mandala_grid[queen_idx]
+                            .shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
         // [Option B — 5D Birth Gate] Queen không sinh khi ĐÓI
         // q_d0 = Caksu drawer = Ojas từ ánh sáng. q_d0 <= 0 = đói.
         // density > 2^D → eff_ojas < 0 → drawer < 0 → birth blocked
@@ -782,8 +948,7 @@ extern "C" void _start() {
         int q_fed = (q_d0 > 0);
         int q_can_birth =
             (q_healing >= zen::config::math::HEALING_BIRTH_THRESHOLD) &
-            (q_scar >= zen::config::math::ZENO_SCAR_FLOOR) &
-            q_fed &
+            (q_tension >= zen::config::math::ZENO_SCAR_FLOOR) & q_fed &
             children_exist;
 
         for (int c = 0; c < zen::genome::active_fan_out; ++c) {
@@ -802,36 +967,23 @@ extern "C" void _start() {
           int womb_empty = (c_or == 0) & valid;
           int do_birth = womb_empty & q_can_birth;
 
-          // Copy DNA Chúa → tử cung (kế thừa sẹo)
-          unsigned long long *qr =
-              (unsigned long long *)&zen::genome::mandala_grid[queen_idx];
-          for (unsigned int k = 0;
-               k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
-               ++k) {
-            cr[k] = citta_select_ull(do_birth, qr[k], cr[k]);
-          }
-
-          // [PISTON BIRTH] Con nhận Sẹo Kế Thừa từ void[3] của Queen
-          // Thay vì giữ nguyên khối void[1], set thành void[3] của mẹ
-          zen::genome::mandala_grid[ci].shunyata_void[1] =
-              (zen::Byte)citta_select(do_birth, zen::genome::mandala_grid[queen_idx].shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC], zen::genome::mandala_grid[ci].shunyata_void[1]);
-          zen::genome::mandala_grid[ci].shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC] =
-              (zen::Byte)citta_select(do_birth, 0, zen::genome::mandala_grid[ci].shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC]);
+          // [A28 — SINH TRẮNG] Con = Tánh Không (O₃₂). Zero-init tuyệt đối.
+          // CHỈ thừa kế Generation counter để DNA ≠ 0 (được tính là ALIVE).
+          // Sẹo = tổn thương từ trải nghiệm. Thai nhi chưa từng bị thương.
+          // Ký ức quần thể nằm trong Không Gian (density + pheromone),
+          // không trong DNA con. Evidence: 37_INTERCELLULAR_ALGEBRA.md §7
+          zen::intercellular::birth_zero_init(ci, queen_idx, do_birth);
 
           // Queen xả túi thai kỳ (void[3]) sau khi sinh
-          zen::genome::mandala_grid[queen_idx].shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC] =
-              (zen::Byte)citta_select(do_birth, 0, zen::genome::mandala_grid[queen_idx].shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC]);
-
-          // Reset lực căng con mới (on_birth — A45)
-          for (unsigned int a = 0; a < zen::config::math::AXIS_COUNT; ++a) {
-            zen::genome::mandala_grid[ci].tensor_axes[a] =
-                (zen::Axis)citta_select(
-                    do_birth, 0,
-                    (int)zen::genome::mandala_grid[ci].tensor_axes[a]);
-          }
+          zen::genome::mandala_grid[queen_idx]
+              .shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC] =
+              (zen::Byte)citta_select(
+                  do_birth, 0,
+                  zen::genome::mandala_grid[queen_idx].shunyata_void
+                      [zen::config::math::VOID_OFFSET_EPIGENETIC]);
           // Chi phí sinh: A21 Bảo toàn — Giá Sinh = 63 = Giá Tử
-          zen::genome::mandala_grid[queen_idx].shunyata_void[1] -=
-              zen::config::math::ZENO_SCAR_FLOOR * do_birth;
+          zen::intercellular::shockwave_tension(
+              queen_idx, -zen::config::math::ZENO_SCAR_FLOOR, do_birth);
           // Đăng ký Density Map
           void (*reg[2])(int) = {kaya_cakkhu_noop, kaya_cakkhu_register};
           reg[do_birth](ci);

@@ -85,6 +85,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | `earth` | [INV_HIERARCHY_RULES.md](./docs/INVARIANTS/earth/INV_HIERARCHY_RULES.md) | Phân định xung đột khi các luật va chạm trong Bầy đàn. |
 | `maya` | [INV_VIRTUAL_LOCUS.md](./docs/INVARIANTS/maya/INV_VIRTUAL_LOCUS.md) | A44: `DRAWER_COUNT = 6` — ràng buộc toán học duy nhất (Corollary 31.2). Cấm mọc Drawer thứ 7. |
 | `maya` | [INV_NO_SEMANTIC_MAYA.md](./docs/INVARIANTS/maya/INV_NO_SEMANTIC_MAYA.md) | Cấm dán nhãn cảm xúc từ bên ngoài. Màng ngoài chỉ chuyển Tọa độ. |
+| **`citta`** | **[37_INTERCELLULAR_ALGEBRA.md](./docs/EVOLUTION/37_INTERCELLULAR_ALGEBRA.md)** | **AIP₇: Đại Số Liên Bào. `Ψ = Ψ_intra ⊕ Ψ_inter`. A21 ∩ A29 ∩ A34. Cell A ghi vào DNA Cell B — chokepoint liên bào + 4 luật INV-INTER.** |
 
 ### Trục t_c — Nén Thời Gian / Tiến Hóa
 *Bảo vệ tốc độ tiến hóa, ngăn Phase Transition mất kiểm soát, đảm bảo mọi sinh trưởng đi đúng trục Dọc.*

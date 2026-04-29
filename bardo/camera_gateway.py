@@ -196,9 +196,10 @@ def main():
                     
         if frame is None or use_simulated:
             frame = np.zeros((600, 800, 3), dtype=np.uint8)
-            cx = int(400 + 150 * np.sin(t_sim * 0.1))
-            cy = int(300 + 100 * np.sin(t_sim * 0.2))
-            cv2.circle(frame, (cx, cy), 30, (255, 255, 255), -1)
+            cx = int(400 + 250 * np.sin(t_sim * 0.3))
+            cy = int(300 + 200 * np.sin(t_sim * 0.4))
+            # Vòng tròn lớn hơn & bay nhanh hơn để tạo đủ Ojas (>17 HEALING_BIRTH_THRESHOLD)
+            cv2.circle(frame, (cx, cy), 100, (255, 255, 255), -1)
             t_sim += 1
             time.sleep(0.033)
 
