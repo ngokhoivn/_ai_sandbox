@@ -378,3 +378,34 @@ class BirthGateFedAudit(AuditGate):
                 if "int q_fed = (q_d0 > 0);" in line or re.search(r'q_fed\s*=\s*\(?q_d0\s*>\s*0\)?', line):
                     v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, "Cổng Sinh S6 phải kiểm tra reserve > 0, KHÔNG dùng q_d0 (CAKSU_DRAWER_ID) do drawers[0] dao động nhanh!"))
         return v
+
+class SSOTRegistryAuditGate(AuditGate):
+    gate_id = "INV-SSOT-001"
+    name = "Chokepoint Ma Trận SSOT (No Hardcoded Magic Numbers)"
+    priority = 30
+    
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        v = []
+        if file_path == "bardo/camera_gateway.py":
+            for i, line in enumerate(content_lines):
+                stripped = line.strip()
+                if stripped.startswith('#'): continue
+                if "416" in line or "173056" in line or "800" in line or "600" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, 
+                        "Phá vỡ SSOT! Hardcode con số không gian tĩnh. Bắt buộc phải đọc từ MATRIX['BARDO']. Cấm hardcode 416, 800, 600, 173056."))
+                if "struct.unpack" in line and ("6" in line or "'<HHh'" in line):
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, 
+                        "Phá vỡ SSOT! Hardcode kích thước struct CakkhuState (6 bytes)! Bắt buộc phải đọc struct size và offset từ MATRIX."))
+        
+        if file_path == "kaya/indriya/cakkhu_stub.c":
+            for i, line in enumerate(content_lines):
+                stripped = line.strip()
+                if stripped.startswith('//'): continue
+                if "#define CAKKHU_MAP_WIDTH" in line or "#define CAKKHU_MAP_HEIGHT" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, 
+                        "Phá vỡ SSOT! Tự hardcode CAKKHU_MAP_WIDTH/HEIGHT. Bắt buộc phải #include \"../../bardo/ssot_constants.h\" và dùng CAKKHU_W/CAKKHU_H."))
+                if "#define DEATH_APOPTOSIS_MAX" in line or "#define CROWDING_PENALTY_ALPHA" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, 
+                        "Phá vỡ SSOT! Tự hardcode macro đã có trong SSOT. Bắt buộc phải #include \"../../bardo/ssot_constants.h\"."))
+                    
+        return v

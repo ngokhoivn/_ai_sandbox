@@ -7,6 +7,11 @@ import sys
 import os
 import struct
 import importlib.util
+import json
+
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+with open(os.path.join(ROOT_DIR, 'samsara_matrix.json'), 'r') as f:
+    MATRIX = json.load(f)
 
 # ════════════════════════════════════════════════════════════════
 # [G9] Bản Đồ Ngư Trường — Quét pheromone map tìm đỉnh sáng
@@ -15,38 +20,18 @@ import importlib.util
 # ════════════════════════════════════════════════════════════════
 SCATTER_RADIUS = 30
 ZONE_SIZE = 2 * SCATTER_RADIUS  # = 60
-MAP_WIDTH = 416
-FISHING_GRID = MAP_WIDTH // ZONE_SIZE  # = 6
+
+MAP_W = MATRIX['BARDO']['CAKKHU_W']
+MAP_H = MATRIX['BARDO']['CAKKHU_H']
+HUD_W = MATRIX['BARDO']['HUD_W']
+HUD_H = MATRIX['BARDO']['HUD_H']
+STRUCT_SIZE = MATRIX['BARDO']['CAKKHU_STRUCT_SIZE']
+PHEROMONE_SIZE = MAP_W * MAP_H
+
+FISHING_GRID = MAP_W // ZONE_SIZE  # = 6
 ZENO_THRESHOLD = 63
 
-def scan_fishing_zones(pheromone_flat):
-    """Quét bản đồ pheromone 416×416, trả về danh sách tọa độ đỉnh sáng."""
-    zone_avg = [[0]*FISHING_GRID for _ in range(FISHING_GRID)]
-    
-    # Bước 1: Tính trung bình sáng mỗi ô (dùng numpy cho tốc độ)
-    ph = np.frombuffer(pheromone_flat, dtype=np.uint8).reshape((MAP_WIDTH, MAP_WIDTH))
-    for zy in range(FISHING_GRID):
-        for zx in range(FISHING_GRID):
-            block = ph[zy*ZONE_SIZE:(zy+1)*ZONE_SIZE, zx*ZONE_SIZE:(zx+1)*ZONE_SIZE]
-            zone_avg[zy][zx] = int(block.mean())
-    
-    # Bước 2: Tìm đỉnh cục bộ (sáng hơn 4 ô lân cận VÀ vượt ngưỡng ZENO)
-    queens = []
-    for zy in range(FISHING_GRID):
-        for zx in range(FISHING_GRID):
-            val = zone_avg[zy][zx]
-            if val < ZENO_THRESHOLD:
-                continue
-            up    = zone_avg[zy-1][zx] if zy > 0 else 0
-            down  = zone_avg[zy+1][zx] if zy < FISHING_GRID-1 else 0
-            left  = zone_avg[zy][zx-1] if zx > 0 else 0
-            right = zone_avg[zy][zx+1] if zx < FISHING_GRID-1 else 0
-            if val >= up and val >= down and val >= left and val >= right:
-                cx = zx * ZONE_SIZE + ZONE_SIZE // 2
-                cy = zy * ZONE_SIZE + ZONE_SIZE // 2
-                queens.append((cx, cy))
-    
-    return queens
+
 
 # Tắt cảnh báo rác của OpenCV QT Font
 os.environ["QT_LOGGING_RULES"] = "qt.qpa.fonts.warning=false"
@@ -85,7 +70,7 @@ time.sleep(0.5)
 cakkhu_bardo_path = '/dev/shm/bardo_cakkhu.bin'
 if not os.path.exists(cakkhu_bardo_path):
     with open(cakkhu_bardo_path, 'wb') as f:
-        f.write(b'\x00' * (6 * 1024 * 1024)) # 6MB for CakkhuStates
+        f.write(b'\x00' * (STRUCT_SIZE * 1024 * 1024)) # 6MB/8MB for CakkhuStates
 
 camera_source = sys.argv[1] if len(sys.argv) > 1 else 0
 
@@ -118,12 +103,12 @@ if not use_simulated:
         _fc = cv2.imdecode(_imgnp, -1)
         if _fc is not None:
             _fc = cv2.flip(_fc, -1)
-            _pre_frame = cv2.resize(_fc, (416, 416))
+            _pre_frame = cv2.resize(_fc, (MAP_W, MAP_H))
     elif cap and cap.isOpened():
         _ret, _fc = cap.read()
         if _ret and _fc is not None:
             _fc = cv2.flip(_fc, -1)
-            _pre_frame = cv2.resize(_fc, (416, 416))
+            _pre_frame = cv2.resize(_fc, (MAP_W, MAP_H))
 
     _mp_spec = importlib.util.find_spec("mediapipe")
     if _pre_frame is not None and _mp_spec is not None:
@@ -137,8 +122,8 @@ if not use_simulated:
             for _fl in _res.multi_face_landmarks:
                 _pts = []
                 for _lm in _fl.landmark:
-                    _px = int(_lm.x * 416)
-                    _py = int(_lm.y * 416)
+                    _px = int(_lm.x * MAP_W)
+                    _py = int(_lm.y * MAP_H)
                     _pts.append((_px, _py))
                 _cx = sum(p[0] for p in _pts) // len(_pts)
                 _cy = sum(p[1] for p in _pts) // len(_pts)
@@ -156,7 +141,7 @@ if not _pre_spawn_done:
     print("[R1-FIX] Không detect được mặt. Queen fallback tâm bản đồ (208,208).")
     with open('/dev/shm/queen_spawn.bin', 'wb') as _f:
         _f.write(struct.pack('B', 1))
-        _f.write(struct.pack('<HH', 208, 208))
+        _f.write(struct.pack('<HH', MAP_W//2, MAP_H//2))
 
 # Spawn Lõi CittaCore (f0)
 f0_path = os.path.join(ROOT_DIR, 'build', 'f0')
@@ -255,19 +240,19 @@ def build_text_frame(text):
     stamp_checksum(frame)
     return bytes(frame)
 
-# [DEPRECATED] inject_ojas_to_f0 — đã xóa hàm, chỉ còn comment xác nhận. Xóa block này.
-# [DEPRECATED] Ojas duy nhất hợp lệ: Pheromone Map spatial (Sobel/YOLO).
-
-
 t_sim = 0
 last_frame_gray = None
-
-# [DEPRECATED] shadow_ojas — đã xóa biến, chỉ còn comment xác nhận. Xóa dòng này.
 
 def main():
     global t_sim, last_frame_gray, current_input, use_simulated
     
-    main.active_segments = 1  # [DEPRECATED] Hardcode = 1. Phải đọc từ queen_spawn.bin byte[0] sau khi boot.
+    # [FIX-ROUND-8] Đọc boot_active_segments đúng 1 lần từ SHM
+    main.active_segments = 1
+    if os.path.exists('/dev/shm/queen_spawn.bin'):
+        with open('/dev/shm/queen_spawn.bin', 'rb') as f:
+            b = f.read(1)
+            if b: main.active_segments = b[0]
+
     # [G9v2] MediaPipe = Đèn Chiếu Khuôn Mặt (không ép Queen position)
     import importlib.util
     main._mp_available = importlib.util.find_spec("mediapipe") is not None
@@ -275,7 +260,6 @@ def main():
         print("[G9v2] MediaPipe detected. Face Spotlight ACTIVE.")
     else:
         print("[G9v2] MediaPipe not found. Blind mode (no face spotlight).")
-    # [DEPRECATED] print("[G9v2] Fishing Zone Queen scanner ACTIVE.")  # Scanner đang gây Queen desync, không phải tính năng.
 
     while True:
         frame = None
@@ -288,7 +272,7 @@ def main():
                 if frame_cap is not None:
                     # Xoay kép 180 độ (lật ngang + lật dọc) cho Samsung A10
                     frame_cap = cv2.flip(frame_cap, -1)
-                    frame = cv2.resize(frame_cap, (800, 600))
+                    frame = cv2.resize(frame_cap, (HUD_W, HUD_H))
                 else:
                     pass # Chấp nhận rớt frame tạm thời, không khóa vĩnh viễn
             elif cap:
@@ -297,32 +281,16 @@ def main():
                     pass # Chấp nhận rớt frame tạm thời, không khóa vĩnh viễn
                 else:
                     frame_cap = cv2.flip(frame_cap, -1)
-                    frame = cv2.resize(frame_cap, (800, 600))
+                    frame = cv2.resize(frame_cap, (HUD_W, HUD_H))
                     
         if frame is None or use_simulated:
-            frame = np.zeros((600, 800, 3), dtype=np.uint8)
+            frame = np.zeros((HUD_H, HUD_W, 3), dtype=np.uint8)
             # [G9] Không có camera = Bóng tối. Sinh vật phải Ngủ đông (Q2).
             time.sleep(0.033)
 
-        resized = cv2.resize(frame, (416, 416))
+        resized = cv2.resize(frame, (MAP_W, MAP_H))
 
-        # [DEPRECATED] Block scan_fishing_zones() RUNTIME — VI PHẠM KIẾN TRÚC:
-        # Ghi đè queen_spawn.bin sau khi C++ đã lock active_segments lúc boot.
-        # Python desync với C++ → Queen Jumping Bug.
-        # Xóa block này sau khi xác nhận nirvana ổn định.
-        # pheromone_path_g9 = '/dev/shm/citta_pheromone.bin'
-        # if os.path.exists(pheromone_path_g9) and not use_simulated and os.path.getsize(pheromone_path_g9) >= MAP_WIDTH * MAP_WIDTH:
-        #     with open(pheromone_path_g9, 'rb') as f:
-        #         ph_bytes = f.read(MAP_WIDTH * MAP_WIDTH)
-        #     if len(ph_bytes) == MAP_WIDTH * MAP_WIDTH:
-        #         queens = scan_fishing_zones(ph_bytes)
-        #         if len(queens) > 0:
-        #             with open('/dev/shm/queen_spawn.bin', 'wb') as f:  # GHI ĐÈ BOOT ASSET!
-        #                 f.write(struct.pack('B', len(queens)))
-        #                 for x, y in queens:
-        #                     f.write(struct.pack('<HH', x, y))
-        #             main.active_segments = len(queens)  # LỆCH VỚI C++!
-
+        # [G9] Bản Đồ Ngư Trường - ĐÃ BỊ XÓA (tránh ghi đè SHM runtime gây Queen Jumping Bug)
 
         gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
 
@@ -364,8 +332,8 @@ def main():
                     # Lấy convex hull từ tất cả landmarks → vùng mặt
                     pts = []
                     for lm in face_lm.landmark:
-                        px = int(lm.x * 416)
-                        py = int(lm.y * 416)
+                        px = int(lm.x * MAP_W)
+                        py = int(lm.y * MAP_H)
                         px = max(0, min(415, px))
                         py = max(0, min(415, py))
                         pts.append([px, py])
@@ -394,33 +362,29 @@ def main():
         pheromone_path = '/dev/shm/citta_pheromone.bin'
         if os.path.exists(pheromone_path):
             with open(pheromone_path, 'rb') as f:
-                map_bytes = f.read(173056)
-                if len(map_bytes) == 173056:
-                    ph_array = np.frombuffer(map_bytes, dtype=np.uint8).reshape((416, 416))
-                    ph_resized = cv2.resize(ph_array, (800, 600), interpolation=cv2.INTER_NEAREST)
+                map_bytes = f.read(PHEROMONE_SIZE)
+                if len(map_bytes) == PHEROMONE_SIZE:
+                    ph_array = np.frombuffer(map_bytes, dtype=np.uint8).reshape((MAP_H, MAP_W))
+                    ph_resized = cv2.resize(ph_array, (HUD_W, HUD_H), interpolation=cv2.INTER_NEAREST)
                     # Chồng phổ mồi (Ojas) lên khung hình thật với cường độ vừa phải
                     frame[:, :, 1] = np.clip(frame[:, :, 1].astype(np.int16) + (ph_resized >> 2), 0, 255).astype(np.uint8)
 
         # Vẽ BẦY KIẾN THẬT TỪ C++ CORE
         cakkhu_bardo_path = '/dev/shm/bardo_cakkhu.bin'
         if citta_active_cells > 0 and os.path.exists(cakkhu_bardo_path):
-            bytes_to_read = citta_active_cells * 6
+            bytes_to_read = citta_active_cells * STRUCT_SIZE
             if os.path.getsize(cakkhu_bardo_path) >= bytes_to_read:
                 with open(cakkhu_bardo_path, 'rb') as f:
-                    # Mỗi cell là CakkhuState (6 bytes: x(2), y(2), mass(2))
                     cell_data = f.read(bytes_to_read)
                     for i in range(citta_active_cells):
-                        offset = i * 6
-                        if offset + 6 <= len(cell_data):
-                            cx, cy, mass = struct.unpack('<HHh', cell_data[offset:offset+6])
+                        offset = i * STRUCT_SIZE
+                        if offset + STRUCT_SIZE <= len(cell_data):
+                            cx, cy, mass, is_queen, _pad = struct.unpack('<HHhBB', cell_data[offset:offset+STRUCT_SIZE])
                             if mass != 0:
-                                # Tọa độ map là 416x416, màn hình là 800x600
-                                screen_x = int(cx * 800 / 416)
-                                screen_y = int(cy * 600 / 416)
-                                if 0 <= screen_x < 800 and 0 <= screen_y < 600:
-                                    seg_size = citta_active_cells // main.active_segments if getattr(main, 'active_segments', 1) > 0 else citta_active_cells
-                                    is_queen = (seg_size > 0 and i % seg_size == 0 and i // seg_size < getattr(main, 'active_segments', 1))
-                                    if is_queen:
+                                screen_x = int(cx * HUD_W / MAP_W)
+                                screen_y = int(cy * HUD_H / MAP_H)
+                                if 0 <= screen_x < HUD_W and 0 <= screen_y < HUD_H:
+                                    if is_queen > 0:
                                         # [AIP₅] Ong Chúa (Queen) - Màu tím, to và có nhãn
                                         cv2.circle(frame, (screen_x, screen_y), 5, (255, 0, 255), -1)
                                         cv2.putText(frame, "QUEEN", (screen_x-15, screen_y-10), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 0, 255), 1)
@@ -429,8 +393,8 @@ def main():
                                         color = (0, 0, 255) if mass > 0 else (0, 255, 255)
                                         cv2.circle(frame, (screen_x, screen_y), 2, color, -1)
 
-        hud = np.zeros((600, 1100, 3), dtype=np.uint8)
-        hud[0:600, 0:800] = frame
+        hud = np.zeros((HUD_H, 1100, 3), dtype=np.uint8)
+        hud[0:HUD_H, 0:HUD_W] = frame
 
         cv2.putText(hud, "=== CITTA STATS ===", (820, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
         cv2.putText(hud, f"Kien C++: {citta_active_cells:,} hat", (820, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)

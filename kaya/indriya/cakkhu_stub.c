@@ -5,28 +5,27 @@ extern "C" {
 #endif
 
 #include "antara_setu.h"
+#include "bardo/ssot_constants.h"
 
 // [BSS] Buffer tĩnh hứng Ojas từ STDIN parser (Đường 1).
 static zen_u8 *g_shared_map = (zen_u8 *)-1;
 static int g_mmap_retry_counter = 0;
 #define MMAP_RETRY_INTERVAL 1000
-#define DEATH_APOPTOSIS_MAX 254
 
 typedef struct {
   unsigned short x;
   unsigned short y;
   short mass;
+  unsigned char is_queen;
+  unsigned char padding;
 } CakkhuState;
 
 static CakkhuState *cakkhu_retina = 0; // [BYPASS_BSS] mmap vào SHM
 static int g_retina_shm_size = 0;
-#define CAKKHU_MAP_WIDTH 416
-#define CAKKHU_MAP_HEIGHT 416
 
 static short *g_density_map = 0;
 // A34+A44: DRAWER_COUNT / INSTINCT_COUNT = 6/3 = 2
 // Cân bằng: density = raw_ojas/ALPHA. Tại ojas=128: density=64=2^DRAWER_COUNT
-#define CROWDING_PENALTY_ALPHA 2
 
 static inline int citta_select(int cond, int a, int b) {
   return (a & -cond) | (b & ~(-cond));
@@ -52,7 +51,7 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
   long valid_fd = -(pfd > 0);
   long fd_use = (pfd & valid_fd) | (-1 & ~valid_fd);
   g_shared_map =
-      (zen_u8 *)zen_abi_mmap(0, CAKKHU_MAP_WIDTH * CAKKHU_MAP_HEIGHT,
+      (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
                              ZEN_PROT_READ, ZEN_MAP_SHARED, fd_use, 0);
   if (pfd > 0) { // [BYPASS_BRANCH] Guard I/O syscall
     zen_abi_close(pfd);
@@ -60,7 +59,7 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
 
   // Density map (private, read-write)
   g_density_map = (short *)zen_abi_mmap(
-      0, CAKKHU_MAP_WIDTH * CAKKHU_MAP_HEIGHT * sizeof(short),
+      0, CAKKHU_W * CAKKHU_H * sizeof(short),
       ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_ANONYMOUS | ZEN_MAP_PRIVATE, -1,
       0);
 
@@ -69,12 +68,12 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
   for (int i = 0; i < max_cells; ++i) {
     unsigned int hash_x = (unsigned int)i * 2654435761U;
     hash_x ^= hash_x >> 16;
-    unsigned int rx = hash_x % (unsigned int)CAKKHU_MAP_WIDTH;
+    unsigned int rx = hash_x % (unsigned int)CAKKHU_W;
 
     unsigned int hash_y =
         ((unsigned int)i + (unsigned int)max_cells) * 19349663U;
     hash_y ^= hash_y >> 16;
-    unsigned int ry = hash_y % (unsigned int)CAKKHU_MAP_HEIGHT;
+    unsigned int ry = hash_y % (unsigned int)CAKKHU_H;
 
     cakkhu_retina[i].x = (unsigned short)rx;
     cakkhu_retina[i].y = (unsigned short)ry;
@@ -134,7 +133,7 @@ void kaya_cakkhu_register(int cell_idx) {
   int y = (int)(((long)cakkhu_retina[cell_idx].y & valid) | (0 & ~valid));
   short mass =
       (short)(((long)cakkhu_retina[cell_idx].mass & valid) | (0 & ~valid));
-  int idx = y * CAKKHU_MAP_WIDTH + x;
+  int idx = y * CAKKHU_W + x;
   g_density_map[idx] = citta_clamp_density((int)g_density_map[idx] + mass);
 }
 
@@ -143,6 +142,13 @@ void kaya_cakkhu_set_mass(int cell_idx, short mass) {
   short old = cakkhu_retina[cell_idx].mass;
   cakkhu_retina[cell_idx].mass =
       (short)(((long)mass & valid_r) | ((long)old & ~valid_r));
+}
+
+void kaya_cakkhu_set_queen(int cell_idx, int is_queen) {
+  long valid_r = -((long)cakkhu_retina > 0);
+  unsigned char old = cakkhu_retina[cell_idx].is_queen;
+  cakkhu_retina[cell_idx].is_queen =
+      (unsigned char)(((long)is_queen & valid_r) | ((long)old & ~valid_r));
 }
 
 int kaya_cakkhu_get_mass(int cell_idx) {
@@ -158,10 +164,10 @@ void kaya_cakkhu_unregister(int cell_idx) {
   int y = (int)(((long)cakkhu_retina[cell_idx].y & valid) | (0 & ~valid));
   short mass =
       (short)(((long)cakkhu_retina[cell_idx].mass & valid) | (0 & ~valid));
-  int idx = y * CAKKHU_MAP_WIDTH + x;
+  int idx = y * CAKKHU_W + x;
   g_density_map[idx] = citta_clamp_density((int)g_density_map[idx] - mass);
 
-  // [DEPRECATED-COMMENT] Xóa Ghost Cell khỏi Retina: báo cho Python HUD biết cell đã chết
+  // Báo cho Python HUD biết cell đã chết bằng cách set mass = 0
   cakkhu_retina[cell_idx].mass = (short)(((long)0 & valid) | ((long)cakkhu_retina[cell_idx].mass & ~valid));
 }
 
@@ -197,9 +203,9 @@ void kaya_cakkhu_spawn_child(int child_idx, int parent_idx) {
   int nx = px + dx;
   int ny = py + dy;
   nx = citta_select(nx < 0, 0, nx);
-  nx = citta_select(nx >= CAKKHU_MAP_WIDTH, CAKKHU_MAP_WIDTH - 1, nx);
+  nx = citta_select(nx >= CAKKHU_W, CAKKHU_W - 1, nx);
   ny = citta_select(ny < 0, 0, ny);
-  ny = citta_select(ny >= CAKKHU_MAP_HEIGHT, CAKKHU_MAP_HEIGHT - 1, ny);
+  ny = citta_select(ny >= CAKKHU_H, CAKKHU_H - 1, ny);
 
   cakkhu_retina[child_idx].x = (unsigned short)nx;
   cakkhu_retina[child_idx].y = (unsigned short)ny;
@@ -210,11 +216,11 @@ void kaya_cakkhu_set_ojas(int ojas) { (void)ojas; }
 
 static int read_effective_ojas(int x, int y, int salt) {
   int cx = citta_select(x < 0, 0, x);
-  cx = citta_select(cx >= CAKKHU_MAP_WIDTH, CAKKHU_MAP_WIDTH - 1, cx);
+  cx = citta_select(cx >= CAKKHU_W, CAKKHU_W - 1, cx);
   int cy = citta_select(y < 0, 0, y);
-  cy = citta_select(cy >= CAKKHU_MAP_HEIGHT, CAKKHU_MAP_HEIGHT - 1, cy);
+  cy = citta_select(cy >= CAKKHU_H, CAKKHU_H - 1, cy);
 
-  int map_idx = cy * CAKKHU_MAP_WIDTH + cx;
+  int map_idx = cy * CAKKHU_W + cx;
 
   long cond1 = (long)(g_shared_map == (zen_u8 *)-1);
   long cond2 = (long)(g_shared_map == (zen_u8 *)0);
@@ -250,7 +256,7 @@ int kaya_cakkhu_read(int cell_idx) {
         zen_abi_open("/dev/shm/citta_pheromone.bin", ZEN_O_RDONLY, 0);
     if (retry_fd_raw > 0) { // [BYPASS_BRANCH] Guard I/O syscall
       zen_u8 *new_map = (zen_u8 *)zen_abi_mmap(
-          0, CAKKHU_MAP_WIDTH * CAKKHU_MAP_HEIGHT, ZEN_PROT_READ,
+          0, CAKKHU_W * CAKKHU_H, ZEN_PROT_READ,
           ZEN_MAP_SHARED, retry_fd_raw, 0);
       zen_abi_close(retry_fd_raw);
       // Chỉ cập nhật g_shared_map nếu mmap thành công
@@ -334,18 +340,18 @@ int kaya_cakkhu_read(int cell_idx) {
   int nx = (int)cx + dx;
   int ny = (int)cy + dy;
   nx = citta_select(nx < 0, 0, nx);
-  nx = citta_select(nx >= CAKKHU_MAP_WIDTH, CAKKHU_MAP_WIDTH - 1, nx);
+  nx = citta_select(nx >= CAKKHU_W, CAKKHU_W - 1, nx);
   ny = citta_select(ny < 0, 0, ny);
-  ny = citta_select(ny >= CAKKHU_MAP_HEIGHT, CAKKHU_MAP_HEIGHT - 1, ny);
+  ny = citta_select(ny >= CAKKHU_H, CAKKHU_H - 1, ny);
 
   // Chỉ cập nhật nếu retina hợp lệ (tránh segfault)
   if (valid_retina) { // [BYPASS_BRANCH] Bảo vệ con trỏ vật lý OS, hợp pháp
-    int cyx = cy * CAKKHU_MAP_WIDTH + cx;
+    int cyx = cy * CAKKHU_W + cx;
     g_density_map[cyx] = citta_clamp_density((int)g_density_map[cyx] -
                                              cakkhu_retina[cell_idx].mass);
     cakkhu_retina[cell_idx].x = (unsigned short)nx;
     cakkhu_retina[cell_idx].y = (unsigned short)ny;
-    int nyx = ny * CAKKHU_MAP_WIDTH + nx;
+    int nyx = ny * CAKKHU_W + nx;
     g_density_map[nyx] = citta_clamp_density((int)g_density_map[nyx] +
                                              cakkhu_retina[cell_idx].mass);
     ret_ojas = best;

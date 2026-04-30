@@ -51,6 +51,9 @@
 #define CAKKHU_W                      416
 #define CAKKHU_H                      416
 #define CAKKHU_CH                     3
+#define HUD_W                         800
+#define HUD_H                         600
+#define CAKKHU_STRUCT_SIZE            8
 #define HUD_PANEL_WIDTH               300
 #define CAKKHU_OJAS_GAIN              5
 #define CAKKHU_NOISE_FLOOR            3

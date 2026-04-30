@@ -14,6 +14,8 @@ extern "C" void kaya_cakkhu_set_ojas(int ojas);
 extern "C" void kaya_cakkhu_init(int max_cells, void *retina_ptr);
 extern "C" void kaya_cakkhu_register(int cell_idx);
 extern "C" void kaya_cakkhu_set_mass(int cell_idx, short mass);
+extern "C" void kaya_cakkhu_set_queen(int cell_idx, int is_queen);
+
 extern "C" int kaya_cakkhu_get_mass(int cell_idx);
 extern "C" void kaya_cakkhu_unregister(int cell_idx);
 extern "C" int kaya_spawn_from_shm(int max_cells); // [G8] Spawn Queen từ SHM
@@ -116,8 +118,6 @@ extern "C" void _start() {
 
   // ════════════════════════════════════════════════════════════════
   // [CP-3 — QUEEN GENESIS] Chỉ nạp Cell 0 từ EEPROM (Queen Thủy Tổ)
-  // [DEPRECATED-COMMENT] Trước đây: load_from_eeprom cho TOÀN BỘ 2.3M cells → tất cả
-  // [DEPRECATED-COMMENT] sống cùng lúc → Density Crush nổ tung ngay tick đầu tiên.
   // Sửa: Chỉ Cell 0 được nạp. 2.3M cells còn lại = DNA 0 = Hư Vô.
   // Queen sẽ từ từ sinh con qua Birth Gate (CP-3) theo tốc độ Ojas.
   // Mô phỏng đúng Physarum: bắt đầu từ 1 bào tử → loang ra.
@@ -1033,6 +1033,9 @@ extern "C" void _start() {
             (q_healing >= zen::config::math::HEALING_BIRTH_THRESHOLD) &
             (q_tension >= zen::config::math::ZENO_SCAR_FLOOR) & q_fed &
             children_exist;
+
+        // [AIP-QUEEN] Bắn trạng thái sinh sản thật xuống SHM
+        kaya_cakkhu_set_queen(queen_idx, q_can_birth);
 
         for (int c = 0; c < zen::genome::active_fan_out; ++c) {
           int ci = first_child + c;

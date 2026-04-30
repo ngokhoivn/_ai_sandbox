@@ -67,6 +67,9 @@ namespace bardo {
     inline constexpr int CAKKHU_W = 416;
     inline constexpr int CAKKHU_H = 416;
     inline constexpr int CAKKHU_CH = 3;
+    inline constexpr int HUD_W = 800;
+    inline constexpr int HUD_H = 600;
+    inline constexpr int CAKKHU_STRUCT_SIZE = 8;
     inline constexpr int HUD_PANEL_WIDTH = 300;
     inline constexpr int CAKKHU_OJAS_GAIN = 5;
     inline constexpr int CAKKHU_NOISE_FLOOR = 3;
