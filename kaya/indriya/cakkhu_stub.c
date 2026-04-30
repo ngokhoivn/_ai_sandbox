@@ -78,6 +78,7 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
     cakkhu_retina[i].x = (unsigned short)rx;
     cakkhu_retina[i].y = (unsigned short)ry;
     cakkhu_retina[i].mass = 0;
+    cakkhu_retina[i].is_queen = 0; // [INV-EARTH-032] Tẩy rửa SHM persist từ session cũ
   }
 }
 
@@ -169,6 +170,7 @@ void kaya_cakkhu_unregister(int cell_idx) {
 
   // Báo cho Python HUD biết cell đã chết bằng cách set mass = 0
   cakkhu_retina[cell_idx].mass = (short)(((long)0 & valid) | ((long)cakkhu_retina[cell_idx].mass & ~valid));
+  cakkhu_retina[cell_idx].is_queen = (unsigned char)(((long)0 & valid) | ((long)cakkhu_retina[cell_idx].is_queen & ~valid)); // [INV-EARTH-032] Lột vương miện khi Tử
 }
 
 void kaya_cakkhu_noop(int cell_idx) { (void)cell_idx; }
@@ -210,6 +212,7 @@ void kaya_cakkhu_spawn_child(int child_idx, int parent_idx) {
   cakkhu_retina[child_idx].x = (unsigned short)nx;
   cakkhu_retina[child_idx].y = (unsigned short)ny;
   cakkhu_retina[child_idx].mass = 1; // [G10 Fix] Đảm bảo child có mass = 1 để hiển thị và tạo áp suất
+  cakkhu_retina[child_idx].is_queen = 0; // [INV-EARTH-032] Tẩy vương miện khi Đầu Thai
 }
 
 void kaya_cakkhu_set_ojas(int ojas) { (void)ojas; }

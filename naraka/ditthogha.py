@@ -409,3 +409,42 @@ class SSOTRegistryAuditGate(AuditGate):
                         "Phá vỡ SSOT! Tự hardcode macro đã có trong SSOT. Bắt buộc phải #include \"../../bardo/ssot_constants.h\"."))
                     
         return v
+
+class DeathQueenAuditGate(AuditGate):
+    """INV-EARTH-032: Khử Trược Vương Miện khi Tử/Đầu Thai."""
+    gate_id = "INV-EARTH-032"
+    name = "Khử Trược Vương Miện Khi Tử"
+    priority = 36
+
+    def check_file(self, file_path, content, content_lines):
+        v = []
+        if file_path != "kaya/indriya/cakkhu_stub.c":
+            return v
+
+        # Kiểm tra 3 hàm phải reset is_queen
+        targets = [
+            ("kaya_cakkhu_unregister", "Tế bào chết KHÔNG bị tước vương miện"),
+            ("kaya_cakkhu_spawn_child", "Tế bào đầu thai KHÔNG bị tẩy vương miện"),
+            ("kaya_cakkhu_init", "Init KHÔNG gán is_queen=0, SHM persist giữ rác"),
+        ]
+        for func_name, msg in targets:
+            in_func = False
+            found_func = False
+            has_reset = False
+            brace_depth = 0
+            for i, line in enumerate(content_lines):
+                if func_name in line and "noop" not in line and "{" in line:
+                    in_func = True
+                    found_func = True
+                    brace_depth = 1
+                    continue
+                if in_func:
+                    brace_depth += line.count("{") - line.count("}")
+                    if "is_queen" in line and ("= 0" in line or "(long)0" in line):
+                        has_reset = True
+                    if brace_depth <= 0:
+                        break
+            if found_func and not has_reset:
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
+                    f"THIẾU CHOKE POINT: {func_name}() — {msg}!"))
+        return v

@@ -1037,6 +1037,19 @@ extern "C" void _start() {
         // [AIP-QUEEN] Bắn trạng thái sinh sản thật xuống SHM
         kaya_cakkhu_set_queen(queen_idx, q_can_birth);
 
+        // [INV-EARTH-032] Tước vương miện MỌI đứa con trước khi xét birth
+        // Lý do: Tick trước con có thể là queen, tick này q_can_birth=0
+        // nhưng is_queen vẫn = 1 trên SHM. Phải dọn sạch rồi đợi
+        // vòng d+1 gọi set_queen() cho đứa thắng cử.
+        for (int c = 0; c < zen::genome::active_fan_out; ++c) {
+          int ci_clean = queen_idx * zen::genome::active_fan_out + 1 + c;
+          int ci_valid = (ci_clean < zen::genome::active_cell_count) & children_exist;
+          ci_clean = citta_select(ci_valid, ci_clean, 0);
+          // Dispatch branchless: noop khi invalid, set_queen(0) khi valid
+          void (*queen_reset[2])(int, int) = {kaya_cakkhu_noop_spawn, kaya_cakkhu_set_queen};
+          queen_reset[ci_valid](ci_clean, 0);
+        }
+
         for (int c = 0; c < zen::genome::active_fan_out; ++c) {
           int ci = first_child + c;
           int valid = (ci < zen::genome::active_cell_count) & children_exist;

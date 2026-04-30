@@ -2,6 +2,8 @@
 
 > ⚠️ **CẬP NHẬT 27/04/2026:** Chương này có đoạn mô tả quá trình giác ngộ dựa trên loài 10-trục cũ (`10/10 axes`). Thay vì 10, ngưỡng Giác Ngộ sẽ là `AXIS_COUNT`. Xem [23_ELASTIC_DORMANCY.md] Mục 6 để hiểu về loài 7-trục.
 
+> ⚠️ **CẬP NHẬT 30/04/2026: tài liệu legacy
+
 **Invariant Evidence:** INV-CORE-053 (Fractal Trauma), INV-CORE-059 (Dormancy), INV-CORE-061 (Feeding Guard)
 **Code:** `citta_vithi.cpp` — vòng lặp chính (5 bước metabolism)
 

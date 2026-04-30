@@ -272,6 +272,13 @@ def main():
                 if frame_cap is not None:
                     # Xoay kép 180 độ (lật ngang + lật dọc) cho Samsung A10
                     frame_cap = cv2.flip(frame_cap, -1)
+                    
+                    # Zoom x2 (Crop center)
+                    h, w = frame_cap.shape[:2]
+                    crop_h, crop_w = h // 2, w // 2
+                    sy, sx = (h - crop_h) // 2, (w - crop_w) // 2
+                    frame_cap = frame_cap[sy:sy+crop_h, sx:sx+crop_w]
+                    
                     frame = cv2.resize(frame_cap, (HUD_W, HUD_H))
                 else:
                     pass # Chấp nhận rớt frame tạm thời, không khóa vĩnh viễn
@@ -281,6 +288,13 @@ def main():
                     pass # Chấp nhận rớt frame tạm thời, không khóa vĩnh viễn
                 else:
                     frame_cap = cv2.flip(frame_cap, -1)
+                    
+                    # Zoom x2 (Crop center)
+                    h, w = frame_cap.shape[:2]
+                    crop_h, crop_w = h // 2, w // 2
+                    sy, sx = (h - crop_h) // 2, (w - crop_w) // 2
+                    frame_cap = frame_cap[sy:sy+crop_h, sx:sx+crop_w]
+                    
                     frame = cv2.resize(frame_cap, (HUD_W, HUD_H))
                     
         if frame is None or use_simulated:
