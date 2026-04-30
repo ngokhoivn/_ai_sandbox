@@ -364,3 +364,17 @@ class FrictionFieldAuditGate(AuditGate):
             v.append(Violation(self.gate_id, "HOẠI TỬ", "bardo/camera_gateway.py", 0, "Mạch Máu UDS chưa hứng được bản đồ từ citta_pheromone.bin!"))
             
         return v
+
+class BirthGateFedAudit(AuditGate):
+    gate_id = "INV-CORE-115"
+    name = "Birth Gate S6 dùng Reserve thay CAKSU"
+    priority = 35
+    
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        v = []
+        if file_path == "citta/citta_vithi.cpp":
+            for i, line in enumerate(content_lines):
+                if line.strip().startswith('//'): continue
+                if "int q_fed = (q_d0 > 0);" in line or re.search(r'q_fed\s*=\s*\(?q_d0\s*>\s*0\)?', line):
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, "Cổng Sinh S6 phải kiểm tra reserve > 0, KHÔNG dùng q_d0 (CAKSU_DRAWER_ID) do drawers[0] dao động nhanh!"))
+        return v

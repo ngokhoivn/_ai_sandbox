@@ -1017,18 +1017,18 @@ extern "C" void _start() {
                    .indriya_drawers[zen::config::math::CAKSU_DRAWER_ID];
         q_d4 = (int)zen::genome::mandala_grid[queen_idx]
                    .indriya_drawers[zen::config::math::KAYA_DRAWER_ID];
-        q_healing =
-            citta_select(q_d0 > 0, q_d0, 0) + citta_select(q_d4 > 0, q_d4, 0);
-
         // [AIP7 Bugfix] Dùng Lực Căng (Tension) làm áp suất sinh thay vì Sẹo (Scar - void[1])
         // vì Queen không đi qua Phase 0.5 nên void[1] vĩnh viễn bằng 0.
         int q_tension = (int)zen::genome::mandala_grid[queen_idx]
                             .shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
-        // [Option B — 5D Birth Gate] Queen không sinh khi ĐÓI
-        // q_d0 = Caksu drawer = Ojas từ ánh sáng. q_d0 <= 0 = đói.
-        // density > 2^D → eff_ojas < 0 → drawer < 0 → birth blocked
-        // Evidence: Nhật ký Ngày 13 §XI, Ch.35 §7
-        int q_fed = (q_d0 > 0);
+
+        // [FIX-115] Dùng Reserve đại diện cho No Đủ thay vì CAKSU drawer dao động nhanh
+        int q_reserve_b = (int)zen::genome::mandala_grid[queen_idx]
+            .shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC];
+        int q_fed = (q_reserve_b > 0);
+        
+        q_healing = q_reserve_b + citta_select(q_d4 > 0, q_d4, 0);
+
         int q_can_birth =
             (q_healing >= zen::config::math::HEALING_BIRTH_THRESHOLD) &
             (q_tension >= zen::config::math::ZENO_SCAR_FLOOR) & q_fed &
