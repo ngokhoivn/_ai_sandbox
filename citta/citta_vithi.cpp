@@ -116,8 +116,8 @@ extern "C" void _start() {
 
   // ════════════════════════════════════════════════════════════════
   // [CP-3 — QUEEN GENESIS] Chỉ nạp Cell 0 từ EEPROM (Queen Thủy Tổ)
-  // Trước đây: load_from_eeprom cho TOÀN BỘ 2.3M cells → tất cả
-  // sống cùng lúc → Density Crush nổ tung ngay tick đầu tiên.
+  // [DEPRECATED-COMMENT] Trước đây: load_from_eeprom cho TOÀN BỘ 2.3M cells → tất cả
+  // [DEPRECATED-COMMENT] sống cùng lúc → Density Crush nổ tung ngay tick đầu tiên.
   // Sửa: Chỉ Cell 0 được nạp. 2.3M cells còn lại = DNA 0 = Hư Vô.
   // Queen sẽ từ từ sinh con qua Birth Gate (CP-3) theo tốc độ Ojas.
   // Mô phỏng đúng Physarum: bắt đầu từ 1 bào tử → loang ra.

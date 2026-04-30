@@ -161,7 +161,7 @@ void kaya_cakkhu_unregister(int cell_idx) {
   int idx = y * CAKKHU_MAP_WIDTH + x;
   g_density_map[idx] = citta_clamp_density((int)g_density_map[idx] - mass);
 
-  // [ Warning- Agent Ngu Ngốc tự merge code ]Xóa Ghost Cell khỏi Retina: báo cho Python HUD biết cell đã chết
+  // [DEPRECATED-COMMENT] Xóa Ghost Cell khỏi Retina: báo cho Python HUD biết cell đã chết
   cakkhu_retina[cell_idx].mass = (short)(((long)0 & valid) | ((long)cakkhu_retina[cell_idx].mass & ~valid));
 }
 

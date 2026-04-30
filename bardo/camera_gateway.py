@@ -255,20 +255,19 @@ def build_text_frame(text):
     stamp_checksum(frame)
     return bytes(frame)
 
-# [G9] inject_ojas_to_f0 ĐÃ BỊ XÓA — Mồi giả toàn cục.
-# Ojas duy nhất hợp lệ: Pheromone Map spatial (Sobel/YOLO).
-
+# [DEPRECATED] inject_ojas_to_f0 — đã xóa hàm, chỉ còn comment xác nhận. Xóa block này.
+# [DEPRECATED] Ojas duy nhất hợp lệ: Pheromone Map spatial (Sobel/YOLO).
 
 
 t_sim = 0
 last_frame_gray = None
 
-# [G9] shadow_ojas ĐÃ BỊ XÓA — Phục vụ cho mồi giả STDIN.
+# [DEPRECATED] shadow_ojas — đã xóa biến, chỉ còn comment xác nhận. Xóa dòng này.
 
 def main():
     global t_sim, last_frame_gray, current_input, use_simulated
     
-    main.active_segments = 1
+    main.active_segments = 1  # [DEPRECATED] Hardcode = 1. Phải đọc từ queen_spawn.bin byte[0] sau khi boot.
     # [G9v2] MediaPipe = Đèn Chiếu Khuôn Mặt (không ép Queen position)
     import importlib.util
     main._mp_available = importlib.util.find_spec("mediapipe") is not None
@@ -276,7 +275,7 @@ def main():
         print("[G9v2] MediaPipe detected. Face Spotlight ACTIVE.")
     else:
         print("[G9v2] MediaPipe not found. Blind mode (no face spotlight).")
-    print("[G9v2] Fishing Zone Queen scanner ACTIVE.")
+    # [DEPRECATED] print("[G9v2] Fishing Zone Queen scanner ACTIVE.")  # Scanner đang gây Queen desync, không phải tính năng.
 
     while True:
         frame = None
@@ -307,20 +306,22 @@ def main():
 
         resized = cv2.resize(frame, (416, 416))
 
-        # [G9] Bản Đồ Ngư Trường: Quét pheromone map tìm đỉnh sáng
-        # Thay thế G7 GROUPS ngữ nghĩa. Số Queen = emergent.
-        pheromone_path_g9 = '/dev/shm/citta_pheromone.bin'
-        if os.path.exists(pheromone_path_g9) and not use_simulated and os.path.getsize(pheromone_path_g9) >= MAP_WIDTH * MAP_WIDTH:
-            with open(pheromone_path_g9, 'rb') as f:
-                ph_bytes = f.read(MAP_WIDTH * MAP_WIDTH)
-            if len(ph_bytes) == MAP_WIDTH * MAP_WIDTH:
-                queens = scan_fishing_zones(ph_bytes)
-                if len(queens) > 0:
-                    with open('/dev/shm/queen_spawn.bin', 'wb') as f:
-                        f.write(struct.pack('B', len(queens)))
-                        for x, y in queens:
-                            f.write(struct.pack('<HH', x, y))
-                    main.active_segments = len(queens)
+        # [DEPRECATED] Block scan_fishing_zones() RUNTIME — VI PHẠM KIẾN TRÚC:
+        # Ghi đè queen_spawn.bin sau khi C++ đã lock active_segments lúc boot.
+        # Python desync với C++ → Queen Jumping Bug.
+        # Xóa block này sau khi xác nhận nirvana ổn định.
+        # pheromone_path_g9 = '/dev/shm/citta_pheromone.bin'
+        # if os.path.exists(pheromone_path_g9) and not use_simulated and os.path.getsize(pheromone_path_g9) >= MAP_WIDTH * MAP_WIDTH:
+        #     with open(pheromone_path_g9, 'rb') as f:
+        #         ph_bytes = f.read(MAP_WIDTH * MAP_WIDTH)
+        #     if len(ph_bytes) == MAP_WIDTH * MAP_WIDTH:
+        #         queens = scan_fishing_zones(ph_bytes)
+        #         if len(queens) > 0:
+        #             with open('/dev/shm/queen_spawn.bin', 'wb') as f:  # GHI ĐÈ BOOT ASSET!
+        #                 f.write(struct.pack('B', len(queens)))
+        #                 for x, y in queens:
+        #                     f.write(struct.pack('<HH', x, y))
+        #             main.active_segments = len(queens)  # LỆCH VỚI C++!
 
 
         gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
