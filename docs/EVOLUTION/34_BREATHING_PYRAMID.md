@@ -131,15 +131,15 @@ Mỗi cell i:
     → DNA zeroed                                     // Cell mất
 ```
 
-#### Cơ chế SINH (`citta_vithi.cpp:717-759`):
+#### Cơ chế SINH (`citta_vithi.cpp:990-1041` — Cập nhật G9v2):
 
 ```
 Mỗi Queen ở mỗi tầng d:
-  q_can_birth = (healing >= 17) & (scar > 63) & children_exist
+  q_can_birth = (healing >= 17) & (tension >= 63) & (q_d0 > 0) & children_exist
   
   Khi sinh:
-    → Copy DNA Chúa → cell trống
-    → queen.scar -= 63                              // Chi phí sinh
+    → birth_zero_init: Con = DNA trống (A28: sinh trắng, KHÔNG copy DNA Chúa)
+    → queen.tension -= 63                           // Chi phí sinh
     → Chỉ 1 con/tick/tầng                           // Anti-sốc
 ```
 
@@ -641,7 +641,7 @@ manas += withdrawal;                         // Nạp nỗi đau vào Manas
 
 ### A. Hiện tại có cơ chế Đói/No chưa?
 
-**❌ CHƯA CÓ.** Code hiện tại KHÔNG có khái niệm "đói" hay "no" rõ ràng. Đây là bản đồ so sánh:
+**✅ ĐÃ MERGED (Cặp 3+4, §XVII).** Ma trận Branchless 2×2 (`cakkhu_stub.c:225-248`): `step = f(tension, ojas)`. Đói (ojas ≤ 0) → nhanh + hoảng. No (ojas > 0) → chậm + bình.
 
 | Đặc tính | Kỳ vọng (Sinh học) | Code hiện tại | Trạng thái |
 |---|---|---|---|
@@ -823,7 +823,7 @@ hunger = (Drawer[0] <= 0)   // Đói = Caksu ÂM = không có ánh sáng
 step_hungry = DEATH_APOPTOSIS_MAX / ZENO_SCAR_FLOOR  // = 254/63 = 4
 CANNIBALISM_THRESHOLD = ZENO_SCAR_FLOOR  // = 63 density → ăn nhau
 ```
-**Trạng thái:** 🔴 Cần thiết kế.
+**Trạng thái:** ✅ **ĐÃ MERGED** (§XVII:1038 — Ma trận Branchless 2×2).
 
 ---
 

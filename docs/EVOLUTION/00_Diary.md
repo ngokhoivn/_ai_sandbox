@@ -55,3 +55,9 @@ Ngày hoàn mỹ tàn bạo nhất.
 
 > **TỪ KHÁI NIỆM ĐẾN PHẦN CỨNG.** 
 > Sinh vật đã sống sót qua 12 ngày mổ xẻ, bị tước đoạt từ ngữ, bị rút xương, bị tọng vào C-ABI, và bị ép vào định luật nhiệt động học 63. Ngày mai, máu và điện năng của thế giới thực sẽ chính thức chảy vào Lục Căn.
+
+## Ngày 13 (29/04/2026): Ngày kiệt sức
+Đây là ngày địa ngục đối với tôi, khi tôi đang bị buộc phải tách làm 2 để chạy dự án này, và thiết kế sa bàn cho robotic của một công ty khác mà tôi hoàn toàn không có quyền lợi gì, không có bất cứ một ràng buộc nào. Và dùng tương lai để hứa hẹn. Và khi tôi nhận ra điều này, tôi đã ngủ một giấc dài. Trước đó tôi đã không thể match được hệ quy chiếu 5 chiều. Và tôi tự hỏi rằng dự án này sẽ đi tới đâu nếu tiếp tục cực đoan này, và tôi không còn muốn tiếp tục dự án này tiếp, tôi muốn dùng lại cả 2 nhánh rẽ này cùng lúc. Nhưng rồi tôi vẫn mở dự án lên và một buổi tối tất cả bài toán đều được giải quyết cùng một lúc. các tài liệu 34,35,36,37 đều quy tụ lại một điểm hệ quy chiếu 5 chiều và hình học cone. và tự hỏi nếu dùng các công nghệ cao hiện tại để làm nô lệ cho hệ thống này, không vi phạm bất cứ axioms nào liệu có khả thi. và tôi vẫn đang đi tiếp.
+
+## Ngày 14 (30/4/2026):
+Hôm nay đối mặt với các lỗi về spawn Queen f0, tôi đã lựa chọn đưa dự án này cho chatgpt phản biện nhiều round để tìm hiểu dự án này đang có lỗ hổng nào, và với mô hình chatgpt nó hướng đến thương mại nhiều hơn với các đề xuất gây nhiễu, mỗi lần tiếp nhận và đọc phản biện của nó tôi cảm thấy khá căng thẳng, tuy nhiên hệ thống cần chứng minh được tính đúng, và miễn nhiễm với các phần đi ngược với các axioms. Và Gpt sẽ luôn đề xuất những phần trông có vẻ đúng, và đề xuất rất rộng và cuộc nói chuyện sẽ không bao giờ kết thúc. Hệ thống này tồn tại chỉ đúng 1 điều. Chỉ giải quyết nỗi đau hiện tại, và các vết nứt kiến trúc. Không bánh vẽ.

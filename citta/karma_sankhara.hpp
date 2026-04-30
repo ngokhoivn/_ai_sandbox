@@ -98,11 +98,13 @@ inline Byte evaluate_nuance_state() {
 }
 
 inline void dna_load_from_eeprom() {
-  eeprom_load_mandala(&current_dna, config::EEPROM_KARMA_SIZE);
+  unsigned long total_bytes = config::EEPROM_KARMA_SIZE * active_cell_count;
+  eeprom_load_mandala(&mandala_grid[0], total_bytes);
 }
 
 inline void dna_commit_to_eeprom() {
-  eeprom_commit_mandala(&current_dna, config::EEPROM_KARMA_SIZE);
+  unsigned long total_bytes = config::EEPROM_KARMA_SIZE * active_cell_count;
+  eeprom_commit_mandala(&mandala_grid[0], total_bytes);
 }
 
 inline bool dna_has_vital_sap() {

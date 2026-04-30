@@ -6,6 +6,47 @@ import time
 import sys
 import os
 import struct
+import importlib.util
+
+# ════════════════════════════════════════════════════════════════
+# [G9] Bản Đồ Ngư Trường — Quét pheromone map tìm đỉnh sáng
+# Số Queen = số đỉnh cục bộ (emergent, không hardcode)
+# ZONE_SIZE = 2 × scatter_radius (dẫn xuất từ cakkhu_stub.c:122)
+# ════════════════════════════════════════════════════════════════
+SCATTER_RADIUS = 30
+ZONE_SIZE = 2 * SCATTER_RADIUS  # = 60
+MAP_WIDTH = 416
+FISHING_GRID = MAP_WIDTH // ZONE_SIZE  # = 6
+ZENO_THRESHOLD = 63
+
+def scan_fishing_zones(pheromone_flat):
+    """Quét bản đồ pheromone 416×416, trả về danh sách tọa độ đỉnh sáng."""
+    zone_avg = [[0]*FISHING_GRID for _ in range(FISHING_GRID)]
+    
+    # Bước 1: Tính trung bình sáng mỗi ô (dùng numpy cho tốc độ)
+    ph = np.frombuffer(pheromone_flat, dtype=np.uint8).reshape((MAP_WIDTH, MAP_WIDTH))
+    for zy in range(FISHING_GRID):
+        for zx in range(FISHING_GRID):
+            block = ph[zy*ZONE_SIZE:(zy+1)*ZONE_SIZE, zx*ZONE_SIZE:(zx+1)*ZONE_SIZE]
+            zone_avg[zy][zx] = int(block.mean())
+    
+    # Bước 2: Tìm đỉnh cục bộ (sáng hơn 4 ô lân cận VÀ vượt ngưỡng ZENO)
+    queens = []
+    for zy in range(FISHING_GRID):
+        for zx in range(FISHING_GRID):
+            val = zone_avg[zy][zx]
+            if val < ZENO_THRESHOLD:
+                continue
+            up    = zone_avg[zy-1][zx] if zy > 0 else 0
+            down  = zone_avg[zy+1][zx] if zy < FISHING_GRID-1 else 0
+            left  = zone_avg[zy][zx-1] if zx > 0 else 0
+            right = zone_avg[zy][zx+1] if zx < FISHING_GRID-1 else 0
+            if val >= up and val >= down and val >= left and val >= right:
+                cx = zx * ZONE_SIZE + ZONE_SIZE // 2
+                cy = zy * ZONE_SIZE + ZONE_SIZE // 2
+                queens.append((cx, cy))
+    
+    return queens
 
 # Tắt cảnh báo rác của OpenCV QT Font
 os.environ["QT_LOGGING_RULES"] = "qt.qpa.fonts.warning=false"
@@ -24,9 +65,11 @@ if not os.path.exists(matrix_path):
 with open(matrix_path, 'r') as f:
     MATRIX = json.load(f)
 
-AXIS_COUNT = MATRIX['TOPOLOGY']['AXIS_COUNT']
-DRAWER_COUNT = MATRIX['TOPOLOGY']['DRAWER_COUNT']
-PACKET_OFFSET_AXIS = MATRIX['TOPOLOGY']['PACKET_OFFSET_AXIS']
+# [SB-A] Bảng đối chiếu Tọa độ Đạo đức tĩnh (O(1) Array)
+_f0_stdout_reader_init = True
+AXIS_COUNT = 7  # Cập nhật từ 5 lên 7 theo rupa_mandala.hpp
+DRAWER_COUNT = 6
+PACKET_OFFSET_AXIS = MATRIX['TOPOLOGY'].get('PACKET_OFFSET_AXIS', 2)
 PACKET_OFFSET_DRAWER = PACKET_OFFSET_AXIS + AXIS_COUNT
 
 # Mắt Thần (cakkhu_eye) PHẢI khởi động trước để tạo các file SHM (/dev/shm/citta_eye_bardo.bin)!
@@ -43,6 +86,77 @@ cakkhu_bardo_path = '/dev/shm/bardo_cakkhu.bin'
 if not os.path.exists(cakkhu_bardo_path):
     with open(cakkhu_bardo_path, 'wb') as f:
         f.write(b'\x00' * (6 * 1024 * 1024)) # 6MB for CakkhuStates
+
+camera_source = sys.argv[1] if len(sys.argv) > 1 else 0
+
+use_urllib = False
+if isinstance(camera_source, str) and camera_source.startswith("http"):
+    import urllib.request
+    use_urllib = True
+    print(f"\n[GATEWAY] Su dung URLLIB boc tach anh tho tu {camera_source}")
+    cap = None
+else:
+    if isinstance(camera_source, str) and camera_source.isdigit():
+        camera_source = int(camera_source)
+    cap = cv2.VideoCapture(camera_source)
+
+use_simulated = (not use_urllib) and (cap is None or not cap.isOpened())
+if use_simulated:
+    print("\n[GATEWAY] ⚠️ KHONG MO DUOC CAMERA GOC! CHUYEN SANG CHE DO GIA LAP...")
+else:
+    print("\n[GATEWAY] Mat da mo. Dang bom mau vao CittaCore...")
+
+# ── [R1-FIX] PRE-SCAN: Spawn Queen trên Atlas Gương Mặt ──
+# Chụp 1 frame, detect mặt bằng MediaPipe, ghi queen_spawn.bin TRƯỚC khi F0 boot
+# Luật: CẤM try/except. Kiểm tra trước bằng guard conditions.
+_pre_spawn_done = False
+if not use_simulated:
+    _pre_frame = None
+    if use_urllib:
+        _resp = urllib.request.urlopen(camera_source, timeout=2)
+        _imgnp = np.array(bytearray(_resp.read()), dtype=np.uint8)
+        _fc = cv2.imdecode(_imgnp, -1)
+        if _fc is not None:
+            _fc = cv2.flip(_fc, -1)
+            _pre_frame = cv2.resize(_fc, (416, 416))
+    elif cap and cap.isOpened():
+        _ret, _fc = cap.read()
+        if _ret and _fc is not None:
+            _fc = cv2.flip(_fc, -1)
+            _pre_frame = cv2.resize(_fc, (416, 416))
+
+    _mp_spec = importlib.util.find_spec("mediapipe")
+    if _pre_frame is not None and _mp_spec is not None:
+        import mediapipe as mp
+        _fm = mp.solutions.face_mesh.FaceMesh(
+            static_image_mode=True, max_num_faces=5,
+            min_detection_confidence=0.3)
+        _res = _fm.process(cv2.cvtColor(_pre_frame, cv2.COLOR_BGR2RGB))
+        if _res.multi_face_landmarks:
+            _queens = []
+            for _fl in _res.multi_face_landmarks:
+                _pts = []
+                for _lm in _fl.landmark:
+                    _px = int(_lm.x * 416)
+                    _py = int(_lm.y * 416)
+                    _pts.append((_px, _py))
+                _cx = sum(p[0] for p in _pts) // len(_pts)
+                _cy = sum(p[1] for p in _pts) // len(_pts)
+                _queens.append((_cx, _cy))
+            if len(_queens) > 0:
+                with open('/dev/shm/queen_spawn.bin', 'wb') as _f:
+                    _f.write(struct.pack('B', len(_queens)))
+                    for _qx, _qy in _queens:
+                        _f.write(struct.pack('<HH', _qx, _qy))
+                _pre_spawn_done = True
+                print(f"[R1-FIX] Pre-scan: {len(_queens)} Queen(s) trên Atlas Gương Mặt: {_queens}")
+        _fm.close()
+
+if not _pre_spawn_done:
+    print("[R1-FIX] Không detect được mặt. Queen fallback tâm bản đồ (208,208).")
+    with open('/dev/shm/queen_spawn.bin', 'wb') as _f:
+        _f.write(struct.pack('B', 1))
+        _f.write(struct.pack('<HH', 208, 208))
 
 # Spawn Lõi CittaCore (f0)
 f0_path = os.path.join(ROOT_DIR, 'build', 'f0')
@@ -84,14 +198,18 @@ def f0_stdout_reader():
         if nuance_off + 3 <= 32:
             citta_active_cells = (frame[nuance_off+1] << 16) | (frame[nuance_off+2] << 8) | frame[nuance_off+3]
 
-        # [DEBUG] In 5 frame đầu
-        if not hasattr(f0_stdout_reader, '_dbg_count'):
-            f0_stdout_reader._dbg_count = 0
-        if f0_stdout_reader._dbg_count < 5:
-            print(f"[DBG-PY] frame[0:4]={list(frame[:4])} nuance_off={nuance_off} "
-                  f"raw=[{frame[nuance_off+1]},{frame[nuance_off+2]},{frame[nuance_off+3]}] "
-                  f"cells={citta_active_cells} tension={citta_tension}", flush=True)
-            f0_stdout_reader._dbg_count += 1
+        # [DEBUG] In liên tục
+        q_reserve = frame[21] if len(frame) > 22 else 0
+        q_tension_phys = frame[22] if len(frame) > 22 else 0
+        q_d0 = frame[PACKET_OFFSET_DRAWER] if len(frame) > PACKET_OFFSET_DRAWER else 0
+        
+        if not hasattr(f0_stdout_reader, '_dbg_tick'):
+            f0_stdout_reader._dbg_tick = 0
+            
+        f0_stdout_reader._dbg_tick += 1
+        if f0_stdout_reader._dbg_tick % 10 == 0:
+            print(f"[DBG-PY] Cells={citta_active_cells} | 5D_Tension={citta_tension} | "
+                  f"Ojas_d0={q_d0} | Reserve={q_reserve} | Phys_Tension={q_tension_phys}", flush=True)
 
         if citta_tension > 200:
             citta_logs.append(f"[TENSION SIKHARA] {citta_tension}")
@@ -140,39 +258,25 @@ def build_text_frame(text):
 # [G9] inject_ojas_to_f0 ĐÃ BỊ XÓA — Mồi giả toàn cục.
 # Ojas duy nhất hợp lệ: Pheromone Map spatial (Sobel/YOLO).
 
-camera_source = sys.argv[1] if len(sys.argv) > 1 else 0
 
-use_urllib = False
-if isinstance(camera_source, str) and camera_source.startswith("http"):
-    import urllib.request
-    use_urllib = True
-    print(f"\n[GATEWAY] Su dung URLLIB boc tach anh tho tu {camera_source}")
-    cap = None
-else:
-    if isinstance(camera_source, str) and camera_source.isdigit():
-        camera_source = int(camera_source)
-    cap = cv2.VideoCapture(camera_source)
-
-use_simulated = (not use_urllib) and (cap is None or not cap.isOpened())
-if use_simulated:
-    print("\n[GATEWAY] ⚠️ KHONG MO DUOC CAMERA GOC! CHUYEN SANG CHE DO GIA LAP...")
-else:
-    print("\n[GATEWAY] Mat da mo. Dang bom mau vao CittaCore...")
 
 t_sim = 0
 last_frame_gray = None
+
 # [G9] shadow_ojas ĐÃ BỊ XÓA — Phục vụ cho mồi giả STDIN.
 
 def main():
     global t_sim, last_frame_gray, current_input, use_simulated
     
-    # [G7] Guard-First: Kiểm tra mediapipe có sẵn 1 lần duy nhất
+    main.active_segments = 1
+    # [G9v2] MediaPipe = Đèn Chiếu Khuôn Mặt (không ép Queen position)
     import importlib.util
     main._mp_available = importlib.util.find_spec("mediapipe") is not None
     if main._mp_available:
-        print("[G7] MediaPipe detected. Multi-Queen landmark bridge ACTIVE.")
+        print("[G9v2] MediaPipe detected. Face Spotlight ACTIVE.")
     else:
-        print("[G7] MediaPipe not found. Fallback: blind scatter (single colony).")
+        print("[G9v2] MediaPipe not found. Blind mode (no face spotlight).")
+    print("[G9v2] Fishing Zone Queen scanner ACTIVE.")
 
     while True:
         frame = None
@@ -203,38 +307,20 @@ def main():
 
         resized = cv2.resize(frame, (416, 416))
 
-        # [G7] Maya Landmark Bridge: Ghi centroid vào SHM (1 lần/frame)
-        # Guard-First: kiểm tra mediapipe có sẵn trước khi dùng
-        if hasattr(main, '_mp_available') and main._mp_available and not use_simulated:
-            if not hasattr(main, '_face_mesh'):
-                import mediapipe as mp
-                main._face_mesh = mp.solutions.face_mesh.FaceMesh(
-                    static_image_mode=False, max_num_faces=1,
-                    min_detection_confidence=0.5)
-            results = main._face_mesh.process(cv2.cvtColor(resized, cv2.COLOR_BGR2RGB))
-            if results.multi_face_landmarks:
-                lm = results.multi_face_landmarks[0].landmark
-                # 7 nhóm giác quan — Anti-Semantic: SHM chỉ chứa (x,y)
-                GROUPS = [
-                    [33, 133, 160, 159],    # eye_L
-                    [362, 263, 387, 386],   # eye_R
-                    [1, 2, 98, 327],        # nose
-                    [13, 14, 78, 308],      # mouth
-                    [10, 67, 297],          # forehead
-                    [152, 175, 199],        # chin
-                    [234, 454],             # ear
-                ]
-                centroids = []
-                for grp in GROUPS:
-                    cx = int(sum(lm[i].x for i in grp) / len(grp) * 416)
-                    cy = int(sum(lm[i].y for i in grp) / len(grp) * 416)
-                    cx = max(0, min(415, cx))
-                    cy = max(0, min(415, cy))
-                    centroids.append((cx, cy))
-                with open('/dev/shm/queen_spawn.bin', 'wb') as f:
-                    f.write(struct.pack('B', len(centroids)))
-                    for x, y in centroids:
-                        f.write(struct.pack('<HH', x, y))
+        # [G9] Bản Đồ Ngư Trường: Quét pheromone map tìm đỉnh sáng
+        # Thay thế G7 GROUPS ngữ nghĩa. Số Queen = emergent.
+        pheromone_path_g9 = '/dev/shm/citta_pheromone.bin'
+        if os.path.exists(pheromone_path_g9) and not use_simulated and os.path.getsize(pheromone_path_g9) >= MAP_WIDTH * MAP_WIDTH:
+            with open(pheromone_path_g9, 'rb') as f:
+                ph_bytes = f.read(MAP_WIDTH * MAP_WIDTH)
+            if len(ph_bytes) == MAP_WIDTH * MAP_WIDTH:
+                queens = scan_fishing_zones(ph_bytes)
+                if len(queens) > 0:
+                    with open('/dev/shm/queen_spawn.bin', 'wb') as f:
+                        f.write(struct.pack('B', len(queens)))
+                        for x, y in queens:
+                            f.write(struct.pack('<HH', x, y))
+                    main.active_segments = len(queens)
 
 
         gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
@@ -251,10 +337,53 @@ def main():
 
         last_frame_gray = gray.copy()
 
-        # Rebuild RGB từ gray đã suy hao (cakkhu_eye chỉ cần Sobel = grayscale)
-        rgb_hab = cv2.merge([gray, gray, gray])
-        rgb = cv2.cvtColor(rgb_hab, cv2.COLOR_BGR2RGB)
-        rgb_int32 = rgb.astype(np.int32)
+        face_mask = np.zeros_like(gray)
+        # [G9v2] MediaPipe Đèn Chiếu: Tăng sáng vùng khuôn mặt trên gray
+        # MediaPipe phát hiện mặt → vẽ convex hull → tăng sáng vùng đó
+        # Đàn kiến sẽ tự bò về vùng sáng (A45: chỉ cường độ, không ngữ nghĩa)
+        if hasattr(main, '_mp_available') and main._mp_available and not use_simulated:
+            if not hasattr(main, '_face_mesh'):
+                import mediapipe as mp
+                main._face_mesh = mp.solutions.face_mesh.FaceMesh(
+                    static_image_mode=False, max_num_faces=5,
+                    min_detection_confidence=0.5)
+            face_results = main._face_mesh.process(cv2.cvtColor(resized, cv2.COLOR_BGR2RGB))
+            if face_results.multi_face_landmarks:
+                mp_drawing = mp.solutions.drawing_utils
+                mp_drawing_styles = mp.solutions.drawing_styles
+                for face_lm in face_results.multi_face_landmarks:
+                    # Vẽ Debug Lưới Lên HUD
+                    mp_drawing.draw_landmarks(
+                        image=frame,
+                        landmark_list=face_lm,
+                        connections=mp.solutions.face_mesh.FACEMESH_TESSELATION,
+                        landmark_drawing_spec=None,
+                        connection_drawing_spec=mp_drawing_styles.get_default_face_mesh_tesselation_style())
+                    
+                    # Lấy convex hull từ tất cả landmarks → vùng mặt
+                    pts = []
+                    for lm in face_lm.landmark:
+                        px = int(lm.x * 416)
+                        py = int(lm.y * 416)
+                        px = max(0, min(415, px))
+                        py = max(0, min(415, py))
+                        pts.append([px, py])
+                    hull = cv2.convexHull(np.array(pts))
+                    # [SB-A] Atlas Terrain: Đồi Gradient thay mặt phẳng
+                    # DistanceTransform tạo chóp nhọn tại tâm khuôn mặt
+                    # Đảm bảo KHÔNG có vùng phẳng → Queen luôn cảm nhận gradient (A34) và leo đồi
+                    local_face_mask = np.zeros_like(gray)
+                    cv2.fillConvexPoly(local_face_mask, hull, 255)
+                    dist = cv2.distanceTransform(local_face_mask, cv2.DIST_L2, 5)
+                    cv2.normalize(dist, local_face_mask, 0, 180, cv2.NORM_MINMAX, dtype=cv2.CV_8U)
+                    face_mask = cv2.add(face_mask, local_face_mask)
+
+        # Truyền 2 luồng cảm giác tách biệt cho C++:
+        # R = face_mask (Địa hình tĩnh - đồi núi)
+        # G = gray (Chuyển động có habituation)
+        # B = 0
+        b_channel = np.zeros_like(gray)
+        rgb_int32 = cv2.merge([face_mask, gray, b_channel]).astype(np.int32)
 
         if eye_process and eye_process.poll() is None:
             eye_process.stdin.write(rgb_int32.tobytes())
@@ -272,7 +401,6 @@ def main():
                     frame[:, :, 1] = np.clip(frame[:, :, 1].astype(np.int16) + (ph_resized >> 2), 0, 255).astype(np.uint8)
 
         # Vẽ BẦY KIẾN THẬT TỪ C++ CORE
-        import struct
         cakkhu_bardo_path = '/dev/shm/bardo_cakkhu.bin'
         if citta_active_cells > 0 and os.path.exists(cakkhu_bardo_path):
             bytes_to_read = citta_active_cells * 6
@@ -289,7 +417,9 @@ def main():
                                 screen_x = int(cx * 800 / 416)
                                 screen_y = int(cy * 600 / 416)
                                 if 0 <= screen_x < 800 and 0 <= screen_y < 600:
-                                    if i == 0:
+                                    seg_size = citta_active_cells // main.active_segments if getattr(main, 'active_segments', 1) > 0 else citta_active_cells
+                                    is_queen = (seg_size > 0 and i % seg_size == 0 and i // seg_size < getattr(main, 'active_segments', 1))
+                                    if is_queen:
                                         # [AIP₅] Ong Chúa (Queen) - Màu tím, to và có nhãn
                                         cv2.circle(frame, (screen_x, screen_y), 5, (255, 0, 255), -1)
                                         cv2.putText(frame, "QUEEN", (screen_x-15, screen_y-10), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 0, 255), 1)

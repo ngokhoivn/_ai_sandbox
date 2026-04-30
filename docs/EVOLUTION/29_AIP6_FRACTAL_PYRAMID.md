@@ -86,7 +86,7 @@ Không thêm Axiom. Không thêm hằng số. Không thêm cấu trúc dữ li�
 
 | Chiều | Cơ chế | Trigger | Axiom |
 |---|---|---|---|
-| **XUỐNG** (Tiến hóa) | Queen[d] đẻ → con tầng d+1 kế thừa sẹo | `healing ≥ 17` & `scar > 63` | A21, A45 |
+| **XUỐNG** (Tiến hóa) | Queen[d] đẻ → con tầng d+1 (A28: sinh trắng, KHÔNG kế thừa sẹo) | `healing ≥ 17` & `tension ≥ 63` | A21, A28, A45 |
 | **LÊN** (Đâm ngược) | Cell tầng d+1 tích sẹo cực đại → thắng cử | `queen[d] yếu/chết` & `score > queen` | A40, A41 |
 
 ### Kịch bản: Cell đáy lật đổ đỉnh

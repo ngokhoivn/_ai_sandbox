@@ -769,13 +769,16 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, ui
     for (int y = 1; y < h - 1; y++) {
         for (int x = 1; x < w - 1; x++) {
             int idx = (y * w + x) * 3;
-            // Thuật toán Sobel tĩnh (A33 branchless)
-            int32_t dx = citta_abs(vision_buffer[idx+3] - vision_buffer[idx-3]);
-            int32_t dy = citta_abs(vision_buffer[idx+w*3] - vision_buffer[idx-w*3]);
+            // Thuật toán Sobel tĩnh (A33 branchless) trên kênh G (idx + 1)
+            int32_t dx = citta_abs(vision_buffer[idx+1+3] - vision_buffer[idx+1-3]);
+            int32_t dy = citta_abs(vision_buffer[idx+1+w*3] - vision_buffer[idx+1-w*3]);
             int32_t mag = (dx + dy) / 2;
             
+            // Lấy địa hình khuôn mặt từ kênh R (idx)
+            int32_t face_hill = vision_buffer[idx];
+            
             int out_idx = y * w + x;
-            int32_t current = out_map[out_idx] + mag;
+            int32_t current = out_map[out_idx] + mag + face_hill;
             
             out_map[out_idx] = (uint8_t)citta_clamp(current, 0, 255); // A33: Không rẽ nhánh
         }

@@ -18,6 +18,9 @@ extern "C" int kaya_cakkhu_get_mass(int cell_idx);
 extern "C" void kaya_cakkhu_unregister(int cell_idx);
 extern "C" int kaya_spawn_from_shm(int max_cells); // [G8] Spawn Queen từ SHM
 extern "C" void kaya_cakkhu_noop(int cell_idx);
+extern "C" void kaya_cakkhu_noop_spawn(int child_idx, int parent_idx);
+extern "C" void kaya_cakkhu_spawn_child(int child_idx, int parent_idx);
+extern "C" void kaya_cakkhu_swap_coords(int a_idx, int b_idx);
 extern "C" void kaya_kamma_render(void *raw_grid);
 // [GIẢI PHẪU 28/04/2026] render_dummy đã bị cắt bỏ cùng render dispatch block.
 
@@ -120,9 +123,26 @@ extern "C" void _start() {
   // Mô phỏng đúng Physarum: bắt đầu từ 1 bào tử → loang ra.
   // Evidence: breathing.md §IX (CP-3 Rebirth)
   // ════════════════════════════════════════════════════════════════
-  zen::genome::current_dna = zen::genome::mandala_grid[0];
+  // [CP-3 — QUEEN GENESIS] Nạp mảng từ EEPROM
+  // Việc ghi đè mandala_grid[0] bằng current_dna (zero) đã bị xóa
   zen::genome::dna_load_from_eeprom();
-  zen::genome::mandala_grid[0] = zen::genome::current_dna;
+
+  // ════════════════════════════════════════════════════════════════
+  // [G9v2] SEED DISPERSAL: F0 gieo N hạt F1, F0 tiếp tục sống
+  // F0 = hạt giống (EEPROM). F1 = sinh trắng (A28).
+  // F0 sống cùng F1, cạnh tranh công bằng bằng Ojas tự nhiên.
+  // Ouroboros: S3v2 lưu Queen mạnh nhất (F0 hoặc F1) → reboot.
+  // Sandbox: 30042026_G9v2_face_spotlight.md §I
+  // ════════════════════════════════════════════════════════════════
+  {
+    int seg_size = zen::genome::active_cell_count / zen::genome::active_segments;
+    for (int q = 1; q < zen::genome::active_segments; ++q) {
+      int root_idx = q * seg_size;
+      // Đẻ con trắng tại fishing zone (A28: chỉ generation counter)
+      zen::intercellular::birth_zero_init(root_idx, 0, 1);
+      kaya_cakkhu_register(root_idx);
+    }
+  }
 
   for (int i = 0; i < zen::genome::active_cell_count; ++i) {
 
@@ -242,6 +262,33 @@ extern "C" void _start() {
         zen::genome::current_dna
             .shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC] =
             (zen::Byte)nxt_r;
+      }
+
+      // ════════════════════════════════════════════════════════
+      // [S6 — OVERFED PRESSURE] Tức Bụng → Phải Đẻ
+      // Khi reserve đã đầy (255) VÀ vẫn no (ojas > 0):
+      //   Năng lượng dư → dội ngược thành Tension
+      //   tension += SHUNYATA_VOID_INC (12/tick) → chạm 63 sau 6 tick
+      // Axiom: A21 (Bảo toàn — năng lượng phải đi đâu đó)
+      //        A40 (Phase Transition — nén đến kỳ dị thì nổ)
+      //        A45 (Homeostasis 63 = điểm cân bằng)
+      //        A33 (Zero Branching — branchless mask)
+      // Evidence: 30042026_ngay14.md Round 3 §Overfed Pressure
+      // ════════════════════════════════════════════════════════
+      {
+        int cur_reserve = (int)zen::genome::current_dna
+            .shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC];
+        int overfed = -(ojas > 0) & -(cur_reserve >= (int)zen::config::math::VOID_FILLED);
+        int overfed_pressure =
+            zen::config::math::SHUNYATA_VOID_INC & overfed;
+        int cur_t_s6 = (int)zen::genome::current_dna
+                           .shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
+        int nxt_t_s6 = cur_t_s6 + overfed_pressure;
+        zen::genome::current_dna
+            .shunyata_void[zen::config::math::VOID_OFFSET_TENSION] =
+            (zen::Byte)citta_select(
+                nxt_t_s6 > (int)zen::config::math::VOID_FILLED,
+                (int)zen::config::math::VOID_FILLED, nxt_t_s6);
       }
 
       // [CP-2 — I/O BOTTLENECK FIX] do_metabolism_heartbeat() đã được
@@ -624,8 +671,8 @@ extern "C" void _start() {
       int nxt_mass_0 = zen::tension::manas_decay_healing(0, cur_mass_0);
       kaya_cakkhu_set_mass(0, (short)nxt_mass_0);
 
-      if (act.emit_heartbeat) // [BYPASS_BRANCH]
-        zen::shunyata::pheromone::emit_heartbeat();
+      void (*heartbeat_fns[2])() = { zen::medulla::noop_commit, zen::shunyata::pheromone::emit_heartbeat };
+      heartbeat_fns[act.emit_heartbeat]();
       zen::shunyata::firewall_speak(act.firewall_opcode, act.firewall_payload,
                                     act.emit_firewall);
       zen::genome::mandala_grid[0] = zen::genome::current_dna;
@@ -927,6 +974,9 @@ extern "C" void _start() {
           old_q[k] = citta_select_ull(do_swap, sh, old_q[k]);
           heir[k] = citta_select_ull(do_swap, so, heir[k]);
         }
+        
+        void (*swap_fns[2])(int, int) = {kaya_cakkhu_noop_spawn, kaya_cakkhu_swap_coords};
+        swap_fns[do_swap & 1](queen_idx, best_idx);
 
         // ════════════════════════════════════════════════════════
         // [S2 — FRAGMENTATION] Queen nổ khi reserve = 255
@@ -972,7 +1022,7 @@ extern "C" void _start() {
 
         // [AIP7 Bugfix] Dùng Lực Căng (Tension) làm áp suất sinh thay vì Sẹo (Scar - void[1])
         // vì Queen không đi qua Phase 0.5 nên void[1] vĩnh viễn bằng 0.
-        int q_tension = zen::genome::mandala_grid[queen_idx]
+        int q_tension = (int)zen::genome::mandala_grid[queen_idx]
                             .shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
         // [Option B — 5D Birth Gate] Queen không sinh khi ĐÓI
         // q_d0 = Caksu drawer = Ojas từ ánh sáng. q_d0 <= 0 = đói.
@@ -1018,6 +1068,8 @@ extern "C" void _start() {
           zen::intercellular::shockwave_tension(
               queen_idx, -zen::config::math::ZENO_SCAR_FLOOR, do_birth);
           // Đăng ký Density Map
+          void (*spawn[2])(int, int) = {kaya_cakkhu_noop_spawn, kaya_cakkhu_spawn_child};
+          spawn[do_birth](ci, queen_idx);
           void (*reg[2])(int) = {kaya_cakkhu_noop, kaya_cakkhu_register};
           reg[do_birth](ci);
           // Chỉ sinh 1 con/tick/tầng (Anti-Sốc Phản Vệ)

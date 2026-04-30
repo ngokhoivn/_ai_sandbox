@@ -98,13 +98,13 @@ inline constexpr int NONBLOCK_FLAG = 2048;
 inline constexpr int WNOHANG = 1;
 inline int mandala_eeprom_fd = -1;
 
-inline void eeprom_load_mandala(void *dest, unsigned long size) {
+inline void eeprom_load_mandala(void *dest, unsigned long total_bytes) {
   int safe_fd = citta_select(mandala_eeprom_fd > 0, mandala_eeprom_fd, -1);
-  syscall::pread64(safe_fd, dest, size, 0);
+  syscall::pread64(safe_fd, dest, total_bytes, 0);
 }
-inline void eeprom_commit_mandala(const void *src, unsigned long size) {
+inline void eeprom_commit_mandala(const void *src, unsigned long total_bytes) {
   int safe_fd = citta_select(mandala_eeprom_fd > 0, mandala_eeprom_fd, -1);
-  syscall::pwrite64(safe_fd, src, size, 0);
+  syscall::pwrite64(safe_fd, src, total_bytes, 0);
 }
 
 // ================================================================

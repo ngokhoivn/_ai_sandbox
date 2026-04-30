@@ -115,28 +115,9 @@ int kaya_spawn_from_shm(int max_cells) {
     cakkhu_retina[start].y = (unsigned short)cy;
     cakkhu_retina[start].mass = 1;
 
-    // Worker cells = scatter quanh centroid (bán kính ≈ ZENO_SCAR_FLOOR/2)
-    for (int i = start + 1; i < end; ++i) {
-      unsigned int hash_x = (unsigned int)i * 2654435761U;
-      hash_x ^= hash_x >> 16;
-      int dx = (int)(hash_x % 61) - 30;
-
-      unsigned int hash_y = ((unsigned int)i + (unsigned int)max_cells) * 19349663U;
-      hash_y ^= hash_y >> 16;
-      int dy = (int)(hash_y % 61) - 30;
-
-      int nx = cx + dx;
-      int ny = cy + dy;
-      nx = citta_select(nx < 0, 0, nx);
-      nx = citta_select(nx >= CAKKHU_MAP_WIDTH, CAKKHU_MAP_WIDTH - 1, nx);
-      ny = citta_select(ny < 0, 0, ny);
-      ny = citta_select(ny >= CAKKHU_MAP_HEIGHT, CAKKHU_MAP_HEIGHT - 1, ny);
-
-      cakkhu_retina[i].x = (unsigned short)nx;
-      cakkhu_retina[i].y = (unsigned short)ny;
-      cakkhu_retina[i].mass = 1;
-    }
+    // Worker cells = ĐÃ BỊ XÓA (G9v2). Worker phải được sinh ra qua S6 Birth Gate.
   }
+
   zen_abi_close(fd);
   return safe_n;
 }
@@ -185,6 +166,45 @@ void kaya_cakkhu_unregister(int cell_idx) {
 }
 
 void kaya_cakkhu_noop(int cell_idx) { (void)cell_idx; }
+void kaya_cakkhu_noop_spawn(int child_idx, int parent_idx) { (void)child_idx; (void)parent_idx; }
+
+void kaya_cakkhu_swap_coords(int a_idx, int b_idx) {
+  long valid_r = -((long)cakkhu_retina > 0);
+  if (!valid_r) return; // [BYPASS_BRANCH] Guard pointer
+  unsigned short tmp_x = cakkhu_retina[a_idx].x;
+  unsigned short tmp_y = cakkhu_retina[a_idx].y;
+  cakkhu_retina[a_idx].x = cakkhu_retina[b_idx].x;
+  cakkhu_retina[a_idx].y = cakkhu_retina[b_idx].y;
+  cakkhu_retina[b_idx].x = tmp_x;
+  cakkhu_retina[b_idx].y = tmp_y;
+}
+
+void kaya_cakkhu_spawn_child(int child_idx, int parent_idx) {
+  long valid_r = -((long)cakkhu_retina > 0);
+  if (!valid_r) return; // [BYPASS_BRANCH] Guard pointer
+
+  int px = (int)cakkhu_retina[parent_idx].x;
+  int py = (int)cakkhu_retina[parent_idx].y;
+
+  unsigned int hash_x = (unsigned int)child_idx * 2654435761U;
+  hash_x ^= hash_x >> 16;
+  int dx = (int)(hash_x % 11) - 5;
+
+  unsigned int hash_y = ((unsigned int)child_idx + 19349663U) * 19349663U;
+  hash_y ^= hash_y >> 16;
+  int dy = (int)(hash_y % 11) - 5;
+
+  int nx = px + dx;
+  int ny = py + dy;
+  nx = citta_select(nx < 0, 0, nx);
+  nx = citta_select(nx >= CAKKHU_MAP_WIDTH, CAKKHU_MAP_WIDTH - 1, nx);
+  ny = citta_select(ny < 0, 0, ny);
+  ny = citta_select(ny >= CAKKHU_MAP_HEIGHT, CAKKHU_MAP_HEIGHT - 1, ny);
+
+  cakkhu_retina[child_idx].x = (unsigned short)nx;
+  cakkhu_retina[child_idx].y = (unsigned short)ny;
+  cakkhu_retina[child_idx].mass = 1; // [G10 Fix] Đảm bảo child có mass = 1 để hiển thị và tạo áp suất
+}
 
 void kaya_cakkhu_set_ojas(int ojas) { (void)ojas; }
 

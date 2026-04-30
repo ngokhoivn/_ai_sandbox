@@ -26,6 +26,10 @@ namespace shunyata::pheromone {
         packet[config::opcode::PACKET_OFFSET_NUANCE + 1] = static_cast<Byte>((acc >> 16) & 0xFF);
         packet[config::opcode::PACKET_OFFSET_NUANCE + 2] = static_cast<Byte>((acc >> 8) & 0xFF);
         packet[config::opcode::PACKET_OFFSET_NUANCE + 3] = static_cast<Byte>(acc & 0xFF);
+        
+        // [DEBUG] Gửi Reserve (byte 21) và Tension vật lý (byte 22)
+        packet[21] = genome::current_dna.shunyata_void[config::math::VOID_OFFSET_EPIGENETIC];
+        packet[22] = genome::current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION];
 
         // [A40] Đo lường 5D pha (Tick-to-calm)
         static unsigned int tick_counter = 0;
@@ -252,7 +256,7 @@ namespace medulla::kriya {
         return ShunyataAction{};
     }
 
-    inline ShunyataAction kriya_vikalpa_rupture(const Byte *payload, int /*mask*/) {
+    inline ShunyataAction kriya_vikalpa_rupture(const Byte *payload, int mask) {
         vikalpa::VikalpaTensor tensor;
         
         for (int j = 0; j < config::opcode::VIKALPA_SHAPE_COUNT; ++j) {
@@ -266,7 +270,7 @@ namespace medulla::kriya {
         tension::on_vikalpa_friction(friction);
 
         ShunyataAction act;
-        act.emit_heartbeat = true;
+        act.emit_heartbeat = (mask != 0); // [BYPASS_BRANCH] Chỉ emit nếu khớp
         act.emit_firewall = false;
         
         return act;
@@ -295,8 +299,20 @@ namespace medulla {
         cetana_route_count += is_valid;
     }
 
+    static inline void noop_commit() {}
+
     inline void do_metabolism_heartbeat() {
-        zen::genome::dna_commit_to_eeprom();
+        static int eeprom_tick_counter = 0;
+        eeprom_tick_counter++;
+        int do_commit = (eeprom_tick_counter >= 1000);
+        eeprom_tick_counter = eeprom_tick_counter * (!do_commit);
+        
+        void (*commit_fns[2])() = { noop_commit, zen::genome::dna_commit_to_eeprom };
+        commit_fns[do_commit]();
+
+        // [THROTTLED TELEMETRY] Phát nhịp tim cập nhật lên Python HUD định kỳ 1000 tick
+        void (*heartbeat_fns[2])() = { noop_commit, shunyata::pheromone::emit_heartbeat };
+        heartbeat_fns[do_commit]();
     }
 
     inline ShunyataAction push_frame_to_metabolism(const ZenFrame& frame) {

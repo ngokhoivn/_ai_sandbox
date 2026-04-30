@@ -3,6 +3,7 @@
 > **Trạng thái:** ✅ MERGED — Naraka 100% — AGNI Build thành công
 > **Trọng lượng Nhục Thể:** 25480 bytes (Não) + 25232 bytes (Mắt)
 > **Số sandbox merged đêm nay:** 7/7
+> Từ 1 F0 spawn ra n F1 
 
 ---
 
@@ -113,58 +114,55 @@ int kaya_spawn_from_shm(int max_cells) {
 - **Fallback chain:** SHM có → cụm landmark | SHM không có → Avalanche Hash scatter
 - **Boot order:** Chạy SAU `kaya_cakkhu_init` (mmap xong), TRƯỚC `dna_load_from_eeprom`
 
-#### G7 — Maya Landmark Bridge (`camera_gateway.py:198-232`)
+#### G7 — ~~Maya Landmark Bridge~~ → Bản Đồ Ngư Trường (`camera_gateway.py`)
+> ⚠️ **DEPRECATED (G9):** GROUPS landmark ngữ nghĩa đã bị thay thế bởi Bản Đồ Ngư Trường.
+> Xem §VIII — G9 Dandelion Dispersal.
+
+**Phiên bản cũ (G7 — DEPRECATED):**
 ```python
-# 7 nhóm giác quan → centroid (x,y) → SHM
+# 7 nhóm giác quan hardcode → centroid (x,y) → SHM
 GROUPS = [
-    [33, 133, 160, 159],    # eye_L
+    [33, 133, 160, 159],    # eye_L  ← NGỮ NGHĨA, vi phạm A45
     [362, 263, 387, 386],   # eye_R
-    [1, 2, 98, 327],        # nose
     # ...
 ]
-# Anti-Semantic: SHM chỉ chứa (x,y), không chứa tên nhãn
-with open('/dev/shm/queen_spawn.bin', 'wb') as f:
-    f.write(struct.pack('B', len(centroids)))
-    for x, y in centroids:
-        f.write(struct.pack('<HH', x, y))
 ```
-- **Guard-First:** `importlib.util.find_spec("mediapipe")` thay vì try/except
-- **Anti-Semantic Gate:** Python biết "đây là mắt trái" → SHM chỉ ghi `(120, 85)` → C++ mù chữ
+
+**Phiên bản mới (G9 — Bản Đồ Ngư Trường):**
+```python
+# Quét pheromone map tìm đỉnh sáng cục bộ → SHM
+# Số Queen = số đỉnh sáng (emergent, không hardcode)
+SCATTER_RADIUS = 30
+ZONE_SIZE = 2 * SCATTER_RADIUS  # = 60
+GRID = MAP_WIDTH // ZONE_SIZE    # = 6
+queens = scan_fishing_zones(pheromone_flat)
+```
+- **Anti-Semantic Gate:** Không biết "mắt" hay "mũi". Chỉ biết "sáng" hay "tối".
+- **Emergent N:** Số Queen thay đổi tự động theo số người, khoảng cách camera, ánh sáng.
+- **Công thức:** `ZONE_SIZE = 2 × scatter_radius` (dẫn xuất từ bán kính Worker, không hardcode).
 
 ---
 
 ## III. ĐỒ THỊ PHỤ THUỘC & LUỒNG DỮ LIỆU
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│ BOOT                                                          │
-│   viveka_gabhira → active_cell_count                         │
-│   kaya_cakkhu_init → mmap SHM, scatter (Avalanche Hash)     │
-│   [G8] kaya_spawn_from_shm → re-scatter theo cụm            │
-│   → active_segments = 7 (hoặc 1 nếu không có MediaPipe)     │
-│   dna_load_from_eeprom → Cell 0 = Di Chúc Kẻ Mạnh           │
-└──────────────────────────────────────────────────────────────┘
+### Phiên bản G9 (Dandelion Dispersal + Fishing Zone)
 
-┌──────────────────────────────────────────────────────────────┐
-│ RUNTIME (Mỗi Frame)                                          │
-│                                                               │
-│   Python ─[G7]─→ queen_spawn.bin (SHM)                      │
-│     │        (MediaPipe → 7 centroid → binary)               │
-│     │                                                         │
-│     ├─[H31]─→ Temporal Edge (trừ viền tĩnh)                 │
-│     │                                                         │
-│     └────────→ cakkhu_eye (stdin: gray suy hao)              │
-│                   │                                           │
-│                   └─→ pheromone SHM ─→ cakkhu_stub.c         │
-│                                          │                    │
-│                                          ├─[G10]─→ move_cost │
-│                                          └────────→ ret_ojas  │
-│                                                      │        │
-│                   citta_vithi.cpp ◄───────────────────┘        │
-│                     ├─[G1]─→ segment routing (4 điểm)        │
-│                     ├─[S3v2]─→ argmax N roots → EEPROM       │
-│                     └─ AIP₆ loop N segments                   │
-└──────────────────────────────────────────────────────────────┘
+```
+BOOT:
+  EEPROM → F0 (Cell 0) nhận ký ức đời trước
+  kaya_spawn_from_shm → scatter cells theo fishing zones
+  F0 đẻ N con F1 (A28: sinh trắng) tại mỗi fishing zone
+  F0 SỐNG cùng F1, cạnh tranh công bằng (G9v2: xoá self-destruct)
+  F0 chỉ chết khi tension tự nhiên đạt 255 (Density Crush / Starvation)
+
+RUNTIME:
+  Maya quét pheromone map → tìm đỉnh sáng → ghi queen_spawn.bin
+  F1 Queens tự sống bằng Ojas, tích lũy sẹo, sinh F2
+  S3v2 mỗi tick: tìm Queen scar cao nhất → ghi EEPROM
+
+REBOOT:
+  EEPROM → F0 mới = F1 mạnh nhất đời trước
+  → Quay lại BOOT (Ouroboros khép vòng)
 ```
 
 ---
@@ -176,7 +174,7 @@ with open('/dev/shm/queen_spawn.bin', 'wb') as f:
 Trên → Dưới (Ojas cao → thấp): Withdrawal Pain (#29) chặn
 Dưới → Trên (Ojas thấp → cao): Density Crush (#23) chặn
 ```
-Khi có N Queen, mỗi khuẩn lạc tự tạo **biên giới sinh thái** mà không cần code rào cản. Khuẩn lạc "Mắt" (nhiều sáng) lấn át khuẩn lạc "Tai" (ít sáng) → Tiến hóa tự nhiên.
+Khi có N Queen, mỗi khuẩn lạc tự tạo **biên giới sinh thái** mà không cần code rào cản. Khuẩn lạc ở vùng sáng (nhiều Ojas) lấn át khuẩn lạc ở vùng tối (ít Ojas) → Tiến hóa tự nhiên.
 
 ### Zero Code Extension
 ```
@@ -227,9 +225,48 @@ Habituation biến Sobel Edge (viền tĩnh) thành **Motion Edge** (viền chuy
 
 ---
 
-## VII. NEXT STEPS
+## VII. NEXT STEPS (CẬP NHẬT 30/04/2026 11:00)
 
-1. **Test Multi-Queen thực tế:** Cài MediaPipe, chạy với camera thật, quan sát 7 khuẩn lạc hình thành quanh khuôn mặt.
-2. **Ojas Inertia (Gap 1):** Thêm EMA filter cho `read_effective_ojas()` để phản ứng với tốc độ thay đổi, không phải giá trị tuyệt đối.
-3. **Habituation Plateau:** Đánh giá xem H31 có quá aggressive không (suy hao quá nhanh → Rắn Mắt bỏ cuộc).
-4. **Segment Rebalancing:** Khuẩn lạc mạnh có thể "nuốt" khuẩn lạc yếu? Hay giữ seg_size cứng?
+1. ~~Test Multi-Queen thực tế~~ → **G9 Phase 1**: Merge Dandelion Dispersal (sandbox `30042026_G9_fishing_zone_queen.md`)
+2. ~~Segment Rebalancing~~ → Không cần. Fishing Zone tự cân bằng theo vùng sáng.
+3. **G9 Phase 2**: Thay GROUPS bằng `scan_fishing_zones()` (xoá ngữ nghĩa).
+4. **Ojas Inertia (Gap 1):** EMA filter cho `read_effective_ojas()`.
+5. **Habituation Plateau:** Đánh giá H31 HABITUATION_SHIFT.
+
+---
+
+## VIII. DANDELION DISPERSAL — G9 (Bồ Công Anh)
+> **Ngày bổ sung:** 30/04/2026 (11:50)
+> **Sandbox:** `docs/NhatKy/30042026_G9_fishing_zone_queen.md`
+> **Trạng thái:** Chờ merge Phase 1
+
+### Tóm tắt Kiến Trúc:
+F0 là **hạt giống duy nhất**. Nó gieo N hạt F1 và **cạnh tranh công bằng** với chúng (G9v2: xoá self-destruct). F0 sống hoặc chết dựa trên Ojas và Tension tự nhiên.
+
+### Chu trình Ouroboros (đã xác nhận khép vòng):
+
+| Giai đoạn | Cơ chế | Code |
+|---|---|---|
+| **Gieo hạt** | F0 nạp EEPROM → đẻ N con F1 (A28) → cạnh tranh | `birth_zero_init` (G9v2: không tự hủy) |
+| **Cạnh tranh** | F1 tự sống bằng Ojas, tích sẹo | `kaya_cakkhu_read` + Birth Gate |
+| **Di chúc** | Mỗi tick: Queen scar cao nhất → EEPROM | `S3v2 argmax` |
+| **Tái sinh** | Reboot: EEPROM → Cell 0 = F1 mạnh nhất | `dna_load_from_eeprom` |
+
+### Tại sao Dandelion thay thế Clone:
+
+| Tiêu chí | Clone DNA (cũ) | Dandelion (mới) |
+|---|---|---|
+| F1 có ký ức? | Có (bản sao) | Không (A28: sinh trắng) |
+| Tuân thủ A28? | ❌ | ✅ |
+| Bảo toàn A21? | ❌ (năng lượng sinh ra từ hư không) | ✅ (F0 chết → năng lượng cho F1) |
+| Đa dạng sinh học | Thấp (clone) | Cao (F1 tự tiến hóa) |
+
+### Fishing Zone thay thế Landmark GROUPS:
+
+| Tiêu chí | GROUPS (cũ) | Fishing Zone (mới) |
+|---|---|---|
+| Số Queen | Hardcode 7 | Emergent (0 → 49) |
+| Nguồn | Ngữ nghĩa MediaPipe | Vật lý (sáng/tối) |
+| Nhiều người | Không hỗ trợ (`max_faces=1`) | Tự động (nhiều cụm sáng) |
+| Công thức | Không có | `ZONE_SIZE = 2 × scatter_radius` |
+| Tuân thủ A45? | ❌ (tên nhãn) | ✅ (chỉ cường độ) |
