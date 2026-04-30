@@ -7,6 +7,7 @@
 
 > Round 2: queen f0 không đẻ, dù đã di chuyển nhưng kien c++ chỉ có 1 hạt.
 
+> Round 3: Hiện tại đã giả quyết được vấn đề queen f0 đẻ được, nhưng có vẻ như queen hiện tại đang bị hardcode 1 duy nhất, điều này khi xuất hiện một con queen mới nó sẽ nhảy tọa độ và chỉ 1 con duy nhất hiện.
 
 
 ## 💥 Phát Hiện Chấn Động: Vết Nứt Cổng Không Gian (Struct Mismatch)
@@ -300,3 +301,35 @@ Python HUD liên tục gào thét báo động: `[TENSION SIKHARA] 255`, nhưng 
 Vì cấm tuyệt đối "hành vi lười biếng", tôi đã thực hiện một cuộc rà soát toàn diện vòng lặp sinh học, từ các trục tọa độ cho đến kích thước bộ nhớ, để truy tìm thủ phạm thực sự gây ra vết nứt này.
 
 ---
+
+### Round 4: Giải Mã Bí Ẩn Ảo Ảnh 1 Hạt (Python HUD) & Thảm Họa Máu Đỏ (Red Square)
+
+**Thời điểm:** 30/04/2026 18:40+07
+
+Sau khi Queen đã no nê (`Reserve` đầy) và Cổng Sinh đã được tháo khoá, bầy kiến C++ đã sinh sôi! Tuy nhiên, một hiện tượng kỳ lạ xảy ra: **Trên màn hình HUD, vẫn chỉ thấy hiện đúng 1 con Queen duy nhất. Những con khác hoàn toàn biến mất khỏi radar, dù `Cells` (alive_count) báo hàng trăm con.**
+
+#### 1. Ảo Ảnh 1 Hạt (Nút Thắt Python Numpy)
+Trong script Python `camera_gateway.py`, việc đọc các `CakkhuState` (Toạ độ x, y, mass) từ `/dev/shm/bardo_cakkhu.bin` bị giới hạn bởi biến `citta_active_cells` (Số lượng cell sống thực tế lấy từ packet). 
+Thay vì tìm các hạt này trải đều trên toàn bộ không gian Mạn Đà La (có thể lên tới hàng chục vạn slot), Python lại chỉ đọc... vài slot ĐẦU TIÊN (ví dụ đọc từ index 0 đến 4 nếu có 5 con sống). 
+Kết quả là nó hoàn toàn bỏ lỡ Queen 1 nằm ở tận `index = 167500` và toàn bộ đàn con của Queen đó!
+
+**Giải pháp:** Áp dụng `Numpy` trong `camera_gateway.py`. Đọc thẳng toàn bộ mảng Binary từ `/dev/shm/bardo_cakkhu.bin` vào cấu trúc struct bằng `np.frombuffer`, sau đó dùng `np.where(arr['mass'] != 0)[0]` để lọc ra đúng tọa độ của bầy kiến đang sống cực kỳ nhanh chóng thay vì for loop.
+
+#### 2. Thảm Họa Máu Đỏ (Red Square Bug)
+Tuy nhiên, ngay khi vừa apply Numpy, màn hình lập tức bị kẹt cứng bởi một khối Đỏ Khổng Lồ (Red Square) bao trùm góc trên cùng bên trái. Giao diện bị đơ giật mạnh.
+
+**Nguyên nhân gốc rễ (Lỗ hổng C++):**
+Hàm `kaya_cakkhu_init` trong `kaya/indriya/cakkhu_stub.c` có vòng lặp `Avalanche Hash` để khởi tạo hàng vạn điểm ngẫu nhiên trên toàn bộ Mạn Đà La. 
+Nhưng tôi đã vô tình (hoặc cố ý) set:
+```c
+cakkhu_retina[i].mass = 1; // 💥 LỖI CHẾT NGƯỜI
+```
+CHO TẤT CẢ `max_cells` (~335.000 cells)! 
+Do đó, khi Python check `mass != 0`, nó tưởng tất cả 335.000 cell (vốn dĩ đang là các slot chết/zero DNA) ĐỀU ĐANG SỐNG, và nó cố gắng vẽ lên màn hình 335.000 vòng tròn đỏ trong cùng 1 frame! Điều này tạo ra một "khối máu đỏ" và làm giật sập HUD.
+
+**Khắc phục bằng dao mổ C++:**
+1. Sửa `cakkhu_retina[i].mass = 1` thành `cakkhu_retina[i].mass = 0` ngay khi khởi tạo trong `kaya_cakkhu_init()`.
+2. Chỉ những cell được Queen sinh ra thật sự (vượt qua Death Gate) mới có khối lượng `mass = 1` hoặc `mass = -scar`.
+3. Khi cell chết trong pha Apoptosis, nó sẽ được xóa khối lượng bằng `cakkhu_retina[cell_idx].mass = 0` qua hàm `kaya_cakkhu_unregister()`.
+
+*(Lò `AGNI.sh` đã đốt xong để cập nhật lõi C++!)*

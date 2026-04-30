@@ -78,7 +78,7 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
 
     cakkhu_retina[i].x = (unsigned short)rx;
     cakkhu_retina[i].y = (unsigned short)ry;
-    cakkhu_retina[i].mass = 1;
+    cakkhu_retina[i].mass = 0;
   }
 }
 
