@@ -280,11 +280,16 @@ int kaya_cakkhu_read(int cell_idx) {
       (unsigned short)(((long)cakkhu_retina[cell_idx].y & valid_retina) |
                        (0 & ~valid_retina));
 
-  int o_c = read_effective_ojas(cx, cy, cell_idx);
-  int o_l = read_effective_ojas(cx - 1, cy, cell_idx);
-  int o_r = read_effective_ojas(cx + 1, cy, cell_idx);
-  int o_u = read_effective_ojas(cx, cy - 1, cell_idx);
-  int o_d = read_effective_ojas(cx, cy + 1, cell_idx);
+  static int tick_salt = 0;
+  // A33: Tăng tick_salt khi quét qua cell_idx == 0 (tương đương 1 frame)
+  tick_salt += (1 - citta_select(cell_idx > 0, 1, 0));
+  int dynamic_salt = cell_idx ^ tick_salt;
+
+  int o_c = read_effective_ojas(cx, cy, dynamic_salt);
+  int o_l = read_effective_ojas(cx - 1, cy, dynamic_salt);
+  int o_r = read_effective_ojas(cx + 1, cy, dynamic_salt);
+  int o_u = read_effective_ojas(cx, cy - 1, dynamic_salt);
+  int o_d = read_effective_ojas(cx, cy + 1, dynamic_salt);
 
   int best = o_c;
   int dx = 0;
@@ -329,9 +334,6 @@ int kaya_cakkhu_read(int cell_idx) {
   // max = 1 + 2 + 1 = 4 = INVARIANT_PILLARS
   int step = 1 + hunger_boost + fear_boost;
 
-  // [AIP₅] Ong Chúa (Cell 0) = Gốc Rễ. Chậm rãi bệ vệ, không hoảng.
-  int is_queen = (cell_idx == 0);
-  step = citta_select(is_queen, 1, step);
 
   int jitter_x = (((cx * 13) ^ (cy * 17) ^ cell_idx) % 3) - 1;
   int jitter_y = (((cx * 23) ^ (cy * 29) ^ cell_idx) % 3) - 1;

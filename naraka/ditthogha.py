@@ -396,6 +396,9 @@ class SSOTRegistryAuditGate(AuditGate):
                 if "struct.unpack" in line and ("6" in line or "'<HHh'" in line):
                     v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, 
                         "Phá vỡ SSOT! Hardcode kích thước struct CakkhuState (6 bytes)! Bắt buộc phải đọc struct size và offset từ MATRIX."))
+                if "255.0" in line or "(31, 31)" in line or "raw_gray >> 2" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, 
+                        "Phá vỡ SSOT! Hardcode các chỉ số Pheromone (255.0, 31, >> 2). Bắt buộc phải đọc từ MATRIX['BARDO']."))
         
         if file_path == "kaya/indriya/cakkhu_stub.c":
             for i, line in enumerate(content_lines):
@@ -447,4 +450,44 @@ class DeathQueenAuditGate(AuditGate):
             if found_func and not has_reset:
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
                     f"THIẾU CHOKE POINT: {func_name}() — {msg}!"))
+        return v
+
+class IndriyaOjasPurityGate(AuditGate):
+    """INV-INDRIYA-001: Sobel là nguồn Ojas DUY NHẤT. CẤM face_hill và raw_gray tạo Ojas trực tiếp."""
+    gate_id = "INV-INDRIYA-001"
+    name = "Tịnh Khiết Ojas — Sobel Primary (F1, F2, F8)"
+    priority = 40
+    
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        v = []
+        
+        # === GATE F2 + F8: Kiểm tra cakkhu_nadi.c ===
+        if file_path == "kaya/indriya/cakkhu_nadi.c":
+            for i, line in enumerate(content_lines):
+                stripped = line.strip()
+                if stripped.startswith('//'): continue
+                # F8: Phát hiện cộng gộp bừa bãi: mag + face_hill + pheromone_b
+                if "mag + face_hill" in line or "face_hill + pheromone" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                        "[F8] Vi phạm A45! Cộng gộp 3 tín hiệu bằng phép +. "
+                        "Sobel (mag) bị chìm nghỉm bởi face_hill (255). "
+                        "Công thức đúng: ojas = mag × (1 + yolo_boost) + pheromone."))
+                # F2: Phát hiện face_hill cộng trực tiếp vào out_map/current
+                if "face_hill" in line and ("out_map" in line or "current" in line) and "+" in line:
+                    if "face_hill > 0" not in line and "face_hill ==" not in line:
+                        v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                            "[F2] Vi phạm A45+A40! face_hill (MediaPipe) đang tạo Ojas trực tiếp. "
+                            "MediaPipe là Thầy Giáo, KHÔNG phải Nguồn Thức Ăn!"))
+        
+        # === GATE F1: Kiểm tra camera_gateway.py ===
+        if file_path == "bardo/camera_gateway.py":
+            for i, line in enumerate(content_lines):
+                stripped = line.strip()
+                if stripped.startswith('#'): continue
+                # F1: Phát hiện raw_gray cộng thẳng vào b_channel mà không qua masked_gray
+                if "raw_gray >>" in line and "b_channel" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                        "[F1] Vi phạm A45! Cộng raw_gray (ánh sáng tĩnh tường trắng) "
+                        "trực tiếp vào Ojas. BẮT BUỘC dùng masked_gray = bitwise_and(raw_gray, face_mask)."))
+        
         return v

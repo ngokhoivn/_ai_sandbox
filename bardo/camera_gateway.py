@@ -57,6 +57,10 @@ DRAWER_COUNT = 6
 PACKET_OFFSET_AXIS = MATRIX['TOPOLOGY'].get('PACKET_OFFSET_AXIS', 2)
 PACKET_OFFSET_DRAWER = PACKET_OFFSET_AXIS + AXIS_COUNT
 
+PHEROMONE_EMISSION_RATE = float(MATRIX['BARDO']['PHEROMONE_EMISSION_RATE'])
+PHEROMONE_BLUR_KERNEL = int(MATRIX['BARDO']['PHEROMONE_BLUR_KERNEL'])
+BRIGHTNESS_ATTENUATION_SHIFT = int(MATRIX['BARDO']['BRIGHTNESS_ATTENUATION_SHIFT'])
+
 # Mắt Thần (cakkhu_eye) PHẢI khởi động trước để tạo các file SHM (/dev/shm/citta_eye_bardo.bin)!
 eye_path = os.path.join(ROOT_DIR, 'build', 'cakkhu_eye')
 eye_process = None
@@ -361,12 +365,34 @@ def main():
                     cv2.normalize(dist, local_face_mask, 0, 180, cv2.NORM_MINMAX, dtype=cv2.CV_8U)
                     face_mask = cv2.add(face_mask, local_face_mask)
 
-        # Truyền 2 luồng cảm giác tách biệt cho C++:
         # R = face_mask (Địa hình tĩnh - đồi núi)
         # G = gray (Chuyển động có habituation)
-        # B = 0
-        b_channel = np.zeros_like(gray)
-        rgb_int32 = cv2.merge([face_mask, gray, b_channel]).astype(np.int32)
+        # B = Pheromone (Mật độ kiến khuếch tán) + Ánh sáng gốc
+        
+        ant_density = np.zeros((MAP_H, MAP_W), dtype=np.float32)
+        cakkhu_bardo_path = '/dev/shm/bardo_cakkhu.bin'
+        if citta_active_cells > 0 and os.path.exists(cakkhu_bardo_path):
+            bytes_to_read = citta_active_cells * STRUCT_SIZE
+            if os.path.getsize(cakkhu_bardo_path) >= bytes_to_read:
+                with open(cakkhu_bardo_path, 'rb') as f:
+                    cell_data = f.read(bytes_to_read)
+                    for i in range(citta_active_cells):
+                        offset = i * STRUCT_SIZE
+                        if offset + STRUCT_SIZE <= len(cell_data):
+                            cx, cy, mass, is_queen, _pad = struct.unpack('<HHhBB', cell_data[offset:offset+STRUCT_SIZE])
+                            if mass != 0:
+                                if 0 <= cx < MAP_W and 0 <= cy < MAP_H:
+                                    ant_density[cy, cx] += PHEROMONE_EMISSION_RATE
+
+        pheromone_blurred = cv2.GaussianBlur(ant_density, (PHEROMONE_BLUR_KERNEL, PHEROMONE_BLUR_KERNEL), 0)
+        
+        # [SB-A] Kênh B: Pheromone THUẦN KHIẾT (mùi đồng loại). CẤM trộn raw_gray (F1).
+        b_channel = np.clip(pheromone_blurred, 0, 255).astype(np.uint8)
+        
+        # [SB-A] Kênh R: face_mask NHỊ PHÂN (0/255) — chỉ dạy học, KHÔNG phải Ojas (F2).
+        face_binary = (face_mask > 0).astype(np.uint8) * 255
+        
+        rgb_int32 = cv2.merge([face_binary, gray, b_channel]).astype(np.int32)
 
         if eye_process and eye_process.poll() is None:
             eye_process.stdin.write(rgb_int32.tobytes())
@@ -408,6 +434,19 @@ def main():
                                         cv2.circle(frame, (screen_x, screen_y), 2, color, -1)
 
         hud = np.zeros((HUD_H, 1100, 3), dtype=np.uint8)
+        
+        # [DEBUG] Lớp Sobel Edge — Hiển thị viền cạnh mà kiến coi là Thức Ăn
+        if getattr(main, '_debug_sobel', False):
+            debug_gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
+            sobel_x = cv2.Sobel(debug_gray, cv2.CV_16S, 1, 0, ksize=3)
+            sobel_y = cv2.Sobel(debug_gray, cv2.CV_16S, 0, 1, ksize=3)
+            sobel_mag = cv2.convertScaleAbs(sobel_x) + cv2.convertScaleAbs(sobel_y)
+            sobel_resized = cv2.resize(sobel_mag, (HUD_W, HUD_H), interpolation=cv2.INTER_NEAREST)
+            # Phủ viền xanh lá lên frame (chỉ phần viền có cường độ > 20)
+            edge_mask = sobel_resized > 20
+            frame[edge_mask, 1] = np.clip(frame[edge_mask, 1].astype(np.int16) + sobel_resized[edge_mask] // 2, 0, 255).astype(np.uint8)
+            cv2.putText(frame, "[SOBEL DEBUG ON]", (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+        
         hud[0:HUD_H, 0:HUD_W] = frame
 
         cv2.putText(hud, "=== CITTA STATS ===", (820, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
@@ -433,6 +472,9 @@ def main():
             filename = f"citta_capture_{int(time.time())}.jpg"
             cv2.imwrite(filename, frame)
             citta_logs.append(f"DA CHUP ANH: {filename}")
+        elif key == ord('s'):
+            main._debug_sobel = not getattr(main, '_debug_sobel', False)
+            citta_logs.append(f"SOBEL DEBUG: {'ON' if main._debug_sobel else 'OFF'}")
         elif key == 13 or key == 10:
             if current_input:
                 text_frame = build_text_frame(current_input)

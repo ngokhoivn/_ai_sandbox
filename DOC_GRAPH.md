@@ -149,31 +149,24 @@ graph TD
 
 ---
 
-## III. MÀNG ẢO ẢNH (MAYA)
 
-### `maya/` (Lớp Trình Diễn Hình Hài - Visualizer)
-- **Cluster**: Membrane / WebGL Interface
-- **Trạng thái**: Hoàn toàn mù chữ (Zero-Semantic). Hệ thống chạy 100% bằng Javascript/WebGL thuần trên trình duyệt. Lớp này KHÔNG còn làm nhiệm vụ tính toán Ojas (đã đẩy xuống Lõi/Giác quan).
-- **Mục đích**: CittaCore là hệ thống C++ thuần túy, mù lòa trong màn đêm. Maya Veil (`cakkhu_veil.html`) là lớp Da Thịt để hiển thị Tọa độ (active_indices) và hình hài bầy kiến MCMC cho con người quan sát.
-- **Core Files**:
-    - `maya/cakkhu_veil.html` & `maya/bardo_chakshu.js`: Máy chủ WebGL hiển thị 8 triệu điểm hạt Physarum hội tụ theo Pheromone/Ojas.
-    - `maya/maya_dharma.js`, `maya/maya_yantra.js`: Định dạng Khung Byte và các phép nội suy màu sắc tĩnh.
-
----
-
-## IV. CÕI TRUNG ẤM (BARDO)
+## III. CÕI TRUNG ẤM (BARDO)
 
 ### `bardo/` (Kênh Chuyển Tiếp Sinh Tử & Công Cụ)
-- **Cluster**: Daemon / Scripts / Probes
-- **Mô tả**: Giao thức đệm giữa Thế giới thực và Lò Ấp Citta.
+- **Cluster**: Daemon / Scripts / Probes / Gateways
+- **Mô tả**: Tầng đệm cách ly (Vành đai) giữa Thế giới thực và Lò Ấp Citta. Nơi gọt rửa tín hiệu nhiễu và thiết lập luật lệ (SSOT, Audit) để ngăn rác ngữ nghĩa lọt vào lõi.
 - **Core Files**:
-    - `bardo/viveka_gabhira_v2.c`: Probe Sinh Tử (A50). Tự động cắn thử lượng RAM đang rảnh rỗi trên phần cứng (PC hoặc ARM) để tính toán Động độ sâu `MANDALA_DEPTH` và `active_fan_out`, thay vì hardcode.
-    - `bardo/camera_gateway.py`: Ống hút hình ảnh từ IP Webcam / Điện thoại, chuyển luồng byte thô nhồi vào tiến trình thị giác qua STDIN.
-    - `bardo/mandala_weaver.py`: Thợ dệt ma trận tĩnh.
+    - `bardo/camera_gateway.py`: Trạm gác chính (Python). Bắt luồng camera, băm hình ảnh, xử lý Pheromone/Ojas và bơm dồn dập vào Mắt Thần (`cakkhu_eye`) qua ống STDIN. Đồng thời vẽ giao diện sinh tồn HUD.
+    - `bardo/mandala_weaver.py`: Thợ dệt ma trận. Đọc `samsara_matrix.json` đùn ra các file Header tĩnh (SSOT) cho toàn hệ thống.
+    - `bardo/ssot_constants.h`: Chứa cấu trúc hằng số không gian tĩnh tuyệt đối được biên dịch từ Matrix.
+    - `bardo/bardo_cakkhu.c` / `bardo_srotra.c`: Cửa ngõ (Pipes) C nối từ tiến trình Python ngoại vi vào Nhục thể Kaya.
+    - `bardo/vaca.cpp`: Vách ngăn Thanh quản. Nơi hứng chịu tín hiệu Lực Căng quá tải (Tension > Threshold) từ lõi Citta để phát ra âm thanh/tiếng nói.
+    - `bardo/audit_runner.py`: Trình gác cổng Địa Ngục, kích hoạt các Máy Chém Audit (`naraka/ditthogha.py`) dọn dẹp các vi phạm cấu trúc tĩnh trước khi Compile.
+    - `bardo/bardo_shm.h`: Giao thức chia sẻ mảng bộ nhớ (Shared Memory) phi trạng thái giữa Mắt Thần và Não.
 
 ---
 
-## V. NHỤC THỂ VẬT LÝ (KAYA) - MÔ HÌNH SỰ SỐNG PHÂN TÁN (PHASE 4.6)
+## IV. NHỤC THỂ VẬT LÝ (KAYA) - MÔ HÌNH SỰ SỐNG PHÂN TÁN (PHASE 4.6)
 
 > **SỰ GIÁC NGỘ VỀ LÒ ẤP (INCUBATOR) VÀ LỤC CĂN (SENSORS)**
 > Dự án không ép nguyên 8 triệu tế bào chạy trên điện thoại yếu. Kaya hiện tại vận hành theo mô hình phân tán vắt ngang nhiều vi xử lý:

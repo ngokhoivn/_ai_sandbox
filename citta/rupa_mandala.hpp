@@ -81,6 +81,9 @@ namespace bardo {
     inline constexpr int VACA_TENSION_THRESHOLD = physiology::RESONANCE_PEAK_THRESHOLD;
     inline constexpr int ANT_RENDER_THRESHOLD = physiology::RESONANCE_MAX + 1;
     inline constexpr int CROWDING_PENALTY_ALPHA = 2;
+    inline constexpr int PHEROMONE_EMISSION_RATE = 255.0;
+    inline constexpr int PHEROMONE_BLUR_KERNEL = 31;
+    inline constexpr int BRIGHTNESS_ATTENUATION_SHIFT = 2;
     inline constexpr int SROTRA_MEL_SHIFT = 20;
     inline constexpr int VACA_SUBDIVISION_STEPS = 16;
 }
