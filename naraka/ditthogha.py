@@ -490,4 +490,14 @@ class IndriyaOjasPurityGate(AuditGate):
                         "[F1] Vi phạm A45! Cộng raw_gray (ánh sáng tĩnh tường trắng) "
                         "trực tiếp vào Ojas. BẮT BUỘC dùng masked_gray = bitwise_and(raw_gray, face_mask)."))
         
+        # === GATE SB-E: Chặn thoái hóa — CẤM đọc kênh R (face) làm Ojas trực tiếp ===
+        if file_path == "kaya/indriya/cakkhu_nadi.c":
+            for i, line in enumerate(content_lines):
+                stripped = line.strip()
+                if stripped.startswith('//'): continue
+                if "vision_buffer[idx]" in line and "face" in line.lower() and "+" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                        "[THOÁI HÓA] Ai đó đang đọc kênh R (face) từ vision_buffer để TẠO Ojas trực tiếp! "
+                        "Kênh R chỉ được phép dùng làm Amplifier (nhân/AND bit), CẤM TẠO NGUỒN Ojas."))
+        
         return v

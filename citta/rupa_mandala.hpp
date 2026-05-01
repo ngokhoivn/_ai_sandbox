@@ -30,6 +30,7 @@ namespace opcode {
 }
 namespace topology {
     inline constexpr int PHEROMONE_SIZE = 32;
+    inline constexpr int EEPROM_CELL_SIZE = 40;
     inline constexpr int INVARIANT_PILLARS = 4;
     inline constexpr int PILLAR_OFFSET = 25;
     inline constexpr int CHECKSUM_OFFSET = 31;

@@ -115,7 +115,10 @@ namespace config {
 // Đã xóa ZEN_GRID_WIDTH (Chuyển sang tính động ở viveka_gabhira_v2.c)
 inline constexpr Byte INDRIYA_COUNT =
     10; // Lục Căn + Vikalpa + Tam Tạng = 10. Không String. Không tên.
-inline constexpr unsigned long EEPROM_KARMA_SIZE = 32;
+// [TÁCH BIỆT] DNA_SIZE = packet size. EEPROM_CELL_SIZE = DNA + Retina.
+// EEPROM_KARMA_SIZE giữ lại = DNA_SIZE cho backward compat (packet).
+inline constexpr unsigned long EEPROM_KARMA_SIZE = zen::matrix::topology::PHEROMONE_SIZE; // = 32 = DNA
+inline constexpr unsigned long EEPROM_CELL_SIZE  = zen::matrix::topology::EEPROM_CELL_SIZE; // = 40 = DNA+Retina
 inline constexpr int EEPROM_FLAGS = 0002 | 0100;
 inline constexpr int EEPROM_MODE = 0644;
 inline constexpr int EEPROM_PATH_MAX_LEN = 64;
@@ -288,6 +291,7 @@ inline constexpr int BEACON_LEN_B5C = 11; // "[B5c] WAV\n" — Wave energy
 inline constexpr int BEACON_LEN_B5D = 11; // "[B5d] URG\n" — Unregister
 inline constexpr int BEACON_LEN_B5E = 11; // "[B5e] ZRO\n" — Zero DNA
 inline constexpr int BEACON_LEN_B9 = 14;  // "[B9] H=. I=.\n"
+inline constexpr int BEACON_LEN_B10 = 10; // "[B10] DIE\n" — Graceful shutdown
 inline constexpr int B9_OFF_HAS = 7;      // Position of '.' for has_frame byte
 inline constexpr int B9_OFF_INT = 12;     // Position of '.' for intact byte
 

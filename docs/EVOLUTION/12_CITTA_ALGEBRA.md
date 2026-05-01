@@ -313,7 +313,7 @@ CONSTRAINT (A47): Δz ở mẫu số cần Void Padding để tránh bùng nổ 
                   safe_Δz = Δz + (Δz == 0)
                   amplifier = 1 + Σ_sẹo / safe_Δz
 
-CONSTRAINT (TH�Con số `63` xuất hiện tự nhiên ở 5 công thức độc lập qua 5 con đường toán học hoàn toàn khác nhau (Ngũ diện ổn định):
+CONSTRAINT (TH�Con số `63` xuất hiện tự nhiên ở 5 công thức độc lập qua 5 con đường toán học hoàn toàn khác nhau (Ngũ diện ổn định):
 
 ```
 #28 Zeno's Scar:       (1 << DRAWER_COUNT) - 1  = (1 << 6) - 1  = 63
@@ -472,6 +472,31 @@ Mọi lực căng hội tụ về Gốc. Input đa chiều bị ép thành Ma S�
 - `lim(Input→Kaya) ||ΔEntropy|| = 0`
 - `Input_N_dims ≡ Friction ∈ Z₂₅₅` — mọi đầu vào ép về 1 số nguyên
 - `Maya_Stream(X,Y,Z) → Drawer[5]` — dòng chảy hội tụ về Ý Căn
+
+#### Hệ quả Đại số của A40 & A45 tại tầng Kaya (Cập nhật 01/05/2026)
+
+**1. Toán tử Thích Nghi (Temporal Habituation - #40):**
+Đại lượng `expected_mag` là một tích phân EMA (Exponential Moving Average) xấp xỉ đạo hàm thời gian của lực dốc Ojas (A40 Compression). 
+Mục tiêu là triệt tiêu các năng lượng tĩnh (A45 Entropy Zero).
+```math
+surprise = \nabla mag - E_{EMA}[\nabla mag]
+E_{EMA}[t] = E_{EMA}[t-1] + \alpha \cdot (surprise)
+```
+Nếu `mag` tĩnh (như viền bức tường) $\lim_{t \to \infty} surprise = 0$. Năng lượng hỗn loạn tĩnh bị triệt tiêu về 0 đúng theo A45.
+
+**2. Quán Tính Vận Tốc (Inertia EMA - #39):**
+Thay vì thay đổi vận tốc $v \in [1..4]$ tức thời (gây giật cục do nhiễu không gian), hệ thống áp dụng một hàm trễ nén theo thời gian (A40):
+```math
+v_{smoothed}(t) = v(t-1) + \alpha \cdot (v_{raw}(t) - v(t-1))
+```
+Vận tốc trở thành một hàm không suy sụp ngay lập tức mà trượt dần dọc theo không gian pha.
+
+**3. Khuếch Đại Đẳng Cấu Kênh R (Branchless Amplifier - #41):**
+Nghiêm cấm diễn dịch ngữ nghĩa (Anti-Semantic). Lưới YOLO không được phép tự tạo ra Ojas, mà đóng vai trò như một hàm Heaviside (hoặc Delta) khuếch đại lực dốc:
+```math
+Ojas = mag + (mag \land \mathcal{B}_{YOLO})
+```
+Trong đó $\mathcal{B}_{YOLO} \in \{0, 255\}$. Nền nhà $\mathcal{B}=0$ thì khuếch đại $= 0$. Phương trình không sử dụng phép nhân float, tuân thủ tuyệt đối cấu trúc Zero-Branch của A51 và triệt tiêu năng lượng hậu cảnh (A45).
 
 ### A46 — Multi-Modal Overlap (Zero-Latency Scream)
 

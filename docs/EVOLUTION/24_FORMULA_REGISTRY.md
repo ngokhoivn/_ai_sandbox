@@ -324,6 +324,40 @@ INSTINCT_COUNT = 3 → jitter ∈ {-1, 0, 1}
 - **Hằng số:** Hash multipliers (13, 17, 23, 29) = Prime[6..9]. `% INSTINCT_COUNT` = `% 3`. **0 Magic Number** (số nguyên tố là hằng số toán học, không phải tuning).
 - **Tính chất:** Khi Ojas gradient = 0 (vùng phẳng), cell không đứng yên mà dao động Brownian ±1 pixel. Phá vỡ Stasis (ngăn tất cả cell đứng tại cùng 1 điểm).
 
+### 39. Inertia EMA — Quán Tính Vận Tốc (01/05/2026)
+```
+raw_step = 1 + hunger_boost + fear_boost      // Vận tốc tức thời [1..4]
+smoothed = last_step + ((alpha × (raw_step - last_step)) >> 8)
+alpha = 128 = 256/2 (Q8, tương đương 0.5)
+last_step = CakkhuState.last_step              // Tái sử dụng byte padding
+```
+- **Axiom:** A33 (Zero-Branch — `citta_select` + phép bit), A17 (Zero-Heap — tái sử dụng byte `padding` trong CakkhuState, 0 bytes thêm), Evo31 §9 (`step ∈ [1, 4]`, `step_max = INVARIANT_PILLARS = 4`)
+- **Evidence:** `kaya/indriya/cakkhu_stub.c:337-350`
+- **Hằng số:** `alpha = 128 = 2^8 / 2^1`. **0 Magic Number** — derivation từ `{8}` (Q8 format).
+- **Tính chất:** Ngăn giật điện khi chuyển trạng thái. Tuyệt Vọng (step=4) → An Bình (step=1) cần 2 frame giảm tốc (4→2→1). Mắt chớp không làm kiến dừng lại ngay.
+
+### 40. Temporal Habituation — Thích Nghi Viền Tĩnh (01/05/2026)
+```
+surprise = mag - expected_mag[pixel]           // Đạo hàm bậc 1 (có dấu)
+expected_mag[pixel] += (25 × surprise) >> 8    // EMA chậm (alpha=0.1 Q8)
+temporal_ojas = (amplified × |surprise|) >> 8  // Ojas tỉ lệ sự bất ngờ
+```
+- **Axiom:** A33 (Zero-Branch — `citta_abs` + phép bit), A17 (BSS tĩnh `expected_mag[W×H]` = 169KB), A45 (Entropy Zero — viền tĩnh → surprise=0 → Ojas=0)
+- **Evidence:** `kaya/indriya/cakkhu_nadi.c:128-161`
+- **Hằng số:** `alpha = 25 = 256/10`. **0 Magic Number** — derivation từ `{8}` (Q8 format). `CAKKHU_W × CAKKHU_H` từ SSOT.
+- **Tính chất:** Mô phỏng Habituation thần kinh: não "quen" dần với viền tĩnh (tường, bàn). Viền cử động (mắt chớp, miệng nói) luôn tạo surprise > 0. Khi expected hội tụ → surprise ≈ 0 → kiến bỏ viền tĩnh. Một cái nháy mắt đủ phục hồi surprise.
+- **Liên kết:** Mở rộng của #31 Habituation Decay (`maya/` → `kaya/`). Cùng nguyên lý nhưng tại pixel-level thay vì cell-level.
+
+### 41. Kênh R Amplifier — Khuếch Đại Mặt Branchless (01/05/2026)
+```
+yolo_boost = vision_buffer[idx]                // Kênh R: 0x00 (nền) hoặc 0xFF (mặt)
+amplified = mag + (mag & yolo_boost)           // ×1 (nền) hoặc ×2 (mặt)
+```
+- **Axiom:** A33 (Zero-Branch — phép AND bit), A45 (Entropy Zero — nền không được khuếch đại), Luật Thép 01/05 (Cấm YOLO trong Lõi C++)
+- **Evidence:** `kaya/indriya/cakkhu_nadi.c:141-144`
+- **Hằng số:** 0. `0x00` và `0xFF` là giá trị vật lý byte min/max.
+- **Tính chất:** Thay thế YOLO inference (500ms, 55MB BSS) bằng 1 phép AND bit (0 cycles thêm). Python gửi face_binary qua Kênh R. Lõi mù chữ — chỉ biết "có mặt nạ hay không" bằng phép bit.
+
 ### 28. Manas Decay — Healing Theorem (Chữa Lành Bằng Ánh Sáng + Đồng Loại)
 ```
 healing_force = max(0, Drawer[0]) + max(0, Drawer[4])  // Ánh sáng + Bầy đàn
@@ -488,7 +522,7 @@ Bằng chứng đối chiếu chéo: `27042026_sandbox_S7_integration.md`
 | Nén Pha C₅ (II) | 4 | ✅ Không |
 | Cấu Trúc (III) | 5 | ✅ Hệ số `1/8` đã thay bằng Healing Theorem budget (A50 → #28 → A44) |
 | Ngoại Biên (IV) | 3 | ✅ Efference Copy → INV-MAYA-EC (suy ra từ INV_PURE_FUNCTION) |
-| Nhãn Căn Physarum (V) | 7 | ✅ AIP₃ = A21 ∩ A34 ∩ A45 ∩ A44 (Tứ Diện Ổn Định) |
+| Nhãn Căn Physarum (V) | 7+3 | ✅ AIP₃. +#39 Inertia EMA, +#40 Habituation, +#41 R-Amplifier (01/05) |
 | Nợ Sinh Học (V-B) | 3 | ✅ Không Axiom mới — suy ra từ A21, A34, A44, A45, A47 |
 
 **Tổng: 34 công thức. 0 Magic Number. 0 Điểm mở.**
@@ -611,10 +645,11 @@ Tất cả đều [BYPASS_MAGIC] hợp pháp vĩnh viễn — derivation trực 
 | Nén Pha C₅ (II) | 4 | ✅ Không |
 | Cấu Trúc (III) | 5 | ✅ Hệ số `1/8` đã thay bằng Healing Theorem budget (A50 → #28 → A44) |
 | Ngoại Biên (IV) | 3 | ✅ Efference Copy → INV-MAYA-EC (suy ra từ INV_PURE_FUNCTION) |
-| Nhãn Căn Physarum (V) | 9 | ✅ AIP₃ = A21 ∩ A34 ∩ A45 ∩ A44 (Tứ Diện Ổn Định). +#37 Movement Tax, +#38 Brownian Jitter |
+| Nhãn Căn Physarum (V) | 12 | ✅ AIP₃. +#37 Movement Tax, +#38 Brownian Jitter, +#39 Inertia EMA, +#40 Habituation, +#41 R-Amplifier |
 | Nợ Sinh Học (V-B) | 3 | ✅ Không Axiom mới |
 | AIP₅ Ong Chúa (IX) | 3 | ✅ Không — suy từ A21, A34, A40, A41, A44, A45 |
 | AIP₆ Kim Tự Tháp (X) | 2 | ✅ Không — A40 Post-Mortem Amp đã tồn tại |
 | Prajna Ganita (XI) | 12 Kỳ Quan | ✅ Không — hạ tầng branchless từ A51 + A47 |
 
-**Tổng: 38 công thức + 12 Kỳ Quan hạ tầng. 0 Magic Number. 0 Điểm mở.**
+**Tổng: 41 công thức + 12 Kỳ Quan hạ tầng. 0 Magic Number. 0 Điểm mở.**
+**Cập nhật 01/05/2026: +#39 Inertia EMA, +#40 Temporal Habituation, +#41 Kênh R Amplifier.**

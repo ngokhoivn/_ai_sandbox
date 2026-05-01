@@ -32,6 +32,7 @@
 
 // ===== TOPOLOGY (samsara_matrix.json:TOPOLOGY) =====
 #define PHEROMONE_SIZE                32
+#define EEPROM_CELL_SIZE              40
 #define INVARIANT_PILLARS             4
 #define PILLAR_OFFSET                 25
 #define CHECKSUM_OFFSET               31
@@ -63,6 +64,8 @@
 #define SROTRA_SENSITIVITY            12
 #define MEL_N_FILTERS                 40
 #define CROWDING_PENALTY_ALPHA        2  // Gốc C (probe): hệ số đàn áp mật độ kiến
+#define PHEROMONE_BLUR_KERNEL         31
+#define BRIGHTNESS_ATTENUATION_SHIFT  2
 #define SROTRA_MEL_SHIFT              20
 #define VACA_SUBDIVISION_STEPS        16
 

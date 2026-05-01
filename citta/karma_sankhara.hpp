@@ -28,7 +28,7 @@ struct SoulboundDNA {
 };
 #pragma pack(pop)
 static_assert(
-    sizeof(SoulboundDNA) == config::EEPROM_KARMA_SIZE,
+    sizeof(SoulboundDNA) == config::math::DNA_SIZE,
     "INV-CORE-023: Soulbound DNA Layout violated 32-Byte requirement");
 
 inline SoulboundDNA *mandala_grid = nullptr;
@@ -97,14 +97,24 @@ inline Byte evaluate_nuance_state() {
          (config::math::NUANCE_LOW_AX0 * ax0_lo) + (safe_ret * (!fast_ret));
 }
 
+// [EXTERN C] Cầu nối sang cakkhu_stub.c (Retina sống trong SHM riêng)
+extern "C" void kaya_cakkhu_save_retina(int fd, int max_cells, long offset);
+extern "C" void kaya_cakkhu_load_retina(int fd, int max_cells, long offset);
+
 inline void dna_load_from_eeprom() {
-  unsigned long total_bytes = config::EEPROM_KARMA_SIZE * active_cell_count;
-  eeprom_load_mandala(&mandala_grid[0], total_bytes);
+  // Pha 1: Nạp DNA từ EEPROM vào Arena
+  unsigned long dna_bytes = config::math::DNA_SIZE * active_cell_count;
+  eeprom_load_mandala(&mandala_grid[0], dna_bytes);
+  // Pha 2: Nạp Retina từ EEPROM vào SHM (offset = sau DNA)
+  kaya_cakkhu_load_retina(mandala_eeprom_fd, active_cell_count, (long)dna_bytes);
 }
 
 inline void dna_commit_to_eeprom() {
-  unsigned long total_bytes = config::EEPROM_KARMA_SIZE * active_cell_count;
-  eeprom_commit_mandala(&mandala_grid[0], total_bytes);
+  // Pha 1: Lưu DNA từ Arena xuống EEPROM
+  unsigned long dna_bytes = config::math::DNA_SIZE * active_cell_count;
+  eeprom_commit_mandala(&mandala_grid[0], dna_bytes);
+  // Pha 2: Lưu Retina từ SHM xuống EEPROM (offset = sau DNA)
+  kaya_cakkhu_save_retina(mandala_eeprom_fd, active_cell_count, (long)dna_bytes);
 }
 
 inline bool dna_has_vital_sap() {

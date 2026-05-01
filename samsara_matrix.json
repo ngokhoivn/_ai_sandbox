@@ -25,6 +25,7 @@
     },
     "TOPOLOGY": {
         "PHEROMONE_SIZE": 32,
+        "EEPROM_CELL_SIZE": 40,
         "INVARIANT_PILLARS": 4,
         "PILLAR_OFFSET": 25,
         "CHECKSUM_OFFSET": 31,

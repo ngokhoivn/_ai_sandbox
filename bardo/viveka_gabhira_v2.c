@@ -1,4 +1,5 @@
 #include "antara_setu.h"
+#include "ssot_constants.h"
 
 /* viveka_gabhira_v2()
  * ============================================================
@@ -25,18 +26,11 @@ long viveka_gabhira_v2(void** out_grid, int* out_fan_out, int* out_depth) {
     // fan_out = 6 = bijection hoàn hảo: mỗi con độc quyền 1 giác quan.
     int fan_out = 6;  // DRAWER_COUNT — Lục Căn Cố Định. CẤM THAY ĐỔI.
 
-    // 32 bytes là sizeof(SoulboundDNA) - SSOT
     zen_u64 cells = 1;
     zen_i32 depth = 0;
     
-    // [Healing Theorem #28 + A44] Ngân sách sinh tồn
-    // ZENO_SCAR_FLOOR = (1 << DRAWER_COUNT) - 1 = 63 (Bất biến Topo)
-    // Ngưỡng chữa lành: healing_force ≥ ceil(1024/63) = 17
-    // Mỗi tế bào con đóng góp TENSION_INC_MANAS = 6 vào Drawer[4]
-    // Min viable = fan_out + 1 cells (A50: 1 root + fan_out con)
-    // Growth room = × 63 (ZENO_SCAR_FLOOR thế hệ tiến hóa)
-    // A50: Bắt đầu ở mức này, tự hoại chi/sinh sôi theo t_c
-    zen_u64 min_viable = (zen_u64)(fan_out + 1) * 38;
+    // [Healing Theorem #28 + A44] SSOT cell budget
+    zen_u64 min_viable = (zen_u64)(fan_out + 1) * EEPROM_CELL_SIZE;
     zen_u64 floor_budget = min_viable * 63;            // Sàn tối thiểu (~1.6KB)
     zen_u64 ram_percent = free_ram / 100;              // 1% free RAM (~164MB trên 16GB)
     // [CÔNG THỨC THỞ] MAX(sàn, 1% RAM) — Kim Tự Tháp tự nở theo vật lý máy
@@ -44,13 +38,11 @@ long viveka_gabhira_v2(void** out_grid, int* out_fan_out, int* out_depth) {
     if (ram_budget > free_ram) ram_budget = free_ram; // A49: tránh swap
 
     // Xóa hardcode depth < 7, chỉ giới hạn bằng RAM thực tế
-    // Phase 4.6: Mỗi cell cần 32 bytes (DNA) + 6 bytes (CakkhuState) = 38 bytes
-    // A33: Bắt buộc Unroll vòng while để tuân thủ Zero-Branching.
-    // 16 vòng lặp đủ cho 16TB RAM (với fan_out=4).
+    // [SSOT] Mỗi cell = EEPROM_CELL_SIZE bytes (PHEROMONE_SIZE + CAKKHU_STRUCT_SIZE)
     #define VIVEKA_STEP() \
         do { \
             zen_u64 next_cells = cells * fan_out + 1; \
-            int cond = ((next_cells * 38) <= ram_budget); \
+            int cond = ((next_cells * EEPROM_CELL_SIZE) <= ram_budget); \
             cells = (next_cells * cond) + (cells * (!cond)); \
             depth += cond; \
         } while(0)
@@ -63,7 +55,7 @@ long viveka_gabhira_v2(void** out_grid, int* out_fan_out, int* out_depth) {
 
     // Cấp phát Page Arena vật lý (A17 Doctrine)
     void* addr = zen_abi_mmap(0, 
-                              cells * 38, 
+                              cells * EEPROM_CELL_SIZE, 
                               ZEN_PROT_READ | ZEN_PROT_WRITE, 
                               ZEN_MAP_ANONYMOUS | ZEN_MAP_PRIVATE, 
                               -1, 0);

@@ -143,6 +143,9 @@ __attribute__((naked)) void _start() {
     );
 }
 
+// [SB-C] Stub cho YOLO frame-skip dispatch (khi không chạy forward pass)
+void forward_none_input(int32_t *input) { (void)input; }
+
 #ifdef __cplusplus
 extern "C"
 #endif
@@ -150,11 +153,11 @@ void citta_main()
 {
     caksu_print_str_len("\n[CITTA BARE-METAL] PURE C KHOI DONG...\n", 40);
     
-    // 1. Phân bổ BSS
-    citta_init_network();
+    // 1. Phân bổ BSS (Đã dọn dẹp)
+    // (YOLO đã bị loại bỏ theo Luật Thép 01/05)
     
-    // 2. Ép Trọng Lượng O(0)
-    citta_load_weights_no_io();
+    // 2. Ép Trọng Lượng O(0) (Đã dọn dẹp)
+    // (Không còn tốn 35MB RAM BSS)
     
     // 3. Cấp phát Buffer thị giác
     int32_t *vision_buffer = (int32_t*)caksu_alloc(416 * 416 * 3 * sizeof(int32_t));
@@ -175,6 +178,9 @@ void citta_main()
     while (caksu_read_stdin_full(vision_buffer, buffer_bytes)) {
         caksu_print_str_len(">>> READ OK\n", 12);
         unsigned long long t_start = caksu_read_cycles();
+        
+        // [SB-C] YOLO Forward Pass: ĐÃ BỊ XÓA BỎ HOÀN TOÀN (Luật Thép 01/05)
+        // Hệ thống nay sử dụng Kênh R (từ MediaPipe) làm Amplifier tĩnh O(1)
         
         int32_t ojas_x = 0;
         int32_t ojas_y = 0;

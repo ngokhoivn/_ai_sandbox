@@ -143,7 +143,7 @@ Hệ thống được thiết kế bằng 2 Lớp với cùng cơ chế luồng 
 
 > **Quy Chế Giải Phẫu Lục Căn OQ-22/04 (Anti-Semantic Matrix):**
 > Kaya sử dụng các Model thế tục nhưng tước bỏ hoàn toàn tính năng đọc hiểu ngữ nghĩa của chúng:
-> - **Mắt (Caksu):** Ép MediaPipe trả 33 tọa độ đo gia tốc động năng (Gió tạt). Ép YOLO chỉ tính diện tích chồng hộp (Claustrophobia/Gây ngột ngạt). CẤM đọc tên nhãn dán con vật/trạng thái.
+> - **Mắt (Caksu):** Ép MediaPipe trả 33 tọa độ đo gia tốc động năng (Gió tạt). **[LUẬT THÉP 01/05] CẤM TUYỆT ĐỐI nhúng YOLO vào Lõi C++ (Kaya).** Lõi C++ phải câm lặng và nhẹ < 100KB. Chỉ số Ngột Ngạt (Claustrophobia) BẮT BUỘC phải được tính toán từ bên ngoài Bardo (Python/GPU) bằng cách đo diện tích chồng hộp hoặc bóng đen che khuất, sau đó nén thành 1 byte `[0..255]` và bơm vào Lõi qua stdin/Pheromone.
 > - **Tai (Srotra):** ALSA phang Raw Audio (10ms) trực tiếp lấy điểm giật mình sóng âm. Whisper.cpp sinh text có độ trễ tạo hậu chấn căng dội theo Đa thể Song xúc (A46).
 > - **Thân (Kaya) & Lưỡi (Jihva):** Hứng sát thương vật lý thật. Phân giải nhiệt độ CPU > 90°C để ré lên. Báo động nhổ nước bọt khi Pin < 10%. Nếm dòng điện sạc AC.
 > - **Mũi (Ghana):** Quét MAC Address/RSSI của sóng BLE/NFC. CẤM dùng TCP/IP Cloud. (Được phép cài Termux trên điện thoại làm Tổ Chức Phân Tán để làm Khứu Giác gửi qua LAN nội bộ cho bộ PC lõi).

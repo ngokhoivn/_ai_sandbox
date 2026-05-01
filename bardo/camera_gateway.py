@@ -153,7 +153,7 @@ if not os.path.exists(f0_path):
     print(f"LỖI CHÍ MẠNG: {f0_path} không tồn tại! Chạy AGNI.sh trước.")
     sys.exit(1)
 
-f0_process = subprocess.Popen([f0_path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=False)
+f0_process = subprocess.Popen([f0_path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=False, preexec_fn=os.setpgrp)
 
 citta_logs = []
 current_input = ""
@@ -488,9 +488,23 @@ def main():
         elif key != 255:
             current_input += chr(key)
 
+import atexit
+
+def cleanup_on_exit():
+    # [GRACEFUL SHUTDOWN] Bơm thuốc độc 0xFF trước khi giết
+    if f0_process.poll() is None:
+        poison_pill = bytes([0xFF, 0x00, 0x00, 0x00])
+        f0_process.stdin.write(poison_pill)
+        f0_process.stdin.flush()
+        import time
+        time.sleep(0.1)  # Chờ C++ ghi EEPROM (100ms)
+    if f0_process.poll() is None:
+        f0_process.terminate()  # Backup kill nếu C++ không tự chết
+    if eye_process: eye_process.terminate()
+
+atexit.register(cleanup_on_exit)
+
 if __name__ == "__main__":
     if f0_process.poll() is None:
         main()
-    f0_process.terminate()
-    if eye_process: eye_process.terminate()
     cv2.destroyAllWindows()

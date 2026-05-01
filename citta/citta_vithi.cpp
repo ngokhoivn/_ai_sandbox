@@ -102,12 +102,27 @@ extern "C" void _start() {
   zen::syscall::write(zen::config::math::SYS_STDERR, "[B2] CAKKHU OK\n",
                       zen::config::math::BEACON_LEN_B2);
 
+  // [CP-3 — QUEEN GENESIS] Nạp DNA + Retina từ EEPROM
+  // Retina scatter trong kaya_cakkhu_init sẽ bị đè bởi data EEPROM cũ.
+  // Lần đầu (EEPROM trống): pread64 = 0 → scatter giữ nguyên.
+  zen::genome::dna_load_from_eeprom();
+
+  // [CP-3.1] Kiểm tra EEPROM có data hợp lệ không
+  // Cell 0 DNA == 0 → EEPROM trống → spawn fresh Queen.
+  // Cell 0 DNA != 0 → EEPROM hợp lệ → BỎ QUA spawn, dùng retina EEPROM.
+  unsigned long long *cell0_raw = (unsigned long long *)&zen::genome::mandala_grid[0];
+  unsigned long long cell0_or = 0;
+  for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+    cell0_or |= cell0_raw[k];
+  }
+  int eeprom_empty = (cell0_or == 0);
+
   // [G8] Spawn Queens từ MediaPipe landmarks (nếu SHM tồn tại)
-  // Nếu queen_spawn.bin có → scatter theo cụm, set active_segments
-  // Nếu không có → giữ Avalanche Hash scatter, active_segments = 1
-  int spawned_segments = kaya_spawn_from_shm(zen::genome::active_cell_count);
-  zen::genome::active_segments = citta_select(spawned_segments > 0,
-                                               spawned_segments, 1);
+  // CHỈ spawn khi EEPROM trống (lần đầu). A33: function pointer dispatch.
+  int (*spawn_fns[2])(int) = {[](int) -> int { return 0; }, kaya_spawn_from_shm};
+  int spawned_segments = spawn_fns[eeprom_empty & 1](zen::genome::active_cell_count);
+  zen::genome::active_segments = citta_select(
+      (spawned_segments > 0) & eeprom_empty, spawned_segments, 1);
 
   // INV-A17-V2: init 1 lần tại boot từ giá trị động thay vì gõ cứng
   zen::genome::active_fan_out = dynamic_fan_out;
@@ -115,17 +130,6 @@ extern "C" void _start() {
       1 + dynamic_fan_out; // Đảm bảo tồi thiểu 1 node cha và đàn con của nó
                            // sống sót
   zen::genome::active_depth = dynamic_depth;
-
-  // ════════════════════════════════════════════════════════════════
-  // [CP-3 — QUEEN GENESIS] Chỉ nạp Cell 0 từ EEPROM (Queen Thủy Tổ)
-  // Sửa: Chỉ Cell 0 được nạp. 2.3M cells còn lại = DNA 0 = Hư Vô.
-  // Queen sẽ từ từ sinh con qua Birth Gate (CP-3) theo tốc độ Ojas.
-  // Mô phỏng đúng Physarum: bắt đầu từ 1 bào tử → loang ra.
-  // Evidence: breathing.md §IX (CP-3 Rebirth)
-  // ════════════════════════════════════════════════════════════════
-  // [CP-3 — QUEEN GENESIS] Nạp mảng từ EEPROM
-  // Việc ghi đè mandala_grid[0] bằng current_dna (zero) đã bị xóa
-  zen::genome::dna_load_from_eeprom();
 
   // ════════════════════════════════════════════════════════════════
   // [G9v2] SEED DISPERSAL: F0 gieo N hạt F1, F0 tiếp tục sống
@@ -136,9 +140,10 @@ extern "C" void _start() {
   // ════════════════════════════════════════════════════════════════
   {
     int seg_size = zen::genome::active_cell_count / zen::genome::active_segments;
-    for (int q = 1; q < zen::genome::active_segments; ++q) {
+    // CHỈ seed khi EEPROM trống. Khi reload: giữ nguyên quần thể từ EEPROM.
+    int seed_limit = zen::genome::active_segments * eeprom_empty;
+    for (int q = 1; q < seed_limit; ++q) {
       int root_idx = q * seg_size;
-      // Đẻ con trắng tại fishing zone (A28: chỉ generation counter)
       zen::intercellular::birth_zero_init(root_idx, 0, 1);
       kaya_cakkhu_register(root_idx);
     }
@@ -611,6 +616,21 @@ extern "C" void _start() {
                                 zen::config::STREAM_BUFFER_SIZE_MAX - w_idx);
     long n_valid = (long)citta_select(n > 0, n, 0);
     w_idx += n_valid;
+
+    // ════════════════════════════════════════════════════════
+    // [GRACEFUL SHUTDOWN — CỔNG TỬ VÌ ĐẠO]
+    // Kiểm tra byte ĐẦU TIÊN vừa đọc (tại vị trí w_idx - n_valid).
+    // Nếu = 0xFF (OPCODE_SCREAM_DEATH):
+    //   → Ghi toàn bộ DNA + Retina xuống EEPROM
+    //   → In log chết
+    //   → Exit(0) sạch sẽ
+    // ════════════════════════════════════════════════════════
+    if (n_valid > 0 && stream_buffer[w_idx - n_valid] == zen::config::opcode::OPCODE_SCREAM_DEATH) { // [BYPASS_BRANCH] Cổng Sinh Tử (INV-A33 Exception).
+        zen::genome::dna_commit_to_eeprom();
+        zen::syscall::write(zen::config::math::SYS_STDERR, "[B10] DIE\n",
+                            zen::config::math::BEACON_LEN_B10);
+        zen::syscall::exit(0);
+    }
 
     // [DEBUG BEACON] B7: stdin read
     int dbg_fd_b7 = citta_select(dbg_tick < DBG_TICK_LIMIT,

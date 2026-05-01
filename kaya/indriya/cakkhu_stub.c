@@ -17,7 +17,7 @@ typedef struct {
   unsigned short y;
   short mass;
   unsigned char is_queen;
-  unsigned char padding;
+  unsigned char last_step;   // Quán tính: vận tốc frame trước (0..4)
 } CakkhuState;
 
 static CakkhuState *cakkhu_retina = 0; // [BYPASS_BSS] mmap vào SHM
@@ -79,6 +79,7 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
     cakkhu_retina[i].y = (unsigned short)ry;
     cakkhu_retina[i].mass = 0;
     cakkhu_retina[i].is_queen = 0; // [INV-EARTH-032] Tẩy rửa SHM persist từ session cũ
+    cakkhu_retina[i].last_step = 0;
   }
 }
 
@@ -107,8 +108,6 @@ int kaya_spawn_from_shm(int max_cells) {
     int cy = (int)coords[1];
 
     int start = q * seg_size;
-    int is_last_seg = -(q == safe_n - 1);
-    int end = citta_select(is_last_seg, max_cells, (q + 1) * seg_size);
 
     // Root cell (Queen) = đặt đúng tại centroid
     cakkhu_retina[start].x = (unsigned short)cx;
@@ -213,6 +212,7 @@ void kaya_cakkhu_spawn_child(int child_idx, int parent_idx) {
   cakkhu_retina[child_idx].y = (unsigned short)ny;
   cakkhu_retina[child_idx].mass = 1; // [G10 Fix] Đảm bảo child có mass = 1 để hiển thị và tạo áp suất
   cakkhu_retina[child_idx].is_queen = 0; // [INV-EARTH-032] Tẩy vương miện khi Đầu Thai
+  cakkhu_retina[child_idx].last_step = 0;
 }
 
 void kaya_cakkhu_set_ojas(int ojas) { (void)ojas; }
@@ -334,6 +334,22 @@ int kaya_cakkhu_read(int cell_idx) {
   // max = 1 + 2 + 1 = 4 = INVARIANT_PILLARS
   int step = 1 + hunger_boost + fear_boost;
 
+  // =========================================================================
+  // QUÁN TÍNH VẬN TỐC (Inertia EMA) — A33 Branchless
+  // =========================================================================
+  // alpha = 0.5 trong Q8 = 128. Nặng hơn EMA mắt (0.15) vì kiến phản xạ nhanh hơn mắt.
+  // Công thức: smoothed = last + ((alpha * (raw - last)) >> 8)
+  int raw_step = step;
+  int prev = (int)(((long)cakkhu_retina[cell_idx].last_step & valid_retina) |
+                   (raw_step & ~valid_retina));
+  int is_first = -(prev == 0);
+  int diff_step = raw_step - prev;
+  int ema_step = prev + ((128 * diff_step) >> 8); // alpha=0.5
+  step = citta_select(is_first, raw_step, ema_step);
+  // Kẹp lại [1, 4]
+  step = citta_select(step < 1, 1, step);
+  step = citta_select(step > 4, 4, step);
+
 
   int jitter_x = (((cx * 13) ^ (cy * 17) ^ cell_idx) % 3) - 1;
   int jitter_y = (((cx * 23) ^ (cy * 29) ^ cell_idx) % 3) - 1;
@@ -356,6 +372,7 @@ int kaya_cakkhu_read(int cell_idx) {
                                              cakkhu_retina[cell_idx].mass);
     cakkhu_retina[cell_idx].x = (unsigned short)nx;
     cakkhu_retina[cell_idx].y = (unsigned short)ny;
+    cakkhu_retina[cell_idx].last_step = (unsigned char)step;
     int nyx = ny * CAKKHU_W + nx;
     g_density_map[nyx] = citta_clamp_density((int)g_density_map[nyx] +
                                              cakkhu_retina[cell_idx].mass);
@@ -382,6 +399,23 @@ void *memset(void *dest, int val, unsigned long len) {
   while (len-- > 0)
     *ptr++ = val;
   return dest;
+}
+
+// ═══════════════════════════════════════════════════════════
+// [CHOKEPOINT EEPROM] Lưu/Nạp Retina từ EEPROM file
+// Retina sống trong SHM, nhưng cần persist qua reboot.
+// fd = EEPROM file descriptor, offset = vị trí sau DNA data.
+// ═══════════════════════════════════════════════════════════
+void kaya_cakkhu_save_retina(int fd, int max_cells, long offset) {
+    int safe_fd = citta_select(fd > 0, fd, -1);
+    long size = (long)(max_cells * sizeof(CakkhuState));
+    zen_abi_pwrite64(safe_fd, cakkhu_retina, size, offset);
+}
+
+void kaya_cakkhu_load_retina(int fd, int max_cells, long offset) {
+    int safe_fd = citta_select(fd > 0, fd, -1);
+    long size = (long)(max_cells * sizeof(CakkhuState));
+    zen_abi_pread64(safe_fd, cakkhu_retina, size, offset);
 }
 
 #ifdef __cplusplus
