@@ -48,6 +48,10 @@ inline void birth_zero_init(int child_idx, int queen_idx, int do_birth) {
   genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] = 
       static_cast<Byte>(citta_select(do_birth, next_gen, 
           genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN]));
+  // [PB-7] Con mới sinh bắt đầu thai kỳ (Cell Cycle G1 Checkpoint)
+  genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER] =
+      static_cast<Byte>(citta_select(do_birth, zen::matrix::physiology::GESTATION_TICKS,
+          genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER]));
 }
 
 // ─── Ψ_inter Type 3: FEEDBACK INDRIYA ────────────────────────────
@@ -61,6 +65,26 @@ inline void feedback_indriya_drawer(int target_idx, int drawer_id, int delta) {
 inline void feedback_invariant_pillar(int target_idx, unsigned drawer_id, int valid_drawer, int pillar_value) {
   Byte &p = genome::mandala_grid[target_idx].invariant_pillars[drawer_id];
   p = static_cast<Byte>(citta_select(valid_drawer, pillar_value, p));
+}
+
+// ─── Ψ_inter Type 5: TROPHALLAXIS (Truyền Thức Ăn Qua Hố Giun) ──
+// Fick's Law rời rạc: reserve chảy từ cell no sang cell đói.
+// apply: -1 (luôn áp dụng) hoặc 0 (không áp dụng)
+// Cả 2 cell phải SỐNG (DNA != 0) để truyền được.
+inline void trophallaxis_share(int my_idx, int neighbor_idx, int apply) {
+  int my_res = static_cast<int>(
+      genome::mandala_grid[my_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]);
+  int nb_res = static_cast<int>(
+      genome::mandala_grid[neighbor_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]);
+  int transfer = citta_formula_trophallaxis(
+      my_res, nb_res, zen::matrix::physiology::TROPHALLAXIS_SHIFT);
+  transfer = transfer & apply;
+  int res_my = citta_clamp(my_res - transfer, 0, (int)zen::matrix::topology::VOID_FILLED);
+  int res_nb = citta_clamp(nb_res + transfer, 0, (int)zen::matrix::topology::VOID_FILLED);
+  genome::mandala_grid[my_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
+      static_cast<Byte>(res_my);
+  genome::mandala_grid[neighbor_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
+      static_cast<Byte>(res_nb);
 }
 
 } // namespace intercellular

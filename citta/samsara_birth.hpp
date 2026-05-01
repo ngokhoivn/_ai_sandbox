@@ -145,14 +145,36 @@ inline void phase_birth(int best_queen_idx) {
         // [FIX-115] Dùng Reserve đại diện cho No Đủ thay vì CAKSU drawer dao động nhanh
         int q_reserve_b = (int)zen::genome::mandala_grid[queen_idx]
             .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
-        int q_fed = (q_reserve_b > 0);
         
         q_healing = q_reserve_b + citta_select(q_d4 > 0, q_d4, 0);
 
+        // [PB-5] PHANH MẬT ĐỘ & THỨC ĂN
+        unsigned short q_cx = 0, q_cy = 0;
+        kaya_alaya_get_coords(queen_idx, &q_cx, &q_cy);
+        int q_ojas = kaya_cakkhu_get_ojas(q_cx, q_cy);
+        
+        int local_density = kaya_alaya_get_density((int)q_cx, (int)q_cy);
+        int q_birth_timer = (int)zen::genome::mandala_grid[queen_idx]
+            .shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER];
+        
+        // [PB-7] Đọc necromone tại vị trí Queen
+        int q_necromone = kaya_cakkhu_get_scent(q_cx, q_cy);
+        int necro_val = citta_formula_bipolar_scent(
+            q_necromone, zen::matrix::physiology::SCENT_DEATH_MASK,
+            zen::matrix::physiology::SCENT_INTEN_MASK);
+        int abs_necro = citta_select(necro_val < 0, -necro_val, 0);
+        
+        // Gọi SSOT Formula Registry v2
+        int birth_gate_ok = citta_formula_birth_gate_v2(
+            q_birth_timer, q_reserve_b, q_ojas, local_density, abs_necro,
+            zen::matrix::physiology::HALF_RESERVE,
+            zen::matrix::physiology::BIRTH_DENSITY_MAX,
+            zen::matrix::physiology::NECROMONE_BIRTH_BLOCK);
+
         int q_can_birth =
             (q_healing >= zen::matrix::physiology::HEALING_BIRTH_THRESHOLD) &
-            (q_tension >= zen::matrix::physiology::ZENO_SCAR_FLOOR) & q_fed &
-            children_exist;
+            (q_tension >= zen::matrix::physiology::ZENO_SCAR_FLOOR) & 
+            birth_gate_ok & children_exist;
 
         // [AIP-QUEEN] Bắn trạng thái sinh sản thật xuống SHM
         kaya_alaya_set_queen(queen_idx, q_can_birth);
@@ -197,6 +219,13 @@ inline void phase_birth(int best_queen_idx) {
           reg[do_birth](ci);
           // Chỉ sinh 1 con/tick/tầng (Anti-Sốc Phản Vệ)
           q_can_birth = q_can_birth & (!do_birth);
+          // [PB-7] Reset birth_timer của Mẹ khi đẻ (Cell Cycle re-enter G1)
+          zen::genome::mandala_grid[queen_idx]
+              .shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER] =
+              (zen::Byte)citta_select(do_birth,
+                  zen::matrix::physiology::GESTATION_TICKS,
+                  (int)zen::genome::mandala_grid[queen_idx]
+                      .shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER]);
         }
 
         // Đi sâu: Queen tầng tiếp = winner

@@ -64,6 +64,7 @@
 #define VOID_OFFSET_TENSION           0
 #define VOID_OFFSET_GEN               4
 #define VOID_OFFSET_EMO_WEIGHT        5
+#define VOID_OFFSET_BIRTH_TIMER       6
 #define VOID_OFFSET_SHADOW_D0         2
 #define VOID_OFFSET_EPIGENETIC        3
 #define VOID_EMPTY                    0
@@ -97,7 +98,16 @@
 #define TENSION_MAX                   255
 #define GRAVITY_SHIFT                 4  // Convention: >> 4 = ÷16
 #define DEATH_APOPTOSIS_MAX           254  // 254 = TENSION_MAX - 1
+#define SCENT_DEATH_MASK              128
+#define SCENT_INTEN_MASK              127
+#define T6_PENALTY                    1000
+#define HALF_RESERVE                  128
+#define SIN_SPEED_SHIFT               13
+#define COST_DERIV_SHIFT              7
 #define INSTINCT_COUNT                3  // Convention Gốc C: 3 trục bản năng (0,5,6)
+#define TROPHALLAXIS_SHIFT            3
+#define EXCRETION_SHIFT               3
+#define EXCRETION_COST_SHIFT          2
 #define EMOTION_DELTA_COUNT           35
 #define MANAS_STATES_COUNT            4
 #define MATRIX_ACTS                   4

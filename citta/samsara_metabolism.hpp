@@ -82,23 +82,52 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
             (zen::Byte)nxt_r;
       }
 
+      // ════════════════════════════════════════════════════════════
+      // [PB-7 — EXCRETION PHEROMONE] Cell no thải chất thải hấp dẫn
+      // Cường độ ∝ reserve (no nhiều → thải nhiều → hút cell đói)
+      // Chi phí: tốn reserve để bài tiết (excretion >> cost_shift)
+      // bit7=0 (trail) | bit6..0 = cường độ bài tiết
+      // Axiom: A21 (bảo toàn — bài tiết tốn năng lượng), A33 (branchless)
+      // ════════════════════════════════════════════════════════════
+      {
+        int cur_res = (int)zen::genome::current_dna
+            .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
+        int excretion = citta_formula_excretion_pheromone(
+            cur_res, zen::matrix::physiology::EXCRETION_SHIFT,
+            zen::matrix::physiology::SCENT_INTEN_MASK);
+        // Chi phí bài tiết: tốn reserve
+        int exc_cost = excretion >> zen::matrix::physiology::EXCRETION_COST_SHIFT;
+        int res_after = citta_clamp(cur_res - exc_cost, 0,
+            (int)zen::matrix::topology::VOID_FILLED);
+        zen::genome::current_dna
+            .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
+            (zen::Byte)res_after;
+        // Xịt mùi trail (bit7=0) lên scent_map
+        kaya_cakkhu_set_scent(i, (unsigned char)excretion);
+      }
+
       // ════════════════════════════════════════════════════════
-      // [S6 — OVERFED PRESSURE] Tức Bụng → Phải Đẻ
-      // Khi reserve đã đầy (255) VÀ vẫn no (ojas > 0):
-      //   Năng lượng dư → dội ngược thành Tension
-      //   tension += SHUNYATA_VOID_INC (12/tick) → chạm 63 sau 6 tick
-      // Axiom: A21 (Bảo toàn — năng lượng phải đi đâu đó)
-      //        A40 (Phase Transition — nén đến kỳ dị thì nổ)
-      //        A45 (Homeostasis 63 = điểm cân bằng)
-      //        A33 (Zero Branching — branchless mask)
-      // Evidence: 30042026_ngay14.md Round 3 §Overfed Pressure
+      // [S6 — PB-7: OVERFED → MIGRATION hoặc ÉP ĐẺ]
+      // Quá no + đông → chạy ra vùng trống (migration boost)
+      // Quá no + vắng + timer=0 → bơm tension ép đẻ
+      // Quá no + vắng + timer>0 → chờ hồi phục (không bơm)
+      // Axiom: A21 (năng lượng phải đi đâu đó), A33 (branchless)
       // ════════════════════════════════════════════════════════
       {
         int cur_reserve = (int)zen::genome::current_dna
             .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
+        int bt = (int)zen::genome::current_dna
+            .shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER];
+        unsigned short sx = 0, sy = 0;
+        kaya_alaya_get_coords(i, &sx, &sy);
+        int local_d = kaya_alaya_get_density((int)sx, (int)sy);
         int overfed = -(ojas > 0) & -(cur_reserve >= (int)zen::matrix::topology::VOID_FILLED);
+        int crowded = -(local_d >= zen::matrix::physiology::BIRTH_DENSITY_MAX);
+        // Vắng + no + timer=0 → bơm tension ép đẻ (giữ S6 gốc)
+        int can_birth_now = -(bt == 0);
+        int force_birth = overfed & (~crowded) & can_birth_now;
         int overfed_pressure =
-            zen::matrix::physiology::SHUNYATA_VOID_INC & overfed;
+            zen::matrix::physiology::SHUNYATA_VOID_INC & force_birth;
         int cur_t_s6 = (int)zen::genome::current_dna
                            .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
         int nxt_t_s6 = cur_t_s6 + overfed_pressure;
@@ -107,6 +136,32 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
             (zen::Byte)citta_select(
                 nxt_t_s6 > (int)zen::matrix::topology::VOID_FILLED,
                 (int)zen::matrix::topology::VOID_FILLED, nxt_t_s6);
+
+        // [PB-7] Sin Speed + Migration → mass
+        int sin_speed = citta_formula_movement_speed(
+            cur_reserve, zen::matrix::physiology::TENSION_MAX,
+            zen::matrix::physiology::SIN_SPEED_SHIFT);
+        int mig_boost = citta_formula_migration_pressure(
+            cur_reserve, local_d,
+            (int)zen::matrix::topology::VOID_FILLED,
+            zen::matrix::physiology::BIRTH_DENSITY_MAX,
+            zen::matrix::physiology::MIGRATION_BOOST);
+        int desired_step = 1 + sin_speed + mig_boost;
+        kaya_alaya_set_mass(i, (short)desired_step);
+      }
+
+      // ════════════════════════════════════════════════════════
+      // [PB-7 — CELL CYCLE COUNTDOWN] Đếm ngược thai kỳ mỗi tick
+      // birth_timer = max(0, birth_timer - 1)
+      // Axiom: A33 (branchless), A21 (thời gian là chi phí)
+      // ════════════════════════════════════════════════════════
+      {
+        int bt = (int)zen::genome::current_dna
+            .shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER];
+        int nxt_bt = citta_select(bt > 0, bt - 1, 0);
+        zen::genome::current_dna
+            .shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER] =
+            (zen::Byte)nxt_bt;
       }
 
       // [CP-2 — I/O BOTTLENECK FIX] do_metabolism_heartbeat() đã được

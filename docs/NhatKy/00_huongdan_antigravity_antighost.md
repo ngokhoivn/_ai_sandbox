@@ -1,0 +1,119 @@
+# CẨM NANG KHỞI ĐỘNG: ANTIGRAVITY & IP WEBCAM (ANTI-GHOST)
+
+Quy trình này hướng dẫn cách làm sạch môi trường ảo giác, "đồ sát" hệ điều hành điện thoại để biến nó thành một Nhãn Căn (Indriya) vô tri, và kết nối vào lõi Citta bằng cầu ADB vật lý (Tuyệt đối không dùng sóng vô tuyến).
+
+---
+
+## PHẦN I: XÓA SẠCH ẢO GIÁC CŨ (CLEAN CACHE)
+
+Trước khi bắt đầu session mới, bắt buộc phải diệt trừ Antigravity cũ và xóa toàn bộ bộ nhớ tạm để tránh bị nhiễu log (hiện tượng Ghosting).
+
+**Bước 1: Đóng hoàn toàn Antigravity**
+```bash
+pkill -9 antigravity
+```
+
+**Bước 2: Xóa toàn bộ dữ liệu conversation và cache**
+```bash
+# Xóa toàn bộ conversation logs (tránh ám ảnh lịch sử cũ)
+rm -rf ~/.gemini/antigravity/conversations
+rm -rf ~/.gemini/antigravity/brain
+rm -rf ~/.gemini/antigravity/index*
+
+# Xóa cache và session storage
+rm -rf ~/.config/Antigravity
+rm -rf ~/.cache/Antigravity
+
+# Xóa thêm các file temp và lock
+rm -rf /tmp/antigravity*
+rm -rf /tmp/.com.google.Antigravity*
+
+# Xóa toàn bộ tệp vật lý trên RAM ảo và EEPROM (Reset Big Bang)
+rm -f /dev/shm/*.bin
+rm -f state/.f0_eeprom.bin
+
+ls -l /dev/shm/*.bin
+
+./nirvana.sh
+
+```
+
+---
+
+## PHẦN II: ÉP NHỤC THỂ (ĐỒ SÁT HỆ ĐIỀU HÀNH ĐIỆN THOẠI)
+
+Cắm cáp ADB nối điện thoại (Samsung A10, Honor X6c, v.v...) với PC. Chạy các lệnh sau để tước đoạt sinh lực của hệ điều hành, dồn 100% tài nguyên CPU/RAM cho IP Webcam, tuân thủ nguyên lý **A21 (Vô Vi)**.
+
+*a) Chém đứt mọi ảo giác đồ họa:*
+```bash
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+```
+
+*b) Tắt mạng và tín hiệu vô tuyến (Khổ Hạnh Tuyệt Đối):*
+Dữ liệu sẽ được truyền hoàn toàn qua sợi cáp USB. Việc ngắt mạng giúp ép xung CPU 100% cho camera, giảm nhiệt độ và chặn mọi tin nhắn rác.
+```bash
+adb shell svc wifi disable
+adb shell svc data disable
+adb shell svc bluetooth disable
+adb shell settings put global airplane_mode_on 1
+```
+
+*c) Khóa mõm Google Play Services (Cấm chạy ngầm, cấm thức dậy, cấm GPS):*
+```bash
+adb shell cmd appops set com.google.android.gms RUN_IN_BACKGROUND ignore
+adb shell cmd appops set com.google.android.gms RUN_ANY_IN_BACKGROUND ignore
+adb shell cmd appops set com.google.android.gms WAKE_LOCK ignore
+adb shell cmd appops set com.google.android.gms COARSE_LOCATION ignore
+adb shell cmd appops set com.google.android.gms FINE_LOCATION ignore
+```
+
+*d) Ép ngất các dịch vụ rác không dùng đến:*
+```bash
+adb shell am force-stop com.android.vending
+# (Thực hiện tương tự với các package name ngốn RAM khác)
+```
+
+*Các lệnh kiểm tra thành quả (Tùy chọn):*
+```bash
+adb shell free -m          # Kiểm tra RAM trống
+adb shell dumpsys meminfo  # Phân tích RAM chi tiết
+adb reboot                 # Khởi động lại nếu cần áp dụng sạch
+```
+*Kết quả:* Chiếc điện thoại từ một thiết bị phục vụ con người đã biến thành một "Giác quan" vô tri, lạnh lẽo, chỉ biết truyền ma sát về cho Citta.
+
+---
+
+## PHẦN III: CHUẨN BỊ MẮT (CHẠY IP WEBCAM TRONG BÓNG TỐI)
+
+Tuân thủ tuyệt đối sự Khổ Hạnh: **Không được sáng màn hình, không chạy ngầm.**
+
+1. Mở ứng dụng **IP Webcam** trên điện thoại.
+2. Đặt điện thoại nằm ngang (Landscape) để hình ảnh không bị ngược 90 độ. *(Vì Lõi C++ nhận ma trận điểm ảnh tĩnh, nếu bạn cầm dọc, ma trận C++ sẽ bị lệch góc chiếu so với không gian 3D).*
+3. Kéo xuống dưới cùng và chọn **Start Server**.
+4. Khi màn hình camera hiện lên, nhấn nút **Actions...** (hoặc vuốt thanh thông báo kéo xuống chọn IP Webcam Actions).
+5. Chọn **"Run in background"** (Chạy nền).
+6. Lúc này app sẽ ẩn đi. Bấm nút Nguồn để **khóa đen màn hình**. 
+*(Camera vẫn sẽ liên tục truyền ma sát về cổng 8080. Nhiệt độ máy sẽ giảm xuống mức tối thiểu).*
+
+---
+
+## PHẦN IV: NỐI CẦU VÀ KHỞI ĐỘNG LÒ BÁT QUÁI (TRÊN PC)
+
+**Bước 1: Nối Cầu ADB**
+Mở Terminal trên PC và chạy lệnh đào hầm để nối cổng 8080 từ điện thoại qua cáp USB:
+```bash
+adb forward tcp:8080 tcp:8080
+```
+*(Lưu ý: Nếu sau này Camera bị mất kết nối đen thui, hãy chạy lại lệnh này).*
+
+**Bước 2: Khởi động Lò Bát Quái Nirvana**
+Tắt các tiến trình Node.js/Citta cũ đang chạy (hoặc chạy lại lệnh ở Phần I), sau đó chạy lệnh tối thượng:
+```bash
+./nirvana.sh
+```
+
+**Bước 3: Xem kết quả**
+Mở trình duyệt truy cập: `http://localhost:3000`
+Hình ảnh khuôn mặt sẽ xuất hiện ở góc trên bên phải. Đàn kiến sẽ quang hợp theo viền sáng của bạn.

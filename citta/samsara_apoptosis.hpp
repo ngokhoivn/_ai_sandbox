@@ -146,6 +146,35 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
       parent_tension = citta_select(apply_death, zen::matrix::topology::VOID_FILLED,
                                     parent_tension);
 
+      // ════════════════════════════════════════════════════════════
+      // [PB-6 — NECROMONE] Xịt mùi chết lên ô vật lý khi cell nổ
+      // Ghi vào g_scent_map (RIÊNG) — không đè camera pheromone
+      // bit7=1 (alarm) | bit6..0 = cường độ tension (clamp 127)
+      // Axiom: A21 (sẹo biến thành mùi), A33 (branchless)
+      // ════════════════════════════════════════════════════════════
+      {
+        int dying_tension = (int)zen::genome::mandala_grid[i]
+            .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
+        int death_scent = zen::matrix::physiology::SCENT_DEATH_MASK | 
+                          (dying_tension & zen::matrix::physiology::SCENT_INTEN_MASK);
+        kaya_cakkhu_set_scent(i, (unsigned char)(death_scent & (-explode)));
+      }
+
+      // ════════════════════════════════════════════════════════════
+      // [PB-7 — TROPHALLAXIS] Truyền thức ăn qua Hố Giun
+      // Fick's Law: reserve chảy từ cell no → cell đói
+      // Chạy MỌI TICK (không chỉ khi nổ) — cell sống chia sẻ liên tục
+      // Cùng 4 hàng xóm: parent, left, right, affinity
+      // Axiom: A21 (Bảo toàn), A33 (branchless)
+      // ════════════════════════════════════════════════════════════
+      {
+        int alive = -(zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] > 0);
+        zen::intercellular::trophallaxis_share(i, parent, alive);
+        zen::intercellular::trophallaxis_share(i, left_n, alive);
+        zen::intercellular::trophallaxis_share(i, right_n, alive);
+        zen::intercellular::trophallaxis_share(i, affinity_idx, alive);
+      }
+
       // [SUB-BEACON] B5b: Neighbor writes done
       int dbg_fd_b5b = citta_select(dbg_tick < DBG_TICK_LIMIT,
                                     zen::matrix::system::SYS_STDERR, -1);

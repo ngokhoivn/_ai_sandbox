@@ -23,8 +23,10 @@ extern "C" int kaya_spawn_from_shm(int max_cells); // [G8] Spawn Queen từ SHM
 extern "C" void kaya_cakkhu_noop(int cell_idx);
 extern "C" void kaya_cakkhu_noop_spawn(int child_idx, int parent_idx);
 extern "C" void kaya_alaya_spawn_child(int child_idx, int parent_idx);
+extern "C" void kaya_cakkhu_set_scent(int cell_idx, unsigned char val);
 extern "C" int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy);
 extern "C" int kaya_cakkhu_get_phero(unsigned short cx, unsigned short cy);
+extern "C" int kaya_cakkhu_get_scent(unsigned short cx, unsigned short cy);
 extern "C" int kaya_alaya_get_density(unsigned short cx, unsigned short cy);
 extern "C" void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y);
 extern "C" void kaya_kamma_render(void *raw_grid);
@@ -139,6 +141,13 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
     for (int q = 0; q < seed_limit; ++q) {
       int root_idx = q * seg_size;
       zen::intercellular::birth_zero_init(root_idx, 0, 1);
+      
+      // [AIP-7 FIX] Yolk cho Nữ Hoàng nguyên thủy: 
+      // Nếu không có Yolk, Queen kẹt ở 1 hạt mãi mãi khi Ojas = 0.
+      zen::genome::mandala_grid[root_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] = zen::matrix::topology::VOID_FILLED;
+      // [PB-7] F0 đã trưởng thành, birth_timer = 0 (sẵn sàng đẻ ngay)
+      zen::genome::mandala_grid[root_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER] = 0;
+      
       kaya_alaya_register(root_idx);
     }
   }

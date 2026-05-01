@@ -9,9 +9,12 @@ extern "C" {
 #include "bardo/zen_math_bridge.h"
 #include "kaya/alaya/cytoplasm_dich_bao.h"
 
+#define KAYA_ZENO_SCAR_FLOOR 63 // Proxy for C++ physiology constant
+
 // [BSS] Buffer tĩnh hứng Ojas từ STDIN parser (Đường 1).
 static zen_u8 *g_shared_map = (zen_u8 *)-1;
 static zen_u8 *g_ojas_map = (zen_u8 *)-1;
+static zen_u8 *g_scent_map = (zen_u8 *)-1;  // [PB-6] Bản đồ mùi kiến riêng
 static int g_mmap_retry_counter = 0;
 #define MMAP_RETRY_INTERVAL 1000
 
@@ -31,6 +34,16 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
   long ofd_use = (ofd & valid_ofd) | (fd_use & ~valid_ofd);
   g_ojas_map = (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
                              ZEN_PROT_READ, ZEN_MAP_SHARED, ofd_use, 0);
+
+  // [PB-6] Bản đồ mùi kiến — C++ ghi (trail + death), C++ đọc (gradient)
+  int sfd = zen_abi_open("/dev/shm/citta_ant_scent.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
+  long valid_sfd = -(sfd > 0);
+  long sfd_use = (sfd & valid_sfd) | (-1 & ~valid_sfd);
+  zen_abi_ftruncate(sfd_use, CAKKHU_W * CAKKHU_H);
+  g_scent_map =
+      (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
+                             ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, sfd_use, 0);
+
   if (pfd > 0) { // [BYPASS_BRANCH] Guard I/O syscall
     zen_abi_close(pfd);
   }
@@ -62,19 +75,18 @@ static int read_effective_ojas(int x, int y, int salt) {
   zen_u8 *ptr_p = (zen_u8 *)(((long)(g_shared_map + map_idx) & valid_p) | ((long)&dummy & ~valid_p));
   zen_u8 *ptr_o = (zen_u8 *)(((long)(g_ojas_map + map_idx) & valid_o) | ((long)&dummy & ~valid_o));
   // ========================================================================
-  // BẢN ĐỒ HẤP DẪN KÉP (DUAL ATTRACTION MAP)
-  // Hệ thống nay tồn tại 2 trường ma sát độc lập kéo bầy kiến lại:
-  // 1. Pheromone (val_phero): Mùi của đồng loại để lại. Giúp kiến đi theo bầy.
-  // 2. Ojas (val_ojas): Mồi nguyên thủy sinh ra từ chuyển động (Sobel).
+  // BẢN ĐỒ HẤP DẪN KÉP (DUAL ATTRACTION MAP) + Bipolar Scent
   // ========================================================================
-  int val_phero = *ptr_p; // Lực hút từ ĐỒNG LOẠI (Màu Xanh Dương trên HUD)
-  int val_ojas = *ptr_o;  // Lực hút từ THỨC ĂN (Màu Xanh Lá trên HUD)
+  int val_phero = *ptr_p; // Lực hút từ camera trail (Pheromone)
+  int val_ojas = *ptr_o;  // Lực hút từ THỨC ĂN (Ojas)
   
-  // TỔNG HỢP LỰC HÚT (raw_ojas):
-  // Thức ăn (Ojas) được ưu tiên gấp 3 lần mùi đồng loại (Pheromone).
-  // Nhờ đó, kiến sẽ ưu tiên bu vào mồi thay vì quấn lấy nhau (chữa Death Spiral).
-  // Max = 255*3 + 255 = 1020. Hàm eff_ojas phía sau tự điều chỉnh tỷ lệ.
-  int raw_ojas = citta_formula_dual_attraction(val_ojas, val_phero);
+  // [PB-6] Đọc cực tính mùi kiến từ bản đồ riêng
+  long valid_s = -(((long)g_scent_map != -1) & ((long)g_scent_map != 0));
+  zen_u8 *ptr_s = (zen_u8 *)(((long)(g_scent_map + map_idx) & valid_s) | ((long)&dummy & ~valid_s));
+  int val_scent = *ptr_s;
+
+  int scent_signed = citta_formula_bipolar_scent(val_scent, SCENT_DEATH_MASK, SCENT_INTEN_MASK);
+  int raw_ojas = (val_ojas * CITTA_FORMULA_OJAS_WEIGHT) + val_phero + scent_signed;
 
   int density = kaya_alaya_get_density(cx, cy);
 
@@ -146,15 +158,11 @@ int kaya_cakkhu_read(int cell_idx) {
   dy = citta_select(go_d, 1, dy);
 
   int diff = best - o_c;
+
+  // [PB-7] Step đã được tính sẵn bởi C++ metabolism (sin_speed + migration)
+  // và ghi vào mass. Đọc trực tiếp.
   int my_mass = kaya_alaya_get_mass(cell_idx);
-  int tension = citta_select(my_mass < 0, -my_mass, 0);
-
-  int tension_high = -(tension > (DEATH_APOPTOSIS_MAX / 4));
-  int ojas_negative = -(best <= 0);
-
-  int hunger_boost = CROWDING_PENALTY_ALPHA & ojas_negative;
-  int fear_boost = 1 & tension_high;
-  int step = 1 + hunger_boost + fear_boost;
+  int step = citta_select(my_mass > 0, my_mass, 1);
 
   int raw_step = step;
   unsigned short tmp_x = 0, tmp_y = 0;
@@ -178,10 +186,14 @@ int kaya_cakkhu_read(int cell_idx) {
   ny = citta_select(ny >= CAKKHU_H, CAKKHU_H - 1, ny);
 
   kaya_alaya_update_position(cell_idx, nx, ny, step);
-  ret_ojas = best;
 
+  // [PB-2] T6 Cannibalism: Gọi hàm Toán SSOT kiểm tra chết đói
+  int new_density = kaya_alaya_get_density(nx, ny);
+  ret_ojas = citta_formula_t6_cannibalism(best, new_density, KAYA_ZENO_SCAR_FLOOR, T6_PENALTY);
+
+  // [PB-7] Chi phí di chuyển hình sin: thấp ở 2 cực (đói/no), cao ở giữa
   int actual_step = citta_select(no_diff, 1, step);
-  int move_cost = citta_formula_movement_tax(actual_step);
+  int move_cost = actual_step >> 1;  // Simplified: proportional to step
   ret_ojas = ret_ojas - move_cost;
 
   return ret_ojas;
@@ -214,6 +226,24 @@ int kaya_cakkhu_get_phero(unsigned short cx, unsigned short cy) {
   static zen_u8 dummy = 0;
   zen_u8 *ptr_p = (zen_u8 *)(((long)(g_shared_map + map_idx) & valid_p) | ((long)&dummy & ~valid_p));
   return *ptr_p;
+}
+
+// [PB-7] Đọc necromone tại vị trí (cx,cy) từ bản đồ mùi kiến
+int kaya_cakkhu_get_scent(unsigned short cx, unsigned short cy) {
+  int map_idx = cy * CAKKHU_W + cx;
+  long valid_s = -(((long)g_scent_map != -1) & ((long)g_scent_map != 0));
+  static zen_u8 dummy = 0;
+  zen_u8 *ptr_s = (zen_u8 *)(((long)(g_scent_map + map_idx) & valid_s) | ((long)&dummy & ~valid_s));
+  return *ptr_s;
+}
+
+void kaya_cakkhu_set_scent(int cell_idx, unsigned char val) {
+  long valid = -(((long)g_scent_map != -1) & ((long)g_scent_map != 0));
+  if (!valid) return; // [BYPASS_BRANCH] Guard pointer
+  unsigned short cx = 0, cy = 0;
+  kaya_alaya_get_coords(cell_idx, &cx, &cy);
+  int map_idx = (int)cy * CAKKHU_W + (int)cx;
+  g_scent_map[map_idx] = val;
 }
 
 #ifdef __cplusplus
