@@ -195,7 +195,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
       // (Ngăn Hố Đen Vĩnh Cửu — LH3)
       int do_unregister = explode;
       // Hack branchless: gọi unregister qua mảng function pointer
-      void (*unreg_table[2])(int) = {kaya_cakkhu_noop, kaya_cakkhu_unregister};
+      void (*unreg_table[2])(int) = {kaya_cakkhu_noop, kaya_alaya_unregister};
       unreg_table[do_unregister](i);
 
       // [SUB-BEACON] B5d: Unregister done

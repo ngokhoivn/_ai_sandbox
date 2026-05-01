@@ -1,9 +1,9 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế
 // giới vật lý.
 #include "kaya/kaya_structs.hpp"
-#include "kaya/alaya/kaya_alaya_prana.hpp"
-#include "kaya/alaya/kaya_alaya_rupa.hpp"
-#include "kaya/alaya/kaya_alaya_mandala.hpp"
+#include "kaya/alaya/prana_sinh_khi.hpp"
+#include "kaya/alaya/rupa_sac_uan.hpp"
+#include "kaya/alaya/alaya_mandala.hpp"
 #include "bardo/zen_math_bridge.h"
 #define NULL nullptr
 

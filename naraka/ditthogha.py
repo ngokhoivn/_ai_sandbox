@@ -453,6 +453,23 @@ class SSOTRegistryAuditGate(AuditGate):
                     
         return v
 
+class IndriyaSpacialPurityGate(AuditGate):
+    """INV-ALAYA-001: Lục Căn (Indriya) cấm chứa tọa độ vật lý. Tọa độ phải nằm ở Bào tương (Alaya)."""
+    gate_id = "INV-ALAYA-001"
+    name = "Tịnh Hóa Lục Căn Không Không Gian"
+    priority = 45
+    
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        v = []
+        if file_path.startswith("kaya/indriya/") and file_path.endswith((".c", ".h")):
+            for i, line in enumerate(content_lines):
+                # Phát hiện khai báo trạng thái x, y, mass bên trong Lục Căn
+                if re.search(r'\b(short|int|unsigned\s+short|unsigned\s+char|float|double)\s+(x|y|mass|is_queen|last_step)\s*;', line) and not line.strip().startswith("//"):
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                        "Lục Căn (Indriya) cấm chứa biến trạng thái không gian (x, y, mass, is_queen). "
+                        "Mắt chỉ để nhìn. Thể xác và không gian phải dời về Bào tương (kaya/alaya/)."))
+        return v
+
 class DeathQueenAuditGate(AuditGate):
     """INV-EARTH-032: Khử Trược Vương Miện khi Tử/Đầu Thai."""
     gate_id = "INV-EARTH-032"
@@ -461,14 +478,14 @@ class DeathQueenAuditGate(AuditGate):
 
     def check_file(self, file_path, content, content_lines):
         v = []
-        if file_path != "kaya/indriya/cakkhu_stub.c":
+        if file_path != "kaya/alaya/cytoplasm_dich_bao.c":
             return v
 
         # Kiểm tra 3 hàm phải reset is_queen
         targets = [
-            ("kaya_cakkhu_unregister", "Tế bào chết KHÔNG bị tước vương miện"),
-            ("kaya_cakkhu_spawn_child", "Tế bào đầu thai KHÔNG bị tẩy vương miện"),
-            ("kaya_cakkhu_init", "Init KHÔNG gán is_queen=0, SHM persist giữ rác"),
+            ("kaya_alaya_unregister", "Tế bào chết KHÔNG bị tước vương miện"),
+            ("kaya_alaya_spawn_child", "Tế bào đầu thai KHÔNG bị tẩy vương miện"),
+            ("kaya_alaya_init", "Init KHÔNG gán is_queen=0, SHM persist giữ rác"),
         ]
         for func_name, msg in targets:
             in_func = False
@@ -540,4 +557,23 @@ class IndriyaOjasPurityGate(AuditGate):
                         "[THOÁI HÓA] Ai đó đang đọc kênh R (face) từ vision_buffer để TẠO Ojas trực tiếp! "
                         "Kênh R chỉ được phép dùng làm Amplifier (nhân/AND bit), CẤM TẠO NGUỒN Ojas."))
         
+        return v
+
+class IndriyaPoliticalPurityGate(AuditGate):
+    """INV-ALAYA-002: Lục Căn (Indriya) cấm chứa logic Bầu Cử (election) và Lưu trữ ROM (save/load_retina)."""
+    gate_id = "INV-ALAYA-002"
+    name = "Tước Quyền Bầu Cử và Lưu Trữ của Lục Căn"
+    priority = 46
+    
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        v = []
+        if file_path.startswith("kaya/indriya/") and file_path.endswith(".c"):
+            for i, line in enumerate(content_lines):
+                if line.strip().startswith("//"): continue
+                if "save_retina" in line or "load_retina" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                        "Mắt (Cakkhu) cấm dính líu tới EEPROM/ROM (save_retina/load_retina). Hãy dời về Bào tương (Alaya)."))
+                if "read_pressure" in line or "election" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                        "Mắt (Cakkhu) cấm tham gia chính trị/Bầu Cử (read_pressure/election). Nó chỉ đo sáng. Hãy dời logic này về Citta hoặc Alaya."))
         return v

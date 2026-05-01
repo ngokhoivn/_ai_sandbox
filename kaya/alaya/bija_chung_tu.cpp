@@ -1,7 +1,7 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế
 // giới vật lý. ⛩️ TẠNG BIJA (HẠT) - BẢN THỂ HỢP NHẤT (MEMORY, B-TREE, JSMN)
 
-#include "kaya_alaya_mandala.hpp"
+#include "alaya_mandala.hpp"
 
 // ============================================================================
 // PHÂN KHU 1: MAYA YANTRA (JSMN PARSER)

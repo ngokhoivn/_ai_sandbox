@@ -24,7 +24,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
       // --- SCAR MASS: Truyền Khối Lượng Sẹo xuống Nhục Thể (Phase 4.6) ---
       int scar = zen::genome::current_dna.shunyata_void[1];
       int mass = citta_select(scar > 0, -scar, 1);
-      kaya_cakkhu_set_mass(i, (short)mass);
+      kaya_alaya_set_mass(i, (short)mass);
       // -------------------------------------------------------------------
 
       // Pha 1: Cakkhu Quang Hợp (Đọc từ Nhục Thể)

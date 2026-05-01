@@ -1,5 +1,5 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
-#include "kaya/alaya/kaya_alaya_mandala.hpp"
+#include "kaya/alaya/alaya_mandala.hpp"
 #include "pratitya_samutpada.hpp"
 #include <inttypes.h>
 
@@ -189,7 +189,7 @@ void karma_set_loss(struct karma_tensor *tensor) { tensor->flags |= KARMA_TENSOR
 // Zero-Branching: Không if/else chọn op. Dùng function pointer array.
 // ============================================================================
 
-// Forward declaration — hàm compute đã có thân ở kaya_alaya_rupa.cpp
+// Forward declaration — hàm compute đã có thân ở rupa_sac_uan.cpp
 extern void karma_compute_forward_conv_1d(const struct karma_tensor * dst);
 
 // Stub rỗng cho các ops chưa implement (Void Padding — im lặng, không crash)

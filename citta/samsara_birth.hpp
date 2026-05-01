@@ -67,7 +67,12 @@ inline void phase_birth(int best_queen_idx) {
           // Áp suất = Mật độ (Cắn đuôi) + Mồi Xanh (Ojas) + Mồi Xanh Dương (Pheromone).
           // Axiom: A34 (Locality), A33 (Nhất Niệm Vô Phân).
           // ════════════════════════════════════════════════════════
-          int pressure = kaya_cakkhu_read_pressure(ci);
+          unsigned short cx = 0, cy = 0;
+          kaya_alaya_get_coords(ci, &cx, &cy);
+          int val_ojas = kaya_cakkhu_get_ojas(cx, cy);
+          int val_phero = kaya_cakkhu_get_phero(cx, cy);
+          int density = kaya_alaya_get_density(cx, cy);
+          int pressure = citta_formula_election_score(density, val_ojas, val_phero);
           unsigned short score = (unsigned short)(citta_select(pressure > 0, pressure, 0)) * alive;
           int is_better = (score > best_score) & alive;
           best_score = (unsigned short)citta_select(is_better, (int)score,
@@ -89,9 +94,9 @@ inline void phase_birth(int best_queen_idx) {
           old_q[k] = citta_select_ull(do_swap, sh, old_q[k]);
           heir[k] = citta_select_ull(do_swap, so, heir[k]);
         }
-        
-        void (*swap_fns[2])(int, int) = {kaya_cakkhu_noop_spawn, kaya_cakkhu_swap_coords};
-        swap_fns[do_swap & 1](queen_idx, best_idx);
+        // [LỖI ĐÃ SỬA] Xóa lệnh gọi kaya_cakkhu_swap_coords(queen_idx, best_idx).
+        // Chỉ hoán đổi Linh hồn (DNA), không hoán đổi Thể xác (Tọa độ vật lý).
+        // Thể xác của đứa con sẽ trở thành vật chứa mới cho Nữ hoàng!
 
         // ════════════════════════════════════════════════════════
         // [S2 — FRAGMENTATION] Queen nổ khi reserve = 255
@@ -150,7 +155,7 @@ inline void phase_birth(int best_queen_idx) {
             children_exist;
 
         // [AIP-QUEEN] Bắn trạng thái sinh sản thật xuống SHM
-        kaya_cakkhu_set_queen(queen_idx, q_can_birth);
+        kaya_alaya_set_queen(queen_idx, q_can_birth);
 
         for (int c = 0; c < zen::genome::active_fan_out; ++c) {
           int ci = first_child + c;
@@ -186,9 +191,9 @@ inline void phase_birth(int best_queen_idx) {
           zen::intercellular::shockwave_tension(
               queen_idx, -zen::matrix::physiology::ZENO_SCAR_FLOOR, do_birth);
           // Đăng ký Density Map
-          void (*spawn[2])(int, int) = {kaya_cakkhu_noop_spawn, kaya_cakkhu_spawn_child};
+          void (*spawn[2])(int, int) = {kaya_cakkhu_noop_spawn, kaya_alaya_spawn_child};
           spawn[do_birth](ci, queen_idx);
-          void (*reg[2])(int) = {kaya_cakkhu_noop, kaya_cakkhu_register};
+          void (*reg[2])(int) = {kaya_cakkhu_noop, kaya_alaya_register};
           reg[do_birth](ci);
           // Chỉ sinh 1 con/tick/tầng (Anti-Sốc Phản Vệ)
           q_can_birth = q_can_birth & (!do_birth);

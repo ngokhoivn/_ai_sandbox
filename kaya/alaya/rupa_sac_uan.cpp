@@ -1,14 +1,14 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
 // ⛩️ TẠNG RUPA (SẮC) - BẢN THỂ HỢP NHẤT TENSOR MATH
 
-#include "kaya_alaya_mandala.hpp"
+#include "alaya_mandala.hpp"
 
 // ============================================================================
 // HEADER PROTOTYPES (PANCA BHUTA & DVANDVA SAMA)
 // ============================================================================
 
 
-#include "kaya_alaya_rupa.hpp"
+#include "rupa_sac_uan.hpp"
 // ============================================================================
 // IMPLEMENTATION: PANCA BHUTA (TẠO HÌNH SẮC)
 // ============================================================================

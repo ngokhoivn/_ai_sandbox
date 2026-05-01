@@ -14,7 +14,7 @@
 // ============================================================================
 // 1. ĐƯỜNG DẪN SHARED MEMORY (RAM Disk — /dev/shm)
 // ============================================================================
-#define SHM_CAKKHU   "/dev/shm/bardo_cakkhu.bin"
+#define SHM_CAKKHU   "/dev/shm/citta_alaya.bin"
 #define SHM_SROTRA   "/dev/shm/bardo_srotra.bin"
 #define SHM_HUD      "/dev/shm/bardo_hud.bin"
 #define SHM_VACA     "/dev/shm/bardo_vaca.bin"

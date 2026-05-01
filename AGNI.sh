@@ -37,9 +37,10 @@ g++ -std=c++2b -nostdlib -static -O2 -mno-sse -s \
     -I . \
     -I citta \
     citta/citta_vithi.cpp \
-    kaya/alaya/kaya_alaya_bija.cpp \
-    kaya/alaya/kaya_alaya_rupa.cpp \
-    kaya/alaya/kaya_alaya_sankhara.cpp \
+    kaya/alaya/bija_chung_tu.cpp \
+    kaya/alaya/rupa_sac_uan.cpp \
+    kaya/alaya/cytoplasm_dich_bao.c \
+    kaya/alaya/sankhara_hanh_uan.cpp \
     kaya/indriya/cakkhu_nadi.c \
     kaya/indriya/cakkhu_stub.c \
     kaya/indriya/srota_rakta.cpp \

@@ -71,7 +71,7 @@ if os.path.exists(eye_path):
 time.sleep(0.5)
 
 # Đảm bảo Bardo Cakkhu (Nơi chứa thân xác bầy kiến thật) tồn tại
-cakkhu_bardo_path = '/dev/shm/bardo_cakkhu.bin'
+cakkhu_bardo_path = '/dev/shm/citta_alaya.bin'
 if not os.path.exists(cakkhu_bardo_path):
     with open(cakkhu_bardo_path, 'wb') as f:
         f.write(b'\x00' * (STRUCT_SIZE * 1024 * 1024)) # 6MB/8MB for CakkhuStates
@@ -374,7 +374,7 @@ def main():
         # B = Pheromone (Mật độ kiến khuếch tán) + Ánh sáng gốc
         
         ant_density = np.zeros((MAP_H, MAP_W), dtype=np.float32)
-        cakkhu_bardo_path = '/dev/shm/bardo_cakkhu.bin'
+        cakkhu_bardo_path = '/dev/shm/citta_alaya.bin'
         if citta_active_cells > 0 and os.path.exists(cakkhu_bardo_path):
             bytes_to_read = citta_active_cells * STRUCT_SIZE
             if os.path.getsize(cakkhu_bardo_path) >= bytes_to_read:
@@ -423,7 +423,7 @@ def main():
                     frame[:, :, 1] = np.clip((frame[:, :, 1] >> 2).astype(np.int16) + ojas_resized, 0, 255).astype(np.uint8) # Thức ăn thuần -> GREEN
 
         # Vẽ BẦY KIẾN THẬT TỪ C++ CORE
-        cakkhu_bardo_path = '/dev/shm/bardo_cakkhu.bin'
+        cakkhu_bardo_path = '/dev/shm/citta_alaya.bin'
         if citta_active_cells > 0 and os.path.exists(cakkhu_bardo_path):
             bytes_to_read = citta_active_cells * STRUCT_SIZE
             if os.path.getsize(cakkhu_bardo_path) >= bytes_to_read:

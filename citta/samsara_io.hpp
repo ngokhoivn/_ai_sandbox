@@ -87,9 +87,9 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
       zen::tension::tension_tick(true, handler_emits, false, true);
 
       // [S2] Manas Decay Healing (Cell 0)
-      int cur_mass_0 = kaya_cakkhu_get_mass(0);
+      int cur_mass_0 = kaya_alaya_get_mass(0);
       int nxt_mass_0 = zen::tension::manas_decay_healing(0, cur_mass_0);
-      kaya_cakkhu_set_mass(0, (short)nxt_mass_0);
+      kaya_alaya_set_mass(0, (short)nxt_mass_0);
 
       void (*heartbeat_fns[2])() = { zen::medulla::noop_commit, zen::shunyata::pheromone::emit_heartbeat };
       heartbeat_fns[act.emit_heartbeat]();
@@ -131,9 +131,9 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
             true);
 
         // [S2] Manas Decay Healing (Child Cell)
-        int cur_mass = kaya_cakkhu_get_mass(i);
+        int cur_mass = kaya_alaya_get_mass(i);
         int nxt_mass = zen::tension::manas_decay_healing(i, cur_mass);
-        kaya_cakkhu_set_mass(i, (short)nxt_mass);
+        kaya_alaya_set_mass(i, (short)nxt_mass);
 
         zen::genome::mandala_grid[i] = zen::genome::current_dna;
 

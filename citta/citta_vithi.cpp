@@ -38,7 +38,7 @@ extern "C" void _start() {
 
     int best_queen_idx = 0;
     int best_scar = 0;
-    kaya_cakkhu_clear_all_queens();
+    kaya_alaya_clear_all_queens();
     zen::samsara::phase_election(best_queen_idx, best_scar, start_tick, explode_count);
     zen::samsara::phase_birth(best_queen_idx);
 

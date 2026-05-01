@@ -1,16 +1,16 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế
 // giới vật lý.
 #include "kaya/kaya_structs.hpp"
-#include "kaya/alaya/kaya_alaya_prana.hpp"
-#include "kaya/alaya/kaya_alaya_rupa.hpp"
-#include "kaya/alaya/kaya_alaya_mandala.hpp"
+#include "kaya/alaya/prana_sinh_khi.hpp"
+#include "kaya/alaya/rupa_sac_uan.hpp"
+#include "kaya/alaya/alaya_mandala.hpp"
 #include "bardo/zen_math_bridge.h"
 
 // Bổ sung khai báo API Karma bị khuyết từ header
 extern struct karma_tensor *karma_conv_1d_ph(struct karma_context * ctx, struct karma_tensor * a, struct karma_tensor * b, int s, int d);
 
 // Khai báo Arena tĩnh từ BSS (Tránh dùng malloc/vector)
-// Definition thật: unsigned char tại kaya_alaya_bija.cpp:373
+// Definition thật: unsigned char tại bija_chung_tu.cpp:373
 extern "C" unsigned char alaya_s_rakta_arena[80 * 3000];
 
 #define SROTA_ASSERT KARMA_ASSERT

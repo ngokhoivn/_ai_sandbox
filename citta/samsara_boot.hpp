@@ -11,19 +11,22 @@ extern "C" long viveka_gabhira_v2(void **out_grid, int *out_fan_out,
 extern "C" int kaya_cakkhu_read(int cell_idx);
 extern "C" void kaya_cakkhu_set_ojas(int ojas);
 extern "C" void kaya_cakkhu_init(int max_cells, void *retina_ptr);
-extern "C" void kaya_cakkhu_register(int cell_idx);
-extern "C" void kaya_cakkhu_set_mass(int cell_idx, short mass);
-extern "C" void kaya_cakkhu_set_queen(int cell_idx, int is_queen);
-extern "C" void kaya_cakkhu_clear_all_queens();
+extern "C" void kaya_alaya_register(int cell_idx);
+extern "C" void kaya_alaya_set_mass(int cell_idx, short mass);
+extern "C" void kaya_alaya_set_queen(int cell_idx, int is_queen);
+extern "C" void kaya_alaya_clear_all_queens();
+extern "C" void kaya_alaya_init(int max_cells);
 
-extern "C" int kaya_cakkhu_get_mass(int cell_idx);
-extern "C" void kaya_cakkhu_unregister(int cell_idx);
+extern "C" int kaya_alaya_get_mass(int cell_idx);
+extern "C" void kaya_alaya_unregister(int cell_idx);
 extern "C" int kaya_spawn_from_shm(int max_cells); // [G8] Spawn Queen từ SHM
 extern "C" void kaya_cakkhu_noop(int cell_idx);
 extern "C" void kaya_cakkhu_noop_spawn(int child_idx, int parent_idx);
-extern "C" void kaya_cakkhu_spawn_child(int child_idx, int parent_idx);
-extern "C" void kaya_cakkhu_swap_coords(int a_idx, int b_idx);
-extern "C" int kaya_cakkhu_read_pressure(int cell_idx);
+extern "C" void kaya_alaya_spawn_child(int child_idx, int parent_idx);
+extern "C" int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy);
+extern "C" int kaya_cakkhu_get_phero(unsigned short cx, unsigned short cy);
+extern "C" int kaya_alaya_get_density(unsigned short cx, unsigned short cy);
+extern "C" void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y);
 extern "C" void kaya_kamma_render(void *raw_grid);
 
 // [TH-001] KIỂM TOÁN TÓAN HỌC (Checksum Dấu Ấn Tự Sinh)
@@ -89,6 +92,7 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
                               (zen::genome::active_cell_count *
                                sizeof(zen::genome::SoulboundDNA)));
   kaya_cakkhu_init(zen::genome::active_cell_count, retina_ptr);
+  kaya_alaya_init(zen::genome::active_cell_count);
   zen::syscall::write(zen::matrix::system::SYS_STDERR, "[B2] CAKKHU OK\n",
                       zen::matrix::debug::BEACON_LEN_B2);
 
@@ -135,7 +139,7 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
     for (int q = 0; q < seed_limit; ++q) {
       int root_idx = q * seg_size;
       zen::intercellular::birth_zero_init(root_idx, 0, 1);
-      kaya_cakkhu_register(root_idx);
+      kaya_alaya_register(root_idx);
     }
   }
 
@@ -148,7 +152,7 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
     }
     int is_alive = (dna_or != 0);
     if (is_alive) { // [BYPASS_BRANCH] Death Gate đăng ký
-      kaya_cakkhu_register(i);
+      kaya_alaya_register(i);
     }
   }
   zen::syscall::write(zen::matrix::system::SYS_STDERR, "[B3] EEPROM OK\n",

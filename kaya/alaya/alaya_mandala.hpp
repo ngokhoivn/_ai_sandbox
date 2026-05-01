@@ -5,7 +5,7 @@
 // KARMA internal header
 
 #include "kaya/karma_enums.hpp"
-#include "kaya/alaya/kaya_alaya_prana.hpp"
+#include "kaya/alaya/prana_sinh_khi.hpp"
 #include "kaya/pratitya/pratitya_samutpada.hpp"
 #include "kaya/kaya_structs.hpp"
 #include "bardo/zen_math_bridge.h"
