@@ -119,7 +119,7 @@ class FractalTraumaDistribution(AuditGate):
     priority = 30
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         v = []
-        if file_path == "citta/citta_vithi.cpp":
+        if file_path == "citta/samsara_birth.hpp":
             if "mandala_grid" not in content:
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0, "Kiến trúc chưa di trú sang mandala_grid."))
             _has_fan = ("MANDALA_FAN_OUT" in content) or ("ZEN_GRID_WIDTH" in content) or ("active_fan_out" in content)
@@ -209,10 +209,10 @@ class PatternSweeperGate(AuditGate):
         ("INV-CORE-058", "Cấm Đóng Băng Tâm Thất", lambda p: p.startswith('citta/'),
          re.compile(r'(DNA_VOID_SIZE\s*=\s*12\b|invariant_pillars\s*\[\s*4\s*\])'), "Giá trị bị đóng băng! Phải tính động.", None),
          
-        ("INV-CORE-061", "Cho Ăn Đường Một Chiều", lambda p: p.startswith('citta/') and 'citta_vithi' not in p,
+        ("INV-CORE-061", "Cho Ăn Đường Một Chiều", lambda p: p.startswith('citta/') and 'citta_vithi' not in p and 'samsara_' not in p,
          re.compile(r'invariant_pillars\s*\[.*\]\s*='), "Chỉ samsara được ghi vào pillars.", None),
          
-        ("INV-ALGEBRA-001", "Thanh Trừng Toán Học", lambda p: "citta_vithi.cpp" in p,
+        ("INV-ALGEBRA-001", "Thanh Trừng Toán Học", lambda p: "citta_vithi.cpp" in p or "samsara_io.hpp" in p,
          re.compile(r'(right_valid\s*=|right_idx\s*=\s*\(\(|is_safe\s*=|scream_idx\s*\+=\s*\()'), "Toán học thô bỉ trong Samsara!", None),
          
         ("INV-MAYA-020", "Hội Chứng Điếc Sinh Tử", lambda p: 'ayatana_mula.js' in p,

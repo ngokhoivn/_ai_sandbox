@@ -63,6 +63,7 @@ namespace physiology {
     inline constexpr int SHUNYATA_VOID_INC = BASE_TENSION_QUANTA >> 2;
     inline constexpr int DEATH_APOPTOSIS_MAX = 254;
     inline constexpr int INSTINCT_COUNT = 3;
+    inline constexpr int BOOT_GRACE_TICKS = 10 >> 1;
 }
 namespace bardo {
     inline constexpr int CAKKHU_W = 416;

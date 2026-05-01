@@ -57,7 +57,8 @@
         "SHUNYATA_VOID_200": "TENSION_MAX - BASE_TENSION_QUANTA",
         "SHUNYATA_VOID_INC": "BASE_TENSION_QUANTA >> 2",
         "DEATH_APOPTOSIS_MAX": 254,
-        "INSTINCT_COUNT": 3
+        "INSTINCT_COUNT": 3,
+        "BOOT_GRACE_TICKS": "10 >> 1"
     },
     "BARDO": {
         "CAKKHU_W": 416,
