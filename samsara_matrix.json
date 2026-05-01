@@ -81,6 +81,7 @@
         "VOID_OFFSET_GEN": 4,
         "VOID_OFFSET_EMO_WEIGHT": 5,
         "VOID_OFFSET_BIRTH_TIMER": 6,
+        "VOID_OFFSET_SEGMENTS": 7,
         "VOID_OFFSET_SHADOW_D0": 2,
         "VOID_OFFSET_EPIGENETIC": 3,
         "VOID_EMPTY": 0,
@@ -145,7 +146,7 @@
         "GESTATION_TICKS": "physiology::ZENO_SCAR_FLOOR",
         "BIRTH_DENSITY_MAX": "physiology::ZENO_SCAR_FLOOR >> 2",
         "NECROMONE_BIRTH_BLOCK": "physiology::HALF_RESERVE >> 1",
-        "SIN_SPEED_SHIFT": 13,
+        "SIN_SPEED_SHIFT": "topology::AXIS_COUNT + topology::DRAWER_COUNT",
         "COST_DERIV_SHIFT": 7,
         "MAX_SEGMENTS_ARRAY": "physiology::ZENO_SCAR_FLOOR + 1",
         "INSTINCT_COUNT": 3,
@@ -153,7 +154,7 @@
         "TROPHALLAXIS_SHIFT": 3,
         "EXCRETION_SHIFT": 3,
         "EXCRETION_COST_SHIFT": 2,
-        "BOOT_GRACE_TICKS": "10 >> 1",
+        "BOOT_GRACE_TICKS": "physiology::RESONANCE_MAX - physiology::TRAUMA_DELTA",
         "HEALING_BIRTH_THRESHOLD": "(1024 + physiology::ZENO_SCAR_FLOOR - 1) / physiology::ZENO_SCAR_FLOOR",
         "SIGNED_BYTE_PIVOT": "(topology::VOID_FILLED >> 1)",
         "SIGNED_BYTE_WRAP": "(topology::VOID_FILLED + 1)",
@@ -166,7 +167,9 @@
         "EMOTION_PEAK_THRESHOLD": 80,
         "EMOTION_MIN": 0,
         "EMOTION_MAX": "topology::VIKALPA_TENSION_BOUNDARY",
-        "SWARM_SCAVENGE_DIRS": "topology::AXIS_COUNT - physiology::INSTINCT_COUNT"
+        "SWARM_SCAVENGE_DIRS": "topology::AXIS_COUNT - physiology::INSTINCT_COUNT",
+        "METABOLISM_FEED_RATE": 8,
+        "METABOLISM_STARVE_RATE": 4
     },
     "BARDO": {
         "CAKKHU_W": 416,

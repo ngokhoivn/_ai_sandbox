@@ -482,7 +482,8 @@ def main():
         if key == 27 or key == ord('`'):
             break
         elif key == ord('c'):
-            filename = f"citta_capture_{int(time.time())}.jpg"
+            os.makedirs("state/snapshots", exist_ok=True)
+            filename = f"state/snapshots/citta_capture_{int(time.time())}.jpg"
             cv2.imwrite(filename, frame)
             citta_logs.append(f"DA CHUP ANH: {filename}")
         elif key == ord('s'):

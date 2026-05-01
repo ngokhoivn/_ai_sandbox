@@ -38,6 +38,7 @@ inline long active_cell_count = 0;
 inline int active_segments = 1;  // [G1] Số khuẩn lạc (Queen). Default 1. G8 sẽ set khi boot.
 inline long alive_count = 0; // [INV-CORE-114] Kênh quan sát: cells còn sống. Không ảnh hưởng hành vi đàn kiến.
 inline int active_fan_out = 0; // Runtime FAN_OUT — set bởi viveka_gabhira. Naraka cấm dùng ZEN_GRID_WIDTH trực tiếp (INV-A17-V2).
+inline long max_cell_capacity = 0; // Giới hạn cứng do viveka cấp phát RAM
 inline int min_viable_depth = 0; // Sàn tối thiểu cells — Naraka cấm dùng MIN_VIABLE_DEPTH trực tiếp (INV-A17-V2).
 inline int active_depth = 0;     // Runtime depth — set bởi viveka_gabhira. Bounded 16.
 

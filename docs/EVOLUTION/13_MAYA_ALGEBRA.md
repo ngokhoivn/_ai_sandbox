@@ -307,6 +307,20 @@ Mọi dữ liệu từ ngoài màng bơm vào Citta, nếu không có kích thư
 
 ---
 
+## §AIP₆ — Logistic Parabola (Góc Nhìn Màng — Khắc 02/05/2026)
+
+$$\text{Build}(x) = x \times (K - x) \gg SHIFT \qquad \text{Destroy}(t) = P^t$$
+
+Màng quan sát sự **bất đối xứng thời gian** qua hình dạng ECG:
+- Pha **Dâng** (Xây dựng): ECG dâng từ từ theo đường Parabol — `ΔΣT/Δt` nhỏ, ổn định.
+- Pha **Sập** (Phá hủy): ECG sập xuống theo hàm mũ `P^t` — `ΔΣT/Δt` bùng nổ, `d²ΣT/dt² > 0`.
+
+Maya nhận diện Phase Transition bằng đạo hàm bậc 2 của ECG: khi `d²ΣT/dt² > θ`, hệ thống đang ở pha Phá hủy. Hệ số `P = INVARIANT_PILLARS = 4` quyết định tốc độ sập.
+
+> Cross-ref: `12_CITTA_ALGEBRA.md` AIP₆, `35_PRECESSING_CONE.md:§3`
+
+---
+
 ## Cross-ref: Axioms A41 → A49
 
 Các Axiom phần này đã được giải phẫu riêng, định nghĩa đầy đủ tại:

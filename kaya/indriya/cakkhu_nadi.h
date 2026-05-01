@@ -6,6 +6,7 @@
 
 // Xóa bỏ stddef.h, chọc thẳng vào Ultimate Dummy LibC
 #include "bardo/zen_math_bridge.h"
+#include "bardo/ssot_constants.h"
 #include "kaya/pratitya/pratitya_samutpada.hpp"
 // =========================================================================
 // AXIOM 17: ZERO-HEAP BSS ARENA O(1)

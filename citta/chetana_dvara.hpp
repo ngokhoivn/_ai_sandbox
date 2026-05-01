@@ -28,7 +28,7 @@ namespace shunyata::pheromone {
         packet[zen::matrix::topology::PACKET_OFFSET_NUANCE + 3] = static_cast<Byte>(acc & 0xFF);
         
         // [DEBUG] Gửi Reserve (byte 21) và Tension vật lý (byte 22)
-        packet[21] = genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
+        packet[21] = zen::genome::active_segments;
         packet[22] = genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
 
         // [A40] Đo lường 5D pha (Tick-to-calm)

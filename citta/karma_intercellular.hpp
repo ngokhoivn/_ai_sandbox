@@ -52,6 +52,59 @@ inline void birth_zero_init(int child_idx, int queen_idx, int do_birth) {
   genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER] =
       static_cast<Byte>(citta_select(do_birth, zen::matrix::physiology::GESTATION_TICKS,
           genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER]));
+  // [PB-7] Bảo tồn active_segments cho thai nhi để giữ vững Fractal Tree
+  Byte q_segments = genome::mandala_grid[queen_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SEGMENTS];
+  genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SEGMENTS] =
+      static_cast<Byte>(citta_select(do_birth, q_segments,
+          genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SEGMENTS]));
+          
+  // [A21 Bảo Toàn] Truyền Túi Noãn Hoàng (63 Reserve) cho con non để không bị chết đói ở tick đầu tiên
+  genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
+      static_cast<Byte>(citta_select(do_birth, zen::matrix::physiology::ZENO_SCAR_FLOOR,
+          genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]));
+}
+
+// ─── Ψ_inter Type 2.5: BIRTH SEXUAL INIT ──────────────────────────
+// Con sinh ra mang bộ gen lai tạo (Crossover) từ Mẹ và Partner (dựa vào mùi Courtship)
+inline void birth_sexual_init(int child_idx, int mother_idx, int do_birth, int courtship_smell) {
+  int partner_idx = (mother_idx + courtship_smell) % genome::active_cell_count;
+  
+  Byte mother_scar = genome::mandala_grid[mother_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
+  Byte partner_scar = genome::mandala_grid[partner_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
+  Byte scar_mask = mother_scar ^ partner_scar;
+  
+  // Tạo child DNA tạm thời
+  alignas(zen::matrix::topology::CELL_ALIGNMENT_SIZE) genome::SoulboundDNA temp_child = {};
+  citta_formula_crossover((unsigned char*)&temp_child, 
+                          (const unsigned char*)&genome::mandala_grid[partner_idx], 
+                          (const unsigned char*)&genome::mandala_grid[mother_idx], 
+                          scar_mask);
+                          
+  // Ghi đè vào Grid nếu do_birth
+  unsigned long long *cr = (unsigned long long *)&genome::mandala_grid[child_idx];
+  unsigned long long *tr = (unsigned long long *)&temp_child;
+  for (unsigned int k = 0; k < (zen::matrix::topology::CELL_ALIGNMENT_SIZE / sizeof(unsigned long long)); ++k) {
+    cr[k] = citta_select_ull(do_birth, tr[k], cr[k]);
+  }
+  
+  // Cài đặt thông số sinh học (Tánh Không khởi thủy cho Sẹo và Năng lượng)
+  Byte m_gen = genome::mandala_grid[mother_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
+  Byte next_gen = static_cast<Byte>(citta_select(m_gen < zen::matrix::topology::VOID_FILLED, m_gen + 1, zen::matrix::topology::VOID_FILLED));
+  genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] = 
+      static_cast<Byte>(citta_select(do_birth, next_gen, genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN]));
+      
+  genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER] =
+      static_cast<Byte>(citta_select(do_birth, zen::matrix::physiology::GESTATION_TICKS,
+          genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER]));
+          
+  Byte q_segments = genome::mandala_grid[mother_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SEGMENTS];
+  genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SEGMENTS] =
+      static_cast<Byte>(citta_select(do_birth, q_segments,
+          genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SEGMENTS]));
+          
+  genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
+      static_cast<Byte>(citta_select(do_birth, zen::matrix::physiology::ZENO_SCAR_FLOOR,
+          genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]));
 }
 
 // ─── Ψ_inter Type 3: FEEDBACK INDRIYA ────────────────────────────

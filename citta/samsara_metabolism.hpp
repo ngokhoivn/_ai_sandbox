@@ -29,6 +29,15 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
 
       // Pha 1: Cakkhu Quang Hợp (Đọc từ Nhục Thể)
       int ojas = kaya_cakkhu_read(i);
+      // [T6 — Cặp 3×8] Cannibalism: Đói + Đông → ojas cực âm → tension↑ → nổ
+      // Xác chết → pheromone → ánh sáng yếu cho survivor (Cặp 8→3→7)
+      unsigned short t6_sx = 0, t6_sy = 0;
+      kaya_alaya_get_coords(i, &t6_sx, &t6_sy);
+      int t6_density = kaya_alaya_get_density((int)t6_sx, (int)t6_sy);
+      ojas = citta_formula_t6_cannibalism(
+          ojas, t6_density,
+          zen::matrix::physiology::ZENO_SCAR_FLOOR,
+          zen::matrix::physiology::T6_PENALTY);
       zen::tension::feed_ojas(0, ojas); // Bơm Ojas vào Drawer 0
 
       // ════════════════════════════════════════════════════════
@@ -69,17 +78,27 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         zen::Byte reserve =
             zen::genome::current_dna
                 .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
-        int ojas_pos = -(ojas > 0);
-        int ojas_neg = -(ojas < 0);
-        int can_add = ojas_pos & -(reserve < zen::matrix::topology::VOID_FILLED);
-        int can_sub = ojas_neg & -(reserve > 0);
-        int r_add = (int)reserve + (1 & can_add);
-        int r_sub = (int)reserve - (1 & can_sub);
-        int nxt_r = citta_select(ojas_pos, r_add,
-                                 citta_select(ojas_neg, r_sub, (int)reserve));
+        int is_feeding = -(ojas > 0);
+        int is_starving = ~is_feeding; // ojas <= 0 implies starvation
+        
+        // Tốc độ ăn = 8 (vượt qua EXCRETION_COST max=4), tốc độ đói = 4
+        int r_add = citta_clamp((int)reserve + zen::matrix::physiology::METABOLISM_FEED_RATE, 0, (int)zen::matrix::topology::VOID_FILLED);
+        int r_sub = citta_clamp((int)reserve - zen::matrix::physiology::METABOLISM_STARVE_RATE, 0, (int)zen::matrix::topology::VOID_FILLED);
+        int nxt_r = citta_select(is_feeding, r_add, r_sub);
+        
         zen::genome::current_dna
             .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
             (zen::Byte)nxt_r;
+
+        // [S1.b] TENSION INCREASE ON STARVATION
+        // Nếu đói và bụng rỗng (nxt_r == 0), chịu sát thương TENSION (bơm 4 điểm = PILLARS)
+        int is_empty_stomach = -(nxt_r == 0);
+        int starvation_dmg = is_starving & is_empty_stomach & zen::matrix::topology::INVARIANT_PILLARS;
+        
+        int cur_t = zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
+        int nxt_t = cur_t + starvation_dmg;
+        zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] =
+            (zen::Byte)citta_clamp(nxt_t, 0, (int)zen::matrix::topology::VOID_FILLED);
       }
 
       // ════════════════════════════════════════════════════════════
@@ -121,7 +140,9 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         unsigned short sx = 0, sy = 0;
         kaya_alaya_get_coords(i, &sx, &sy);
         int local_d = kaya_alaya_get_density((int)sx, (int)sy);
-        int overfed = -(ojas > 0) & -(cur_reserve >= (int)zen::matrix::topology::VOID_FILLED);
+        // [02/05 — FIX] Bỏ điều kiện ojas > 0.
+        // Cần đẻ khi di cư ra vùng trống (vắng vẻ, ojas=0 nhưng bụng no)
+        int overfed = -(cur_reserve >= (int)zen::matrix::topology::VOID_FILLED);
         int crowded = -(local_d >= zen::matrix::physiology::BIRTH_DENSITY_MAX);
         // Vắng + no + timer=0 → bơm tension ép đẻ (giữ S6 gốc)
         int can_birth_now = -(bt == 0);
@@ -162,6 +183,28 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         zen::genome::current_dna
             .shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER] =
             (zen::Byte)nxt_bt;
+      }
+
+      // ════════════════════════════════════════════════════════
+      // [SEXUAL] COURTSHIP PHEROMONE EMISSION
+      // Mọi cell đủ no (reserve >= 128) sẽ phát mùi giới tính
+      // ════════════════════════════════════════════════════════
+      {
+        int my_gen = (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
+        int my_sex = my_gen & 1; // 1 = Female, 0 = Male
+        int my_reserve = (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
+        
+        int is_ready = -(my_reserve >= zen::matrix::physiology::HALF_RESERVE);
+        
+        int courtship_val = citta_formula_courtship_emit(
+            my_sex, zen::matrix::physiology::SCENT_INTEN_MASK, 
+            zen::matrix::physiology::SCENT_DEATH_MASK, 
+            zen::matrix::physiology::SCENT_INTEN_MASK);
+            
+        int final_val = courtship_val & is_ready;
+        if (final_val > 0) { // [BYPASS_BRANCH] Guard I/O overhead
+            kaya_cakkhu_set_courtship(i, (unsigned char)final_val);
+        }
       }
 
       // [CP-2 — I/O BOTTLENECK FIX] do_metabolism_heartbeat() đã được

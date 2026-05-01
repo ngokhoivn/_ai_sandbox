@@ -15,6 +15,7 @@ extern "C" {
 static zen_u8 *g_shared_map = (zen_u8 *)-1;
 static zen_u8 *g_ojas_map = (zen_u8 *)-1;
 static zen_u8 *g_scent_map = (zen_u8 *)-1;  // [PB-6] Bản đồ mùi kiến riêng
+static zen_u8 *g_courtship_map = (zen_u8 *)-1; // [SEXUAL] Bản đồ mùi sinh dục
 static int g_mmap_retry_counter = 0;
 #define MMAP_RETRY_INTERVAL 1000
 
@@ -43,6 +44,15 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
   g_scent_map =
       (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
                              ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, sfd_use, 0);
+
+  // [SEXUAL] Bản đồ Courtship Pheromone
+  int cfd = zen_abi_open("/dev/shm/citta_courtship.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
+  long valid_cfd = -(cfd > 0);
+  long cfd_use = (cfd & valid_cfd) | (-1 & ~valid_cfd);
+  zen_abi_ftruncate(cfd_use, CAKKHU_W * CAKKHU_H);
+  g_courtship_map =
+      (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
+                             ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, cfd_use, 0);
 
   if (pfd > 0) { // [BYPASS_BRANCH] Guard I/O syscall
     zen_abi_close(pfd);
@@ -244,6 +254,46 @@ void kaya_cakkhu_set_scent(int cell_idx, unsigned char val) {
   kaya_alaya_get_coords(cell_idx, &cx, &cy);
   int map_idx = (int)cy * CAKKHU_W + (int)cx;
   g_scent_map[map_idx] = val;
+}
+
+void kaya_cakkhu_decay_scent(int decay_rate) {
+  long valid = -(((long)g_scent_map != -1) & ((long)g_scent_map != 0));
+  if (!valid) return; // [BYPASS_BRANCH] Guard pointer
+  for (int i = 0; i < CAKKHU_W * CAKKHU_H; ++i) {
+    g_scent_map[i] = (zen_u8)citta_formula_pheromone_decay(
+        g_scent_map[i], decay_rate,
+        SCENT_INTEN_MASK,
+        SCENT_DEATH_MASK);
+  }
+}
+
+// [SEXUAL] Các hàm điều khiển Courtship Pheromone
+int kaya_cakkhu_get_courtship(unsigned short cx, unsigned short cy) {
+  long valid = -(((long)g_courtship_map != -1) & ((long)g_courtship_map != 0));
+  unsigned short x = cx & (CAKKHU_W - 1);
+  unsigned short y = cy & (CAKKHU_H - 1);
+  int c_val = (int)g_courtship_map[y * CAKKHU_W + x];
+  return c_val & valid;
+}
+
+void kaya_cakkhu_set_courtship(int cell_idx, unsigned char val) {
+  long valid = -(((long)g_courtship_map != -1) & ((long)g_courtship_map != 0));
+  unsigned short x = 0, y = 0;
+  kaya_alaya_get_coords(cell_idx, &x, &y);
+  x = x & (CAKKHU_W - 1);
+  y = y & (CAKKHU_H - 1);
+  g_courtship_map[y * CAKKHU_W + x] = (zen_u8)(((long)val & valid) | ((long)g_courtship_map[y * CAKKHU_W + x] & ~valid));
+}
+
+void kaya_cakkhu_decay_courtship(int decay_rate) {
+  long valid = -(((long)g_courtship_map != -1) & ((long)g_courtship_map != 0));
+  if (!valid) return; // [BYPASS_BRANCH] Guard pointer
+  for (int i = 0; i < CAKKHU_W * CAKKHU_H; ++i) {
+    g_courtship_map[i] = (zen_u8)citta_formula_pheromone_decay(
+        g_courtship_map[i], decay_rate,
+        SCENT_INTEN_MASK,
+        SCENT_DEATH_MASK);
+  }
 }
 
 #ifdef __cplusplus

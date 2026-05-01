@@ -126,50 +126,62 @@ void citta_extract_edge_o1(int32_t *vision_buffer, int w, int h, int32_t *hist_x
 }
 
 // =========================================================================
-// TEMPORAL HABITUATION: Bộ nhớ kỳ vọng gradient (BSS tĩnh)
-// Não "quen" dần với viền tĩnh → surprise → 0. Viền sống luôn bất ngờ.
+// PARABOL DWELL-TIME: Ojas ∝ thời gian ổn định (Thay thế Đạo hàm)
+// Đứng yên = tích lũy → đỉnh → kích đẻ → suy giảm → ép di cư
+// Sandbox: docs/NhatKy/02052026_ojas_parabol_sandbox.md
 // =========================================================================
-static uint8_t s_expected_mag[CAKKHU_W * CAKKHU_H];
+static uint8_t s_dwell_time[CAKKHU_W * CAKKHU_H];   // Bộ đếm thời gian tĩnh [0..255]
+static uint8_t s_stable_mag[CAKKHU_W * CAKKHU_H];    // Giá trị magnitude ổn định (EMA chậm)
 
 // Lưỡi dao trích xuất Trường Ma Sát (Friction Field Native) O(1)
-// [SB-B] Sobel là nguồn Ojas DUY NHẤT (A45). face_hill đã bị trục xuất (F2).
+// [02/05 PARABOL] Ojas = 4t(1-t) theo dwell_time. Sobel chỉ dùng để detect "có viền".
 void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, uint8_t *out_phero_map, uint8_t *out_ojas_map) {
-    for(int i=0; i<w*h; i++) out_phero_map[i] = 0; // KHÔNG reset out_ojas_map, để nó bốc hơi dần (Persist)
+    for(int i=0; i<w*h; i++) out_phero_map[i] = 0;
     
     for (int y = 1; y < h - 1; y++) {
         for (int x = 1; x < w - 1; x++) {
             int idx = (y * w + x) * 3;
-            // [A45] Sobel thuần khiết trên kênh G (idx + 1) — NGUỒN OJAS DUY NHẤT
+            // [A45] Sobel thuần khiết trên kênh G (idx + 1) — phát hiện CÓ VIỀN
             int32_t dx = citta_abs(vision_buffer[idx+1+3] - vision_buffer[idx+1-3]);
             int32_t dy = citta_abs(vision_buffer[idx+1+w*3] - vision_buffer[idx+1-w*3]);
             int32_t mag = (dx + dy) / 2;
             
-            // [NEW] Lấy Kênh R (face_binary) làm Amplifier trực tiếp (Không vi phạm F2 vì chỉ dùng để nhân)
-            // Kênh R (vision_buffer[idx]) là 0x00 hoặc 0xFF do Python gửi.
+            // [FILTRATION] Áp dụng mặt nạ MediaPipe (Kênh R) để lọc sạch vân trên tường.
+            // Nếu không có mặt (yolo_boost = 0x00), amplified = 0 → vân tường bị mù lòa.
+            // Nếu có mặt (yolo_boost = 0xFF), amplified = mag → chỉ ăn trên mặt người.
             int32_t yolo_boost = vision_buffer[idx]; 
-            int32_t amplified = mag + (mag & yolo_boost); // Nếu có mặt = ×2, Nền = ×1
+            int32_t amplified = mag & yolo_boost;
             
-            // [HABITUATION] Đạo hàm bậc 1: Surprise = mag - expected
+            // ════════════════════════════════════════════════════════
+            // [PARABOL] Tích phân thời gian tĩnh thay vì đạo hàm
+            // ════════════════════════════════════════════════════════
             int out_idx = y * w + x;
-            int32_t expected = (int32_t)s_expected_mag[out_idx];
-            int32_t surprise = mag - expected;
-            // Cập nhật expected bằng EMA chậm (alpha=0.1 = 25/256 Q8)
-            s_expected_mag[out_idx] = (uint8_t)citta_clamp(
-                expected + ((25 * surprise) >> 8), 0, 255
-            );
-            // Ojas tỉ lệ với |surprise| × magnitude — viền tĩnh → 0, viền sống → cao
-            int32_t abs_surprise = citta_abs(surprise);
-            int32_t temporal_ojas = (amplified * abs_surprise) >> 8;
+            
+            // Guard: chỉ coi là có viền nếu amplified > 3 (noise floor)
+            int32_t has_signal = -(amplified > 3);
+            
+            // Đếm thời gian tĩnh: tăng nếu có viền, giảm nhanh (bốc hơi) nếu mất viền
+            int32_t cur_dwell = (int32_t)s_dwell_time[out_idx];
+            int32_t inc_dwell = citta_select(-(cur_dwell < 255), cur_dwell + 1, 255);
+            int32_t dec_dwell = citta_select(-(cur_dwell > INVARIANT_PILLARS), cur_dwell - INVARIANT_PILLARS, 0);
+            
+            s_dwell_time[out_idx] = (uint8_t)citta_select(has_signal, inc_dwell, dec_dwell);
+            
+            // Ojas = Parabol(dwell_time): t × (255 - t) >> DRAWER_COUNT
+            // max ≈ 255 tại t=127 (~4s), giảm dần 2 bên
+            int32_t dwell = (int32_t)s_dwell_time[out_idx];
+            int32_t base_ojas = (dwell * (255 - dwell)) >> DRAWER_COUNT;
+            
+            // Chỉ sinh Ojas nếu hiện tại đang có viền
+            int32_t temporal_ojas = base_ojas & has_signal;
             
             // Pheromone thuần khiết (mùi đồng loại) từ kênh B
             int32_t pheromone_b = vision_buffer[idx+2];
             
-
-            // Tách biệt bốc hơi cho 2 mảng riêng biệt
-            int32_t decayed_ojas = ((int32_t)out_ojas_map[out_idx] * 245) >> 8;
-            int32_t decayed_phero = ((int32_t)out_phero_map[out_idx] * 245) >> 8;
+            // Ojas ghi trực tiếp từ parabol (không bốc hơi — parabol tự giảm)
+            out_ojas_map[out_idx] = (uint8_t)citta_clamp(temporal_ojas, 0, 255);
             
-            out_ojas_map[out_idx] = (uint8_t)citta_clamp(decayed_ojas + temporal_ojas, 0, 255);
+            int32_t decayed_phero = ((int32_t)out_phero_map[out_idx] * 245) >> 8;
             out_phero_map[out_idx] = (uint8_t)citta_clamp(decayed_phero + pheromone_b, 0, 255);
         }
     }

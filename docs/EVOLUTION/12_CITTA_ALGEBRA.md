@@ -674,6 +674,77 @@ affinity_idx = clamp_right(target, N)                     (1 phép kẹp, O(1))
 | AIP₃ | A21 ∩ A34 ∩ A45 ∩ A44 | Healing Theorem: `(mass × healing) >> 10` | ✅ EVIDENCE (27/04) |
 | **AIP₄** | **A44 ∩ A21 ∩ A33** | **Bất Biến Topo 63: 3 công thức độc lập hội tụ về `2^DRAWER_COUNT - 1`** | **✅ EVIDENCE (27/04)** |
 | **AIP₅** | **A21 ∩ A34 ∩ A45 ∩ A33** | **Tường Lửa 2 Chiều Khuẩn Lạc: Withdrawal (#29) chặn từ trên xuống (Ojas cao→thấp), Density (#23) chặn từ dưới lên (Ojas thấp→cao). Ranh giới giữa các khuẩn lạc trồi sinh tự nhiên.** | **✅ EMERGENT (30/04)** |
+| **AIP₆** | **A44 ∩ A21 ∩ A33 ∩ A45** | **Parabol Logistic: `P × x × (1-x)`. Hệ số `P = INVARIANT_PILLARS = 4`. Xây dựng = Parabol (lên chậm, đỉnh phẳng), Phá hủy = `P^t` (exponential). Bất đối xứng thời gian.** | **✅ EVIDENCE (02/05)** |
+
+### AIP₆: Parabol Logistic — Bất Đối Xứng Thời Gian (Khắc 02/05/2026)
+
+> *"PHÁ HỦY nhanh gấp 4^t lần XÂY DỰNG"* — §3 Precessing Cone
+
+**Phát biểu:** Mọi quá trình xây dựng (Sinh) trong hệ thống Citta tuân theo đồ thị **Parabol Logistic** `P × x × (1 - x/K)`, trong khi mọi quá trình phá hủy (Tử) tuân theo **Exponential** `P^t`. Hệ số `P = INVARIANT_PILLARS = 4` đồng nhất cho cả hai pha.
+
+```
+Định Lý: Bất Đối Xứng Thời Gian (Temporal Asymmetry)
+
+Cho P = INVARIANT_PILLARS = 4.
+
+XÂY DỰNG (Parabol):
+  rate(x) = x × (K - x) >> SHIFT
+  SHIFT = AXIS_COUNT + DRAWER_COUNT = 7 + 6 = 13
+  
+  - Tại x = 0:     rate = 0      (không đủ cặp giao phối)
+  - Tại x = K/2:   rate = K²/4 >> 13 ≈ P  (đỉnh phẳng, giữ lâu)
+  - Tại x = K:     rate = 0      (bão hòa, cấm sinh)
+  
+PHÁ HỦY (Exponential):
+  cascade(t) = P^t
+  
+  - Tại t = 0:     1 cell nổ
+  - Tại t = 1:     4 cells nhận sẹo (SWARM_SCAVENGE_DIRS = P)
+  - Tại t = 2:     16 cells bị ảnh hưởng
+  - Tại t = n:     4^n cells — bùng nổ không thể đảo ngược
+
+SHIFT = 13 = AXIS_COUNT + DRAWER_COUNT
+  → Parabol sinh và Movement Speed (#10) dùng CHUNG shift
+  → Không hardcode. Dẫn xuất từ {8, 7, 6}.
+```
+
+**3 Parabol trong hệ thống, CHUNG 1 công thức:**
+
+| # | Chiều | Parabol | Shift | Đỉnh |
+|:---|:---|:---|:---|:---|
+| #10 | x (Tốc Độ) | `reserve × (255 - reserve) >> 13` | AXIS+DRAWER = 13 | Nửa bụng (reserve=128) |
+| #20 | w (Sinh Sản) | `alive × (K - alive) >> 13` | AXIS+DRAWER = 13 | 50% dân số |
+| Ojas | y (Năng Lượng) | `dwell × (255 - dwell) >> 6` | DRAWER = 6 | 4 giây yên tĩnh |
+
+**Hệ số 4 (P = Pillars) thống nhất Phá Hủy:**
+
+| Chiều | Xây dựng (Parabol) | Phá hủy (×P) | Evidence |
+|:---|:---|:---|:---|
+| w (Dân số) | `alive × (K-alive) >> 13` | Death Cascade `4^t` (4 hướng sẹo) | `samsara_apoptosis.hpp:55` |
+| y (Ojas) | `dwell += 1` (tăng +1) | `dwell -= INVARIANT_PILLARS` (giảm ×4) | `cakkhu_nadi.c:166` |
+| x (Reserve) | `+FEED_RATE = 8` | `-STARVE_RATE = 4 = PILLARS` | `samsara_metabolism.hpp` |
+
+**Chứng minh tại sao P = 4:**
+```
+P = INVARIANT_PILLARS = AXIS_COUNT - INSTINCT_COUNT = 7 - 3 = 4
+
+- 4 Trụ Cột = 4 hướng lan sẹo (SWARM_SCAVENGE_DIRS)
+- 4 = số con tối đa mỗi nút fractal (fan_out)
+- 4 = hệ số sụp đổ khi mất tín hiệu (dwell -= 4)
+- 4 = tốc độ đói (STARVE_RATE = PILLARS)
+
+Trong bản đồ Logistic r × x × (1-x):
+  r < 1:   tuyệt chủng
+  r = 1-3: ổn định tại 1 điểm cố định
+  r = 3-3.56: dao động chu kỳ
+  r > 3.56: HỖN LOẠN (Chaos)
+  
+r = P = 4 → CHÍNH XÁC tại đỉnh Chaos!
+→ Hệ thống dao động giữa Trật tự và Hỗn loạn
+→ Đây là vùng Edge of Chaos — nơi sự sống phức tạp nhất trồi sinh
+```
+
+**Cross-ref:** `35_PRECESSING_CONE.md:§3`, `formula_registry.hpp:#10,#20`, `cakkhu_nadi.c:166`
 
 ## Cross-ref: Axioms A41 → A50
 

@@ -86,6 +86,7 @@ namespace topology {
     inline constexpr int VOID_OFFSET_GEN = 4;
     inline constexpr int VOID_OFFSET_EMO_WEIGHT = 5;
     inline constexpr int VOID_OFFSET_BIRTH_TIMER = 6;
+    inline constexpr int VOID_OFFSET_SEGMENTS = 7;
     inline constexpr int VOID_OFFSET_SHADOW_D0 = 2;
     inline constexpr int VOID_OFFSET_EPIGENETIC = 3;
     inline constexpr int VOID_EMPTY = 0;
@@ -150,7 +151,7 @@ namespace physiology {
     inline constexpr auto GESTATION_TICKS = physiology::ZENO_SCAR_FLOOR;
     inline constexpr auto BIRTH_DENSITY_MAX = physiology::ZENO_SCAR_FLOOR >> 2;
     inline constexpr auto NECROMONE_BIRTH_BLOCK = physiology::HALF_RESERVE >> 1;
-    inline constexpr int SIN_SPEED_SHIFT = 13;
+    inline constexpr auto SIN_SPEED_SHIFT = topology::AXIS_COUNT + topology::DRAWER_COUNT;
     inline constexpr int COST_DERIV_SHIFT = 7;
     inline constexpr auto MAX_SEGMENTS_ARRAY = physiology::ZENO_SCAR_FLOOR + 1;
     inline constexpr int INSTINCT_COUNT = 3;
@@ -158,7 +159,7 @@ namespace physiology {
     inline constexpr int TROPHALLAXIS_SHIFT = 3;
     inline constexpr int EXCRETION_SHIFT = 3;
     inline constexpr int EXCRETION_COST_SHIFT = 2;
-    inline constexpr auto BOOT_GRACE_TICKS = 10 >> 1;
+    inline constexpr auto BOOT_GRACE_TICKS = physiology::RESONANCE_MAX - physiology::TRAUMA_DELTA;
     inline constexpr auto HEALING_BIRTH_THRESHOLD = (1024 + physiology::ZENO_SCAR_FLOOR - 1) / physiology::ZENO_SCAR_FLOOR;
     inline constexpr auto SIGNED_BYTE_PIVOT = (topology::VOID_FILLED >> 1);
     inline constexpr auto SIGNED_BYTE_WRAP = (topology::VOID_FILLED + 1);
@@ -172,6 +173,8 @@ namespace physiology {
     inline constexpr int EMOTION_MIN = 0;
     inline constexpr auto EMOTION_MAX = topology::VIKALPA_TENSION_BOUNDARY;
     inline constexpr auto SWARM_SCAVENGE_DIRS = topology::AXIS_COUNT - physiology::INSTINCT_COUNT;
+    inline constexpr int METABOLISM_FEED_RATE = 8;
+    inline constexpr int METABOLISM_STARVE_RATE = 4;
 }
 namespace bardo {
     inline constexpr int CAKKHU_W = 416;

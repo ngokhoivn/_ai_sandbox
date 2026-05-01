@@ -65,6 +65,7 @@
 #define VOID_OFFSET_GEN               4
 #define VOID_OFFSET_EMO_WEIGHT        5
 #define VOID_OFFSET_BIRTH_TIMER       6
+#define VOID_OFFSET_SEGMENTS          7
 #define VOID_OFFSET_SHADOW_D0         2
 #define VOID_OFFSET_EPIGENETIC        3
 #define VOID_EMPTY                    0
@@ -102,7 +103,6 @@
 #define SCENT_INTEN_MASK              127
 #define T6_PENALTY                    1000
 #define HALF_RESERVE                  128
-#define SIN_SPEED_SHIFT               13
 #define COST_DERIV_SHIFT              7
 #define INSTINCT_COUNT                3  // Convention Gốc C: 3 trục bản năng (0,5,6)
 #define TROPHALLAXIS_SHIFT            3
@@ -115,6 +115,8 @@
 #define PLUTCHIK_DIMENSIONS           8
 #define EMOTION_PEAK_THRESHOLD        80
 #define EMOTION_MIN                   0
+#define METABOLISM_FEED_RATE          8
+#define METABOLISM_STARVE_RATE        4
 
 // ===== BARDO (samsara_matrix.json:BARDO) =====
 #define CAKKHU_W                      416

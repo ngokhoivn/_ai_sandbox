@@ -254,3 +254,32 @@ Các lệnh bài [INV] hiện đang được sử dụng cứng tại Trạm Gá
 - **Evidence Code:** `karma_sankhara.hpp:325-340` (Withdrawal), `cakkhu_stub.c:read_effective_ojas()` (Density)
 - **Evidence Toán:** `24_FORMULA_REGISTRY.md` §VI.C, `12_CITTA_ALGEBRA.md` Catalogue AIP₅
 - **Cross-ref:** S6 v2 §Q6 (Nghiện/Cai nghiện), S7 §9 (Tường Lửa Sinh Thái)
+
+### 🔥 [AIP₆ | LOGISTIC PARABOLA — BẤT ĐỐI XỨNG THỜI GIAN]
+
+> **Ngày phát hiện:** 02/05/2026 (Ngày 16)
+> **Trạng thái:** ✅ EVIDENCE — 3 Parabol chung 1 công thức, đã merge code
+> **Axiom giao thoa:** A44 ∩ A21 ∩ A33 ∩ A45
+
+**Phát biểu:** Mọi quá trình **Xây dựng (Sinh)** trong Citta tuân theo **Parabol `P × x × (1-x)`**, trong khi mọi quá trình **Phá hủy (Tử)** tuân theo **Exponential `P^t`**. Hệ số `P = INVARIANT_PILLARS = 4` đồng nhất cho cả hai pha.
+
+| Pha | Mô hình | Hệ số | Tốc độ |
+|---|---|---|---|
+| **Xây dựng** | `x × (K - x) >> SHIFT` | SHIFT = AXIS+DRAWER = 13 | Lên chậm, đỉnh phẳng |
+| **Phá hủy** | `P^t` cascade | P = PILLARS = 4 | Rơi tự do, bùng nổ |
+
+**3 Parabol đồng bộ:**
+- **w (Sinh Sản):** `alive × (K-alive) >> 13` — Budget = Parabol (#20)
+- **x (Tốc Độ):** `reserve × (255-reserve) >> 13` — Speed = Parabol (#10)
+- **y (Ojas):** `dwell × (255-dwell) >> 6` — Dwell = Parabol (DRAWER)
+
+**Hệ số 4 (Pillars) chi phối Phá Hủy:**
+- Death cascade: 4 hướng sẹo → `4^t` cells bị ảnh hưởng
+- Ojas decay: `dwell -= 4` (mất tín hiệu nhanh gấp 4 lần xây dựng)
+- Starvation: `STARVE_RATE = 4 = PILLARS` (đói nhanh gấp 4 lần)
+
+**Liên kết Chaos Theory:** `r = P = 4` nằm chính xác tại **đỉnh bản đồ Logistic** — ranh giới Edge of Chaos nơi sự sống phức tạp nhất trồi sinh.
+
+- **Evidence Code:** `formula_registry.hpp:#10,#20`, `cakkhu_nadi.c:166`, `samsara_birth.hpp:21-28`
+- **Evidence Toán:** `12_CITTA_ALGEBRA.md` AIP₆, `35_PRECESSING_CONE.md:§3`
+

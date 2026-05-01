@@ -22,7 +22,9 @@ short kaya_alaya_get_mass(int cell_idx);
 void kaya_alaya_set_mass(int cell_idx, short mass);
 void kaya_alaya_set_queen(int cell_idx, int is_queen);
 void kaya_alaya_clear_all_queens(void);
+void kaya_alaya_spawn_at(int cell_idx, unsigned short x, unsigned short y);
 void kaya_alaya_spawn_child(int child_idx, int parent_idx);
+int kaya_get_spawn_count(void);
 
 void kaya_alaya_register(int cell_idx);
 void kaya_alaya_unregister(int cell_idx);

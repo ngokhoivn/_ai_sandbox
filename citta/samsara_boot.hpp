@@ -20,6 +20,7 @@ extern "C" void kaya_alaya_init(int max_cells);
 extern "C" int kaya_alaya_get_mass(int cell_idx);
 extern "C" void kaya_alaya_unregister(int cell_idx);
 extern "C" int kaya_spawn_from_shm(int max_cells); // [G8] Spawn Queen từ SHM
+extern "C" int kaya_get_spawn_count(void);
 extern "C" void kaya_cakkhu_noop(int cell_idx);
 extern "C" void kaya_cakkhu_noop_spawn(int child_idx, int parent_idx);
 extern "C" void kaya_alaya_spawn_child(int child_idx, int parent_idx);
@@ -27,8 +28,13 @@ extern "C" void kaya_cakkhu_set_scent(int cell_idx, unsigned char val);
 extern "C" int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy);
 extern "C" int kaya_cakkhu_get_phero(unsigned short cx, unsigned short cy);
 extern "C" int kaya_cakkhu_get_scent(unsigned short cx, unsigned short cy);
+extern "C" void kaya_cakkhu_decay_scent(int decay_rate);
 extern "C" int kaya_alaya_get_density(unsigned short cx, unsigned short cy);
 extern "C" void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y);
+extern "C" void kaya_alaya_spawn_at(int cell_idx, unsigned short x, unsigned short y);
+extern "C" int kaya_cakkhu_get_courtship(unsigned short cx, unsigned short cy);
+extern "C" void kaya_cakkhu_set_courtship(int cell_idx, unsigned char val);
+extern "C" void kaya_cakkhu_decay_courtship(int decay_rate);
 extern "C" void kaya_kamma_render(void *raw_grid);
 
 // [TH-001] KIỂM TOÁN TÓAN HỌC (Checksum Dấu Ấn Tự Sinh)
@@ -83,6 +89,8 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
   int dynamic_depth = 0;
   zen::genome::active_cell_count = viveka_gabhira_v2(
       (void **)&zen::genome::mandala_grid, &dynamic_fan_out, &dynamic_depth);
+  // [APPEND MODE] Lưu dung lượng RAM thực từ viveka TRƯỚC khi ghi đè bởi pop_size
+  zen::genome::max_cell_capacity = zen::genome::active_cell_count;
 
   // [DEBUG BEACON] B1: Sau viveka
   zen::syscall::write(zen::matrix::system::SYS_STDERR, "[B1] VIVEKA OK\n",
@@ -104,21 +112,35 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
   zen::genome::dna_load_from_eeprom();
 
   // [CP-3.1] Kiểm tra EEPROM có data hợp lệ không
-  // Cell 0 DNA == 0 → EEPROM trống → spawn fresh Queen.
-  // Cell 0 DNA != 0 → EEPROM hợp lệ → BỎ QUA spawn, dùng retina EEPROM.
-  unsigned long long *cell0_raw = (unsigned long long *)&zen::genome::mandala_grid[0];
-  unsigned long long cell0_or = 0;
-  for (unsigned int k = 0; k < (zen::matrix::topology::CELL_ALIGNMENT_SIZE / sizeof(unsigned long long)); ++k) {
-    cell0_or |= cell0_raw[k];
+  // Quét TOÀN BỘ mandala: có bất kỳ cell nào sống → EEPROM hợp lệ.
+  // (F0 có thể đã chết trước khi tắt terminal — cell 0 = zero không đại diện.)
+  int eeprom_has_life = 0;
+  int first_alive_idx = 0;
+  for (int i = 0; i < zen::genome::active_cell_count; ++i) {
+    unsigned long long *cr = (unsigned long long *)&zen::genome::mandala_grid[i];
+    unsigned long long cr_or = 0;
+    for (unsigned int k = 0; k < (zen::matrix::topology::CELL_ALIGNMENT_SIZE / sizeof(unsigned long long)); ++k) {
+      cr_or |= cr[k];
+    }
+    int alive = (cr_or != 0);
+    // Capture index của cell sống đầu tiên (branchless)
+    first_alive_idx = citta_select(alive & (!eeprom_has_life), i, first_alive_idx);
+    eeprom_has_life |= alive;
   }
-  int eeprom_empty = (cell0_or == 0);
+  int eeprom_empty = !eeprom_has_life;
 
   // [G8] Spawn Queens từ MediaPipe landmarks (nếu SHM tồn tại)
   // CHỈ spawn khi EEPROM trống (lần đầu). A33: function pointer dispatch.
+  // Đọc segments từ cell sống đầu tiên (không nhất thiết cell 0)
+  int eeprom_segments = (int)zen::genome::mandala_grid[first_alive_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SEGMENTS];
+  eeprom_segments = citta_select(eeprom_segments > 0, eeprom_segments, 1);
+  int shm_segments = kaya_get_spawn_count();
+  
   int (*spawn_fns[2])(int) = {[](int) -> int { return 0; }, kaya_spawn_from_shm};
   int spawned_segments = spawn_fns[eeprom_empty & 1](zen::genome::active_cell_count);
-  zen::genome::active_segments = citta_select(
-      (spawned_segments > 0) & eeprom_empty, spawned_segments, 1);
+
+  int actual_spawn = citta_select(spawned_segments > 0, spawned_segments, shm_segments);
+  zen::genome::active_segments = citta_select(eeprom_empty, actual_spawn, eeprom_segments);
 
   // INV-A17-V2: init 1 lần tại boot từ giá trị động thay vì gõ cứng
   zen::genome::active_fan_out = dynamic_fan_out;
@@ -128,29 +150,66 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
   zen::genome::active_depth = dynamic_depth;
 
   // ════════════════════════════════════════════════════════════════
-  // [G9v2] SEED DISPERSAL: F0 gieo N hạt F1, F0 tiếp tục sống
-  // F0 = hạt giống (EEPROM). F1 = sinh trắng (A28).
-  // F0 sống cùng F1, cạnh tranh công bằng bằng Ojas tự nhiên.
-  // Ouroboros: S3v2 lưu Queen mạnh nhất (F0 hoặc F1) → reboot.
-  // Sandbox: 30042026_G9v2_face_spotlight.md §I
+  // [SEXUAL BIG BANG] F0 = Hàm Init. Gieo 100 con ♂♀ vào Đỉnh Thức Ăn.
+  // F0 không phải là sinh vật. Nó là vụ nổ khởi thủy.
   // ════════════════════════════════════════════════════════════════
-  {
-    int seg_size = zen::genome::active_cell_count / zen::genome::active_segments;
-    // CHỈ seed khi EEPROM trống. Khi reload: giữ nguyên quần thể từ EEPROM.
-    int seed_limit = zen::genome::active_segments * eeprom_empty;
-    for (int q = 0; q < seed_limit; ++q) {
-      int root_idx = q * seg_size;
-      zen::intercellular::birth_zero_init(root_idx, 0, 1);
-      
-      // [AIP-7 FIX] Yolk cho Nữ Hoàng nguyên thủy: 
-      // Nếu không có Yolk, Queen kẹt ở 1 hạt mãi mãi khi Ojas = 0.
-      zen::genome::mandala_grid[root_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] = zen::matrix::topology::VOID_FILLED;
-      // [PB-7] F0 đã trưởng thành, birth_timer = 0 (sẵn sàng đẻ ngay)
-      zen::genome::mandala_grid[root_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER] = 0;
-      
-      kaya_alaya_register(root_idx);
+  int do_boot = -eeprom_empty; // Mask: -1 nếu empty, 0 nếu ko
+  
+  // Quét Ojas map tìm đỉnh thức ăn
+  unsigned short peak_x = 0, peak_y = 0;
+  // [R1-FIX] Lấy tọa độ Fallback (vd: Tâm bản đồ 208,208 do Python cấp) nếu không có Ojas
+  kaya_alaya_get_coords(0, &peak_x, &peak_y);
+  
+  int peak_ojas = 0;
+  unsigned short map_w = (unsigned short)(zen::matrix::topology::CELL_ALIGNMENT_SIZE * zen::matrix::topology::INVARIANT_PILLARS);
+  unsigned short map_step = (unsigned short)(sizeof(int) * (zen::matrix::topology::INVARIANT_PILLARS >> 1));
+  
+  for (unsigned short y = 0; y < map_w; y += map_step) {
+    for (unsigned short x = 0; x < map_w; x += map_step) {
+      int o = kaya_cakkhu_get_ojas(x, y);
+      int better = -(o > peak_ojas);
+      peak_x = (unsigned short)citta_select(better, x, peak_x);
+      peak_y = (unsigned short)citta_select(better, y, peak_y);
+      peak_ojas = citta_select(better, o, peak_ojas);
     }
   }
+
+  // Rải POP con xung quanh đỉnh
+  int pop_size = (int)(zen::matrix::topology::CELL_ALIGNMENT_SIZE + zen::matrix::topology::CELL_ALIGNMENT_SIZE + zen::matrix::topology::CELL_ALIGNMENT_SIZE + sizeof(int)); // 32 + 32 + 32 + 4 = 100
+  for (int i = 0; i < pop_size; ++i) {
+    unsigned long long *cr = (unsigned long long *)&zen::genome::mandala_grid[i];
+    for (unsigned int k = 0; k < (zen::matrix::topology::CELL_ALIGNMENT_SIZE / sizeof(unsigned long long)); ++k) {
+      // Chỉ zero-init nếu do_boot
+      cr[k] = citta_select_ull(do_boot, 0ULL, cr[k]);
+    }
+    
+    // Gen = i + 1, Sex = Gen & 1
+    zen::Byte curr_gen = zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
+    zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] = 
+        static_cast<zen::Byte>(citta_select(do_boot, i + 1, curr_gen));
+    
+    // Túi Noãn Hoàng (Bảo toàn sống sót tick 1)
+    zen::Byte curr_epi = zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
+    zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] = 
+        static_cast<zen::Byte>(citta_select(do_boot, zen::matrix::physiology::HALF_RESERVE, curr_epi));
+        
+    // Tính tọa độ tản mát xung quanh đỉnh
+    unsigned short dx = (unsigned short)(i % map_step);
+    unsigned short dy = (unsigned short)(i / map_step);
+    unsigned short sx = peak_x + dx;
+    unsigned short sy = peak_y + dy;
+    
+    // Đăng ký và spawn nếu do_boot
+    void (*reg[2])(int) = {kaya_cakkhu_noop, kaya_alaya_register};
+    reg[do_boot != 0](i);
+    
+    void (*spawn[2])(int, unsigned short, unsigned short) = {(void (*)(int, unsigned short, unsigned short))kaya_cakkhu_noop_spawn, kaya_alaya_spawn_at};
+    spawn[do_boot != 0](i, sx, sy);
+  }
+  
+  // Set quần thể khởi thủy
+  zen::genome::active_cell_count = citta_select(do_boot, pop_size, zen::genome::active_cell_count);
+  // [APPEND MODE] max_cell_capacity đã được set từ viveka ở trên
 
   for (int i = 0; i < zen::genome::active_cell_count; ++i) {
 

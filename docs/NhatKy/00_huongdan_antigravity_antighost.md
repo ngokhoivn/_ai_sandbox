@@ -36,6 +36,9 @@ ls -l /dev/shm/*.bin
 
 ./nirvana.sh
 
+pkill -f nirvana.sh; pkill -f camera_gateway.py; pkill -f kernel_f0
+
+
 ```
 
 ---
