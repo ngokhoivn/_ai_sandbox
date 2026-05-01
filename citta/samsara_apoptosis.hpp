@@ -4,8 +4,8 @@
 
 namespace zen::samsara {
 inline void phase_apoptosis(int &explode_count, int dbg_tick) {
-    constexpr int DBG_TICK_LIMIT = zen::config::math::DEBUG_TICK_LIMIT;
-    static zen::Byte scream_buffer[zen::config::math::SCREAM_BUFFER_MAX_SIZE];
+    constexpr int DBG_TICK_LIMIT = zen::matrix::debug::DEBUG_TICK_LIMIT;
+    static zen::Byte scream_buffer[zen::matrix::topology::SCREAM_BUFFER_MAX_SIZE];
     static int scream_idx = 0;
 
     // [2] SOFT APOPTOSIS & FRACTAL TRAUMA (A50: chỉ cascade trong active cells)
@@ -15,7 +15,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
           (unsigned long long *)&zen::genome::mandala_grid[i];
       unsigned long long dna_or = 0;
       for (unsigned int k = 0;
-           k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
+           k < (zen::matrix::topology::CELL_ALIGNMENT_SIZE / sizeof(unsigned long long));
            ++k) {
         dna_or |= dna_raw[k];
       }
@@ -24,8 +24,8 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
 
       int explode =
           (zen::genome::mandala_grid[i]
-               .shunyata_void[zen::config::math::VOID_OFFSET_TENSION] >=
-           zen::config::math::VOID_FILLED);
+               .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] >=
+           zen::matrix::topology::VOID_FILLED);
       explode_count += explode; // [S4] Tích lũy số vụ nổ/tick
       // [G1] Segmentation: parent tính CỤC BỘ trong segment
       int g1_seg_size_a = zen::genome::active_cell_count / zen::genome::active_segments;
@@ -36,27 +36,27 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
       int parent = citta_select(g1_is_root_a, i, g1_root_a + g1_local_parent_a);
       int current_scar = zen::genome::mandala_grid[parent].shunyata_void[1];
       int added_scar =
-          (zen::config::math::VOID_FILLED / zen::genome::active_fan_out) *
+          (zen::matrix::topology::VOID_FILLED / zen::genome::active_fan_out) *
           explode;
 
       int overflow =
-          (current_scar + added_scar >= zen::config::math::DEATH_APOPTOSIS_MAX);
+          (current_scar + added_scar >= zen::matrix::physiology::DEATH_APOPTOSIS_MAX);
       int apply_scar = (!overflow) & explode;
       int apply_death = overflow & explode;
 
       // [SUB-BEACON] B5a: Scar calc done
       int dbg_fd_b5a = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                    zen::config::math::SYS_STDERR, -1);
+                                    zen::matrix::system::SYS_STDERR, -1);
       zen::syscall::write(dbg_fd_b5a, "[B5a] SCR\n",
-                          zen::config::math::BEACON_LEN_B5A);
+                          zen::matrix::debug::BEACON_LEN_B5A);
 
       // [BẦY KIẾN NHẶT XÁC] Phân phối sẹo cho 4 hướng: cha + left + right +
       // affinity (A21+A34)
       int scar_per_neighbor =
-          added_scar / zen::config::math::SWARM_SCAVENGE_DIRS;
+          added_scar / zen::matrix::physiology::SWARM_SCAVENGE_DIRS;
       int scar_remainder =
           added_scar -
-          scar_per_neighbor * zen::config::math::SWARM_SCAVENGE_DIRS;
+          scar_per_neighbor * zen::matrix::physiology::SWARM_SCAVENGE_DIRS;
 
       // [OUROBOROS RING] Bỏ qua 0 (Khả Hãn), vòng kiến thợ từ 1 đến N-1 khép
       // vòng
@@ -70,21 +70,21 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
       // [HỐ GIUN CỘNG HƯỞNG §9] Nhảy tới tế bào cùng trạng thái dormant
       // Dormant hash = XOR 4 trục dormant → cộng hưởng nội tại thay vì XOR mù
       int dormant_hash = (int)zen::genome::mandala_grid[i]
-                             .tensor_axes[zen::config::math::AXIS_ID_1] ^
+                             .tensor_axes[zen::matrix::topology::AXIS_ID_1] ^
                          (int)zen::genome::mandala_grid[i]
-                             .tensor_axes[zen::config::math::AXIS_ID_2] ^
+                             .tensor_axes[zen::matrix::topology::AXIS_ID_2] ^
                          (int)zen::genome::mandala_grid[i]
-                             .tensor_axes[zen::config::math::AXIS_ID_3] ^
+                             .tensor_axes[zen::matrix::topology::AXIS_ID_3] ^
                          (int)zen::genome::mandala_grid[i]
-                             .tensor_axes[zen::config::math::AXIS_ID_4];
+                             .tensor_axes[zen::matrix::topology::AXIS_ID_4];
       int affinity_idx =
           citta_clamp_right(i ^ dormant_hash, zen::genome::active_cell_count);
 
       // [SUB-BEACON] B5a1: Index calc OK — ghi parent
       int dbg_fd_b5a1 = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                     zen::config::math::SYS_STDERR, -1);
+                                     zen::matrix::system::SYS_STDERR, -1);
       zen::syscall::write(dbg_fd_b5a1, "[B5a1]IDX\n",
-                          zen::config::math::BEACON_LEN_B5A);
+                          zen::matrix::debug::BEACON_LEN_B5A);
 
       // ════════════════════════════════════════════════════════════
       // [CP-2 — HỐ GIUN TẬP THỂ (WORMHOLE GROUP TENSION)]
@@ -109,48 +109,48 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
 
       // [SUB-BEACON] B5a2: parent write OK — ghi left
       int dbg_fd_b5a2 = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                     zen::config::math::SYS_STDERR, -1);
+                                     zen::matrix::system::SYS_STDERR, -1);
       zen::syscall::write(dbg_fd_b5a2, "[B5a2]PAR\n",
-                          zen::config::math::BEACON_LEN_B5A);
+                          zen::matrix::debug::BEACON_LEN_B5A);
 
       zen::intercellular::shockwave_tension(
           left_n, scar_per_neighbor, apply_scar);
 
       // [SUB-BEACON] B5a3: left write OK — ghi right
       int dbg_fd_b5a3 = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                     zen::config::math::SYS_STDERR, -1);
+                                     zen::matrix::system::SYS_STDERR, -1);
       zen::syscall::write(dbg_fd_b5a3, "[B5a3]LFT\n",
-                          zen::config::math::BEACON_LEN_B5A);
+                          zen::matrix::debug::BEACON_LEN_B5A);
 
       zen::intercellular::shockwave_tension(
           right_n, scar_per_neighbor, apply_scar);
 
       // [SUB-BEACON] B5a4: right write OK — ghi affinity
       int dbg_fd_b5a4 = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                     zen::config::math::SYS_STDERR, -1);
+                                     zen::matrix::system::SYS_STDERR, -1);
       zen::syscall::write(dbg_fd_b5a4, "[B5a4]RGT\n",
-                          zen::config::math::BEACON_LEN_B5A);
+                          zen::matrix::debug::BEACON_LEN_B5A);
 
       zen::intercellular::shockwave_tension(
           affinity_idx, scar_per_neighbor, apply_scar);
 
       // [SUB-BEACON] B5a5: affinity write OK — parent_tension
       int dbg_fd_b5a5 = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                     zen::config::math::SYS_STDERR, -1);
+                                     zen::matrix::system::SYS_STDERR, -1);
       zen::syscall::write(dbg_fd_b5a5, "[B5a5]AFF\n",
-                          zen::config::math::BEACON_LEN_B5A);
+                          zen::matrix::debug::BEACON_LEN_B5A);
 
       zen::Byte &parent_tension =
           zen::genome::mandala_grid[parent]
-              .shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
-      parent_tension = citta_select(apply_death, zen::config::math::VOID_FILLED,
+              .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
+      parent_tension = citta_select(apply_death, zen::matrix::topology::VOID_FILLED,
                                     parent_tension);
 
       // [SUB-BEACON] B5b: Neighbor writes done
       int dbg_fd_b5b = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                    zen::config::math::SYS_STDERR, -1);
+                                    zen::matrix::system::SYS_STDERR, -1);
       zen::syscall::write(dbg_fd_b5b, "[B5b] NBR\n",
-                          zen::config::math::BEACON_LEN_B5B);
+                          zen::matrix::debug::BEACON_LEN_B5B);
 
       // ── A21 SÓNG TẦN SỐ VÀ TIẾNG KHÓC ──────────────────────
       // [CP-3 — PHEROMONE SCAR] Wave energy ghi vào void[1] (Scar)
@@ -171,25 +171,25 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
       // số lượng chết/tick có thể vượt 32 (buffer cũ). Flush giữa
       // vòng lặp khi buffer gần đầy để không mất tiếng khóc.
       // Branchless: ghi vào fd=-1 (no-op) khi chưa đầy.
-      int should_flush = (scream_idx >= zen::config::math::SCREAM_BUFFER_SAFE_LIMIT);
-      int fd_to_write = citta_select(should_flush, zen::config::math::SYS_STDERR, -1);
+      int should_flush = (scream_idx >= zen::matrix::topology::SCREAM_BUFFER_SAFE_LIMIT);
+      int fd_to_write = citta_select(should_flush, zen::matrix::system::SYS_STDERR, -1);
       zen::syscall::write(fd_to_write, scream_buffer, scream_idx);
       scream_idx = citta_select(should_flush, 0, scream_idx);
 
-      scream_buffer[scream_idx] = zen::config::opcode::OPCODE_SCREAM_SYNC;
-      scream_buffer[scream_idx + 1] = zen::config::opcode::OPCODE_SCREAM_DEATH;
+      scream_buffer[scream_idx] = zen::matrix::opcode::SCREAM_SYNC;
+      scream_buffer[scream_idx + 1] = zen::matrix::opcode::SCREAM_DEATH;
       scream_buffer[scream_idx + 2] = (zen::Byte)i;
-      scream_buffer[scream_idx + zen::config::math::SCREAM_OFFSET_ENERGY] =
+      scream_buffer[scream_idx + zen::matrix::topology::SCREAM_OFFSET_ENERGY] =
           (zen::Byte)dying_scar;
 
-      scream_idx += zen::config::math::SCREAM_PACKET_SIZE * explode;
+      scream_idx += zen::matrix::topology::SCREAM_PACKET_SIZE * explode;
       // -------------------------------------
 
       // [SUB-BEACON] B5c: Wave energy done
       int dbg_fd_b5c = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                    zen::config::math::SYS_STDERR, -1);
+                                    zen::matrix::system::SYS_STDERR, -1);
       zen::syscall::write(dbg_fd_b5c, "[B5c] WAV\n",
-                          zen::config::math::BEACON_LEN_B5C);
+                          zen::matrix::debug::BEACON_LEN_B5C);
 
       // [PHASE 4.6] Xóa khối lượng sẹo khỏi Density Map TRƯỚC khi DNA bị zeroed
       // (Ngăn Hố Đen Vĩnh Cửu — LH3)
@@ -200,31 +200,31 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
 
       // [SUB-BEACON] B5d: Unregister done
       int dbg_fd_b5d = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                    zen::config::math::SYS_STDERR, -1);
+                                    zen::matrix::system::SYS_STDERR, -1);
       zen::syscall::write(dbg_fd_b5d, "[B5d] URG\n",
-                          zen::config::math::BEACON_LEN_B5D);
+                          zen::matrix::debug::BEACON_LEN_B5D);
 
       // Gộp 4 vòng lặp rườm rà thành 1 khối Đại số Động lực O(1) (A51)
       // 32 bytes = 4 * 8 bytes (unsigned long long)
       unsigned long long *cell_blocks =
           (unsigned long long *)&zen::genome::mandala_grid[i];
       for (unsigned int k = 0;
-           k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
+           k < (zen::matrix::topology::CELL_ALIGNMENT_SIZE / sizeof(unsigned long long));
            ++k) {
         cell_blocks[k] = citta_select_ull(explode, 0ULL, cell_blocks[k]);
       }
 
       // [SUB-BEACON] B5e: Zero DNA done
       int dbg_fd_b5e = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                    zen::config::math::SYS_STDERR, -1);
+                                    zen::matrix::system::SYS_STDERR, -1);
       zen::syscall::write(dbg_fd_b5e, "[B5e] ZRO\n",
-                          zen::config::math::BEACON_LEN_B5E);
+                          zen::matrix::debug::BEACON_LEN_B5E);
     }
     // [GIẢI PHẪU 28/04/2026] Scream phải ghi STDERR (fd=2), KHÔNG PHẢI STDOUT
     // (fd=1). Scream packets 4-byte xen kẽ heartbeat 32-byte trên STDOUT gây
     // lệch pha → Python reader đọc 32 bytes bị trộn scream+heartbeat → parse
     // sai → active_cells=0.
-    zen::syscall::write(zen::config::math::SYS_STDERR, scream_buffer,
+    zen::syscall::write(zen::matrix::system::SYS_STDERR, scream_buffer,
                         scream_idx);
     scream_idx = 0; // Xóa buffer sau khi flush cuối tick
 
@@ -237,7 +237,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
           (unsigned long long *)&zen::genome::mandala_grid[i];
       unsigned long long dna_or = 0;
       for (unsigned int k = 0;
-           k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long));
+           k < (zen::matrix::topology::CELL_ALIGNMENT_SIZE / sizeof(unsigned long long));
            ++k) {
         dna_or |= dna_raw[k];
       }
@@ -254,9 +254,9 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
 
     // [DEBUG BEACON] B6: Qua apoptosis loop
     int dbg_fd_b6 = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                 zen::config::math::SYS_STDERR, -1);
+                                 zen::matrix::system::SYS_STDERR, -1);
     zen::syscall::write(dbg_fd_b6, "[B6] APOP\n",
-                        zen::config::math::BEACON_LEN_B6);
+                        zen::matrix::debug::BEACON_LEN_B6);
 
 
 }

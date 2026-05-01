@@ -1,0 +1,111 @@
+import json
+
+with open('samsara_matrix.json', 'r') as f:
+    data = json.load(f)
+
+# SYSTEM
+data['SYSTEM'] = {
+    "EEPROM_FLAGS": "0002 | 0100",
+    "EEPROM_MODE": "0644",
+    "EEPROM_PATH_MAX_LEN": 64,
+    "STREAM_BUFFER_SIZE_MAX": 64,
+    "LATENCY_LIMIT_CYCLES": "2000000000000ULL",
+    "SYS_STDERR": 2,
+    "LATENCY_DEATH_MSG_LEN": 22,
+    "RDTSC_SHIFT_32": 32,
+    "Q16_SHIFT": 16,
+    "Q8_SHIFT": 8,
+    "F_GETFL": 3,
+    "F_SETFL": 4
+}
+
+# DEBUG
+data['DEBUG'] = {
+    "DEBUG_TICK_LIMIT": 0,
+    "BEACON_LEN_B1": 15,
+    "BEACON_LEN_B2": 15,
+    "BEACON_LEN_B3": 15,
+    "BEACON_LEN_B4": 10,
+    "BEACON_LEN_B5": 11,
+    "BEACON_LEN_B6": 10,
+    "BEACON_LEN_B7": 11,
+    "BEACON_LEN_B8": 9,
+    "BEACON_LEN_B5A": 11,
+    "BEACON_LEN_B5B": 11,
+    "BEACON_LEN_B5C": 11,
+    "BEACON_LEN_B5D": 11,
+    "BEACON_LEN_B5E": 11,
+    "BEACON_LEN_B9": 14,
+    "BEACON_LEN_B10": 10,
+    "B9_OFF_HAS": 7,
+    "B9_OFF_INT": 12
+}
+
+# OPCODE
+data['OPCODE'].update({
+    "SYSTEM_RESET_APOPTOSIS": "0x13",
+    "CHAT_UPDATE": "0x21",
+    "CHAT_RESONATE": "0x22",
+    "CHAT_DEFEND": "0x23",
+    "CHAT_APOPTOSIS": "0x24",
+    "CHAT_CONTEXT": "0x25",
+    "SENSES": "0x81",
+    "MANAS_FIREWALL": "0x89",
+    "SCREAM_SYNC": "0xEE",
+    "SCREAM_DEATH": "0xFF",
+    "FRACTAL_DEATH_PREFIX": "0xEE00"
+})
+
+# DOMAIN
+data['DOMAIN']['JIVITA'] = 1
+
+# TOPOLOGY
+data['TOPOLOGY'].update({
+    "ORPHAN_DOMAIN": "0xFF",
+    "DNA_SIZE": 32,
+    "AXIOM_49_ID": "0x49",
+    "PACKET_OFFSET_WEIGHT": 3,
+    "PACKET_OFFSET_MANAS_ECHO": 3,
+    "PACKET_OFFSET_VOID_ECHO": 4,
+    "CAKSU_DRAWER_ID": 0,
+    "SROTRA_DRAWER_ID": 1,
+    "GHRANA_DRAWER_ID": 2,
+    "JIHVA_DRAWER_ID": 3,
+    "KAYA_DRAWER_ID": 4,
+    "MANAS_DRAWER_ID": 5,
+    "AXIS_ID_0": 0,
+    "AXIS_ID_1": 1,
+    "AXIS_ID_2": 2,
+    "AXIS_ID_3": 3,
+    "AXIS_ID_4": 4,
+    "AXIS_ID_5": 5,
+    "AXIS_ID_6": 6,
+    "VOID_OFFSET_TENSION": 0,
+    "VOID_OFFSET_GEN": 4,
+    "VOID_OFFSET_EMO_WEIGHT": 5,
+    "VOID_OFFSET_SHADOW_D0": 2,
+    "VOID_OFFSET_EPIGENETIC": 3,
+    "VOID_EMPTY": 0,
+    "VOID_FILLED": "0xFF",
+    "PISTON_FACTOR": 3,
+    "SWARM_SCAVENGE_DIRS": "topology::AXIS_COUNT - physiology::INSTINCT_COUNT",
+    "DORMANT_SLOT_GATE_LOOP": 1,
+    "DORMANT_SLOT_SOCIAL": 2,
+    "DORMANT_SLOT_GRAVITY": 3,
+    "DORMANT_SLOT_DETERM": 4,
+    "VIKALPA_SHAPE_COUNT": 4,
+    "VIKALPA_DIMS_OFFSET": 8,
+    "VIKALPA_TENSION_OFFSET": 9,
+    "VIKALPA_LABEL_OFFSET": 10,
+    "VIKALPA_SHAPE_STRIDE": 2,
+    "VIKALPA_BITSHIFT_8": 8,
+    "VIKALPA_TENSION_BOUNDARY": 100,
+    "VIKALPA_MASK_BYTE": 255,
+    "SCREAM_BUFFER_MAX_SIZE": 128,
+    "SCREAM_PACKET_SIZE": 4,
+    "SCREAM_OFFSET_ENERGY": 3,
+    "SCREAM_BUFFER_SAFE_LIMIT": "SCREAM_BUFFER_MAX_SIZE - SCREAM_PACKET_SIZE"
+})
+
+with open('samsara_matrix.json', 'w') as f:
+    json.dump(data, f, indent=4)

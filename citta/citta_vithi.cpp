@@ -18,7 +18,7 @@ extern "C" void _start() {
   
   unsigned long long w_idx = 0;
   unsigned long long r_idx = 0;
-  zen::Byte stream_buffer[zen::config::STREAM_BUFFER_SIZE_MAX];
+  zen::Byte stream_buffer[zen::matrix::system::STREAM_BUFFER_SIZE_MAX];
   
   zen::samsara::boot(w_idx, r_idx, stream_buffer);
 
@@ -38,6 +38,7 @@ extern "C" void _start() {
 
     int best_queen_idx = 0;
     int best_scar = 0;
+    kaya_cakkhu_clear_all_queens();
     zen::samsara::phase_election(best_queen_idx, best_scar, start_tick, explode_count);
     zen::samsara::phase_birth(best_queen_idx);
 
@@ -49,16 +50,16 @@ extern "C" void _start() {
     // Tính lại healing cho S3 (dùng Queen segment 0 — backward compatible)
     int g1_heal_root = 0; // Segment 0 root = Cell 0
     int queen_d0 = (int)zen::genome::mandala_grid[g1_heal_root]
-                       .indriya_drawers[zen::config::math::CAKSU_DRAWER_ID];
+                       .indriya_drawers[zen::matrix::topology::CAKSU_DRAWER_ID];
     int queen_d4 = (int)zen::genome::mandala_grid[g1_heal_root]
-                       .indriya_drawers[zen::config::math::KAYA_DRAWER_ID];
+                       .indriya_drawers[zen::matrix::topology::KAYA_DRAWER_ID];
     int safe_q_d0 = citta_select(queen_d0 > 0, queen_d0, 0);
     int safe_q_d4 = citta_select(queen_d4 > 0, queen_d4, 0);
     int healing = safe_q_d0 + safe_q_d4;
 
     unsigned long long dt_real = citta_rdtsc() - start_tick;
     // [BYPASS_BRANCH — A49 DEATH]: exit() không thể branchless.
-    if (dt_real > zen::config::math::LATENCY_LIMIT_CYCLES) { // [BYPASS_BRANCH]
+    if (dt_real > zen::matrix::system::LATENCY_LIMIT_CYCLES) { // [BYPASS_BRANCH]
       zen::shunyata::pheromone::emit_latency_death();
       zen::syscall::exit(1);
     }

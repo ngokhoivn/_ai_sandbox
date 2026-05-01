@@ -50,7 +50,7 @@ typedef int32_t bool;
 #define KARMA_MAX_TENSORS        256
 
 // --- 3. BỘ NHỚ VÀ TIẾN TRÌNH (MEMORY & THREADS) ---
-#define KARMA_MEM_ALIGN          16
+#define KARMA_MEM_ALIGN          CELL_ALIGNMENT_SIZE
 #define KARMA_MAX_N_THREADS      512
 #define KARMA_DEFAULT_N_THREADS  4
 #define KARMA_N_TASKS_MAX        (-1)

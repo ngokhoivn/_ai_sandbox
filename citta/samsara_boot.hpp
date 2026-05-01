@@ -14,6 +14,7 @@ extern "C" void kaya_cakkhu_init(int max_cells, void *retina_ptr);
 extern "C" void kaya_cakkhu_register(int cell_idx);
 extern "C" void kaya_cakkhu_set_mass(int cell_idx, short mass);
 extern "C" void kaya_cakkhu_set_queen(int cell_idx, int is_queen);
+extern "C" void kaya_cakkhu_clear_all_queens();
 
 extern "C" int kaya_cakkhu_get_mass(int cell_idx);
 extern "C" void kaya_cakkhu_unregister(int cell_idx);
@@ -22,36 +23,37 @@ extern "C" void kaya_cakkhu_noop(int cell_idx);
 extern "C" void kaya_cakkhu_noop_spawn(int child_idx, int parent_idx);
 extern "C" void kaya_cakkhu_spawn_child(int child_idx, int parent_idx);
 extern "C" void kaya_cakkhu_swap_coords(int a_idx, int b_idx);
+extern "C" int kaya_cakkhu_read_pressure(int cell_idx);
 extern "C" void kaya_kamma_render(void *raw_grid);
 
 // [TH-001] KIỂM TOÁN TÓAN HỌC (Checksum Dấu Ấn Tự Sinh)
 static inline bool is_frame_intact(const zen::Byte *frame) {
   zen::Byte checksum = 0;
-  for (int i = 0; i < zen::config::CHECKSUM_OFFSET; ++i) {
+  for (int i = 0; i < zen::matrix::topology::CHECKSUM_OFFSET; ++i) {
     checksum ^= frame[i];
   }
-  return checksum == frame[zen::config::CHECKSUM_OFFSET];
+  return checksum == frame[zen::matrix::topology::CHECKSUM_OFFSET];
 }
 
 namespace zen::medulla {
 inline void ignite_medulla() {
-  namespace D = config::indriya;
+  namespace D = zen::matrix::domain;
 
   genome::dna_load_from_eeprom();
   zen::tension::on_birth();
 
-  register_route(static_cast<Byte>(D::VEDANA), config::opcode::CHAT_UPDATE,
+  register_route(static_cast<Byte>(D::VEDANA), zen::matrix::opcode::CHAT_UPDATE,
                  kriya::kriya_vedana_update);
-  register_route(static_cast<Byte>(D::VEDANA), config::opcode::CHAT_DEFEND,
+  register_route(static_cast<Byte>(D::VEDANA), zen::matrix::opcode::CHAT_DEFEND,
                  kriya::kriya_vedana_chat);
-  register_route(static_cast<Byte>(D::VEDANA), config::opcode::CHAT_CONTEXT,
+  register_route(static_cast<Byte>(D::VEDANA), zen::matrix::opcode::CHAT_CONTEXT,
                  kriya::kriya_vedana_context);
 
-  register_route(static_cast<Byte>(D::MANAS), config::opcode::CHAT_UPDATE,
+  register_route(static_cast<Byte>(D::MANAS), zen::matrix::opcode::CHAT_UPDATE,
                  kriya::kriya_manas_update);
 
   // Vikalpa Rupture băm qua màng Không Tánh
-  register_route(static_cast<Byte>(D::VIKALPA), config::opcode::KRIYA_INGEST,
+  register_route(static_cast<Byte>(D::VIKALPA), zen::matrix::opcode::KRIYA_INGEST,
                  kriya::kriya_vikalpa_rupture);
 
   // [G9] Route Ojas STDIN đã bị xóa. Ojas đến từ Pheromone Map spatial (kaya_cakkhu_read).
@@ -61,11 +63,11 @@ inline void ignite_medulla() {
 namespace zen::samsara {
 inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte* stream_buffer) {
   // Đặt non-blocking I/O cho STDIN (0)
-  long flags = zen::syscall::fcntl(0, zen::config::opcode::F_GETFL, 0);
+  long flags = zen::syscall::fcntl(0, zen::matrix::system::F_GETFL, 0);
   long safe_fd = citta_select(flags != -1, 0, -1);
   long safe_flags = citta_select(flags != -1, flags, 0);
-  zen::syscall::fcntl(safe_fd, zen::config::opcode::F_SETFL,
-                      safe_flags | zen::NONBLOCK_FLAG);
+  zen::syscall::fcntl(safe_fd, zen::matrix::system::F_SETFL,
+                      safe_flags | zen::matrix::system::NONBLOCK_FLAG);
 
   // [1] KHỞI ĐỘNG MẠN ĐÀ LA
   zen::genome::dna_init_eeprom_for_mandala();
@@ -78,8 +80,8 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
       (void **)&zen::genome::mandala_grid, &dynamic_fan_out, &dynamic_depth);
 
   // [DEBUG BEACON] B1: Sau viveka
-  zen::syscall::write(zen::config::math::SYS_STDERR, "[B1] VIVEKA OK\n",
-                      zen::config::math::BEACON_LEN_B1);
+  zen::syscall::write(zen::matrix::system::SYS_STDERR, "[B1] VIVEKA OK\n",
+                      zen::matrix::debug::BEACON_LEN_B1);
 
   // [PHA 4] KHỞI ĐỘNG NHÃN CĂN BẰNG ĐỘ PHÂN GIẢI GỐC (NATIVE RESOLUTION)
   // Tính con trỏ retina liền kề sau mandala_grid (mỗi cell chiếm sizeof DNA)
@@ -87,8 +89,8 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
                               (zen::genome::active_cell_count *
                                sizeof(zen::genome::SoulboundDNA)));
   kaya_cakkhu_init(zen::genome::active_cell_count, retina_ptr);
-  zen::syscall::write(zen::config::math::SYS_STDERR, "[B2] CAKKHU OK\n",
-                      zen::config::math::BEACON_LEN_B2);
+  zen::syscall::write(zen::matrix::system::SYS_STDERR, "[B2] CAKKHU OK\n",
+                      zen::matrix::debug::BEACON_LEN_B2);
 
   // [CP-3 — QUEEN GENESIS] Nạp DNA + Retina từ EEPROM
   // Retina scatter trong kaya_cakkhu_init sẽ bị đè bởi data EEPROM cũ.
@@ -100,7 +102,7 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
   // Cell 0 DNA != 0 → EEPROM hợp lệ → BỎ QUA spawn, dùng retina EEPROM.
   unsigned long long *cell0_raw = (unsigned long long *)&zen::genome::mandala_grid[0];
   unsigned long long cell0_or = 0;
-  for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+  for (unsigned int k = 0; k < (zen::matrix::topology::CELL_ALIGNMENT_SIZE / sizeof(unsigned long long)); ++k) {
     cell0_or |= cell0_raw[k];
   }
   int eeprom_empty = (cell0_or == 0);
@@ -149,8 +151,8 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
       kaya_cakkhu_register(i);
     }
   }
-  zen::syscall::write(zen::config::math::SYS_STDERR, "[B3] EEPROM OK\n",
-                      zen::config::math::BEACON_LEN_B3);
+  zen::syscall::write(zen::matrix::system::SYS_STDERR, "[B3] EEPROM OK\n",
+                      zen::matrix::debug::BEACON_LEN_B3);
 
 
 }

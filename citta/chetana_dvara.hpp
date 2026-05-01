@@ -10,61 +10,61 @@ namespace zen {
 // ================================================================
 namespace shunyata::pheromone {
     inline void emit_heartbeat() {
-        Byte packet[config::EEPROM_KARMA_SIZE] = {0};
-        packet[0] = config::opcode::GATEWAY_EMIT;
-        packet[1] = config::opcode::TELEMETRY_TENSION;
-        for (Byte i = 0; i < config::math::AXIS_COUNT; ++i) {
+        Byte packet[zen::matrix::topology::EEPROM_KARMA_SIZE] = {0};
+        packet[0] = zen::matrix::opcode::GATEWAY_EMIT;
+        packet[1] = zen::matrix::opcode::TELEMETRY_TENSION;
+        for (Byte i = 0; i < zen::matrix::topology::AXIS_COUNT; ++i) {
             packet[2 + i] = static_cast<Byte>(genome::current_dna.tensor_axes[i]);
         }
-        for (Byte i = 0; i < config::math::DRAWER_COUNT; ++i) {
-            packet[config::opcode::PACKET_OFFSET_DRAWER + i] = genome::current_dna.indriya_drawers[i];
+        for (Byte i = 0; i < zen::matrix::topology::DRAWER_COUNT; ++i) {
+            packet[zen::matrix::topology::PACKET_OFFSET_DRAWER + i] = genome::current_dna.indriya_drawers[i];
         }
-        packet[config::opcode::PACKET_OFFSET_NUANCE] = genome::evaluate_nuance_state();
+        packet[zen::matrix::topology::PACKET_OFFSET_NUANCE] = genome::evaluate_nuance_state();
         
         // Bầy kiến thật: gửi alive_count (uint24 big-endian, bytes 16-18)
         long acc = genome::alive_count; // [INV-CORE-114] Kênh quan sát
-        packet[config::opcode::PACKET_OFFSET_NUANCE + 1] = static_cast<Byte>((acc >> 16) & 0xFF);
-        packet[config::opcode::PACKET_OFFSET_NUANCE + 2] = static_cast<Byte>((acc >> 8) & 0xFF);
-        packet[config::opcode::PACKET_OFFSET_NUANCE + 3] = static_cast<Byte>(acc & 0xFF);
+        packet[zen::matrix::topology::PACKET_OFFSET_NUANCE + 1] = static_cast<Byte>((acc >> 16) & 0xFF);
+        packet[zen::matrix::topology::PACKET_OFFSET_NUANCE + 2] = static_cast<Byte>((acc >> 8) & 0xFF);
+        packet[zen::matrix::topology::PACKET_OFFSET_NUANCE + 3] = static_cast<Byte>(acc & 0xFF);
         
         // [DEBUG] Gửi Reserve (byte 21) và Tension vật lý (byte 22)
-        packet[21] = genome::current_dna.shunyata_void[config::math::VOID_OFFSET_EPIGENETIC];
-        packet[22] = genome::current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION];
+        packet[21] = genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
+        packet[22] = genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
 
         // [A40] Đo lường 5D pha (Tick-to-calm)
         static unsigned int tick_counter = 0;
         tick_counter++;
-        packet[config::EEPROM_KARMA_SIZE - 5] = static_cast<Byte>((tick_counter >> 24) & 0xFF);
-        packet[config::EEPROM_KARMA_SIZE - 4] = static_cast<Byte>((tick_counter >> 16) & 0xFF);
-        packet[config::EEPROM_KARMA_SIZE - 3] = static_cast<Byte>((tick_counter >> 8) & 0xFF);
-        packet[config::EEPROM_KARMA_SIZE - 2] = static_cast<Byte>(tick_counter & 0xFF);
+        packet[zen::matrix::topology::EEPROM_KARMA_SIZE - 5] = static_cast<Byte>((tick_counter >> 24) & 0xFF);
+        packet[zen::matrix::topology::EEPROM_KARMA_SIZE - 4] = static_cast<Byte>((tick_counter >> 16) & 0xFF);
+        packet[zen::matrix::topology::EEPROM_KARMA_SIZE - 3] = static_cast<Byte>((tick_counter >> 8) & 0xFF);
+        packet[zen::matrix::topology::EEPROM_KARMA_SIZE - 2] = static_cast<Byte>(tick_counter & 0xFF);
         
-        syscall::write(1, packet, config::EEPROM_KARMA_SIZE);
+        syscall::write(1, packet, zen::matrix::topology::EEPROM_KARMA_SIZE);
     }
 
     inline void emit_depletion(Byte axiom_id, Byte current_weight) {
-        Byte packet[config::EEPROM_KARMA_SIZE] = {0};
-        packet[0] = config::opcode::GATEWAY_EMIT;
-        packet[1] = config::opcode::TELEMETRY_AXIOM;
+        Byte packet[zen::matrix::topology::EEPROM_KARMA_SIZE] = {0};
+        packet[0] = zen::matrix::opcode::GATEWAY_EMIT;
+        packet[1] = zen::matrix::opcode::TELEMETRY_AXIOM;
         packet[2] = axiom_id;
-        packet[config::opcode::PACKET_OFFSET_WEIGHT] = current_weight;
-        syscall::write(config::math::SYS_STDERR, packet, config::EEPROM_KARMA_SIZE);
+        packet[zen::matrix::topology::PACKET_OFFSET_WEIGHT] = current_weight;
+        syscall::write(zen::matrix::system::SYS_STDERR, packet, zen::matrix::topology::EEPROM_KARMA_SIZE);
     }
 
     inline void emit_tension_rebound() {
-        Byte packet[config::EEPROM_KARMA_SIZE] = {0};
-        packet[0] = config::opcode::GATEWAY_EMIT;
-        packet[1] = config::opcode::TELEMETRY_REBOUND;
-        syscall::write(config::math::SYS_STDERR, packet, config::EEPROM_KARMA_SIZE);
+        Byte packet[zen::matrix::topology::EEPROM_KARMA_SIZE] = {0};
+        packet[0] = zen::matrix::opcode::GATEWAY_EMIT;
+        packet[1] = zen::matrix::opcode::TELEMETRY_REBOUND;
+        syscall::write(zen::matrix::system::SYS_STDERR, packet, zen::matrix::topology::EEPROM_KARMA_SIZE);
     }
 
     inline void emit_latency_death() {
-        Byte packet[config::EEPROM_KARMA_SIZE] = {0};
-        packet[0] = config::opcode::GATEWAY_EMIT;
-        packet[1] = config::opcode::SYSTEM_RESET_APOPTOSIS;
-        packet[2] = config::math::AXIOM_49_ID;
-        syscall::write(config::math::SYS_STDERR, "💀 A49: LATENCY DEATH\n", config::math::LATENCY_DEATH_MSG_LEN);
-        syscall::write(config::math::SYS_STDERR, packet, config::EEPROM_KARMA_SIZE);
+        Byte packet[zen::matrix::topology::EEPROM_KARMA_SIZE] = {0};
+        packet[0] = zen::matrix::opcode::GATEWAY_EMIT;
+        packet[1] = zen::matrix::opcode::SYSTEM_RESET_APOPTOSIS;
+        packet[2] = zen::matrix::topology::AXIOM_49_ID;
+        syscall::write(zen::matrix::system::SYS_STDERR, "💀 A49: LATENCY DEATH\n", zen::matrix::system::LATENCY_DEATH_MSG_LEN);
+        syscall::write(zen::matrix::system::SYS_STDERR, packet, zen::matrix::topology::EEPROM_KARMA_SIZE);
     }
 } // namespace shunyata::pheromone
 
@@ -73,24 +73,24 @@ namespace shunyata::pheromone {
 // ================================================================
 namespace shunyata {
     inline void firewall_speak(Byte domain, Byte payload, int mask = 1) {
-        const Axis a10_gate = genome::current_dna.tensor_axes[config::math::AXIS_ID_4];
-        int allow_gate = (a10_gate >= config::math::AXIS_THRESHOLD_LO);
+        const Axis a10_gate = genome::current_dna.tensor_axes[zen::matrix::topology::AXIS_ID_4];
+        int allow_gate = (a10_gate >= zen::matrix::physiology::AXIS_THRESHOLD_LO);
         int write_mask = citta_select(allow_gate, mask, 0);
 
         const Axis ax0  = genome::current_dna.tensor_axes[0];
         const Byte manas = genome::current_dna.indriya_drawers[1];
-        const Axis ax9  = genome::current_dna.tensor_axes[config::math::AXIS_ID_6]; // Śūnyatā (Van Tim Φ ★ NỐI drawers[5] Manas ★)
+        const Axis ax9  = genome::current_dna.tensor_axes[zen::matrix::topology::AXIS_ID_6]; // Śūnyatā (Van Tim Φ ★ NỐI drawers[5] Manas ★)
 
-        Byte packet[config::EEPROM_KARMA_SIZE] = {0};
+        Byte packet[zen::matrix::topology::EEPROM_KARMA_SIZE] = {0};
         packet[0] = domain;
         packet[1] = payload;
         packet[2] = static_cast<Byte>(ax0);
-        packet[config::opcode::PACKET_OFFSET_MANAS_ECHO] = manas;
-        packet[config::opcode::PACKET_OFFSET_VOID_ECHO] = static_cast<Byte>(ax9);
+        packet[zen::matrix::topology::PACKET_OFFSET_MANAS_ECHO] = manas;
+        packet[zen::matrix::topology::PACKET_OFFSET_VOID_ECHO] = static_cast<Byte>(ax9);
         
-        int safe_fd = citta_select(write_mask, config::math::SYS_STDERR, -1);
+        int safe_fd = citta_select(write_mask, zen::matrix::system::SYS_STDERR, -1);
         // [INV-MAYA-054] Firewall → STDERR, STDOUT thuần heartbeat
-        syscall::write(safe_fd, packet, config::EEPROM_KARMA_SIZE); 
+        syscall::write(safe_fd, packet, zen::matrix::topology::EEPROM_KARMA_SIZE); 
     }
 } // namespace shunyata
 
@@ -100,7 +100,7 @@ namespace shunyata {
 namespace medulla {
     inline int citta_is_domain_invalid(Locus domain, Opcode op) {
         (void)op;
-        return (domain == 0 || domain > config::INDRIYA_COUNT);
+        return (domain == 0 || domain > 10);
     }
 
     inline bool citta_alpha_gate(const ZenFrame &frame) {
@@ -116,13 +116,13 @@ namespace medulla {
 namespace medulla::kriya {
 
     namespace TopologyAction {
-        constexpr Byte CALM       = config::opcode::CHAT_UPDATE;
-        constexpr Byte RESONATE   = config::opcode::CHAT_RESONATE;
-        constexpr Byte DEFEND     = config::opcode::CHAT_DEFEND;
-        constexpr Byte APOPTOSIS  = config::opcode::CHAT_APOPTOSIS;
+        constexpr Byte CALM       = zen::matrix::opcode::CHAT_UPDATE;
+        constexpr Byte RESONATE   = zen::matrix::opcode::CHAT_RESONATE;
+        constexpr Byte DEFEND     = zen::matrix::opcode::CHAT_DEFEND;
+        constexpr Byte APOPTOSIS  = zen::matrix::opcode::CHAT_APOPTOSIS;
     }
 
-    static constexpr Byte TOPOLOGY_ROUTING_MATRIX[config::math::MATRIX_ACTS][config::math::MATRIX_INTENSITY][config::math::PLUTCHIK_DIMENSIONS] = {
+    static constexpr Byte TOPOLOGY_ROUTING_MATRIX[zen::matrix::physiology::MATRIX_ACTS][zen::matrix::physiology::MATRIX_INTENSITY][zen::matrix::physiology::PLUTCHIK_DIMENSIONS] = {
         {{TopologyAction::DEFEND, TopologyAction::DEFEND, TopologyAction::DEFEND, TopologyAction::DEFEND, TopologyAction::DEFEND, TopologyAction::DEFEND, TopologyAction::DEFEND, TopologyAction::DEFEND},
          {TopologyAction::CALM, TopologyAction::CALM, TopologyAction::CALM, TopologyAction::CALM, TopologyAction::CALM, TopologyAction::CALM, TopologyAction::CALM, TopologyAction::CALM}},
         {{TopologyAction::CALM, TopologyAction::RESONATE, TopologyAction::CALM, TopologyAction::RESONATE, TopologyAction::CALM, TopologyAction::CALM, TopologyAction::CALM, TopologyAction::CALM},
@@ -133,21 +133,21 @@ namespace medulla::kriya {
          {TopologyAction::APOPTOSIS, TopologyAction::APOPTOSIS, TopologyAction::APOPTOSIS, TopologyAction::APOPTOSIS, TopologyAction::APOPTOSIS, TopologyAction::APOPTOSIS, TopologyAction::APOPTOSIS, TopologyAction::APOPTOSIS}},
     };
 
-    constexpr Byte BITMASK_JALA[config::math::MATRIX_ACTS][config::math::MATRIX_INTENSITY] = {
-        {SENSE_MANAS,                         SENSE_MANAS | SENSE_NGHE},
-        {SENSE_MANAS | SENSE_GIAC,            SENSE_MANAS | SENSE_EMO | SENSE_CHAN},
-        {SENSE_MANAS | SENSE_NGHE,            SENSE_MANAS | SENSE_NHIN | SENSE_EMO},
-        {SENSE_EMO | SENSE_MANAS | SENSE_CHAN, SENSE_EMO | SENSE_MANAS | SENSE_CHAN | SENSE_GIAC},
+    constexpr Byte BITMASK_JALA[zen::matrix::physiology::MATRIX_ACTS][zen::matrix::physiology::MATRIX_INTENSITY] = {
+        {zen::matrix::opcode::SENSE_MANAS,                         zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_NGHE},
+        {zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_GIAC,            zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_EMO | zen::matrix::opcode::SENSE_CHAN},
+        {zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_NGHE,            zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_NHIN | zen::matrix::opcode::SENSE_EMO},
+        {zen::matrix::opcode::SENSE_EMO | zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_CHAN, zen::matrix::opcode::SENSE_EMO | zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_CHAN | zen::matrix::opcode::SENSE_GIAC},
     };
 
-    static constexpr Weight EMOTION_DELTA_JALA[config::math::EMOTION_DELTA_COUNT] = {
+    static constexpr Weight EMOTION_DELTA_JALA[zen::matrix::physiology::EMOTION_DELTA_COUNT] = {
         0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, +1, +1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, -2, -1
     };
 
     static constexpr Weight emotion_weight_delta(Byte emotion_payload) {
-        bool is_payload_valid = (emotion_payload <= config::math::EMOTION_PAYLOAD_MAX);
+        bool is_payload_valid = (emotion_payload <= zen::matrix::physiology::EMOTION_PAYLOAD_MAX);
         Byte safe_payload = emotion_payload * is_payload_valid;
         return EMOTION_DELTA_JALA[safe_payload] * is_payload_valid;
     }
@@ -158,11 +158,11 @@ namespace medulla::kriya {
 
 
     inline ShunyataAction kriya_manas_update(const Byte* payload, int /*mask*/) {
-        const Byte manas_in  = payload[PL_CATEGORY];
-        const Byte sub_type  = payload[PL_SUB_TYPE];
+        const Byte manas_in  = payload[zen::matrix::opcode::PL_CATEGORY];
+        const Byte sub_type  = payload[zen::matrix::opcode::PL_SUB_TYPE];
 
-        bool valid_manas = (manas_in >= 1) & (manas_in <= config::math::MANAS_STATES_COUNT);
-        Byte safe_manas = citta_select(valid_manas, manas_in, config::math::MANAS_STATES_COUNT);
+        bool valid_manas = (manas_in >= 1) & (manas_in <= zen::matrix::physiology::MANAS_STATES_COUNT);
+        Byte safe_manas = citta_select(valid_manas, manas_in, zen::matrix::physiology::MANAS_STATES_COUNT);
         
         // [INV-H4-001] Phạt lực căng apoptosis khi frame không hợp lệ
         genome::dna_punish_tension(!valid_manas);
@@ -176,32 +176,32 @@ namespace medulla::kriya {
         genome::dna_write_manas(response);
 
         const Byte bitmask = BITMASK_JALA[idx][weight_sign];
-        ShunyataAction final_act = {true, true, config::opcode::MANAS_FIREWALL, bitmask};
+        ShunyataAction final_act = {true, true, zen::matrix::opcode::MANAS_FIREWALL, bitmask};
 
-        Axis& manas_drawer = genome::current_dna.indriya_drawers[config::math::MANAS_DRAWER_ID];
-        manas_drawer = zen::tension::axis_clamp(static_cast<int>(manas_drawer) - config::math::TENSION_INC_MANAS);
+        Axis& manas_drawer = genome::current_dna.indriya_drawers[zen::matrix::topology::MANAS_DRAWER_ID];
+        manas_drawer = zen::tension::axis_clamp(static_cast<int>(manas_drawer) - zen::matrix::physiology::TENSION_INC_MANAS);
 
         // [INV-H2-001] delta=0 → clamp vital_sap ke biên mà không thay đổi giá trị
         genome::dna_delta_vital_sap(0);
 
         const bool crossed_zero = citta_crossed_zero(weight, weight); // delta=0: no crossing
-        bool temp_cap = (genome::current_dna.shunyata_void[config::math::VOID_OFFSET_GEN] < config::math::VOID_FILLED);
-        genome::current_dna.shunyata_void[config::math::VOID_OFFSET_GEN] += (crossed_zero & temp_cap);
+        bool temp_cap = (genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] < zen::matrix::topology::VOID_FILLED);
+        genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] += (crossed_zero & temp_cap);
 
         const short abs_weight = citta_abs(weight);
         const Axis ax0 = genome::current_dna.tensor_axes[0];
         const short ax0_abs = citta_abs(ax0);
         const unsigned threshold = 32u + static_cast<unsigned>(ax0_abs) * 4u;
         const Byte gen = genome::dna_read_generation();
-        int discharge_cond = (static_cast<unsigned>(abs_weight) >= threshold) & (gen < genome::current_dna.shunyata_void[config::math::VOID_OFFSET_GEN] + 1);
+        int discharge_cond = (static_cast<unsigned>(abs_weight) >= threshold) & (gen < genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] + 1);
         
         const Byte current_manas = genome::dna_read_manas();
-        bool is_reflect = (current_manas > config::opcode::CHAT_UPDATE);
+        bool is_reflect = (current_manas > zen::matrix::opcode::CHAT_UPDATE);
         
         genome::dna_write_manas(current_manas - static_cast<Byte>(is_reflect & discharge_cond));
         
-        bool temp_cap2 = (genome::current_dna.shunyata_void[config::math::VOID_OFFSET_GEN] < config::math::VOID_FILLED);
-        genome::current_dna.shunyata_void[config::math::VOID_OFFSET_GEN] += (is_reflect & temp_cap2 & discharge_cond);
+        bool temp_cap2 = (genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] < zen::matrix::topology::VOID_FILLED);
+        genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] += (is_reflect & temp_cap2 & discharge_cond);
         
         bool is_living = genome::dna_has_vital_sap();
         bool reset_apop = is_reflect & is_living & discharge_cond;
@@ -215,42 +215,42 @@ namespace medulla::kriya {
     }
 
     inline ShunyataAction kriya_vedana_update(const Byte* payload, int /*mask*/) {
-        genome::dna_write_emotion(payload[PL_CATEGORY]);
-        apply_emotion_weight_delta(payload[PL_CATEGORY]);
+        genome::dna_write_emotion(payload[zen::matrix::opcode::PL_CATEGORY]);
+        apply_emotion_weight_delta(payload[zen::matrix::opcode::PL_CATEGORY]);
 
-        Axis& manas_emo = genome::current_dna.indriya_drawers[config::math::MANAS_DRAWER_ID];
-        manas_emo = zen::tension::axis_clamp(static_cast<int>(manas_emo) - config::math::TENSION_INC_VEDANA);
+        Axis& manas_emo = genome::current_dna.indriya_drawers[zen::matrix::topology::MANAS_DRAWER_ID];
+        manas_emo = zen::tension::axis_clamp(static_cast<int>(manas_emo) - zen::matrix::physiology::TENSION_INC_VEDANA);
 
         zen::vipaka::scars_reset(&genome::current_dna.shunyata_void[1]);
-        return {true, true, config::opcode::SENSES, payload[PL_CATEGORY]};
+        return {true, true, zen::matrix::opcode::SENSES, payload[zen::matrix::opcode::PL_CATEGORY]};
     }
 
     inline ShunyataAction kriya_vedana_chat(const Byte* payload, int /*mask*/) {
         zen::vipaka::scars_reset(&genome::current_dna.shunyata_void[1]);
-        return {true, true, config::opcode::SENSES, payload[PL_CATEGORY]};
+        return {true, true, zen::matrix::opcode::SENSES, payload[zen::matrix::opcode::PL_CATEGORY]};
     }
 
     inline ShunyataAction kriya_vedana_context(const Byte* payload, int /*mask*/) {
-        const Byte source   = payload[PL_SOURCE];
-        const Byte duration = payload[PL_DURATION];
+        const Byte source   = payload[zen::matrix::opcode::PL_SOURCE];
+        const Byte duration = payload[zen::matrix::opcode::PL_DURATION];
 
-        bool is_chronic = (duration == config::opcode::CHAT_RESONATE);
-        bool is_external_chronic = is_chronic & (source == config::opcode::CHAT_RESONATE);
+        bool is_chronic = (duration == zen::matrix::opcode::CHAT_RESONATE);
+        bool is_external_chronic = is_chronic & (source == zen::matrix::opcode::CHAT_RESONATE);
         
-        int inc_drawer = static_cast<int>(is_chronic) * config::math::TENSION_INC_DNA;
-        genome::current_dna.indriya_drawers[config::math::MANAS_DRAWER_ID] = zen::tension::axis_clamp(
-            static_cast<int>(genome::current_dna.indriya_drawers[config::math::MANAS_DRAWER_ID]) - inc_drawer
+        int inc_drawer = static_cast<int>(is_chronic) * zen::matrix::physiology::TENSION_INC_DNA;
+        genome::current_dna.indriya_drawers[zen::matrix::topology::MANAS_DRAWER_ID] = zen::tension::axis_clamp(
+            static_cast<int>(genome::current_dna.indriya_drawers[zen::matrix::topology::MANAS_DRAWER_ID]) - inc_drawer
         );
         
-        Axis& ax4 = genome::current_dna.tensor_axes[config::math::AXIS_ID_4];
+        Axis& ax4 = genome::current_dna.tensor_axes[zen::matrix::topology::AXIS_ID_4];
         ax4 = zen::tension::axis_clamp(static_cast<int>(ax4) - static_cast<int>(is_chronic));
         
-        Axis& ax1 = genome::current_dna.tensor_axes[config::math::AXIS_ID_1];
+        Axis& ax1 = genome::current_dna.tensor_axes[zen::matrix::topology::AXIS_ID_1];
         ax1 = zen::tension::axis_clamp(static_cast<int>(ax1) + static_cast<int>(is_external_chronic));
         
-        Axis& ax0 = genome::current_dna.tensor_axes[config::math::AXIS_ID_0];
-        Axis& ax5 = genome::current_dna.tensor_axes[config::math::AXIS_ID_5];
-        int trauma = citta_select(is_external_chronic, config::math::TRAUMA_DELTA, 0);
+        Axis& ax0 = genome::current_dna.tensor_axes[zen::matrix::topology::AXIS_ID_0];
+        Axis& ax5 = genome::current_dna.tensor_axes[zen::matrix::topology::AXIS_ID_5];
+        int trauma = citta_select(is_external_chronic, zen::matrix::physiology::TRAUMA_DELTA, 0);
         ax0 = zen::tension::axis_clamp(static_cast<int>(ax0) - trauma);
         ax5 = zen::tension::axis_clamp(static_cast<int>(ax5) - trauma);
         return ShunyataAction{};
@@ -259,12 +259,12 @@ namespace medulla::kriya {
     inline ShunyataAction kriya_vikalpa_rupture(const Byte *payload, int mask) {
         vikalpa::VikalpaTensor tensor;
         
-        for (int j = 0; j < config::opcode::VIKALPA_SHAPE_COUNT; ++j) {
-            int pos = j * config::opcode::VIKALPA_SHAPE_STRIDE;
-            tensor.shape[j] = payload[pos] | (payload[pos+1] << config::opcode::VIKALPA_BITSHIFT_8);
+        for (int j = 0; j < zen::matrix::topology::VIKALPA_SHAPE_COUNT; ++j) {
+            int pos = j * zen::matrix::topology::VIKALPA_SHAPE_STRIDE;
+            tensor.shape[j] = payload[pos] | (payload[pos+1] << zen::matrix::topology::VIKALPA_BITSHIFT_8);
         }
-        tensor.dims = payload[config::opcode::VIKALPA_DIMS_OFFSET];
-        tensor.tension = payload[config::opcode::VIKALPA_TENSION_OFFSET];
+        tensor.dims = payload[zen::matrix::topology::VIKALPA_DIMS_OFFSET];
+        tensor.tension = payload[zen::matrix::topology::VIKALPA_TENSION_OFFSET];
 
         Byte friction = tensor.tension;
         tension::on_vikalpa_friction(friction);
@@ -289,12 +289,12 @@ namespace medulla {
     inline ShunyataAction dummy_dispatch(const Byte* /*payload*/, int /*mask*/) { return ShunyataAction{}; }
 
     struct RouteNode { Byte domain = 0; Byte opcode = 0; DispatchFn fn = dummy_dispatch; };
-    inline zen::Array<RouteNode, config::math::MAX_ROUTES + 1> cetana_routes{};
+    inline zen::Array<RouteNode, zen::matrix::topology::MAX_ROUTES + 1> cetana_routes{};
     inline unsigned cetana_route_count = 0;
 
     inline void register_route(Byte domain, Byte opcode, DispatchFn fn) {
-        int is_valid = (cetana_route_count < config::math::MAX_ROUTES);
-        unsigned safe_idx = cetana_route_count * is_valid + config::math::MAX_ROUTES * (!is_valid);
+        int is_valid = (cetana_route_count < zen::matrix::topology::MAX_ROUTES);
+        unsigned safe_idx = cetana_route_count * is_valid + zen::matrix::topology::MAX_ROUTES * (!is_valid);
         cetana_routes[safe_idx] = {domain, opcode, fn};
         cetana_route_count += is_valid;
     }
@@ -321,7 +321,7 @@ namespace medulla {
         int found = 0;
         ShunyataAction final_act{};
         
-        for (Byte i = 0; i < config::math::MAX_ROUTES; ++i) {
+        for (Byte i = 0; i < zen::matrix::topology::MAX_ROUTES; ++i) {
             int is_active = (i < cetana_route_count);
             int match = is_active & (cetana_routes[i].domain == frame.domain_id) & (cetana_routes[i].opcode == frame.opcode) & valid_alpha;
             

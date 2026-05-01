@@ -23,12 +23,12 @@ namespace intercellular {
 //                chính nó, không đọc DNA target trước khi ghi.
 inline void shockwave_tension(int target_idx, int energy, int apply) {
   Byte &t = genome::mandala_grid[target_idx]
-      .shunyata_void[config::math::VOID_OFFSET_TENSION];
+      .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
   int nxt = static_cast<int>(t) + (energy * apply);
   // Clamp [0, DEATH_APOPTOSIS_MAX] — tràn = hoại tử tức thì tick sau
   t = static_cast<Byte>(citta_select(
-      nxt > config::math::DEATH_APOPTOSIS_MAX,
-      config::math::DEATH_APOPTOSIS_MAX,
+      nxt > zen::matrix::physiology::DEATH_APOPTOSIS_MAX,
+      zen::matrix::physiology::DEATH_APOPTOSIS_MAX,
       citta_select(nxt < 0, 0, nxt)));
 }
 
@@ -40,14 +40,27 @@ inline void shockwave_tension(int target_idx, int energy, int apply) {
 // Điều này vừa để theo dõi phả hệ, vừa để DNA ≠ 0 (được công nhận là ALIVE).
 inline void birth_zero_init(int child_idx, int queen_idx, int do_birth) {
   unsigned long long *cr = (unsigned long long *)&genome::mandala_grid[child_idx];
-  for (unsigned int k = 0; k < (config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+  for (unsigned int k = 0; k < (zen::matrix::topology::CELL_ALIGNMENT_SIZE / sizeof(unsigned long long)); ++k) {
     cr[k] = citta_select_ull(do_birth, 0ULL, cr[k]);
   }
-  Byte q_gen = genome::mandala_grid[queen_idx].shunyata_void[config::math::VOID_OFFSET_GEN];
-  Byte next_gen = static_cast<Byte>(citta_select(q_gen < config::math::VOID_FILLED, q_gen + 1, config::math::VOID_FILLED));
-  genome::mandala_grid[child_idx].shunyata_void[config::math::VOID_OFFSET_GEN] = 
+  Byte q_gen = genome::mandala_grid[queen_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
+  Byte next_gen = static_cast<Byte>(citta_select(q_gen < zen::matrix::topology::VOID_FILLED, q_gen + 1, zen::matrix::topology::VOID_FILLED));
+  genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] = 
       static_cast<Byte>(citta_select(do_birth, next_gen, 
-          genome::mandala_grid[child_idx].shunyata_void[config::math::VOID_OFFSET_GEN]));
+          genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN]));
+}
+
+// ─── Ψ_inter Type 3: FEEDBACK INDRIYA ────────────────────────────
+// Child nạp tín hiệu ngược về Parent (Ouroboros Tree).
+inline void feedback_indriya_drawer(int target_idx, int drawer_id, int delta) {
+  auto &d = genome::mandala_grid[target_idx].indriya_drawers[drawer_id];
+  d = tension::axis_clamp(static_cast<int>(d) + delta);
+}
+
+// ─── Ψ_inter Type 4: FEEDBACK PILLAR ────────────────────────────
+inline void feedback_invariant_pillar(int target_idx, unsigned drawer_id, int valid_drawer, int pillar_value) {
+  Byte &p = genome::mandala_grid[target_idx].invariant_pillars[drawer_id];
+  p = static_cast<Byte>(citta_select(valid_drawer, pillar_value, p));
 }
 
 } // namespace intercellular

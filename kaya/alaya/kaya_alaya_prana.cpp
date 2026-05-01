@@ -368,11 +368,11 @@ const struct karma_type_traits * karma_get_type_traits(uint8_t type) {
 
 static const char * KARMA_OP_NAME[1] = {"op"};
 
-// static_assert removed
+static_assert(sizeof(KARMA_OP_NAME)/sizeof(KARMA_OP_NAME[0]) == KARMA_OP_COUNT, "KARMA_OP_NAME length mismatch");
 
 static const char * KARMA_OP_SYMBOL[1] = {"op"};
 
-// static_assert removed
+static_assert(sizeof(KARMA_OP_NAME)/sizeof(KARMA_OP_NAME[0]) == KARMA_OP_COUNT, "KARMA_OP_NAME length mismatch");
 
 static_assert(KARMA_OP_POOL_COUNT == 2, "KARMA_OP_POOL_COUNT != 2");
 
@@ -416,7 +416,7 @@ static_assert(KARMA_GLU_OP_COUNT == 6, "KARMA_GLU_OP_COUNT != 6");
 
 
 static_assert(sizeof(struct karma_object)%KARMA_MEM_ALIGN == 0, "karma_object size must be a multiple of KARMA_MEM_ALIGN");
-// [VACA_CENSORED] static_assert(sizeof(struct karma_tensor)%KARMA_MEM_ALIGN == 0, "karma_tensor size must be a multiple of KARMA_MEM_ALIGN");
+static_assert(sizeof(struct karma_tensor)%KARMA_MEM_ALIGN == 0, "karma_tensor size must be a multiple of KARMA_MEM_ALIGN");
 
 
 ////////////////////////////////////////////////////////////////////////////////

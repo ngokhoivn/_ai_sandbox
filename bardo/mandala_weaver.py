@@ -122,7 +122,7 @@ def emit_rupa_hpp(matrix):
             if isinstance(val, str):
                 # String formula → C++ expression
                 cpp_expr = val.replace(".", "::")
-                lines.append(f"    inline constexpr int {key} = {cpp_expr};")
+                lines.append(f"    inline constexpr auto {key} = {cpp_expr};")
             elif isinstance(val, int) and val > 2**31:
                 lines.append(
                     f"    inline constexpr unsigned long long {key} = {val}ULL;"

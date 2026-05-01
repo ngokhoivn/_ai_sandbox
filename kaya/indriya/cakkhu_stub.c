@@ -6,9 +6,11 @@ extern "C" {
 
 #include "antara_setu.h"
 #include "bardo/ssot_constants.h"
+#include "bardo/zen_math_bridge.h"
 
 // [BSS] Buffer tĩnh hứng Ojas từ STDIN parser (Đường 1).
 static zen_u8 *g_shared_map = (zen_u8 *)-1;
+static zen_u8 *g_ojas_map = (zen_u8 *)-1;
 static int g_mmap_retry_counter = 0;
 #define MMAP_RETRY_INTERVAL 1000
 
@@ -27,9 +29,7 @@ static short *g_density_map = 0;
 // A34+A44: DRAWER_COUNT / INSTINCT_COUNT = 6/3 = 2
 // Cân bằng: density = raw_ojas/ALPHA. Tại ojas=128: density=64=2^DRAWER_COUNT
 
-static inline int citta_select(int cond, int a, int b) {
-  return (a & -cond) | (b & ~(-cond));
-}
+
 
 void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
   // [INV-KAYA-014] mmap retina vào SHM — Kính quan sát, không can thiệp đàn
@@ -48,13 +48,21 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
 
   // Pheromone map (read-only)
   int pfd = zen_abi_open("/dev/shm/citta_pheromone.bin", ZEN_O_RDONLY, 0);
+  int ofd = zen_abi_open("/dev/shm/citta_ojas.bin", ZEN_O_RDONLY, 0);
   long valid_fd = -(pfd > 0);
   long fd_use = (pfd & valid_fd) | (-1 & ~valid_fd);
   g_shared_map =
       (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
                              ZEN_PROT_READ, ZEN_MAP_SHARED, fd_use, 0);
+  long valid_ofd = -(ofd > 0);
+  long ofd_use = (ofd & valid_ofd) | (fd_use & ~valid_ofd);
+  g_ojas_map = (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
+                             ZEN_PROT_READ, ZEN_MAP_SHARED, ofd_use, 0);
   if (pfd > 0) { // [BYPASS_BRANCH] Guard I/O syscall
     zen_abi_close(pfd);
+  }
+  if (ofd > 0) { // [BYPASS_BRANCH] Guard I/O syscall
+    zen_abi_close(ofd);
   }
 
   // Density map (private, read-write)
@@ -151,6 +159,15 @@ void kaya_cakkhu_set_queen(int cell_idx, int is_queen) {
       (unsigned char)(((long)is_queen & valid_r) | ((long)old & ~valid_r));
 }
 
+void kaya_cakkhu_clear_all_queens() {
+  long valid_r = -((long)cakkhu_retina > 0);
+  if (!valid_r) return; // [BYPASS_BRANCH] Guard pointer
+  // O(N) is safe here because it's in Kaya layer and executed once per tick
+  for (int i = 0; i < g_retina_shm_size / (int)sizeof(CakkhuState); ++i) {
+    cakkhu_retina[i].is_queen = 0;
+  }
+}
+
 int kaya_cakkhu_get_mass(int cell_idx) {
   long valid_r = -((long)cakkhu_retina > 0);
   return (int)(((long)cakkhu_retina[cell_idx].mass & valid_r) | (0 & ~valid_r));
@@ -225,13 +242,25 @@ static int read_effective_ojas(int x, int y, int salt) {
 
   int map_idx = cy * CAKKHU_W + cx;
 
-  long cond1 = (long)(g_shared_map == (zen_u8 *)-1);
-  long cond2 = (long)(g_shared_map == (zen_u8 *)0);
-  long valid = -((1 - cond1) & (1 - cond2));
+  long valid_p = -(((long)g_shared_map != -1) & ((long)g_shared_map != 0));
+  long valid_o = -(((long)g_ojas_map != -1) & ((long)g_ojas_map != 0));
   static zen_u8 dummy = 0;
-  zen_u8 *ptr = (zen_u8 *)(((long)(g_shared_map + map_idx) & valid) |
-                           ((long)&dummy & ~valid));
-  int raw_ojas = *ptr;
+  zen_u8 *ptr_p = (zen_u8 *)(((long)(g_shared_map + map_idx) & valid_p) | ((long)&dummy & ~valid_p));
+  zen_u8 *ptr_o = (zen_u8 *)(((long)(g_ojas_map + map_idx) & valid_o) | ((long)&dummy & ~valid_o));
+  // ========================================================================
+  // BẢN ĐỒ HẤP DẪN KÉP (DUAL ATTRACTION MAP)
+  // Hệ thống nay tồn tại 2 trường ma sát độc lập kéo bầy kiến lại:
+  // 1. Pheromone (val_phero): Mùi của đồng loại để lại. Giúp kiến đi theo bầy.
+  // 2. Ojas (val_ojas): Mồi nguyên thủy sinh ra từ chuyển động (Sobel).
+  // ========================================================================
+  int val_phero = *ptr_p; // Lực hút từ ĐỒNG LOẠI (Màu Xanh Dương trên HUD)
+  int val_ojas = *ptr_o;  // Lực hút từ THỨC ĂN (Màu Xanh Lá trên HUD)
+  
+  // TỔNG HỢP LỰC HÚT (raw_ojas):
+  // Thức ăn (Ojas) được ưu tiên gấp 3 lần mùi đồng loại (Pheromone).
+  // Nhờ đó, kiến sẽ ưu tiên bu vào mồi thay vì quấn lấy nhau (chữa Death Spiral).
+  // Max = 255*3 + 255 = 1020. Hàm eff_ojas phía sau tự điều chỉnh tỷ lệ.
+  int raw_ojas = citta_formula_dual_attraction(val_ojas, val_phero);
 
   long valid_d = -((long)g_density_map > 0);
   static short dummy_d = 0;
@@ -240,15 +269,16 @@ static int read_effective_ojas(int x, int y, int salt) {
   int density = *dptr;
 
   int noise = ((cx * 13) ^ (cy * 17) ^ salt) & 3; // 0..3 noise
-  int eff_ojas =
-      (raw_ojas * 4) - (density * CROWDING_PENALTY_ALPHA * 4) + noise;
+  int eff_ojas = citta_formula_density_crush(raw_ojas, density, CROWDING_PENALTY_ALPHA, noise);
   return eff_ojas; // A33: Cho phép Ojas âm → Phễu bóng tối tự uốn cong
 }
 
 int kaya_cakkhu_read(int cell_idx) {
   long cond_bad1 = (long)(g_shared_map == (zen_u8 *)-1);
   long cond_bad2 = (long)(g_shared_map == (zen_u8 *)0);
-  long is_bad = cond_bad1 | cond_bad2;
+  long cond_bad3 = (long)(g_ojas_map == (zen_u8 *)-1);
+  long cond_bad4 = (long)(g_ojas_map == (zen_u8 *)0);
+  long is_bad = cond_bad1 | cond_bad2 | cond_bad3 | cond_bad4;
   g_mmap_retry_counter += is_bad;
   long do_retry = is_bad & (long)(g_mmap_retry_counter >= MMAP_RETRY_INTERVAL);
   g_mmap_retry_counter = g_mmap_retry_counter * (1 - (int)do_retry);
@@ -266,6 +296,13 @@ int kaya_cakkhu_read(int cell_idx) {
       long new_valid = -((long)new_map > 0);
       g_shared_map = (zen_u8 *)(((long)new_map & new_valid) |
                                 ((long)g_shared_map & ~new_valid));
+    }
+    int retry_ofd = zen_abi_open("/dev/shm/citta_ojas.bin", ZEN_O_RDONLY, 0);
+    if (retry_ofd > 0) { // [BYPASS_BRANCH] Guard I/O syscall
+      zen_u8 *new_ojas = (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H, ZEN_PROT_READ, ZEN_MAP_SHARED, retry_ofd, 0);
+      zen_abi_close(retry_ofd);
+      long ojas_valid = -((long)new_ojas > 0);
+      g_ojas_map = (zen_u8 *)(((long)new_ojas & ojas_valid) | ((long)g_ojas_map & ~ojas_valid));
     }
   }
 
@@ -343,8 +380,7 @@ int kaya_cakkhu_read(int cell_idx) {
   int prev = (int)(((long)cakkhu_retina[cell_idx].last_step & valid_retina) |
                    (raw_step & ~valid_retina));
   int is_first = -(prev == 0);
-  int diff_step = raw_step - prev;
-  int ema_step = prev + ((128 * diff_step) >> 8); // alpha=0.5
+  int ema_step = citta_formula_inertia_ema(raw_step, prev); // alpha=0.5
   step = citta_select(is_first, raw_step, ema_step);
   // Kẹp lại [1, 4]
   step = citta_select(step < 1, 1, step);
@@ -385,7 +421,7 @@ int kaya_cakkhu_read(int cell_idx) {
   // Axiom: A21 (Bảo toàn), A40 (step=f(tension,ojas)), A34 (Locality)
   // Hằng số: >> 1 = MOVEMENT_TAX_SHIFT. 0 Magic Number.
   int actual_step = citta_select(no_diff, 1, step);
-  int move_cost = actual_step >> 1;
+  int move_cost = citta_formula_movement_tax(actual_step);
   ret_ojas = ret_ojas - move_cost;
 
   return ret_ojas;
@@ -416,6 +452,35 @@ void kaya_cakkhu_load_retina(int fd, int max_cells, long offset) {
     int safe_fd = citta_select(fd > 0, fd, -1);
     long size = (long)(max_cells * sizeof(CakkhuState));
     zen_abi_pread64(safe_fd, cakkhu_retina, size, offset);
+}
+
+// ═══════════════════════════════════════════════════════════
+// [OUROBOROS BRIDGE] Lấy Áp suất Môi trường cho Bầu Cử
+// C++ Core gọi hàm này để chấm điểm Bầu Cử hoàn toàn bằng Vật Lý.
+// ═══════════════════════════════════════════════════════════
+int kaya_cakkhu_read_pressure(int cell_idx) {
+  long valid_retina = -((long)cakkhu_retina > 0);
+  if (!valid_retina) return 0; // [BYPASS_BRANCH]
+
+  unsigned short cx = cakkhu_retina[cell_idx].x;
+  unsigned short cy = cakkhu_retina[cell_idx].y;
+  int map_idx = cy * CAKKHU_W + cx;
+
+  long valid_p = -(((long)g_shared_map != -1) & ((long)g_shared_map != 0));
+  long valid_o = -(((long)g_ojas_map != -1) & ((long)g_ojas_map != 0));
+  static zen_u8 dummy = 0;
+  zen_u8 *ptr_p = (zen_u8 *)(((long)(g_shared_map + map_idx) & valid_p) | ((long)&dummy & ~valid_p));
+  zen_u8 *ptr_o = (zen_u8 *)(((long)(g_ojas_map + map_idx) & valid_o) | ((long)&dummy & ~valid_o));
+
+  int val_phero = *ptr_p;
+  int val_ojas = *ptr_o;
+
+  long valid_d = -((long)g_density_map > 0);
+  static short dummy_d = 0;
+  short *dptr = (short *)(((long)(g_density_map + map_idx) & valid_d) | ((long)&dummy_d & ~valid_d));
+  int density = *dptr;
+
+  return citta_formula_election_score(density, val_ojas, val_phero);
 }
 
 #ifdef __cplusplus

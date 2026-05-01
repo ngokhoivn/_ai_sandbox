@@ -1,6 +1,7 @@
 // @dukkha: Nhịp đập Samsara của Citta là lời giải cho bài toán Sinh Tử O(1).
 #pragma once
 #include "alaya_vijnana.hpp"
+#include "formula_registry.hpp"
 
 namespace zen {
 
@@ -9,7 +10,7 @@ namespace zen {
 // ----------------------------------------------------
 namespace vikalpa {
 struct VikalpaTensor {
-  unsigned short shape[config::opcode::VIKALPA_SHAPE_COUNT];
+  unsigned short shape[zen::matrix::topology::VIKALPA_SHAPE_COUNT];
   Byte dims;
   Byte tension;
 };
@@ -21,15 +22,15 @@ struct VikalpaTensor {
 namespace genome {
 #pragma pack(push, 1)
 struct SoulboundDNA {
-  zen::Array<Axis, config::math::AXIS_COUNT> tensor_axes;
-  zen::Array<Byte, config::math::DNA_VOID_SIZE> shunyata_void;
-  zen::Array<Axis, config::math::DRAWER_COUNT> indriya_drawers;
-  zen::Array<Byte, config::math::INVARIANT_PILLARS> invariant_pillars;
+  zen::Array<Axis, zen::matrix::topology::AXIS_COUNT> tensor_axes;
+  zen::Array<Byte, zen::matrix::topology::DNA_VOID_SIZE> shunyata_void;
+  zen::Array<Axis, zen::matrix::topology::DRAWER_COUNT> indriya_drawers;
+  zen::Array<Byte, zen::matrix::topology::INVARIANT_PILLARS> invariant_pillars;
 };
 #pragma pack(pop)
 static_assert(
-    sizeof(SoulboundDNA) == config::math::DNA_SIZE,
-    "INV-CORE-023: Soulbound DNA Layout violated 32-Byte requirement");
+    sizeof(SoulboundDNA) == zen::matrix::topology::CELL_ALIGNMENT_SIZE,
+    "INV-CORE-023: Soulbound DNA Layout violated CELL_ALIGNMENT_SIZE requirement");
 
 inline SoulboundDNA *mandala_grid = nullptr;
 inline SoulboundDNA current_dna{};
@@ -44,7 +45,7 @@ inline int active_depth = 0;     // Runtime depth — set bởi viveka_gabhira. 
 inline Byte dna_read_vitality() { return current_dna.shunyata_void[0]; }
 inline Byte dna_read_apoptosis() { return current_dna.shunyata_void[1]; }
 inline Byte dna_read_generation() {
-  return current_dna.shunyata_void[config::math::VOID_OFFSET_GEN];
+  return current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
 }
 inline Byte dna_read_emotion() { return current_dna.indriya_drawers[0]; }
 inline Byte dna_read_manas() { return current_dna.indriya_drawers[1]; }
@@ -54,47 +55,47 @@ inline void dna_write_vitality(Byte v) { current_dna.shunyata_void[0] = v; }
 inline void dna_write_emotion(Byte v) { current_dna.indriya_drawers[0] = v; }
 
 inline void dna_temper_gravity() {
-  int cond = (current_dna.shunyata_void[config::math::VOID_OFFSET_GEN] <
-              config::math::VOID_FILLED);
-  current_dna.shunyata_void[config::math::VOID_OFFSET_GEN] += cond;
+  int cond = (current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] <
+              zen::matrix::topology::VOID_FILLED);
+  current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] += cond;
 }
 
 inline void dna_write_manas(Byte v) {
   int is_invalid =
-      (v < config::opcode::CHAT_UPDATE) | (v > config::opcode::CHAT_APOPTOSIS);
+      (v < zen::matrix::opcode::CHAT_UPDATE) | (v > zen::matrix::opcode::CHAT_APOPTOSIS);
   vipaka::scars_increment(
-      &current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION],
+      &current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION],
       is_invalid);
   current_dna.indriya_drawers[1] =
       (Byte)citta_select(is_invalid, current_dna.indriya_drawers[1], v);
 }
 
 inline Byte evaluate_nuance_state() {
-  int ax0_hi = (current_dna.tensor_axes[0] > config::math::AXIS_THRESHOLD_HI);
-  int ax0_lo = (current_dna.tensor_axes[0] < config::math::AXIS_THRESHOLD_LO);
+  int ax0_hi = (current_dna.tensor_axes[0] > zen::matrix::physiology::AXIS_THRESHOLD_HI);
+  int ax0_lo = (current_dna.tensor_axes[0] < zen::matrix::physiology::AXIS_THRESHOLD_LO);
   int fast_ret = ax0_hi | ax0_lo;
 
   Byte peakDrawer = 0;
   Byte peakVal = current_dna.indriya_drawers[0];
-  for (Byte i = 1; i < config::math::DRAWER_COUNT; ++i) {
+  for (Byte i = 1; i < zen::matrix::topology::DRAWER_COUNT; ++i) {
     int is_greater = (current_dna.indriya_drawers[i] > peakVal);
     peakVal =
         (Byte)citta_select(is_greater, current_dna.indriya_drawers[i], peakVal);
     peakDrawer = (Byte)citta_select(is_greater, i, peakDrawer);
   }
 
-  int is_caksu = (peakVal > config::math::EMOTION_PEAK_THRESHOLD) &
-                 (peakDrawer == config::math::CAKSU_DRAWER_ID);
-  int is_srotra = (peakVal > config::math::EMOTION_PEAK_THRESHOLD) &
-                  (peakDrawer == config::math::SROTRA_DRAWER_ID);
+  int is_caksu = (peakVal > zen::matrix::physiology::EMOTION_PEAK_THRESHOLD) &
+                 (peakDrawer == zen::matrix::topology::CAKSU_DRAWER_ID);
+  int is_srotra = (peakVal > zen::matrix::physiology::EMOTION_PEAK_THRESHOLD) &
+                  (peakDrawer == zen::matrix::topology::SROTRA_DRAWER_ID);
   int is_neutral = (!is_caksu) & (!is_srotra);
 
-  Byte safe_ret = (config::math::NUANCE_CAKSU_DOM * is_caksu) +
-                  (config::math::NUANCE_SROTRA_DOM * is_srotra) +
-                  (config::math::NUANCE_NEUTRAL * is_neutral);
+  Byte safe_ret = (zen::matrix::topology::NUANCE_CAKSU_DOM * is_caksu) +
+                  (zen::matrix::topology::NUANCE_SROTRA_DOM * is_srotra) +
+                  (zen::matrix::topology::NUANCE_NEUTRAL * is_neutral);
 
-  return (config::math::NUANCE_HIGH_AX0 * ax0_hi) +
-         (config::math::NUANCE_LOW_AX0 * ax0_lo) + (safe_ret * (!fast_ret));
+  return (zen::matrix::topology::NUANCE_HIGH_AX0 * ax0_hi) +
+         (zen::matrix::topology::NUANCE_LOW_AX0 * ax0_lo) + (safe_ret * (!fast_ret));
 }
 
 // [EXTERN C] Cầu nối sang cakkhu_stub.c (Retina sống trong SHM riêng)
@@ -103,7 +104,7 @@ extern "C" void kaya_cakkhu_load_retina(int fd, int max_cells, long offset);
 
 inline void dna_load_from_eeprom() {
   // Pha 1: Nạp DNA từ EEPROM vào Arena
-  unsigned long dna_bytes = config::math::DNA_SIZE * active_cell_count;
+  unsigned long dna_bytes = zen::matrix::topology::CELL_ALIGNMENT_SIZE * active_cell_count;
   eeprom_load_mandala(&mandala_grid[0], dna_bytes);
   // Pha 2: Nạp Retina từ EEPROM vào SHM (offset = sau DNA)
   kaya_cakkhu_load_retina(mandala_eeprom_fd, active_cell_count, (long)dna_bytes);
@@ -111,7 +112,7 @@ inline void dna_load_from_eeprom() {
 
 inline void dna_commit_to_eeprom() {
   // Pha 1: Lưu DNA từ Arena xuống EEPROM
-  unsigned long dna_bytes = config::math::DNA_SIZE * active_cell_count;
+  unsigned long dna_bytes = zen::matrix::topology::CELL_ALIGNMENT_SIZE * active_cell_count;
   eeprom_commit_mandala(&mandala_grid[0], dna_bytes);
   // Pha 2: Lưu Retina từ SHM xuống EEPROM (offset = sau DNA)
   kaya_cakkhu_save_retina(mandala_eeprom_fd, active_cell_count, (long)dna_bytes);
@@ -119,16 +120,16 @@ inline void dna_commit_to_eeprom() {
 
 inline bool dna_has_vital_sap() {
   return current_dna.tensor_axes[0] >
-         static_cast<Axis>(config::math::VITAL_SAP_MIN);
+         static_cast<Axis>(zen::matrix::physiology::VITAL_SAP_MIN);
 }
 
 inline Weight dna_get_vital_sap() {
   return static_cast<Weight>(
-      current_dna.shunyata_void[config::math::VOID_OFFSET_EMO_WEIGHT]);
+      current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_EMO_WEIGHT]);
 }
 
 inline void dna_set_vital_sap(Weight w) {
-  current_dna.shunyata_void[config::math::VOID_OFFSET_EMO_WEIGHT] =
+  current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_EMO_WEIGHT] =
       static_cast<Byte>(w);
 }
 
@@ -138,7 +139,7 @@ inline void dna_set_vital_sap(Weight w) {
 inline void dna_delta_vital_sap(int delta) {
   int candidate = static_cast<int>(dna_get_vital_sap()) + delta;
   dna_set_vital_sap(static_cast<Weight>(citta_clamp(
-      candidate, config::math::EMOTION_MIN, config::math::EMOTION_MAX)));
+      candidate, zen::matrix::physiology::EMOTION_MIN, zen::matrix::physiology::EMOTION_MAX)));
 }
 
 // [A51: Samata / INV-H3-001] Zero-Reset Branchless — Discharge Pattern.
@@ -154,29 +155,29 @@ inline void dna_mask_vital_sap(int keep_mask) {
 // karma_sankhara.hpp được dùng thô.
 inline void dna_punish_tension(int delta) {
   int cur = static_cast<int>(
-      current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION]);
-  int nxt = citta_clamp(cur + delta, 0, config::math::DEATH_APOPTOSIS_MAX);
-  current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION] =
+      current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION]);
+  int nxt = citta_clamp(citta_formula_tension_pump(cur, delta), 0, zen::matrix::physiology::DEATH_APOPTOSIS_MAX);
+  current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] =
       static_cast<Byte>(nxt);
 }
 inline void dna_mask_tension(int keep_mask) {
-  current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION] =
+  current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] =
       static_cast<Byte>(
           static_cast<int>(
-              current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION]) *
+              current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION]) *
           keep_mask);
 }
 
 inline Byte dna_get_tensor(unsigned axis_id) {
-  int valid = (axis_id < config::math::AXIS_COUNT);
+  int valid = (axis_id < zen::matrix::topology::AXIS_COUNT);
   unsigned safe_idx = axis_id * valid;
   return current_dna.tensor_axes[safe_idx] * valid;
 }
 
 inline void dna_init_eeprom_for_mandala() {
-  char path[config::EEPROM_PATH_MAX_LEN] = "state/.f0_eeprom.bin";
+  char path[zen::matrix::system::EEPROM_PATH_MAX_LEN] = "state/.f0_eeprom.bin";
   mandala_eeprom_fd =
-      syscall::open(path, config::EEPROM_FLAGS, config::EEPROM_MODE);
+      syscall::open(path, zen::matrix::system::EEPROM_FLAGS, zen::matrix::system::EEPROM_MODE);
 }
 
 } // namespace genome
@@ -192,17 +193,17 @@ void emit_tension_rebound();
 namespace tension {
 
 inline Axis axis_clamp(int v) {
-  v = citta_select(v <= config::math::EMOTION_MAX, v,
-                   config::math::EMOTION_MAX);
-  v = citta_select(v >= config::math::EMOTION_MIN, v,
-                   config::math::EMOTION_MIN);
+  v = citta_select(v <= zen::matrix::physiology::EMOTION_MAX, v,
+                   zen::matrix::physiology::EMOTION_MAX);
+  v = citta_select(v >= zen::matrix::physiology::EMOTION_MIN, v,
+                   zen::matrix::physiology::EMOTION_MIN);
   return static_cast<Axis>(v);
 }
 
 // [A45: Entropy Zero] — 1 điểm thực thi duy nhất cho mọi trục lực căng đồng
 // dạng.
 inline void tick_generic(Byte axis_index, int delta, int mask = 1) {
-  int valid = (axis_index < config::math::AXIS_COUNT);
+  int valid = (axis_index < zen::matrix::topology::AXIS_COUNT);
   int safe_idx = axis_index * valid;
   Axis &ax = genome::current_dna.tensor_axes[safe_idx];
   int nxt_ax = axis_clamp(static_cast<int>(ax) + delta);
@@ -218,58 +219,58 @@ inline void tick_generic(Byte axis_index, int delta, int mask = 1) {
 inline Byte neighbor_density_probe() {
   // A21: scar_pressure tích lũy từ sẹo cascade của hàng xóm.
   const Byte scar_pressure =
-      genome::current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION];
+      genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
   // A34: Locality — cell cô lập (Λ=0) → scar_pressure = 0 tự nhiên.
   // A45: Nén generation depth (z) + scar thành 1 giá trị duy nhất.
   const Byte gen = genome::dna_read_generation();
   const int density = static_cast<int>(scar_pressure) + static_cast<int>(gen);
   // A51: Branchless clamp [0..255]
-  return static_cast<Byte>(citta_select(density > config::math::TENSION_MAX,
-                                        config::math::TENSION_MAX, density));
+  return static_cast<Byte>(citta_select(density > zen::matrix::physiology::TENSION_MAX,
+                                        zen::matrix::physiology::TENSION_MAX, density));
 }
 
 // [A44+A45] feed_ojas() — Cho ăn ngoại lực đồng dạng cho mọi Căn
 // ojas > 0 = được ăn (khớp tần số). ojas < 0 = đói (lệch pha).
 // Drawer 0-4: Ngũ Căn (Mắt/Tai/Mũi/Lưỡi/Thân). Drawer 5: Vọng Căn (Ý).
 inline void feed_ojas(Byte drawer_id, int ojas) {
-  int valid = (drawer_id < config::math::DRAWER_COUNT);
+  int valid = (drawer_id < zen::matrix::topology::DRAWER_COUNT);
   Byte safe_id = drawer_id * valid;
   Axis &d = genome::current_dna.indriya_drawers[safe_id];
   d = axis_clamp(static_cast<int>(d) + (ojas * valid));
 }
 
 inline void tick_axis_0(Weight emotional_weight) {
-  Axis &ax = genome::current_dna.tensor_axes[config::math::AXIS_ID_0];
+  Axis &ax = genome::current_dna.tensor_axes[zen::matrix::topology::AXIS_ID_0];
   const Byte gen_grav = genome::dna_read_generation();
-  const int a20_nudge = (gen_grav > config::math::AXIS_THRESHOLD_HI);
+  const int a20_nudge = (gen_grav > zen::matrix::physiology::AXIS_THRESHOLD_HI);
   // [VAN TIM ĐỘNG] Áp lực mật độ quần thể đè lên Tâm thất trái (A21+A34+A41)
   // Nỗi Sợ Cô Độc (A8+A41): Đứt vòng = hoại tử ngay lập tức
   const Byte density = neighbor_density_probe();
   const int density_pressure = static_cast<int>(density) >> 2; // [0..63]
   const int isolation_panic =
-      citta_select(density == 0, config::math::DEATH_APOPTOSIS_MAX, 0);
+      citta_select(density == 0, zen::matrix::physiology::DEATH_APOPTOSIS_MAX, 0);
 
   int next = static_cast<int>(ax) +
-             static_cast<int>(emotional_weight) / config::math::MATRIX_ACTS /
-                 config::math::MATRIX_ACTS +
+             static_cast<int>(emotional_weight) / zen::matrix::physiology::MATRIX_ACTS /
+                 zen::matrix::physiology::MATRIX_ACTS +
              a20_nudge + density_pressure + isolation_panic;
   ax = axis_clamp(next);
 
   int ax_cut_cond =
-      (ax > static_cast<Axis>(config::math::TENSION_VOW_120)) &
-      (emotional_weight < static_cast<Weight>(-config::math::TRAUMA_DELTA));
-  int cut_ax_value = static_cast<int>(config::math::TRAUMA_DELTA -
-                                      config::math::PLUTCHIK_DIMENSIONS);
+      (ax > static_cast<Axis>(zen::matrix::physiology::TENSION_VOW_120)) &
+      (emotional_weight < static_cast<Weight>(-zen::matrix::physiology::TRAUMA_DELTA));
+  int cut_ax_value = static_cast<int>(zen::matrix::physiology::TRAUMA_DELTA -
+                                      zen::matrix::physiology::PLUTCHIK_DIMENSIONS);
   ax = static_cast<Axis>((cut_ax_value * ax_cut_cond) + (ax * (!ax_cut_cond)));
 
-  Axis &ax5 = genome::current_dna.tensor_axes[config::math::AXIS_ID_5];
-  int nxt_ax5 = axis_clamp(static_cast<int>(ax5) - config::math::TRAUMA_DELTA);
+  Axis &ax5 = genome::current_dna.tensor_axes[zen::matrix::topology::AXIS_ID_5];
+  int nxt_ax5 = axis_clamp(static_cast<int>(ax5) - zen::matrix::physiology::TRAUMA_DELTA);
   ax5 = static_cast<Axis>((nxt_ax5 * ax_cut_cond) + (ax5 * (!ax_cut_cond)));
 
   int void_cond =
-      (ax < static_cast<Axis>(-config::math::TENSION_VOW_120)) &
-      (genome::current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION] <
-       static_cast<Byte>(config::math::SHUNYATA_VOID_200));
+      (ax < static_cast<Axis>(-zen::matrix::physiology::TENSION_VOW_120)) &
+      (genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] <
+       static_cast<Byte>(zen::matrix::physiology::SHUNYATA_VOID_200));
   // ════════════════════════════════════════════════════════
   // [S5 — STARVATION ACCELERATION]
   // Đói thật (ojas<0 AND reserve=0 AND not Queen):
@@ -279,41 +280,41 @@ inline void tick_axis_0(Weight emotional_weight) {
   // ════════════════════════════════════════════════════════
   Byte s5_reserve =
       genome::current_dna
-          .shunyata_void[config::math::VOID_OFFSET_EPIGENETIC];
+          .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
   int truly_starving =
-      -(genome::current_dna.indriya_drawers[config::math::CAKSU_DRAWER_ID] <=
+      -(genome::current_dna.indriya_drawers[zen::matrix::topology::CAKSU_DRAWER_ID] <=
         0) &
       -(s5_reserve == 0);
   int starve_mult =
-      citta_select(truly_starving, config::math::INVARIANT_PILLARS, 1);
-  genome::current_dna.shunyata_void[config::math::VOID_OFFSET_TENSION] +=
-      config::math::SHUNYATA_VOID_INC * starve_mult * void_cond;
-  int clamp_ax_value = static_cast<int>(-config::math::TENSION_VOW_120);
+      citta_select(truly_starving, zen::matrix::topology::INVARIANT_PILLARS, 1);
+  genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] +=
+      zen::matrix::physiology::SHUNYATA_VOID_INC * starve_mult * void_cond;
+  int clamp_ax_value = static_cast<int>(-zen::matrix::physiology::TENSION_VOW_120);
   ax = static_cast<Axis>((clamp_ax_value * void_cond) + (ax * (!void_cond)));
 }
 
 // [ĐOẠN BỊ TIÊU DIỆT BỞI INV-H1-001] tick_axis_1..5 đã bị nén vào tick_generic.
 
 inline void tensor_trauma() {
-  Axis &ax0 = genome::current_dna.tensor_axes[config::math::AXIS_ID_0];
-  Axis &ax5 = genome::current_dna.tensor_axes[config::math::AXIS_ID_5];
-  ax0 = axis_clamp(static_cast<int>(ax0) - config::math::TRAUMA_DELTA);
-  ax5 = axis_clamp(static_cast<int>(ax5) - config::math::TRAUMA_DELTA);
+  Axis &ax0 = genome::current_dna.tensor_axes[zen::matrix::topology::AXIS_ID_0];
+  Axis &ax5 = genome::current_dna.tensor_axes[zen::matrix::topology::AXIS_ID_5];
+  ax0 = axis_clamp(static_cast<int>(ax0) - zen::matrix::physiology::TRAUMA_DELTA);
+  ax5 = axis_clamp(static_cast<int>(ax5) - zen::matrix::physiology::TRAUMA_DELTA);
 }
 
 // [ĐOẠN BỊ TIÊU DIỆT BỞI INV-H1-001] tick_axis_6..9 đã bị nén vào tick_generic.
 
 inline void sunyata_breathe() {
-  Axis &sunyata = genome::current_dna.tensor_axes[config::math::AXIS_ID_6]; // Śūnyatā (Van Tim Φ ★ NỐI drawers[5] Manas ★)
+  Axis &sunyata = genome::current_dna.tensor_axes[zen::matrix::topology::AXIS_ID_6]; // Śūnyatā (Van Tim Φ ★ NỐI drawers[5] Manas ★)
 
   unsigned short sigma_d = 0;
-  for (Byte i = 0; i < config::math::DRAWER_COUNT; ++i) {
+  for (Byte i = 0; i < zen::matrix::topology::DRAWER_COUNT; ++i) {
     Axis &d = genome::current_dna.indriya_drawers[i];
     sigma_d += citta_select(d > 0, d, -d);
   }
 
   short sigma_t = 0;
-  for (Byte i = 0; i < config::math::AXIS_COUNT; ++i) {
+  for (Byte i = 0; i < zen::matrix::topology::AXIS_COUNT; ++i) {
     const Axis val = genome::current_dna.tensor_axes[i];
     sigma_t += citta_select(val > 0, val, -val);
   }
@@ -325,10 +326,10 @@ inline void sunyata_breathe() {
   sunyata = axis_clamp(static_cast<int>(sunyata) + manas_pressure);
 
   const signed char gravity_pull = static_cast<signed char>(
-      static_cast<int>(sunyata) >> config::math::GRAVITY_SHIFT);
-  for (Byte i = 0; i < config::math::AXIS_COUNT; ++i) {
+      static_cast<int>(sunyata) >> zen::matrix::physiology::GRAVITY_SHIFT);
+  for (Byte i = 0; i < zen::matrix::topology::AXIS_COUNT; ++i) {
     Axis &ax = genome::current_dna.tensor_axes[i];
-    int skip_mask = (i == config::math::AXIS_ID_6); // Śūnyatā tự kéo mình — skip
+    int skip_mask = (i == zen::matrix::topology::AXIS_ID_6); // Śūnyatā tự kéo mình — skip
     int nxt_ax = axis_clamp(static_cast<int>(ax) + gravity_pull);
     ax = static_cast<Axis>((ax * skip_mask) + (nxt_ax * (!skip_mask)));
   }
@@ -339,7 +340,7 @@ inline void sunyata_breathe() {
 // ============================================================
 inline void withdrawal_tension() {
   Byte shadow = genome::current_dna
-      .shunyata_void[config::math::VOID_OFFSET_SHADOW_D0];
+      .shunyata_void[zen::matrix::topology::VOID_OFFSET_SHADOW_D0];
   int drawer_0_now = static_cast<int>(
       genome::current_dna.indriya_drawers[0]);
   int delta = static_cast<int>(shadow) - drawer_0_now;
@@ -348,7 +349,7 @@ inline void withdrawal_tension() {
   manas = axis_clamp(static_cast<int>(manas) + withdrawal);
   int d0_unsigned = citta_select(drawer_0_now > 0, drawer_0_now, 0);
   genome::current_dna
-      .shunyata_void[config::math::VOID_OFFSET_SHADOW_D0] = 
+      .shunyata_void[zen::matrix::topology::VOID_OFFSET_SHADOW_D0] = 
       static_cast<Byte>(citta_select(d0_unsigned > 255, 255, d0_unsigned));
 }
 
@@ -362,11 +363,11 @@ inline void crossmodal_resonance() {
   int safe_d1 = citta_select(d1 > 0, d1, 0);
   int resonance = (safe_d0 * safe_d1) >> 8;
   Byte &scar = genome::current_dna
-      .shunyata_void[config::math::VOID_OFFSET_TENSION];
+      .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
   int nxt_scar = static_cast<int>(scar) + resonance;
   scar = static_cast<Byte>(
-      citta_select(nxt_scar > config::math::TENSION_MAX,
-                   config::math::TENSION_MAX, nxt_scar));
+      citta_select(nxt_scar > zen::matrix::physiology::TENSION_MAX,
+                   zen::matrix::physiology::TENSION_MAX, nxt_scar));
 }
 
 // ============================================================
@@ -387,25 +388,25 @@ inline int manas_decay_healing(int cell_idx, int external_mass) {
 inline void tension_tick(bool frame_valid, bool handler_exists,
                          bool is_suffocating, bool is_context_clean) {
   int active_pillars = 0;
-  for (unsigned i = 0; i < config::math::INVARIANT_PILLARS; ++i) {
+  for (unsigned i = 0; i < zen::matrix::topology::INVARIANT_PILLARS; ++i) {
     active_pillars += (genome::current_dna.invariant_pillars[i] > 0);
   }
 
   constexpr int dormant_count =
-      config::math::AXIS_COUNT - config::math::INSTINCT_COUNT;
-  int safe_inv_div = (config::math::INVARIANT_PILLARS *
-                      (config::math::INVARIANT_PILLARS > 0)) +
-                     (1 * (config::math::INVARIANT_PILLARS <= 0));
+      zen::matrix::topology::AXIS_COUNT - zen::matrix::physiology::INSTINCT_COUNT;
+  int safe_inv_div = (zen::matrix::topology::INVARIANT_PILLARS *
+                      (zen::matrix::topology::INVARIANT_PILLARS > 0)) +
+                     (1 * (zen::matrix::topology::INVARIANT_PILLARS <= 0));
   const int woken = (active_pillars * dormant_count / safe_inv_div) *
-                    (config::math::INVARIANT_PILLARS > 0);
+                    (zen::matrix::topology::INVARIANT_PILLARS > 0);
 
-  const bool gate_loop_awake = (woken >= config::math::DORMANT_SLOT_GATE_LOOP);
-  const bool social_awake = (woken >= config::math::DORMANT_SLOT_SOCIAL);
-  const bool gravity_awake = (woken >= config::math::DORMANT_SLOT_GRAVITY);
-  const bool determ_awake = (woken >= config::math::DORMANT_SLOT_DETERM);
+  const bool gate_loop_awake = (woken >= zen::matrix::topology::DORMANT_SLOT_GATE_LOOP);
+  const bool social_awake = (woken >= zen::matrix::topology::DORMANT_SLOT_SOCIAL);
+  const bool gravity_awake = (woken >= zen::matrix::topology::DORMANT_SLOT_GRAVITY);
+  const bool determ_awake = (woken >= zen::matrix::topology::DORMANT_SLOT_DETERM);
 
   tick_axis_0(static_cast<Weight>(
-      genome::current_dna.shunyata_void[config::math::VOID_OFFSET_EMO_WEIGHT]));
+      genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_EMO_WEIGHT]));
 
   // [A45: Entropy Zero] Delta tính trước, 1 điểm thực thi duy nhất qua
   // tick_generic.
@@ -415,7 +416,7 @@ inline void tension_tick(bool frame_valid, bool handler_exists,
   int d_suffocate = (is_suffocating * -1) + ((!is_suffocating) * 1);
   int d_context = (is_context_clean * 1) + ((!is_context_clean) * -1);
   // Gravity probe (không đồng dạng về input, đồng dạng về cấu trúc)
-  int pull = (genome::dna_read_generation() > config::math::AXIS_THRESHOLD_HI);
+  int pull = (genome::dna_read_generation() > zen::matrix::physiology::AXIS_THRESHOLD_HI);
   // Gate/Loop gộp: loop_complete = frame_valid AND NOT is_suffocating (A33:
   // branchless)
   int loop_ok = frame_valid & (!is_suffocating);
@@ -424,13 +425,13 @@ inline void tension_tick(bool frame_valid, bool handler_exists,
   int d_determ = d_frame + d_handler + (is_suffocating * -1);
 
   // Trục Bản Năng (Instinct — luôn active, mask=1)
-  tick_generic(config::math::AXIS_ID_5, d_suffocate, 1);  // Purity (Hít Thở)
-  tick_generic(config::math::AXIS_ID_6, d_context, 1);    // Śūnyatā (Van Tim Φ ★ NỐI drawers[5] Manas ★)
+  tick_generic(zen::matrix::topology::AXIS_ID_5, d_suffocate, 1);  // Purity (Hít Thở)
+  tick_generic(zen::matrix::topology::AXIS_ID_6, d_context, 1);    // Śūnyatā (Van Tim Φ ★ NỐI drawers[5] Manas ★)
   // Trục Dormancy (4 trục — 7-axis Species)
-  tick_generic(config::math::AXIS_ID_1, d_gate_loop, gate_loop_awake);  // Gate/Loop
-  tick_generic(config::math::AXIS_ID_2, d_phero, social_awake);         // Social
-  tick_generic(config::math::AXIS_ID_3, pull, gravity_awake);           // Gravity
-  tick_generic(config::math::AXIS_ID_4, d_determ, determ_awake);        // Determinism
+  tick_generic(zen::matrix::topology::AXIS_ID_1, d_gate_loop, gate_loop_awake);  // Gate/Loop
+  tick_generic(zen::matrix::topology::AXIS_ID_2, d_phero, social_awake);         // Social
+  tick_generic(zen::matrix::topology::AXIS_ID_3, pull, gravity_awake);           // Gravity
+  tick_generic(zen::matrix::topology::AXIS_ID_4, d_determ, determ_awake);        // Determinism
 
   // [S4] Withdrawal: Nỗi đau mất mát
   withdrawal_tension();
@@ -442,89 +443,89 @@ inline void tension_tick(bool frame_valid, bool handler_exists,
 
 inline Byte tension_imbalance() {
   unsigned total = 0;
-  for (Byte i = 0; i < config::math::AXIS_COUNT; ++i) {
+  for (Byte i = 0; i < zen::matrix::topology::AXIS_COUNT; ++i) {
     Axis t = genome::current_dna.tensor_axes[i];
     unsigned diff = (unsigned)citta_select(t > 0, t, -t);
     total += diff;
   }
   unsigned safe_clamped = (unsigned)citta_select(
-      total <= config::math::TENSION_MAX, total, config::math::TENSION_MAX);
+      total <= zen::matrix::physiology::TENSION_MAX, total, zen::matrix::physiology::TENSION_MAX);
   return static_cast<Byte>(safe_clamped);
 }
 
 inline void on_birth() {
-  for (Byte i = 0; i < config::math::AXIS_COUNT; ++i) {
+  for (Byte i = 0; i < zen::matrix::topology::AXIS_COUNT; ++i) {
     genome::current_dna.tensor_axes[i] = static_cast<Axis>(0);
   }
 }
 
 inline void on_frame_admitted() {
   Axis &srotra =
-      genome::current_dna.indriya_drawers[config::math::SROTRA_DRAWER_ID];
+      genome::current_dna.indriya_drawers[zen::matrix::topology::SROTRA_DRAWER_ID];
   srotra =
-      axis_clamp(static_cast<int>(srotra) + config::math::TENSION_INC_MANAS);
+      axis_clamp(static_cast<int>(srotra) + zen::matrix::physiology::TENSION_INC_MANAS);
 }
 
 inline void on_frame_rejected() {
   Axis &kaya =
-      genome::current_dna.indriya_drawers[config::math::KAYA_DRAWER_ID];
-  kaya = axis_clamp(static_cast<int>(kaya) - config::math::TENSION_INC_VEDANA);
+      genome::current_dna.indriya_drawers[zen::matrix::topology::KAYA_DRAWER_ID];
+  kaya = axis_clamp(static_cast<int>(kaya) - zen::matrix::physiology::TENSION_INC_VEDANA);
 }
 
 inline void on_orphan_intent() {
   Axis &caksu =
-      genome::current_dna.indriya_drawers[config::math::CAKSU_DRAWER_ID];
+      genome::current_dna.indriya_drawers[zen::matrix::topology::CAKSU_DRAWER_ID];
   caksu =
-      axis_clamp(static_cast<int>(caksu) - config::math::TENSION_INC_VEDANA);
+      axis_clamp(static_cast<int>(caksu) - zen::matrix::physiology::TENSION_INC_VEDANA);
 }
 
 inline void on_buffer_overflow() {
   Axis &kaya =
-      genome::current_dna.indriya_drawers[config::math::KAYA_DRAWER_ID];
-  kaya = axis_clamp(static_cast<int>(kaya) - config::math::TENSION_INC_KAYA);
+      genome::current_dna.indriya_drawers[zen::matrix::topology::KAYA_DRAWER_ID];
+  kaya = axis_clamp(static_cast<int>(kaya) - zen::matrix::physiology::TENSION_INC_KAYA);
 }
 
 inline void on_context_update() {
   Axis &manas_emo =
-      genome::current_dna.indriya_drawers[config::math::MANAS_DRAWER_ID];
+      genome::current_dna.indriya_drawers[zen::matrix::topology::MANAS_DRAWER_ID];
   manas_emo =
-      axis_clamp(static_cast<int>(manas_emo) + config::math::PUNISH_MANAS);
+      axis_clamp(static_cast<int>(manas_emo) + zen::matrix::physiology::PUNISH_MANAS);
 }
 
 inline void on_emotional_storm_passed() {
   shunyata::pheromone::emit_tension_rebound();
-  for (Byte i = 0; i < config::math::DRAWER_COUNT; ++i) {
+  for (Byte i = 0; i < zen::matrix::topology::DRAWER_COUNT; ++i) {
     genome::current_dna.indriya_drawers[i] = 0;
   }
 }
 
 inline void on_pheromone_familiar() {
   Axis &ghrana =
-      genome::current_dna.indriya_drawers[config::math::GHRANA_DRAWER_ID];
-  ghrana = axis_clamp(static_cast<int>(ghrana) + config::math::TENSION_INC_DNA);
+      genome::current_dna.indriya_drawers[zen::matrix::topology::GHRANA_DRAWER_ID];
+  ghrana = axis_clamp(static_cast<int>(ghrana) + zen::matrix::physiology::TENSION_INC_DNA);
 }
 
 inline void on_pheromone_hostile() {
   Axis &ghrana =
-      genome::current_dna.indriya_drawers[config::math::GHRANA_DRAWER_ID];
-  ghrana = axis_clamp(static_cast<int>(ghrana) - config::math::TENSION_INC_DNA);
+      genome::current_dna.indriya_drawers[zen::matrix::topology::GHRANA_DRAWER_ID];
+  ghrana = axis_clamp(static_cast<int>(ghrana) - zen::matrix::physiology::TENSION_INC_DNA);
 }
 
 inline void on_topological_resonance() {
   Axis &jihva =
-      genome::current_dna.indriya_drawers[config::math::JIHVA_DRAWER_ID];
-  jihva = axis_clamp(static_cast<int>(jihva) + config::math::TENSION_INC_DNA);
+      genome::current_dna.indriya_drawers[zen::matrix::topology::JIHVA_DRAWER_ID];
+  jihva = axis_clamp(static_cast<int>(jihva) + zen::matrix::physiology::TENSION_INC_DNA);
 }
 
 inline void on_topological_trauma() {
   Axis &jihva =
-      genome::current_dna.indriya_drawers[config::math::JIHVA_DRAWER_ID];
-  jihva = axis_clamp(static_cast<int>(jihva) - config::math::TENSION_INC_DNA);
+      genome::current_dna.indriya_drawers[zen::matrix::topology::JIHVA_DRAWER_ID];
+  jihva = axis_clamp(static_cast<int>(jihva) - zen::matrix::physiology::TENSION_INC_DNA);
 }
 
 inline void on_vikalpa_friction(Byte raw_tension) {
   Axis &manas_drawer =
-      genome::current_dna.indriya_drawers[config::math::MANAS_DRAWER_ID];
+      genome::current_dna.indriya_drawers[zen::matrix::topology::MANAS_DRAWER_ID];
   manas_drawer = axis_clamp(static_cast<int>(manas_drawer) -
                             static_cast<int>(raw_tension));
 }

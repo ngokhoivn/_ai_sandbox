@@ -20,6 +20,7 @@
 #define SHM_VACA     "/dev/shm/bardo_vaca.bin"
 #define SHM_SYNC     "/dev/shm/bardo_sync.bin"
 #define SHM_PHERO    "/dev/shm/citta_pheromone.bin"
+#define SHM_OJAS     "/dev/shm/citta_ojas.bin"
 
 // ============================================================================
 // 2. COMPUTED MACROS (tính từ hằng số SSOT — không hard-code)

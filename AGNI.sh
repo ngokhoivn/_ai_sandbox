@@ -12,7 +12,7 @@ echo "🔥 Khởi hỏa AGNI — Bắt đầu vòng tịnh hóa Naraka..."
 export PYTHONDONTWRITEBYTECODE=1
 
 # Thủy hóa Ma Trận (SSOT Sync)
-python3 scripts/hydrate_matrix.py
+python3 bardo/mandala_weaver.py
 if [ $? -ne 0 ]; then
     echo "❌ HƠI THỞ TÁNH KHÔNG BỊ Ô NHIỄM! TỪ CHỐI ĐÚC NHỤC THỂ."
     exit 1

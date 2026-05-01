@@ -160,6 +160,12 @@ current_input = ""
 citta_tension = 0
 citta_active_cells = 0
 
+def parse_hex_or_int(val):
+    return int(val, 16) if isinstance(val, str) and val.startswith("0x") else int(val)
+
+GATEWAY_EMIT = parse_hex_or_int(MATRIX['OPCODE'].get('GATEWAY_EMIT', '0x55'))
+TELEMETRY_TENSION = parse_hex_or_int(MATRIX['OPCODE'].get('TELEMETRY_TENSION', '0x56'))
+
 def f0_stdout_reader():
     global citta_tension, citta_active_cells, citta_logs
     while f0_process.poll() is None:
@@ -167,11 +173,9 @@ def f0_stdout_reader():
         if not frame or len(frame) < 32:
             break
         
-        # [GIẢI PHẪU 28/04/2026] CHỈ parse heartbeat packets (domain=160=PHEROMONE, opcode=161=HEARTBEAT)
-        # Firewall packets (domain=137 etc) xen kẽ trên STDOUT → ghi đè active_cells=0 nếu parse mù
-        PHEROMONE_DOMAIN = MATRIX['DOMAIN'].get('PHEROMONE', 160)
-        HEARTBEAT_OPCODE = MATRIX['OPCODE'].get('PHEROMONE_HEARTBEAT', 161)
-        if frame[0] != PHEROMONE_DOMAIN or frame[1] != HEARTBEAT_OPCODE:
+        # [GIẢI PHẪU 28/04/2026] CHỈ parse heartbeat packets (domain=0x55, opcode=0x56)
+        # Bỏ qua firewall packets xen kẽ
+        if frame[0] != GATEWAY_EMIT or frame[1] != TELEMETRY_TENSION:
             continue  # Bỏ qua non-heartbeat packets
 
         # Parse Pheromone frame (32 bytes)
@@ -400,14 +404,23 @@ def main():
 
         # Vẽ Bản đồ Mồi (Ojas) do Mắt Thần tiết ra (Màu Xanh nhạt)
         pheromone_path = '/dev/shm/citta_pheromone.bin'
+        ojas_path = '/dev/shm/citta_ojas.bin'
         if os.path.exists(pheromone_path):
             with open(pheromone_path, 'rb') as f:
                 map_bytes = f.read(PHEROMONE_SIZE)
                 if len(map_bytes) == PHEROMONE_SIZE:
                     ph_array = np.frombuffer(map_bytes, dtype=np.uint8).reshape((MAP_H, MAP_W))
-                    ph_resized = cv2.resize(ph_array, (HUD_W, HUD_H), interpolation=cv2.INTER_NEAREST)
-                    # Chồng phổ mồi (Ojas) lên khung hình thật với cường độ vừa phải
-                    frame[:, :, 1] = np.clip(frame[:, :, 1].astype(np.int16) + (ph_resized >> 2), 0, 255).astype(np.uint8)
+                    ph_ant_resized = cv2.resize(ph_array, (HUD_W, HUD_H), interpolation=cv2.INTER_NEAREST)
+                    frame[:, :, 0] = np.clip((frame[:, :, 0] >> 2).astype(np.int16) + ph_ant_resized, 0, 255).astype(np.uint8) # Mùi kiến -> BLUE
+
+        if os.path.exists(ojas_path):
+            with open(ojas_path, 'rb') as f:
+                ojas_bytes = f.read(PHEROMONE_SIZE)
+                if len(ojas_bytes) == PHEROMONE_SIZE:
+                    ojas_array = np.frombuffer(ojas_bytes, dtype=np.uint8).reshape((MAP_H, MAP_W))
+                    ojas_resized = cv2.resize(ojas_array, (HUD_W, HUD_H), interpolation=cv2.INTER_NEAREST)
+                    frame[:, :, 2] = frame[:, :, 2] >> 2 # Kênh Red tối đi
+                    frame[:, :, 1] = np.clip((frame[:, :, 1] >> 2).astype(np.int16) + ojas_resized, 0, 255).astype(np.uint8) # Thức ăn thuần -> GREEN
 
         # Vẽ BẦY KIẾN THẬT TỪ C++ CORE
         cakkhu_bardo_path = '/dev/shm/bardo_cakkhu.bin'

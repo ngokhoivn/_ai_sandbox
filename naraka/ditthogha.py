@@ -186,7 +186,7 @@ class PatternSweeperGate(AuditGate):
     RULES = [
         ("INV-CORE-098", "Cấm Magic Number", lambda p: p.startswith('citta/') and p.endswith(('.hpp', '.h', '.cpp')), 
          re.compile(r'\bstatic_assert\b.*\s*(?:==|!=|>|<|>=|<=)\s*(0x[0-9a-fA-F]+|\d+)'), 
-         "Lén lút dùng Magic Number trong static_assert.", lambda l: '.size()' in l or 'sizeof' in l),
+         "Lén lút dùng Magic Number trong static_assert.", lambda l: '.size()' in l),
          
         ("INV-BARDO-013", "Cấm try/catch ngầm đè", lambda p: p.endswith('.py') and p.startswith('bardo/'), 
          re.compile(r'\btry\s*:'), "try/catch bị cấm. Thay bằng Guard-First! (Kiểm tra điều kiện trước, để lỗi bung hộc máu tự nhiên).", None),
@@ -279,6 +279,27 @@ class TensorChokepointGate(AuditGate):
             
         return v
 
+class IntercellularChokepointGate(AuditGate):
+    gate_id = "INV-INTER-004"
+    name = "Axiom 37: Chokepoint Liên Bào (Intercellular Algebra)"
+    priority = 36
+    
+    def check_global(self, file_index: dict) -> List[Violation]:
+        v = []
+        for path, content in file_index.items():
+            if not path.startswith('citta/') or 'karma_intercellular.hpp' in path: continue
+            
+            for i, line in enumerate(content.splitlines(), 1):
+                if line.strip().startswith('//'): continue
+                
+                if re.search(r'mandala_grid\[.*?\]\.indriya_drawers\[.*?\]\s*=', line):
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", path, i, "Viết thẳng vào indriya_drawers. Dùng intercellular::feedback_indriya_drawer()."))
+                
+                if re.search(r'mandala_grid\[.*?\]\.invariant_pillars\[.*?\]\s*=', line):
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", path, i, "Viết thẳng vào invariant_pillars. Dùng intercellular::feedback_invariant_pillar()."))
+                    
+        return v
+
 class ArupoghaMayaGate(AuditGate):
     """
     Trạm kiểm toán Kiến trúc Maya (Arupogha - Bộc lưu Vô Sắc).
@@ -358,6 +379,8 @@ class FrictionFieldAuditGate(AuditGate):
         bardo = file_index.get("kaya/indriya/cakkhu_bardo.c", "")
         if "citta_pheromone.bin" not in bardo:
             v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Pheromone (citta_pheromone.bin) qua mmap!"))
+        if "citta_ojas.bin" not in bardo:
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Ojas (citta_ojas.bin) qua mmap!"))
             
         gateway = file_index.get("bardo/camera_gateway.py", "")
         if 'pheromone_map_hex' not in gateway and 'citta_pheromone.bin' not in gateway:
@@ -386,6 +409,23 @@ class SSOTRegistryAuditGate(AuditGate):
     
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         v = []
+        if file_path == "citta/alaya_vijnana.hpp":
+            clean_content = re.sub(r'//.*', '', content)
+            clean_lines = clean_content.splitlines()
+            for i, line in enumerate(clean_lines):
+                stripped = line.strip()
+                if not stripped: continue
+                
+                if stripped.startswith('#define') and re.search(r'\d+', stripped):
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, 
+                        "Phá vỡ SSOT! Cấm dùng #define số cứng. Bắt buộc khai báo vào samsara_matrix.json."))
+                
+                if 'constexpr' in line and '=' in line:
+                    rhs = line.split('=', 1)[1].strip()
+                    if re.search(r'\d', rhs) and 'zen::matrix::' not in rhs:
+                        v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, 
+                            f"Phá vỡ SSOT! Magic Number '{rhs}'. Bắt buộc phải dệt từ samsara_matrix.json."))
+                            
         if file_path == "bardo/camera_gateway.py":
             for i, line in enumerate(content_lines):
                 stripped = line.strip()

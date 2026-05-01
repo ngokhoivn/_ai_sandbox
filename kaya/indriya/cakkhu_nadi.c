@@ -133,8 +133,8 @@ static uint8_t s_expected_mag[CAKKHU_W * CAKKHU_H];
 
 // Lưỡi dao trích xuất Trường Ma Sát (Friction Field Native) O(1)
 // [SB-B] Sobel là nguồn Ojas DUY NHẤT (A45). face_hill đã bị trục xuất (F2).
-void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, uint8_t *out_map) {
-    for(int i=0; i<w*h; i++) out_map[i] = 0;
+void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, uint8_t *out_phero_map, uint8_t *out_ojas_map) {
+    for(int i=0; i<w*h; i++) out_phero_map[i] = 0; // KHÔNG reset out_ojas_map, để nó bốc hơi dần (Persist)
     
     for (int y = 1; y < h - 1; y++) {
         for (int x = 1; x < w - 1; x++) {
@@ -164,9 +164,13 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, ui
             // Pheromone thuần khiết (mùi đồng loại) từ kênh B
             int32_t pheromone_b = vision_buffer[idx+2];
             
-            int32_t current = out_map[out_idx] + temporal_ojas + pheromone_b;
+
+            // Tách biệt bốc hơi cho 2 mảng riêng biệt
+            int32_t decayed_ojas = ((int32_t)out_ojas_map[out_idx] * 245) >> 8;
+            int32_t decayed_phero = ((int32_t)out_phero_map[out_idx] * 245) >> 8;
             
-            out_map[out_idx] = (uint8_t)citta_clamp(current, 0, 255); // A33: Không rẽ nhánh
+            out_ojas_map[out_idx] = (uint8_t)citta_clamp(decayed_ojas + temporal_ojas, 0, 255);
+            out_phero_map[out_idx] = (uint8_t)citta_clamp(decayed_phero + pheromone_b, 0, 255);
         }
     }
 }
@@ -176,13 +180,13 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, ui
 static int32_t s_last_x = 0, s_last_y = 0;
 static int32_t s_first_x = 1, s_first_y = 1;
 
-void citta_phototropism_sense(int32_t *vision_buffer, int w, int h, int32_t *out_x, int32_t *out_y, uint8_t *out_map_native) {
+void citta_phototropism_sense(int32_t *vision_buffer, int w, int h, int32_t *out_x, int32_t *out_y, uint8_t *out_phero_map, uint8_t *out_ojas_map) {
     int32_t hist_x[416];
     int32_t hist_y[416];
     
     citta_extract_edge_o1(vision_buffer, w, h, hist_x, hist_y);
     // Luôn gọi — caller BẮT BUỘC truyền buffer hợp lệ. Không rẽ nhánh.
-    citta_extract_pheromone_map_native(vision_buffer, w, h, out_map_native);
+    citta_extract_pheromone_map_native(vision_buffer, w, h, out_phero_map, out_ojas_map);
     
     // Cắn lấy khối Mật ngọt lớn nhất trên X và Y
     int32_t min_x, max_x, min_y, max_y;

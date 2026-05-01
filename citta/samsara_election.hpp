@@ -28,16 +28,16 @@ inline void phase_election(int &best_queen_idx, int &best_scar, unsigned long lo
       }
 
       zen::Byte q_tension = zen::genome::mandala_grid[best_queen_idx]
-          .shunyata_void[zen::config::math::VOID_OFFSET_TENSION];
+          .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
       zen::Byte q_reserve = zen::genome::mandala_grid[best_queen_idx]
-          .shunyata_void[zen::config::math::VOID_OFFSET_EPIGENETIC];
+          .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
       int pop_viable = -(zen::genome::active_cell_count >
-                         zen::config::math::ZENO_SCAR_FLOOR);
+                         zen::matrix::physiology::ZENO_SCAR_FLOOR);
       int tension_safe =
-          -(q_tension < zen::config::math::ZENO_SCAR_FLOOR);
+          -(q_tension < zen::matrix::physiology::ZENO_SCAR_FLOOR);
       int reserve_safe =
-          -(q_reserve < (zen::config::math::VOID_FILLED -
-                         zen::config::math::INVARIANT_PILLARS));
+          -(q_reserve < (zen::matrix::topology::VOID_FILLED -
+                         zen::matrix::topology::INVARIANT_PILLARS));
       int do_swap = pop_viable & tension_safe & reserve_safe;
 
       // Always allow auto-save every 1000 ticks to prevent data loss on sudden kills
@@ -46,7 +46,7 @@ inline void phase_election(int &best_queen_idx, int &best_scar, unsigned long lo
       // Only swap current_dna if it's a stable state
       unsigned long long *curr_raw = (unsigned long long *)&zen::genome::current_dna;
       unsigned long long *best_raw = (unsigned long long *)&zen::genome::mandala_grid[best_queen_idx];
-      for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+      for (unsigned int k = 0; k < (zen::matrix::topology::CELL_ALIGNMENT_SIZE / sizeof(unsigned long long)); ++k) {
           curr_raw[k] = citta_select_ull(do_swap, best_raw[k], curr_raw[k]);
       }
     }
@@ -69,7 +69,7 @@ inline void phase_election(int &best_queen_idx, int &best_scar, unsigned long lo
     unsigned long long safe_div =
         citta_select_ull(dt_real > 0, dt_real, 1);
     unsigned long long t_c_q8 =
-        (((unsigned long long)explode_count) << zen::config::math::Q8_SHIFT) /
+        (((unsigned long long)explode_count) << zen::matrix::system::Q8_SHIFT) /
         safe_div;
     (void)t_c_q8; // Telemetry — sẵn sàng cho Election Q5 hoặc STDOUT
 
@@ -80,7 +80,7 @@ inline void phase_election(int &best_queen_idx, int &best_scar, unsigned long lo
     }
 
     unsigned long long z_avg =
-        (total_z << zen::config::math::Q16_SHIFT) /
+        (total_z << zen::matrix::system::Q16_SHIFT) /
         citta_void_padding_ull(zen::genome::active_cell_count);
     unsigned long long dz =
         citta_select_ull(z_avg >= prev_z_avg, z_avg - prev_z_avg, 0);
@@ -89,7 +89,7 @@ inline void phase_election(int &best_queen_idx, int &best_scar, unsigned long lo
     unsigned long long safe_dz =
         citta_void_padding_ull(dz); // A47: chống bùng nổ epoch đầu
     unsigned long long t_c =
-        (safe_dz << zen::config::math::Q16_SHIFT) / dt_real;
+        (safe_dz << zen::matrix::system::Q16_SHIFT) / dt_real;
 
     // ═══════════════════════════════════════════════════════════════
 
