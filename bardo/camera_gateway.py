@@ -489,6 +489,7 @@ def main():
             current_input += chr(key)
 
 import atexit
+import signal
 
 def cleanup_on_exit():
     # [GRACEFUL SHUTDOWN] Bơm thuốc độc 0xFF trước khi giết
@@ -503,6 +504,14 @@ def cleanup_on_exit():
     if eye_process: eye_process.terminate()
 
 atexit.register(cleanup_on_exit)
+
+def signal_handler(signum, frame):
+    cleanup_on_exit()
+    import sys
+    sys.exit(0)
+
+signal.signal(signal.SIGINT, signal_handler)
+signal.signal(signal.SIGTERM, signal_handler)
 
 if __name__ == "__main__":
     if f0_process.poll() is None:

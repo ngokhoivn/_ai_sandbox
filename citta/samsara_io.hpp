@@ -20,7 +20,12 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
     //   → In log chết
     //   → Exit(0) sạch sẽ
     // ════════════════════════════════════════════════════════
-    if (n_valid > 0 && stream_buffer[w_idx - n_valid] == zen::config::opcode::OPCODE_SCREAM_DEATH) { // [BYPASS_BRANCH] Cổng Sinh Tử (INV-A33 Exception).
+    int got_poison = 0;
+    for (long i = 0; i < n_valid; ++i) {
+        int is_poison = (stream_buffer[w_idx - n_valid + i] == zen::config::opcode::OPCODE_SCREAM_DEATH);
+        got_poison |= is_poison;
+    }
+    if (got_poison) { // [BYPASS_BRANCH] Cổng Sinh Tử (INV-A33 Exception).
         zen::genome::dna_commit_to_eeprom();
         zen::syscall::write(zen::config::math::SYS_STDERR, "[B10] DIE\n",
                             zen::config::math::BEACON_LEN_B10);

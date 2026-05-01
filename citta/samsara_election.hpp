@@ -38,13 +38,17 @@ inline void phase_election(int &best_queen_idx, int &best_scar, unsigned long lo
       int reserve_safe =
           -(q_reserve < (zen::config::math::VOID_FILLED -
                          zen::config::math::INVARIANT_PILLARS));
-      int do_write = pop_viable & tension_safe & reserve_safe;
+      int do_swap = pop_viable & tension_safe & reserve_safe;
 
-      zen::genome::current_dna = zen::genome::mandala_grid[best_queen_idx];
-      void (*persist[2])() = {
-          []() {},
-          zen::medulla::do_metabolism_heartbeat};
-      persist[do_write & 1]();
+      // Always allow auto-save every 1000 ticks to prevent data loss on sudden kills
+      zen::medulla::do_metabolism_heartbeat();
+
+      // Only swap current_dna if it's a stable state
+      unsigned long long *curr_raw = (unsigned long long *)&zen::genome::current_dna;
+      unsigned long long *best_raw = (unsigned long long *)&zen::genome::mandala_grid[best_queen_idx];
+      for (unsigned int k = 0; k < (zen::config::math::DNA_SIZE / sizeof(unsigned long long)); ++k) {
+          curr_raw[k] = citta_select_ull(do_swap, best_raw[k], curr_raw[k]);
+      }
     }
     static unsigned long long prev_z_avg = 0;
 
