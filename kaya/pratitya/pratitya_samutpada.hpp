@@ -3,7 +3,7 @@
 #ifndef PRATITYA_SAMUTPADA_HPP
 #define PRATITYA_SAMUTPADA_HPP
 
-#include "bardo/kaya_constants.hpp"
+#include "kaya/kaya_constants.hpp"
 
 #define UINT32_C(c) c ## U
 #define UINT16_C(c) c

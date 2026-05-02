@@ -8,7 +8,7 @@
 // Đây là cách CEI "nói chuyện như Doraemon" mà không vi phạm Axiom.
 // =====================================================================
 
-#include "kaya_constants.hpp"
+#include "kaya/kaya_constants.hpp"
 
 // Kích thước tĩnh — KHÔNG được thay đổi runtime
 

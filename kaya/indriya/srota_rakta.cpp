@@ -1,6 +1,6 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế
 // giới vật lý.
-#include "bardo/kaya_constants.hpp"
+#include "kaya/kaya_constants.hpp"
 #include "srota_citta_ganita.h"
 #include "kaya/kaya_structs.hpp"
 #include "kaya/karma_macros.hpp"

@@ -7,7 +7,7 @@
 // ============================================================================
 // SSOT: Mọi hằng số chung nằm tại ssot_constants.h (sinh từ samsara_matrix.json)
 // ============================================================================
-#include "ssot_constants.h"
+#include "bardo/ssot_constants.h"
 
 // ============================================================================
 // AXIOM 22: CORE PURITY (NO POSIX, NO STDLIB). TỰ ĐỊNH NGHĨA KHÔNG GIAN SỐ

@@ -1,4 +1,4 @@
-#include "bardo/kaya_constants.hpp"
+#include "kaya/kaya_constants.hpp"
 /**
  * ⛩️ KAMMA VATA SEED - The Pure Motor Kernel
  *

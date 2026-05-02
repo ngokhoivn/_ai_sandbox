@@ -2,7 +2,7 @@
 // 
 #ifndef RUPA_KHANDHA_H
 #define RUPA_KHANDHA_H
-#include "bardo/kaya_constants.hpp"
+#include "kaya/kaya_constants.hpp"
 
 // ☸️ CẮT ĐỨT STD LỤC CĂN (BARE METAL TYPEDEFS)
 

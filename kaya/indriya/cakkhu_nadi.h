@@ -2,7 +2,7 @@
 // giới vật lý.
 #ifndef NADI_CAKKHU_H
 #define NADI_CAKKHU_H
-#include "bardo/kaya_constants.hpp"
+#include "kaya/kaya_constants.hpp"
 
 // Xóa bỏ stddef.h, chọc thẳng vào Ultimate Dummy LibC
 #include "bardo/zen_math_bridge.h"

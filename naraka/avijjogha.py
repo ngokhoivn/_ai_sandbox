@@ -168,7 +168,7 @@ class ZeroTypedefDuplication(AuditGate):
     _pattern = re.compile(r'typedef\s+.*?\b(u?int(?:8|16|32|64)_t|size_t|u?intptr_t|bool)\s*;')
     
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
-        if file_path == "bardo/kaya_constants.hpp":
+        if file_path == "kaya/kaya_constants.hpp":
             return []
             
         if file_path.startswith("citta/"):
@@ -182,7 +182,7 @@ class ZeroTypedefDuplication(AuditGate):
             if self._pattern.search(line) or "typedef unsigned long size_t;" in line:
                 violations.append(Violation(
                     self.gate_id, "VẤY BẨN", file_path, i + 1,
-                    "Nghiêm cấm khai báo typedef phân tán. Toàn bộ Primitive Types phải quy về Một Nguồn Chân Lý duy nhất: bardo/kaya_constants.hpp!"
+                    "Nghiêm cấm khai báo typedef phân tán. Toàn bộ Primitive Types phải quy về Một Nguồn Chân Lý duy nhất: kaya/kaya_constants.hpp!"
                 ))
         return violations
 

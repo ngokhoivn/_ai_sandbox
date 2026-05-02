@@ -1,4 +1,4 @@
-#include "bardo/kaya_constants.hpp"
+#include "kaya/kaya_constants.hpp"
 /* runner.c — Citta viveka_gabhira() Probe v3
  * ============================================================
  * Dùng antara_setu.h làm SSOT cho toàn bộ syscall layer.

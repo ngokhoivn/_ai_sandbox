@@ -382,9 +382,9 @@ class FrictionFieldAuditGate(AuditGate):
         if "citta_ojas.bin" not in bardo:
             v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Ojas (citta_ojas.bin) qua mmap!"))
             
-        gateway = file_index.get("bardo/camera_gateway.py", "")
+        gateway = file_index.get("maya/bardo_daemon.py", "")
         if 'pheromone_map_hex' not in gateway and 'citta_pheromone.bin' not in gateway:
-            v.append(Violation(self.gate_id, "HOẠI TỬ", "bardo/camera_gateway.py", 0, "Mạch Máu UDS chưa hứng được bản đồ từ citta_pheromone.bin!"))
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "maya/bardo_daemon.py", 0, "Mạch Máu UDS chưa hứng được bản đồ từ citta_pheromone.bin!"))
             
         return v
 
@@ -426,7 +426,7 @@ class SSOTRegistryAuditGate(AuditGate):
                         v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, 
                             f"Phá vỡ SSOT! Magic Number '{rhs}'. Bắt buộc phải dệt từ samsara_matrix.json."))
                             
-        if file_path == "bardo/camera_gateway.py":
+        if file_path == "maya/bardo_daemon.py":
             for i, line in enumerate(content_lines):
                 stripped = line.strip()
                 if stripped.startswith('#'): continue
@@ -537,7 +537,7 @@ class IndriyaOjasPurityGate(AuditGate):
                             "MediaPipe là Thầy Giáo, KHÔNG phải Nguồn Thức Ăn!"))
         
         # === GATE F1: Kiểm tra camera_gateway.py ===
-        if file_path == "bardo/camera_gateway.py":
+        if file_path == "maya/bardo_daemon.py":
             for i, line in enumerate(content_lines):
                 stripped = line.strip()
                 if stripped.startswith('#'): continue

@@ -5,7 +5,7 @@
 #ifndef KAYA_STRUCTS_HPP
 #define KAYA_STRUCTS_HPP
 
-#include "bardo/kaya_constants.hpp"
+#include "kaya/kaya_constants.hpp"
 #include "kaya/karma_enums.hpp"
 #include "kaya/karma_macros.hpp"
 
