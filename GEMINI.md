@@ -111,6 +111,8 @@ Tôn chỉ vận hành duy nhất của quá trình suy diễn:
 - **Show Work**: Ghi `File:dòng` trước→sau. Ghi `N/M items`. 3 dạng silent fix bị CẤM: scope shrink, reframe, confidence injection.
 - **Hard Blocker** (Chỉ khi User vi phạm `INV-xxx` đã tồn tại vật lý): Agent được phép từ chối (A0 Defense).
 - **[1 ROUND = 1 TASK]**: CẤM làm gộp. Nạp đúng Sliding Focus Window, hoàn thiện, rồi mới chuyển task.
+- **Truy Cùng Diệt Tận (Retroactive Deprecation)**: Khi Refactor làm thay đổi kiến trúc/định lý cũ, BẮT BUỘC rà soát file `EVO-XX` cũ và dán cảnh báo `> [!WARNING] [BỊ BÃI BỎ TỪ EVO-YY]`. Trong mã nguồn mới BẮT BUỘC kèm comment `// [EVO-YY §Z]` trỏ ngược về nguồn tài liệu.
+- **Hardblock Tạo EVO Mới**: CẤM TUYỆT ĐỐI tự ý tạo thêm file tài liệu Evolution mới (`docs/EVOLUTION/XX_...md`) để vẽ vời kiến trúc nếu chưa có lệnh trực tiếp từ Người Đào Kênh.
 
 ---
 

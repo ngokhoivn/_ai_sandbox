@@ -299,6 +299,20 @@ Màng thực thi giới luật tử trễ thông qua việc giám sát nhịp xu
 
 ---
 
+## §A52 — Tiên đề Tách Dính Không Gian (Góc Nhìn Màng)
+
+$$Rupa \cap Ojas = \emptyset$$
+
+Từ góc nhìn của Màng, Không gian 2D trên màn hình không phải là một bức tranh phẳng (Flat Image), mà là sự xếp chồng của **4 Màng Vật Lý độc lập**:
+- `Pheromone`: Vết máu sẹo xanh lam.
+- `Ojas`: Dinh dưỡng màu xanh lá.
+- `Grazing`: Vết xua đuổi màu trắng.
+- `Rupa`: Cấu trúc vật lý của khuôn mặt (Vô hình trên HUD, nhưng là Màng Khóa An Toàn).
+
+Maya chịu trách nhiệm Bóc Tách (Decouple) các khái niệm này từ đầu vào. Hàm `MediaPipe` / `YOLO` không được phép gộp chung Rupa và Ojas để gửi cho Core, mà phải tách xuất thành 2 luồng riêng biệt: Rupa (từ Mask) và Ojas (từ Gradient viền).
+
+---
+
 ## §A33 — Nhất Niệm Vô Phân (Góc Nhìn Màng)
 
 Màng (Maya) là nơi tương tác trực tiếp với các định dạng vô định hình của thế giới thực (Chuỗi văn bản, JSON stream bất định, Audio buffer chưa xác định độ dài). Do đó, Màng phải hứng chịu phần lớn **Ngoại lệ Ranh Giới Bất Định (The Unbounded Boundary Exception)** của A33.

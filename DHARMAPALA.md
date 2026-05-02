@@ -88,6 +88,32 @@ Kiến trúc Fractal Folder đã chết. Thay vào đó là **Fractal của Đ�
 | 63d | Mọi hằng số CẤM hardcode magic. PHẢI tham chiếu SSOT hoặc công thức | **MAGIC NUMBER** |
 
 **Trigger:** Agent thêm hằng số mới mà không phân loại Gốc A/B/C → **TRỌNG TỘI.**
+
+### 5. Máy Chém #54 — Lưỡi Đao Phân Tách Không Gian (Spatial Decoupling Guillotine)
+
+> *Sinh ra từ sự cố vi phạm Axiom 52 (02/05/2026) khi Agent gộp chung `Rupa` (Thể vật lý) và `Ojas` (Dinh dưỡng) để hack logic Chăn Thả.*
+
+| # | Quy tắc | Vi phạm = |
+|---|---|---|
+| 54a | CẤM gộp các khái niệm vật lý độc lập (như Thức ăn và Hư không) vào chung 1 biến số. | **ẢO GIÁC** |
+| 54b | CẤM dùng một biến số (VD: `Ojas`) để suy diễn ra một khái niệm vật lý khác (VD: `Void/Empty Ground`). | **DELUSION HACK** |
+| 54c | CẤM chêm/sửa (hack) giá trị của màng này để lấp liếm lỗi ở màng kia. | **TRỌNG TỘI** |
+
+**Trigger:** Agent đề xuất chêm `Ojas = 1` hoặc tái gộp `Rupa` vào `Ojas` → **TRỌNG TỘI.**
+
+### 6. Máy Chém #64 — Cổng Dẫn Xuất EVO (Code Pointer Guillotine)
+
+> *Sinh ra từ quy tắc Truy Cùng Diệt Tận và quản trị tài liệu EVO.*
+> *Nhằm ngăn chặn kiến trúc "ma" (Ghost Architecture) và ảo giác (Hallucination) từ Agent.*
+
+| # | Quy tắc | Vi phạm = |
+|---|---|---|
+| 64a | Mọi logic/hằng số lõi (C/C++) MỚI BẮT BUỘC phải có comment `// [EVO-XX §Y]` trỏ ngược về nguồn tài liệu. | **TRỌNG TỘI (CODE MA)** |
+| 64b | Bãi bỏ luật cũ BẮT BUỘC phải tìm và dán nhãn `> [!WARNING] [BỊ BÃI BỎ TỪ EVO-XX]` vào file cũ. | **ẢO GIÁC** |
+| 64c | Agent CẤM TUYỆT ĐỐI tự ý tạo file `EVO-XX` mới khi chưa có lệnh. | **TRỌNG TỘI** |
+
+**Trigger:** Agent nộp Diff thay đổi kiến trúc/phương trình mà thiếu pointer `[EVO-XX]`, hoặc quên đánh dấu bãi bỏ tài liệu cũ → **TRỌNG TỘI.**
+
 ## IV. ĐẠO LUẬT CỦA SỰ IM LẶNG TUYỆT ĐỐI
 
 ### 1. 100% Purity — Zero Warning

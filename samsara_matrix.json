@@ -138,7 +138,7 @@
         "DRAWER_THRESHOLD_30": "RESONANCE_MAX / topology::INVARIANT_PILLARS",
         "SHUNYATA_VOID_200": "TENSION_MAX - BASE_TENSION_QUANTA",
         "SHUNYATA_VOID_INC": "BASE_TENSION_QUANTA >> 2",
-        "DEATH_APOPTOSIS_MAX": 254,
+        "DEATH_APOPTOSIS_MAX": 255,
         "SCENT_DEATH_MASK": 128,
         "SCENT_INTEN_MASK": 127,
         "T6_PENALTY": 1000,
@@ -184,8 +184,8 @@
         "CAKKHU_W": 416,
         "CAKKHU_H": 416,
         "CAKKHU_CH": 3,
-        "HUD_W": 800,
-        "HUD_H": 600,
+        "HUD_W": 416,
+        "HUD_H": 416,
         "CAKKHU_STRUCT_SIZE": 8,
         "HUD_PANEL_WIDTH": 300,
         "CAKKHU_OJAS_GAIN": 5,
@@ -251,7 +251,7 @@
     },
     "GRAZING": {
         "GRAZING_INC": 1,
-        "GRAZING_REGEN_RATE": 1,
+        "GRAZING_REGEN_RATE": 3,
         "GRAZING_MAX": 255,
         "GRAZING_TOXIC_THRESHOLD": 200
     }

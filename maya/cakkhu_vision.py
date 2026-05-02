@@ -24,6 +24,16 @@ class CakkhuVision:
             self.cap = cv2.VideoCapture(self.camera_source)
 
         self.use_simulated = (not self.use_urllib) and (self.cap is None or not self.cap.isOpened())
+        
+        # Initialize FaceMesh once for process_frame to use
+        self.face_mesh_live = None
+        _mp_spec = importlib.util.find_spec("mediapipe")
+        if _mp_spec is not None and not self.use_simulated:
+            import mediapipe as mp
+            self.face_mesh_live = mp.solutions.face_mesh.FaceMesh(
+                static_image_mode=False, max_num_faces=5,
+                min_detection_confidence=0.3, min_tracking_confidence=0.3)
+
         if self.use_simulated:
             print("\n[GATEWAY] ⚠️ KHÔNG MỞ ĐƯỢC CAMERA GỐC! CHUYỂN SANG CHẾ ĐỘ GIẢ LẬP...")
         else:
@@ -31,27 +41,34 @@ class CakkhuVision:
 
     def fetch_raw_frame(self):
         if self.use_simulated:
-            # Tạo frame giả lập
+            # Không có camera: Trả về màn đêm tĩnh mịch tuyệt đối (Bóng tối Vô vi)
             frame = np.zeros((self.MAP_H, self.MAP_W, 3), dtype=np.uint8)
-            t = __import__('time').time()
-            cv2.circle(frame, (int(self.MAP_W/2 + np.sin(t)*50), int(self.MAP_H/2 + np.cos(t)*50)), 30, (200, 200, 200), -1)
+            __import__('time').sleep(0.033)
             return True, frame
 
+        fc = None
         if self.use_urllib:
             try:
                 resp = urllib.request.urlopen(self.camera_source, timeout=2)
                 imgnp = np.array(bytearray(resp.read()), dtype=np.uint8)
                 fc = cv2.imdecode(imgnp, -1)
-                if fc is not None:
-                    fc = cv2.flip(fc, -1)
-                    return True, fc
             except Exception as e:
                 return False, None
         elif self.cap and self.cap.isOpened():
-            ret, fc = self.cap.read()
-            if ret and fc is not None:
-                fc = cv2.flip(fc, -1)
-                return True, fc
+            ret, raw_fc = self.cap.read()
+            if ret:
+                fc = raw_fc
+
+        if fc is not None:
+            # [EVO-44] Digital Zoom x2: Crop center 50% để phóng to gương mặt
+            h, w = fc.shape[:2]
+            y1, y2 = h // 4, h * 3 // 4
+            x1, x2 = w // 4, w * 3 // 4
+            fc = fc[y1:y2, x1:x2]
+            fc = cv2.resize(fc, (w, h), interpolation=cv2.INTER_LINEAR)
+            
+            fc = cv2.flip(fc, -1)
+            return True, fc
         return False, None
 
     def pre_scan_queen(self):
@@ -98,29 +115,25 @@ class CakkhuVision:
         resized = cv2.resize(frame, (self.MAP_W, self.MAP_H))
         gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
         
-        # Face detection logic cho mỗi frame (Tối ưu hóa có thể cần thiết, hiện tại mô phỏng logic gốc)
+        # Face detection logic cho mỗi frame
         face_mask = np.zeros((self.MAP_H, self.MAP_W), dtype=np.uint8)
-        _mp_spec = importlib.util.find_spec("mediapipe")
-        if _mp_spec is not None and not self.use_simulated:
-            import mediapipe as mp
-            with mp.solutions.face_mesh.FaceMesh(
-                static_image_mode=False, max_num_faces=5,
-                min_detection_confidence=0.3, min_tracking_confidence=0.3) as face_mesh:
-                
-                results = face_mesh.process(cv2.cvtColor(resized, cv2.COLOR_BGR2RGB))
-                if results.multi_face_landmarks:
-                    for face_landmarks in results.multi_face_landmarks:
-                        pts = []
-                        for landmark in face_landmarks.landmark:
-                            px = int(landmark.x * self.MAP_W)
-                            py = int(landmark.y * self.MAP_H)
-                            pts.append([px, py])
-                        hull = cv2.convexHull(np.array(pts))
-                        cv2.fillConvexPoly(face_mask, hull, 255)
+        if hasattr(self, 'face_mesh_live') and self.face_mesh_live is not None and not self.use_simulated:
+            results = self.face_mesh_live.process(cv2.cvtColor(resized, cv2.COLOR_BGR2RGB))
+            if results.multi_face_landmarks:
+                for face_landmarks in results.multi_face_landmarks:
+                    pts = []
+                    for landmark in face_landmarks.landmark:
+                        px = int(landmark.x * self.MAP_W)
+                        py = int(landmark.y * self.MAP_H)
+                        pts.append([px, py])
+                    hull = cv2.convexHull(np.array(pts))
+                    cv2.fillConvexPoly(face_mask, hull, 255)
         
         face_binary = (face_mask > 0).astype(np.uint8) * 255
         return resized, face_binary, gray
 
     def cleanup(self):
+        if hasattr(self, 'face_mesh_live') and self.face_mesh_live is not None:
+            self.face_mesh_live.close()
         if self.cap:
             self.cap.release()

@@ -58,7 +58,7 @@ inline void phase_birth(int best_queen_idx) {
           net_scent,
           zen::matrix::physiology::HALF_RESERVE,
           zen::matrix::physiology::NECRO_SHIFT_BASE,
-          zen::matrix::topology::DRAWER_COUNT - zen::matrix::physiology::INSTINCT_COUNT,
+          zen::matrix::topology::DRAWER_COUNT - 1, // [EVO-43] Tăng cường khuếch đại (Shift 5) để ép ngưỡng xuống tận 64 (Gần bằng ngưỡng 63 ZENO_SCAR_FLOOR)
           zen::matrix::physiology::BIRTH_THRESHOLD_MIN,
           zen::matrix::physiology::BIRTH_THRESHOLD_MAX);
 

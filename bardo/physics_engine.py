@@ -49,7 +49,8 @@ def read_ojas_map(map_w, map_h):
                 return np.frombuffer(ojas_bytes, dtype=np.uint8).reshape((map_h, map_w))
     return None
 
-def regen_grazing(map_w, map_h, regen_rate):
+# [EVO-42] Tái sinh mặt đất: Bốc hơi chất độc chăn thả (Grazing) theo thời gian
+def regen_grazing(map_w, map_h, regen_rate, face_mask=None):
     ph_size = map_w * map_h
     regen = None
     if os.path.exists(GRAZING_PATH):
@@ -57,7 +58,17 @@ def regen_grazing(map_w, map_h, regen_rate):
             g_buf = bytearray(f.read(ph_size))
             if len(g_buf) == ph_size:
                 g_arr = np.frombuffer(g_buf, dtype=np.uint8).copy()
-                regen = np.clip(g_arr.astype(np.int16) - regen_rate, 0, 255).astype(np.uint8)
+                
+                # 1. Bay hơi tự nhiên (Theo rate từ Matrix)
+                g_arr = np.clip(g_arr.astype(np.int16) - regen_rate, 0, 255).astype(np.uint8)
+                
+                # 2. [EVO-44] Rupa (Face) xóa độc lập tức khi lướt qua (Yêu cầu F0)
+                if face_mask is not None:
+                    # Flatten face_mask if it's 2D to match g_arr
+                    mask_flat = face_mask.flatten()
+                    g_arr[mask_flat > 0] = 0
+                
+                regen = g_arr
                 f.seek(0)
                 f.write(regen.tobytes())
     return regen

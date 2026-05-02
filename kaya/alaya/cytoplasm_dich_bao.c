@@ -14,16 +14,21 @@ static short citta_clamp_density(int val) {
   return (short)citta_select(temp < -32767, -32767, temp);
 }
 
+static void init_alaya_noop(int fd) {}
+static void init_alaya_actual(int fd) {
+  zen_abi_ftruncate(fd, g_alaya_shm_size);
+  alaya_matrix = (AlayaState *)zen_abi_mmap(0, g_alaya_shm_size,
+                                            ZEN_PROT_READ | ZEN_PROT_WRITE,
+                                            ZEN_MAP_SHARED, fd, 0);
+  zen_abi_close(fd);
+}
+
 void kaya_alaya_init(int max_cells) {
+  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
   g_alaya_shm_size = max_cells * sizeof(AlayaState);
   int fd = zen_abi_open("/dev/shm/citta_alaya.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
-  if (fd > 0) { // [BYPASS_BRANCH] Guard I/O syscall
-    zen_abi_ftruncate(fd, g_alaya_shm_size);
-    alaya_matrix = (AlayaState *)zen_abi_mmap(0, g_alaya_shm_size,
-                                              ZEN_PROT_READ | ZEN_PROT_WRITE,
-                                              ZEN_MAP_SHARED, fd, 0);
-    zen_abi_close(fd);
-  }
+  void (*fns[2])(int) = { init_alaya_noop, init_alaya_actual };
+  fns[(fd > 0) & 1](fd);
 
   g_density_map = (short *)zen_abi_mmap(
       0, CAKKHU_W * CAKKHU_H * sizeof(short),
@@ -49,69 +54,91 @@ void kaya_alaya_init(int max_cells) {
 }
 
 void kaya_alaya_register(int cell_idx) {
+  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
   long valid_d = -((long)g_density_map > 0);
   long valid_r = -((long)alaya_matrix > 0);
   long valid = valid_d & valid_r;
-  if (!valid) return; // [BYPASS_BRANCH] Guard pointer
-  int x = (int)alaya_matrix[cell_idx].x;
-  int y = (int)alaya_matrix[cell_idx].y;
+  
+  static AlayaState dummy_cell = {0};
+  AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
+  
+  int x = (int)cell->x;
+  int y = (int)cell->y;
   x = citta_select(x >= CAKKHU_W, CAKKHU_W - 1, x);
   y = citta_select(y >= CAKKHU_H, CAKKHU_H - 1, y);
-  short mass = alaya_matrix[cell_idx].mass;
+  short mass = cell->mass;
   int idx = y * CAKKHU_W + x;
-  g_density_map[idx] = citta_clamp_density((int)g_density_map[idx] + mass);
+  
+  static short dummy_density = 0;
+  short* den_ptr = (short*)(((long)&g_density_map[idx] & valid) | ((long)&dummy_density & ~valid));
+  *den_ptr = citta_clamp_density((int)*den_ptr + mass);
 }
 
 void kaya_alaya_unregister(int cell_idx) {
+  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
   long valid_d = -((long)g_density_map > 0);
   long valid_r = -((long)alaya_matrix > 0);
   long valid = valid_d & valid_r;
-  if (!valid) return; // [BYPASS_BRANCH] Guard pointer
-  int x = (int)alaya_matrix[cell_idx].x;
-  int y = (int)alaya_matrix[cell_idx].y;
+  
+  static AlayaState dummy_cell = {0};
+  AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
+
+  int x = (int)cell->x;
+  int y = (int)cell->y;
   x = citta_select(x >= CAKKHU_W, CAKKHU_W - 1, x);
   y = citta_select(y >= CAKKHU_H, CAKKHU_H - 1, y);
-  short mass = alaya_matrix[cell_idx].mass;
+  short mass = cell->mass;
   int idx = y * CAKKHU_W + x;
-  g_density_map[idx] = citta_clamp_density((int)g_density_map[idx] - mass);
+  
+  static short dummy_density = 0;
+  short* den_ptr = (short*)(((long)&g_density_map[idx] & valid) | ((long)&dummy_density & ~valid));
+  *den_ptr = citta_clamp_density((int)*den_ptr - mass);
 
-  alaya_matrix[cell_idx].mass = 0;
-  alaya_matrix[cell_idx].is_queen = 0;
+  cell->mass = 0;
+  cell->is_queen = 0;
 }
 
 void kaya_alaya_update_position(int cell_idx, int nx, int ny, int step) {
+  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
   long valid_d = -((long)g_density_map > 0);
   long valid_r = -((long)alaya_matrix > 0);
   long valid = valid_d & valid_r;
-  if (!valid) return; // [BYPASS_BRANCH] Guard pointer
+  
+  static AlayaState dummy_cell = {0};
+  AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
 
-  int cx = (int)alaya_matrix[cell_idx].x;
-  int cy = (int)alaya_matrix[cell_idx].y;
+  int cx = (int)cell->x;
+  int cy = (int)cell->y;
   cx = citta_select(cx >= CAKKHU_W, CAKKHU_W - 1, cx);
   cy = citta_select(cy >= CAKKHU_H, CAKKHU_H - 1, cy);
-  short mass = alaya_matrix[cell_idx].mass;
+  short mass = cell->mass;
 
   int cyx = cy * CAKKHU_W + cx;
-  g_density_map[cyx] = citta_clamp_density((int)g_density_map[cyx] - mass);
+  static short dummy_density = 0;
+  short* den_ptr_old = (short*)(((long)&g_density_map[cyx] & valid) | ((long)&dummy_density & ~valid));
+  *den_ptr_old = citta_clamp_density((int)*den_ptr_old - mass);
 
   nx = citta_select(nx >= CAKKHU_W, CAKKHU_W - 1, nx);
   ny = citta_select(ny >= CAKKHU_H, CAKKHU_H - 1, ny);
   nx = citta_select(nx < 0, 0, nx);
   ny = citta_select(ny < 0, 0, ny);
 
-  alaya_matrix[cell_idx].x = (unsigned short)nx;
-  alaya_matrix[cell_idx].y = (unsigned short)ny;
-  alaya_matrix[cell_idx].last_step = (unsigned char)step;
+  cell->x = (unsigned short)nx;
+  cell->y = (unsigned short)ny;
+  cell->last_step = (unsigned char)step;
 
   int nyx = ny * CAKKHU_W + nx;
-  g_density_map[nyx] = citta_clamp_density((int)g_density_map[nyx] + mass);
+  short* den_ptr_new = (short*)(((long)&g_density_map[nyx] & valid) | ((long)&dummy_density & ~valid));
+  *den_ptr_new = citta_clamp_density((int)*den_ptr_new + mass);
 }
 
 int kaya_alaya_get_density(int x, int y) {
+  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
   long valid_d = -((long)g_density_map > 0);
-  if (!valid_d) return 0; // [BYPASS_BRANCH] Guard pointer
   int map_idx = y * CAKKHU_W + x;
-  return (int)g_density_map[map_idx];
+  static short dummy_density = 0;
+  short* den_ptr = (short*)(((long)&g_density_map[map_idx] & valid_d) | ((long)&dummy_density & ~valid_d));
+  return (int)*den_ptr;
 }
 
 int kaya_get_spawn_count(void) {
@@ -128,10 +155,8 @@ int kaya_get_spawn_count(void) {
   return safe_n;
 }
 
-int kaya_spawn_from_shm(int max_cells) {
-  int fd = zen_abi_open("/dev/shm/queen_spawn.bin", ZEN_O_RDONLY, 0);
-  if (fd <= 0) return 0; // [BYPASS_BRANCH] Guard I/O syscall
-
+static int spawn_shm_noop(int fd, int max_cells) { return 0; }
+static int spawn_shm_actual(int fd, int max_cells) {
   unsigned char n_buf[1];
   zen_abi_read(fd, n_buf, 1);
   int n_queens = (int)n_buf[0];
@@ -158,6 +183,13 @@ int kaya_spawn_from_shm(int max_cells) {
   return safe_n;
 }
 
+int kaya_spawn_from_shm(int max_cells) {
+  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
+  int fd = zen_abi_open("/dev/shm/queen_spawn.bin", ZEN_O_RDONLY, 0);
+  int (*fns[2])(int, int) = { spawn_shm_noop, spawn_shm_actual };
+  return fns[(fd > 0) & 1](fd, max_cells);
+}
+
 void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y) {
   long valid = -((long)alaya_matrix > 0);
   *x = (unsigned short)(((long)alaya_matrix[cell_idx].x & valid) | (0 & ~valid));
@@ -165,12 +197,13 @@ void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y) {
 }
 
 void kaya_alaya_set_coords(int cell_idx, unsigned short x, unsigned short y, unsigned char last_step) {
+  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
   long valid = -((long)alaya_matrix > 0);
-  if (valid) { // [BYPASS_BRANCH] Guard pointer
-    alaya_matrix[cell_idx].x = x;
-    alaya_matrix[cell_idx].y = y;
-    alaya_matrix[cell_idx].last_step = last_step;
-  }
+  static AlayaState dummy_cell = {0};
+  AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
+  cell->x = x;
+  cell->y = y;
+  cell->last_step = last_step;
 }
 
 short kaya_alaya_get_mass(int cell_idx) {
@@ -179,47 +212,59 @@ short kaya_alaya_get_mass(int cell_idx) {
 }
 
 void kaya_alaya_set_mass(int cell_idx, short mass) {
+  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
   long valid = -((long)alaya_matrix > 0);
-  if (valid) { // [BYPASS_BRANCH] Guard pointer
-    alaya_matrix[cell_idx].mass = mass;
-  }
+  static AlayaState dummy_cell = {0};
+  AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
+  cell->mass = mass;
 }
 
 void kaya_alaya_set_queen(int cell_idx, int is_queen) {
+  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
   long valid = -((long)alaya_matrix > 0);
-  if (valid) { // [BYPASS_BRANCH] Guard pointer
-    alaya_matrix[cell_idx].is_queen = (unsigned char)is_queen;
-  }
+  static AlayaState dummy_cell = {0};
+  AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
+  cell->is_queen = (unsigned char)is_queen;
 }
 
-void kaya_alaya_clear_all_queens(void) {
-  long valid = -((long)alaya_matrix > 0);
-  if (!valid) return; // [BYPASS_BRANCH] Guard pointer
+static void clear_queens_noop(void) {}
+static void clear_queens_actual(void) {
   for (int i = 0; i < g_alaya_shm_size / (int)sizeof(AlayaState); ++i) {
     alaya_matrix[i].is_queen = 0;
   }
 }
+void kaya_alaya_clear_all_queens(void) {
+  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
+  long valid = ((long)alaya_matrix > 0);
+  void (*fns[2])(void) = { clear_queens_noop, clear_queens_actual };
+  fns[valid & 1]();
+}
 
 void kaya_alaya_spawn_at(int cell_idx, unsigned short x, unsigned short y) {
+  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
   long valid = -((long)alaya_matrix > 0);
-  if (!valid) return; // [BYPASS_BRANCH] Guard pointer
   unsigned int hash_x = (unsigned int)cell_idx * 2654435761U;
   hash_x ^= hash_x >> 16;
   unsigned int hash_y = (unsigned int)cell_idx * 2246822507U;
   hash_y ^= hash_y >> 16;
   int dx = (int)(hash_x & 3) - 1;
   int dy = (int)(hash_y & 3) - 1;
-  alaya_matrix[cell_idx].x = (unsigned short)(x + dx);
-  alaya_matrix[cell_idx].y = (unsigned short)(y + dy);
-  alaya_matrix[cell_idx].mass = 1;
+  
+  static AlayaState dummy_cell = {0};
+  AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
+  cell->x = (unsigned short)(x + dx);
+  cell->y = (unsigned short)(y + dy);
+  cell->mass = 1;
 }
 
 void kaya_alaya_spawn_child(int child_idx, int parent_idx) {
+  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
   long valid = -((long)alaya_matrix > 0);
-  if (!valid) return; // [BYPASS_BRANCH] Guard pointer
 
-  int px = (int)alaya_matrix[parent_idx].x;
-  int py = (int)alaya_matrix[parent_idx].y;
+  static AlayaState dummy_cell = {0};
+  AlayaState* parent_cell = (AlayaState*)(((long)&alaya_matrix[parent_idx] & valid) | ((long)&dummy_cell & ~valid));
+  int px = (int)parent_cell->x;
+  int py = (int)parent_cell->y;
 
   unsigned int hash_x = (unsigned int)child_idx * 2654435761U;
   hash_x ^= hash_x >> 16;
@@ -236,11 +281,12 @@ void kaya_alaya_spawn_child(int child_idx, int parent_idx) {
   ny = citta_select(ny < 0, 0, ny);
   ny = citta_select(ny >= CAKKHU_H, CAKKHU_H - 1, ny);
 
-  alaya_matrix[child_idx].x = (unsigned short)nx;
-  alaya_matrix[child_idx].y = (unsigned short)ny;
-  alaya_matrix[child_idx].mass = 1;
-  alaya_matrix[child_idx].is_queen = 0;
-  alaya_matrix[child_idx].last_step = 0;
+  AlayaState* child_cell = (AlayaState*)(((long)&alaya_matrix[child_idx] & valid) | ((long)&dummy_cell & ~valid));
+  child_cell->x = (unsigned short)nx;
+  child_cell->y = (unsigned short)ny;
+  child_cell->mass = 1;
+  child_cell->is_queen = 0;
+  child_cell->last_step = 0;
 }
 
 void kaya_alaya_save_matrix(int fd, int max_cells, long offset) {

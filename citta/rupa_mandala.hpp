@@ -143,7 +143,7 @@ namespace physiology {
     inline constexpr auto DRAWER_THRESHOLD_30 = RESONANCE_MAX / topology::INVARIANT_PILLARS;
     inline constexpr auto SHUNYATA_VOID_200 = TENSION_MAX - BASE_TENSION_QUANTA;
     inline constexpr auto SHUNYATA_VOID_INC = BASE_TENSION_QUANTA >> 2;
-    inline constexpr int DEATH_APOPTOSIS_MAX = 254;
+    inline constexpr int DEATH_APOPTOSIS_MAX = 255;
     inline constexpr int SCENT_DEATH_MASK = 128;
     inline constexpr int SCENT_INTEN_MASK = 127;
     inline constexpr int T6_PENALTY = 1000;
@@ -189,8 +189,8 @@ namespace bardo {
     inline constexpr int CAKKHU_W = 416;
     inline constexpr int CAKKHU_H = 416;
     inline constexpr int CAKKHU_CH = 3;
-    inline constexpr int HUD_W = 800;
-    inline constexpr int HUD_H = 600;
+    inline constexpr int HUD_W = 416;
+    inline constexpr int HUD_H = 416;
     inline constexpr int CAKKHU_STRUCT_SIZE = 8;
     inline constexpr int HUD_PANEL_WIDTH = 300;
     inline constexpr int CAKKHU_OJAS_GAIN = 5;
@@ -256,7 +256,7 @@ namespace debug {
 }
 namespace grazing {
     inline constexpr int GRAZING_INC = 1;
-    inline constexpr int GRAZING_REGEN_RATE = 1;
+    inline constexpr int GRAZING_REGEN_RATE = 3;
     inline constexpr int GRAZING_MAX = 255;
     inline constexpr int GRAZING_TOXIC_THRESHOLD = 200;
 }

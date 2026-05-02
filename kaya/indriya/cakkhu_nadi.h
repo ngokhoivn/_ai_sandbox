@@ -27,7 +27,7 @@ void citta_extract_edge_o1(int32_t *vision_buffer, int w, int h, int32_t *hist_x
 
 // Khối Trường Ma Sát 2D
 void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, uint8_t *out_phero_map, uint8_t *out_ojas_map);
-void citta_phototropism_sense(int32_t *vision_buffer, int w, int h, int32_t *out_x, int32_t *out_y, uint8_t *out_phero_map, uint8_t *out_ojas_map);
+void citta_phototropism_sense(int32_t *vision_buffer, int w, int h, int32_t *out_x, int32_t *out_y, uint8_t *out_phero_map, uint8_t *out_ojas_map, uint8_t *out_rupa_map);
 
 // Bridge Ouroboros (Bầu Cử Vật Lý)
 int kaya_cakkhu_read_pressure(int cell_idx);

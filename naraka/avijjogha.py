@@ -244,3 +244,49 @@ class DelusionGuillotine(AuditGate):
 
         return violations
 
+
+# @dukkha: Máy Chém #54 — Lưỡi Đao Phân Tách Không Gian (02/05/2026).
+# Cấm gộp Rupa (Thể vật lý) và Ojas (Dinh dưỡng) để hack logic.
+class SpatialDecouplingGuillotine(AuditGate):
+    gate_id = "INV-SPACE-054"
+    name = "Máy Chém Phân Tách Không Gian (Spatial Decoupling)"
+    priority = 1
+
+    # 54a, 54b, 54c: Các mẫu vi phạm gộp Rupa và Ojas
+    _delusion_hack_1 = re.compile(r'cur_o\s*==\s*0\s*\)?\s*\{\s*//\s*grazing', re.IGNORECASE)
+    _delusion_hack_2 = re.compile(r'out_ojas_map\[[^\]]+\]\s*=\s*1\s*;', re.IGNORECASE)
+    _delusion_hack_3 = re.compile(r'cur_o\s*=\s*1\s*;', re.IGNORECASE)
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        violations = []
+        
+        for i, line in enumerate(content_lines):
+            if '~~' in line or 'ERRATUM' in line or 'SAI' in line:
+                continue
+
+            if file_path.endswith('.c') or file_path.endswith('.cpp'):
+                # Cấm dùng cur_o == 0 để quyết định sinh ra vết xua đuổi (grazing)
+                if self._delusion_hack_1.search(line):
+                    violations.append(Violation(
+                        self.gate_id, "DELUSION HACK", file_path, i + 1,
+                        "Rule 54b: Dùng Ojas (cur_o == 0) để quyết định xua đuổi. PHẢI dùng Rupa (cur_r == 0)!"
+                    ))
+                
+                # Cấm hack bơm Ojas giả tạo = 1 để lấp liếm lỗi màng
+                if self._delusion_hack_2.search(line) or self._delusion_hack_3.search(line):
+                    if "hack" in line.lower() or "wireframe" in line.lower() or "hole" in line.lower():
+                        violations.append(Violation(
+                            self.gate_id, "TRỌNG TỘI", file_path, i + 1,
+                            "Rule 54c: Chêm giá trị giả (Ojas = 1) để lấp liếm lỗi Màng Rupa. CẤM gộp màng!"
+                        ))
+
+            if file_path.endswith('.md'):
+                # Cấm tuyên bố Rupa và Ojas có thể gộp chung
+                if "gộp chung" in line.lower() and "rupa" in line.lower() and "ojas" in line.lower():
+                    if "cấm" not in line.lower() and "không" not in line.lower():
+                        violations.append(Violation(
+                            self.gate_id, "ẢO GIÁC", file_path, i + 1,
+                            "Rule 54a: Tuyên bố gộp chung Rupa và Ojas trong tài liệu. Rupa ∩ Ojas = ∅!"
+                        ))
+
+        return violations

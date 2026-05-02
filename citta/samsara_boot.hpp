@@ -9,6 +9,7 @@
 extern "C" long viveka_gabhira_v2(void **out_grid, int *out_fan_out,
                                   int *out_depth);
 extern "C" int kaya_cakkhu_read(int cell_idx);
+extern "C" void kaya_cakkhu_refresh_io(void);
 extern "C" void kaya_cakkhu_set_ojas(int ojas);
 extern "C" void kaya_cakkhu_init(int max_cells, void *retina_ptr);
 extern "C" void kaya_alaya_register(int cell_idx);

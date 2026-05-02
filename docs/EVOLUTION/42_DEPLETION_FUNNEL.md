@@ -16,26 +16,30 @@ File: `kaya/indriya/cakkhu_stub.c:225-231`
 > Tốc độ cạn kiệt ∝ mật độ tế bào tại điểm đó.
 > Thức ăn tái sinh chậm khi không có ai ăn.
 
-### 4 Pha Đời Sống của 1 Tế Bào tại 1 Nguồn Thức Ăn:
+### 4 Pha Đời Sống của 1 Tế Bào tại 1 Nguồn Thức Ăn (Cập nhật tĩnh):
 
 | # | Pha | Thời gian | Ojas nhận | Hành vi |
 |---|---|---|---|---|
-| 1 | **Khai Vỡ** | 0 → T₁ | Tuyến tính tăng | Mới đến, cần "đào bới" mới ăn được |
-| 2 | **Thu Hoạch** | T₁ → T₂ | Đỉnh Parabol | Ăn no nhất → reserve ↑ → kích đẻ |
-| 3 | **Cạn Kiệt** | T₂ → T₃ | Giảm dần → 0 | Thức ăn hết → buộc di chuyển |
-| 4 | **Ngộ Độc** | T₃ → ∞ | **ÂM** (Độc) | Đất bị "cháy" → ojas < 0 → tension↑ → chết → lan dịch A21 |
+| 1 | **Khai Vỡ** | 0 → T₁ | Tuyến tính tăng | Ojas theo Parabol mọc lên. Chưa có chất độc chăn thả. Kiến tập trung ăn. |
+| 2 | **Thu Hoạch** | T₁ → T₂ | Đỉnh Parabol | Ojas cao nhất. Kiến ăn no nhất → kích đẻ tiên phong. Tuyệt đối KHÔNG nhả độc chăn thả trên mâm thức ăn. |
+| 3 | **Cạn Kiệt** | T₂ → T₃ | Giảm dần → 0 | Ojas cạn dần do Parabol trượt xuống. Khuôn mặt rời đi. |
+| 4 | **Xua Đuổi (Vết Trắng)** | T₃ → ∞ | **ÂM** (Độc) | Đất biến thành đất trống (Ojas = 0). Bầy kiến rớt lại lập tức nhả độc chăn thả (Grazing = Trắng). effective_ojas < 0 → ép di cư khỏi tàn tích. |
 
-### Công thức:
+### Công thức (Đã tinh chỉnh):
 
-```
+```c
+// Thức ăn thực = Ojas thô - Áp lực chăn thả
 effective_ojas(x, y) = raw_ojas(x, y) - grazing_pressure(x, y)
 
-grazing_pressure(x, y) += Σ(tế bào ăn tại (x,y)) mỗi tick
-grazing_pressure(x, y) -= REGEN_RATE mỗi tick (tái sinh tự nhiên)
-grazing_pressure(x, y) ∈ [0, 2 × raw_ojas_max]
+// Chỉ xả độc chăn thả khi trên Đất Trống (Không có khuôn mặt)
+is_empty_ground = (raw_ojas(x, y) == 0)
+grazing_pressure(x, y) += (GRAZING_INC + (density >> 2)) & is_empty_ground
+
+grazing_pressure(x, y) -= REGEN_RATE mỗi khung hình (tái sinh tự nhiên)
+grazing_pressure(x, y) ∈ [0, 255]
 ```
 
-Khi `grazing_pressure > raw_ojas`: vùng đất trở thành **Vùng Độc** (Ojas âm).
+Khi `grazing_pressure > raw_ojas`: vùng đất trở thành **Vùng Độc** (Ojas âm, Vết Trắng).
 
 ## §2. Thiết kế Kiến Trúc
 

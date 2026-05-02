@@ -34,6 +34,9 @@ extern "C" void _start() {
     zen::samsara::phase_metabolism(explode_count, boot_grace_ticks, dbg_tick);
     zen::samsara::phase_piston();
     zen::samsara::phase_apoptosis(explode_count, dbg_tick);
+    
+    // [BOUNDARY IO] Cập nhật con trỏ Mmap (Thử lại nếu Python daemon sụp)
+    kaya_cakkhu_refresh_io();
     zen::samsara::phase_io(w_idx, r_idx, stream_buffer, dbg_tick);
 
     int best_queen_idx = 0;

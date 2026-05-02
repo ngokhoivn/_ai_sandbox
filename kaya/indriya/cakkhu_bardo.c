@@ -170,12 +170,15 @@ void citta_main()
     // [CITTA MMAP] Mo cong chia se ban do Pheromone O(1)
     int mmap_fd = zen_abi_open("/dev/shm/citta_pheromone.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
     int ojas_fd = zen_abi_open("/dev/shm/citta_ojas.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
+    int rupa_fd = zen_abi_open("/dev/shm/citta_rupa.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
     #define CAKKHU_MAP_W 416
     #define CAKKHU_MAP_H 416
     zen_abi_ftruncate(mmap_fd, CAKKHU_MAP_W * CAKKHU_MAP_H); // Cap kich thuoc chinh xac cho file
     zen_abi_ftruncate(ojas_fd, CAKKHU_MAP_W * CAKKHU_MAP_H);
+    zen_abi_ftruncate(rupa_fd, CAKKHU_MAP_W * CAKKHU_MAP_H);
     uint8_t* shared_map = (uint8_t*)zen_abi_mmap(0, CAKKHU_MAP_W * CAKKHU_MAP_H, ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, mmap_fd, 0);
     uint8_t* shared_ojas_map = (uint8_t*)zen_abi_mmap(0, CAKKHU_MAP_W * CAKKHU_MAP_H, ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, ojas_fd, 0);
+    uint8_t* shared_rupa_map = (uint8_t*)zen_abi_mmap(0, CAKKHU_MAP_W * CAKKHU_MAP_H, ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, rupa_fd, 0);
 
     // 4. Vòng Lặp Vô Hạn — Nhai Thức Ăn Từ Camera Gateway
     while (caksu_read_stdin_full(vision_buffer, buffer_bytes)) {
@@ -189,7 +192,7 @@ void citta_main()
         int32_t ojas_y = 0;
         
         caksu_print_str_len(">>> CALL SENSE\n", 15);
-        citta_phototropism_sense(vision_buffer, 416, 416, &ojas_x, &ojas_y, shared_map, shared_ojas_map);
+        citta_phototropism_sense(vision_buffer, 416, 416, &ojas_x, &ojas_y, shared_map, shared_ojas_map, shared_rupa_map);
         caksu_print_str_len(">>> SENSE DONE\n", 15);
         
         unsigned long long t_end = caksu_read_cycles();

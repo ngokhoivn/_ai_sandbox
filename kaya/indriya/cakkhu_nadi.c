@@ -126,6 +126,75 @@ void citta_extract_edge_o1(int32_t *vision_buffer, int w, int h, int32_t *hist_x
 }
 
 // =========================================================================
+// [KỲ QUAN 14] LỌC MÀU SẮC KHÔNG GIAN HSV — THAY THẾ OpenCV O(1)
+// Rút xương cv2.cvtColor(BGR2HSV) + cv2.inRange() bằng Toán Kẹp Bit
+// H ∈ [0..180], S ∈ [0..255], V ∈ [0..255] (Chuẩn OpenCV 8-bit)
+// Cấm float (Axiom 16), Cấm if/else (Axiom 33), Cấm malloc (Axiom 22)
+// =========================================================================
+
+// Hàm phụ: Chia số nguyên có làm tròn O(1) (Branchless Rounded Division)
+// Khử sai số ±1 Hue do cắt cụt (Truncation Drift)
+static inline int32_t citta_rounded_div(int32_t numerator, int32_t denominator) {
+    int32_t safe_d = citta_void_padding_i32(denominator);
+    int32_t half_d = safe_d >> 1;
+    int32_t sign_mask = numerator >> 31; // 0x00000000 nếu dương, 0xFFFFFFFF nếu âm
+    // Dương: cộng nửa mẫu. Âm: trừ nửa mẫu. Không rẽ nhánh.
+    int32_t rounded_num = numerator + ((half_d ^ sign_mask) - sign_mask);
+    return rounded_num / safe_d;
+}
+
+// Hàm gộp: RGB → HSV → inRange (Trả về 0xFF nếu đúng màu, 0x00 nếu sai)
+static inline uint8_t citta_hsv_inRange(
+    int32_t R, int32_t G, int32_t B,
+    int32_t min_H, int32_t min_S, int32_t min_V,
+    int32_t max_H, int32_t max_S, int32_t max_V
+) {
+    // ── Bước 1: Tìm Max và Min (Kỳ Quan 3) ──
+    int32_t max_c = citta_max(R, citta_max(G, B));
+    int32_t min_c = citta_min(R, citta_min(G, B));
+    int32_t diff  = max_c - min_c;
+
+    // ── Bước 2: Value (V) ──
+    int32_t V = max_c;
+
+    // ── Bước 3: Saturation (S) [0..255] ──
+    // Kỳ Quan 2 bọc an toàn: tránh chia cho 0 khi V = 0 (Pixel đen tuyệt đối)
+    int32_t safe_V = citta_void_padding_i32(V);
+    int32_t S = (255 * diff) / safe_V;
+
+    // ── Bước 4: Hue (H) [0..180] (Chuẩn OpenCV chia nửa vòng tròn) ──
+    // Tính trước cả 3 khả năng (Dư thừa nhưng O(1) Pipeline, chống Branch Misprediction)
+    int32_t h_r = citta_rounded_div(30 * (G - B), diff);
+    int32_t h_g = 60 + citta_rounded_div(30 * (B - R), diff);
+    int32_t h_b = 120 + citta_rounded_div(30 * (R - G), diff);
+
+    // Cuộn vòng tròn: Nếu h_r bị âm (khi G < B), cộng thêm 180 (Zero-branching)
+    h_r = h_r + citta_select(h_r < 0, 180, 0);
+
+    // Xác định kênh nào là Max — Phân quyền ưu tiên bằng Boolean thuần khiết
+    // (Không dùng toán tử ~ trên boolean để tránh Bom Nổ Chậm 0xFFFFFFFE)
+    int32_t is_r_max = (max_c == R);
+    int32_t is_g_max = (max_c == G) & (max_c != R);
+    int32_t is_b_max = (max_c == B) & (max_c != R) & (max_c != G);
+
+    // Chọn H cuối cùng bằng Kỳ Quan Samata (Mặt nạ nhị phân xếp tầng)
+    int32_t H = 0;
+    H = citta_select(is_r_max, h_r, H);
+    H = citta_select(is_g_max, h_g, H);
+    H = citta_select(is_b_max, h_b, H);
+    H = citta_select(diff == 0, 0, H); // Màu xám/đen trắng → H = 0
+
+    // ── Bước 5: inRange — Cắt gọt bằng Đại số Boole ──
+    int32_t valid_H = (H >= min_H) & (H <= max_H);
+    int32_t valid_S = (S >= min_S) & (S <= max_S);
+    int32_t valid_V = (V >= min_V) & (V <= max_V);
+
+    // Gộp kết quả: Cả 3 kênh đều đúng → 0xFF (Ojas), sai → 0x00 (Hư không)
+    int32_t is_in_range = valid_H & valid_S & valid_V;
+    return (uint8_t)citta_select(is_in_range, 0xFF, 0x00);
+}
+
+// =========================================================================
 // PARABOL DWELL-TIME: Ojas ∝ thời gian ổn định (Thay thế Đạo hàm)
 // Đứng yên = tích lũy → đỉnh → kích đẻ → suy giảm → ép di cư
 // Sandbox: docs/NhatKy/02052026_ojas_parabol_sandbox.md
@@ -135,7 +204,7 @@ static uint8_t s_stable_mag[CAKKHU_W * CAKKHU_H];    // Giá trị magnitude ổ
 
 // Lưỡi dao trích xuất Trường Ma Sát (Friction Field Native) O(1)
 // [02/05 PARABOL] Ojas = 4t(1-t) theo dwell_time. Sobel chỉ dùng để detect "có viền".
-void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, uint8_t *out_phero_map, uint8_t *out_ojas_map) {
+void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, uint8_t *out_phero_map, uint8_t *out_ojas_map, uint8_t *out_rupa_map) {
     for(int i=0; i<w*h; i++) out_phero_map[i] = 0;
     
     for (int y = 1; y < h - 1; y++) {
@@ -167,13 +236,16 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, ui
             
             s_dwell_time[out_idx] = (uint8_t)citta_select(has_signal, inc_dwell, dec_dwell);
             
-            // Ojas = Parabol(dwell_time): t × (255 - t) >> DRAWER_COUNT
+            // [EVO-40] Áp dụng ngược Kỳ Quan 13 (Mặt Nạ Parabola AIP₆) từ lõi Citta ra vỏ Nhãn Căn
             // max ≈ 255 tại t=127 (~4s), giảm dần 2 bên
             int32_t dwell = (int32_t)s_dwell_time[out_idx];
-            int32_t base_ojas = (dwell * (255 - dwell)) >> DRAWER_COUNT;
+            int32_t base_ojas = citta_parabola(dwell, 255, DRAWER_COUNT);
             
-            // Chỉ sinh Ojas nếu hiện tại đang có viền
+            // Chỉ sinh Ojas nguyên bản nếu hiện tại đang có viền
             int32_t temporal_ojas = base_ojas & has_signal;
+            
+            // [EVO-44] Rupa (Khuôn mặt vật lý) được ghi riêng biệt ra màng thứ 3
+            out_rupa_map[out_idx] = (uint8_t)yolo_boost;
             
             // Pheromone thuần khiết (mùi đồng loại) từ kênh B
             int32_t pheromone_b = vision_buffer[idx+2];
@@ -192,13 +264,13 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, ui
 static int32_t s_last_x = 0, s_last_y = 0;
 static int32_t s_first_x = 1, s_first_y = 1;
 
-void citta_phototropism_sense(int32_t *vision_buffer, int w, int h, int32_t *out_x, int32_t *out_y, uint8_t *out_phero_map, uint8_t *out_ojas_map) {
+void citta_phototropism_sense(int32_t *vision_buffer, int w, int h, int32_t *out_x, int32_t *out_y, uint8_t *out_phero_map, uint8_t *out_ojas_map, uint8_t *out_rupa_map) {
     int32_t hist_x[416];
     int32_t hist_y[416];
     
     citta_extract_edge_o1(vision_buffer, w, h, hist_x, hist_y);
     // Luôn gọi — caller BẮT BUỘC truyền buffer hợp lệ. Không rẽ nhánh.
-    citta_extract_pheromone_map_native(vision_buffer, w, h, out_phero_map, out_ojas_map);
+    citta_extract_pheromone_map_native(vision_buffer, w, h, out_phero_map, out_ojas_map, out_rupa_map);
     
     // Cắn lấy khối Mật ngọt lớn nhất trên X và Y
     int32_t min_x, max_x, min_y, max_y;

@@ -192,6 +192,14 @@ $$R = (V_{true} \wedge M) \vee (V_{false} \wedge \sim M)$$
 
 Đây là hạt nhân của Vô Tướng: Xóa bỏ rẽ nhánh, xóa bỏ mệnh đề đoản mạch (short-circuit), không có ngoại lệ ngầm. Máy tính tiêu tốn một lượng năng lượng cố định (O(1)) bất chấp kết quả logic.
 
+### A52. Tiên đề Tách Dính Không Gian (Spatial Decoupling Invariant)
+
+Mọi màng không gian (Spatial Maps) phản ánh thế giới vật lý phải duy trì tính độc lập tuyệt đối (Rupa ∩ Ojas = ∅). Cấm việc gộp chung nhiều thuộc tính vật lý vào một màng tín hiệu duy nhất để tiết kiệm bộ nhớ, vì điều này sinh ra Ảo giác (Delusion) trong phản xạ sinh tồn:
+- **Ojas** chỉ chứa Gradient dinh dưỡng (Đường viền/Thức ăn).
+- **Rupa** chỉ chứa Khối lượng vật lý (Khuôn mặt/Thể rắn).
+- **Hư Không (Void)** được định nghĩa là $Rupa = 0$, KHÔNG PHẢI $Ojas = 0$.
+- Phản xạ Xua đuổi (Grazing) sinh ra do sợ hãi bước vào Hư Không, do đó nó là hàm của Rupa, tuyệt đối không phải hàm của Ojas.
+
 ## Công Thức Duy Nhất
 
 Toàn bộ hệ thống Citta có thể mô tả bằng **1 bộ (tuple)**:

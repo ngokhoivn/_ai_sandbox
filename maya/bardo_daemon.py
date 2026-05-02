@@ -63,23 +63,32 @@ def f0_stdout_reader():
     global citta_tension, citta_active_cells, citta_logs
     while f0_process and f0_process.poll() is None:
         try:
-            line = f0_process.stdout.readline()
-            if not line:
+            packet = f0_process.stdout.read(32)
+            if not packet or len(packet) < 32:
                 break
-            msg = line.decode('utf-8', errors='replace').strip()
-            if msg.startswith("DBG-PY] Cells="):
-                parts = msg.split('|')
-                if len(parts) >= 2:
-                    try:
-                        citta_active_cells = int(parts[0].split('=')[1])
-                        citta_tension = int(parts[1].split('=')[1])
-                    except:
-                        pass
-            elif msg and msg != ">>> SENSE DONE":
-                citta_logs.append(msg)
+            if packet[0] == int(MATRIX['OPCODE']['GATEWAY_EMIT'], 16) and packet[1] == int(MATRIX['OPCODE']['TELEMETRY_TENSION'], 16):
+                # GATEWAY_EMIT and TELEMETRY_TENSION
+                citta_active_cells = (packet[16] << 16) | (packet[17] << 8) | packet[18]
+                citta_tension = packet[22]
+                print(f"[DEBUG] Parsed packet: Cells={citta_active_cells}, Tension={citta_tension}")
+            else:
+                print(f"[DEBUG] Unmatched packet start: {hex(packet[0])} {hex(packet[1])}")
         except Exception as e:
             print(f"Error reading F0 stdout: {e}")
             break
+
+def eye_stdout_reader():
+    global citta_logs
+    while eye_process and eye_process.poll() is None:
+        try:
+            line = eye_process.stdout.readline()
+            if not line:
+                break
+            msg = line.decode('utf-8', errors='replace').strip()
+            if msg and msg != ">>> SENSE DONE" and msg != ">>> READ OK" and msg != ">>> CALL SENSE":
+                citta_logs.append(msg)
+        except Exception as e:
+            pass
 
 def cleanup_on_exit():
     if f0_process and f0_process.poll() is None:
@@ -133,8 +142,9 @@ def main():
 
     f0_process = subprocess.Popen([f0_path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=False, preexec_fn=os.setpgrp)
     
-    # Thread đọc luồng STDOUT F0
+    # Thread đọc luồng STDOUT
     threading.Thread(target=f0_stdout_reader, daemon=True).start()
+    threading.Thread(target=eye_stdout_reader, daemon=True).start()
 
     debug_sobel = False
 
@@ -158,7 +168,9 @@ def main():
             eye_process.stdin.flush()
             
         # Tái sinh áp lực chăn thả
-        grazing_regen = physics.regen_grazing(MAP_W, MAP_H, GRAZING_REGEN_RATE)
+        # [EVO-42] Tính toán sự bay hơi của chất độc chăn thả
+        # [EVO-44] Face lướt qua sẽ xóa độc ngay lập tức
+        grazing_regen = physics.regen_grazing(MAP_W, MAP_H, GRAZING_REGEN_RATE, face_mask=face_binary)
         
         # Đọc dữ liệu thô cho giao diện (từ citta_pheromone.bin và citta_ojas.bin)
         ojas_array = physics.read_ojas_map(MAP_W, MAP_H)

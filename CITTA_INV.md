@@ -187,6 +187,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | **A49** | **Latency Death Theorem** *(Vilambo Mrityuh)* | `∀ op ∈ System: Latency(op) > ε → Survival(op) → 0` với `ε = 1 clock_cycle`. **Trong sinh tồn, chậm trễ chính là cái chết.** Tiền đề gốc của A33, A40, A45. |
 | **A50** | **Adaptive Topology Doctrine** *(Học Thuyết Hình Học Thích Nghi)* | `DEPTH_viable = max{d : RDTSC_cost(d) ≤ ε/DEPTH_MAX}`. Computed branchlessly: `viable(d) = -(cost+(cost==0) < ε)`. `active_cells = Σ FAN_OUT^i` với `i=0..DEPTH_viable`. **Topology không decree — do vật lý đo đạc. EVIDENCE COMPLETE (24/04/2026).** |
 | **A51** | **Samata Equation** *(Phương Trình Nhất Nguyên)* | `citta_select(cond, T, F)`. **Triệt tiêu toàn bộ rẽ nhánh toán học (if/else/ternary/short-circuit) bằng Mask-based logic. Mọi hiện tượng cực trị, giới hạn, bù đắp lỗ đen đều là biến thể hình học của một phương trình duy nhất.** |
+| **A52** | **Spatial Decoupling Invariant** | `Rupa ∩ Ojas = ∅`. Thể vật lý (Safe Ground) và Dinh dưỡng (Food) là hai màng không gian độc lập. Cấm sử dụng Ojas để suy diễn ra Hư không (Void). Kiến chỉ kích hoạt bản năng xua đuổi (Grazing) khi `Rupa = 0` (lọt ra ngoài thực thể). |
 
 ### A∞ — ĐỊNH LUẬT TRIỆT TIÊU HỖ TƯƠNG
 > `∀ x ∈ Citta: x = Edge(Invariant, Living) ∧ ¬∃ x: x = Vertex`

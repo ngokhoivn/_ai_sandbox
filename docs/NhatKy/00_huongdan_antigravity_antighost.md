@@ -36,7 +36,7 @@ ls -l /dev/shm/*.bin
 
 ./nirvana.sh
 
-pkill -f nirvana.sh; pkill -f camera_gateway.py; pkill -f kernel_f0
+pkill -f nirvana.sh; pkill -f bardo_daemon.py; pkill -f build/f0; pkill -f build/cakkhu_eye
 
 
 ```

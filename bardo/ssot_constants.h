@@ -98,7 +98,7 @@
 #define TRAUMA_MIN                    -127
 #define TENSION_MAX                   255
 #define GRAVITY_SHIFT                 4  // Convention: >> 4 = ÷16
-#define DEATH_APOPTOSIS_MAX           254  // 254 = TENSION_MAX - 1
+#define DEATH_APOPTOSIS_MAX           255  // 254 = TENSION_MAX - 1
 #define SCENT_DEATH_MASK              128
 #define SCENT_INTEN_MASK              127
 #define T6_PENALTY                    1000
@@ -122,8 +122,8 @@
 #define CAKKHU_W                      416
 #define CAKKHU_H                      416
 #define CAKKHU_CH                     3
-#define HUD_W                         800
-#define HUD_H                         600
+#define HUD_W                         416
+#define HUD_H                         416
 #define CAKKHU_STRUCT_SIZE            8
 #define HUD_PANEL_WIDTH               300
 #define CAKKHU_OJAS_GAIN              5
@@ -183,7 +183,7 @@
 
 // ===== GRAZING (samsara_matrix.json:GRAZING) =====
 #define GRAZING_INC                   1
-#define GRAZING_REGEN_RATE            1
+#define GRAZING_REGEN_RATE            3
 #define GRAZING_MAX                   255
 #define GRAZING_TOXIC_THRESHOLD       200
 
