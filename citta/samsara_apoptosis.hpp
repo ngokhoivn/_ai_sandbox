@@ -42,10 +42,10 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
         (zen::matrix::topology::VOID_FILLED / zen::genome::active_fan_out) *
         explode;
 
-    int overflow = (current_scar + added_scar >=
-                    zen::matrix::physiology::DEATH_APOPTOSIS_MAX);
-    int apply_scar = (!overflow) & explode;
-    int apply_death = overflow & explode;
+    // [EVO-39 WORMHOLE] Loại bỏ logic Sacrifice cũ (tràn sẹo của cha).
+    // Cell nổ → chết ngay lập tức (apply_death) + bắn Tension cho hàng xóm (apply_scar).
+    int apply_scar = explode;
+    int apply_death = explode;
 
     // [SUB-BEACON] B5a: Scar calc done
     int dbg_fd_b5a = citta_select(dbg_tick < DBG_TICK_LIMIT,
@@ -70,18 +70,21 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
     int is_last = (i == zen::genome::active_cell_count - 1);
     int right_n = (i + 1) * (!is_last) + 1 * is_last;
 
-    // [HỐ GIUN CỘNG HƯỞNG §9] Nhảy tới tế bào cùng trạng thái dormant
-    // Dormant hash = XOR 4 trục dormant → cộng hưởng nội tại thay vì XOR mù
-    int dormant_hash = (int)zen::genome::mandala_grid[i]
-                           .tensor_axes[zen::matrix::topology::AXIS_ID_1] ^
-                       (int)zen::genome::mandala_grid[i]
-                           .tensor_axes[zen::matrix::topology::AXIS_ID_2] ^
-                       (int)zen::genome::mandala_grid[i]
-                           .tensor_axes[zen::matrix::topology::AXIS_ID_3] ^
-                       (int)zen::genome::mandala_grid[i]
-                           .tensor_axes[zen::matrix::topology::AXIS_ID_4];
-    int affinity_idx =
-        citta_clamp_right(i ^ dormant_hash, zen::genome::active_cell_count);
+    // [HỐ GIUN CỘNG HƯỞNG §9 - FIXED] Nhảy tới tế bào cùng trạng thái dormant
+    // 1. Ép kiểu unsigned char để triệt tiêu Sign Extension (Tránh nã đạn vào Cell 0)
+    unsigned int h1 = (unsigned char)zen::genome::mandala_grid[i].tensor_axes[zen::matrix::topology::AXIS_ID_1];
+    unsigned int h2 = (unsigned char)zen::genome::mandala_grid[i].tensor_axes[zen::matrix::topology::AXIS_ID_2];
+    unsigned int h3 = (unsigned char)zen::genome::mandala_grid[i].tensor_axes[zen::matrix::topology::AXIS_ID_3];
+    unsigned int h4 = (unsigned char)zen::genome::mandala_grid[i].tensor_axes[zen::matrix::topology::AXIS_ID_4];
+
+    // 2. Phân kỳ Hash 16-bit (0 -> 65535) để hố giun có thể nhảy xuyên không gian
+    
+    unsigned int dormant_hash = (h1 << 8) ^ (h2 << 4) ^ (h3 << 2) ^ h4; // [BYPASS_MAGIC] Các hằng số 8, 4, 2 chỉ là offset dịch bit để dàn trải hash
+
+    // 3. Cuộn không gian (Modulo Wrap-around) thay vì Clamp kẹp phải, tránh nén sẹo vào phần tử cuối mảng
+    // [INV-CORE-120] +1 để cấm index 0 (Cell 0 = EEPROM Brain)
+    unsigned int raw_target = (unsigned int)i ^ dormant_hash;
+    int affinity_idx = 1 + (int)(raw_target % (unsigned int)(zen::genome::active_cell_count - 1));
 
     // [SUB-BEACON] B5a1: Index calc OK — ghi parent
     int dbg_fd_b5a1 = citta_select(dbg_tick < DBG_TICK_LIMIT,
@@ -233,7 +236,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
 
     // [PHASE 4.6] Xóa khối lượng sẹo khỏi Density Map TRƯỚC khi DNA bị zeroed
     // (Ngăn Hố Đen Vĩnh Cửu — LH3)
-    int do_unregister = explode;
+    int do_unregister = apply_death;
     // Hack branchless: gọi unregister qua mảng function pointer
     void (*unreg_table[2])(int) = {kaya_cakkhu_noop, kaya_alaya_unregister};
     unreg_table[do_unregister](i);

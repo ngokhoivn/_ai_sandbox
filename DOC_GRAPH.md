@@ -116,9 +116,15 @@ graph TD
 - **Mô tả**: Master Index của các Invariants chi tiết.
 - **outbound**: `docs/INVARIANTS/`
 
-### `docs/EVOLUTION/` (Lịch Sử Lý Thuyết)
+### `docs/EVOLUTION/` (Lịch Sử Lý Thuyết & Cắt Lớp Lỗ Hổng)
 - **Cluster**: Docs / Theory
+- **Quy Tắc Trỏ Code (Từ EVO-39 trở đi)**: Mã nguồn (`.hpp`/`.c`/`.cpp`) BẮT BUỘC phải comment chứa pointer trỏ ngược về cụm định lý trong EVO document (VD: `// [EVO-41 §4.2b] Frustration Parabola`). Agent/Human khi dò code **CHỈ CẦN đọc đúng section được trỏ đến** trong EVO để hiểu logic, KHÔNG CẦN (và không nên) đọc toàn bộ tài liệu dài hàng ngàn dòng.
+- **Luật Của Tài Liệu EVO (Evolution Invariants)**:
+    1. **SSOT Link**: Bắt buộc có dòng `**SSOT Code:**` ở đầu file, liệt kê đích danh các file bị ảnh hưởng.
+    2. **Show Work Diff**: Phải có block `diff` hoặc mô tả mã rõ ràng phần thay đổi thiết kế.
+    3. **Retroactive Deprecation (Truy Cùng Diệt Tận)**: Nếu EVO mới bãi bỏ một thiết kế cũ (VD: EVO-41 bãi bỏ Scar Mass Gravity), BẮT BUỘC phải dùng tìm kiếm rà soát các tài liệu EVO cũ và đóng dấu `> [!WARNING] [BỊ BÃI BỎ TỪ EVO-XX]` vào chúng. Tuyệt đối không để lại kiến trúc "ma" đánh lừa Agent ở các vòng sau.
 - **Mô tả**: Chuỗi tiến hóa từ Tầm nhìn đến Đại số Citta/Maya (12_ALGEBRA, 13_ALGEBRA).
+    - Các tài liệu lõi gần nhất: `39_DEATH_GATES`, `40_HOLOGRAPHIC_CELL`, `41_ANTI_MATTER_PARADOX`, `42_FOOD_SCENT_SEPARATION`.
 
 ### `docs/INVARIANTS/` (Định Luật Bất Biến Chi Tiết)
 - **Cluster**: Docs / Invariants

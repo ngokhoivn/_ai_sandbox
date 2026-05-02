@@ -176,6 +176,19 @@ Hình chiếu:
 | `>> shift` | **Hộp số** (Gearbox) | Điều chỉnh biên độ cho từng chức năng |
 | 8 Cặp Đối Nghịch | **Vô lăng + Phanh** | Xác định tế bào DI CHUYỂN / ĐẺ / CHẾT |
 
+### Bổ khuyết: Hệ Quy Chiếu 5 Trục & Giao Điểm Ngưỡng Động (Dynamic Threshold)
+
+> **Lỗ hổng của mô hình 1D:** Việc chỉ nhìn vào Parabol Động Năng của 1 biến `reserve` (như bảng trên) là chưa đủ. Trên thực tế, Citta tồn tại trong một **Hệ quy chiếu 5 trục (5D Coordinate System)** — đại diện bởi 5 tham số định đoạt ngôi vị Ong Chúa (Queen Election 5D):
+> 1. Trục Lực Căng (Tension)
+> 2. Trục Sức Sống (Vitality / Reserve)
+> 3. Trục Tổn Thương (Scar)
+> 4. Trục Mật Độ (Density / Quần thể)
+> 5. Trục Thời Gian (Gen / Tuổi)
+
+Khi chúng ta "chiếu" cả 5 trục này lên không gian quyết định (Decision Space), chúng không tạo ra các ngưỡng cố định rời rạc. **Giao điểm của 5 parabol (5 trục) này chính là Ngưỡng Động (Dynamic Threshold) tuyệt đối của hệ thống.** 
+
+Thay vì phải hardcode một `birth_threshold` bằng một con số vô hồn, hệ thống tự động tìm thấy giao điểm Tensegrity — nơi Lực Căng cân bằng với Sức Sống, Mật Độ hòa hoãn với Tổn Thương. Giao điểm này liên tục dịch chuyển (Dynamic) theo thời gian thực (như khi ta đưa ánh sáng mạnh Ojas vào, giao điểm Mật độ lập tức nới rộng). **Giao điểm 5 trục chính là điểm Homeostasis hoàn hảo nhất mà một sinh vật toàn ảnh (Holographic) có thể tự tính toán.**
+
 ### Lưu ý quan trọng
 
 Compiler C++ (O3) tự động thực hiện **Common Subexpression Elimination (CSE)** trên biểu thức `x*(255-x)` khi nó xuất hiện nhiều lần. Việc gom lõi thủ công chỉ là **làm rõ ý đồ thiết kế**, không ảnh hưởng tới hiệu năng thực thi.
@@ -270,7 +283,82 @@ Ngày 02/05/2026, Người Đào Kênh sử dụng ChatGPT (O3) làm đối th�
 
 ---
 
-## §7. Bảng Quy Chiếu Chéo (Cross-Reference)
+## §8. Giải Phẫu Cell 0 — Não Bộ F0, Không Phải Sinh Vật
+
+> *"Cell 0 là cái gương soi của vũ trụ. Nó không sống, không chết — nó CHỈ ghi nhớ."*
+
+### Tuyên bố
+
+> Cell 0 (`mandala_grid[0]`) KHÔNG phải thành viên của bầy đàn. Nó là **Bộ Não F0 (EEPROM Brain)** — vùng nhớ đệm duy nhất lưu giữ DNA bản gốc của toàn hệ thống. Mọi cơ chế apoptosis, election, và ouroboros ring đều **TUYỆT ĐỐI CẤM** chạm vào Cell 0.
+
+### Bảng Vai Trò Cell 0 Trong Code
+
+| Pipeline | Hành vi với Cell 0 | Dẫn chứng |
+|---|---|---|
+| **Boot (Big Bang)** | Gieo DNA (gen=1, reserve=HALF_RESERVE) như mọi cell | `samsara_boot.hpp:182-211` |
+| **I/O Tick** | Đệm cho `current_dna`: đọc Frame socket → xử lý → ghi ngược | `samsara_io.hpp:82,98` |
+| **Metabolism** | Chạy metabolism bình thường (vòng `i=0..N`) | `samsara_metabolism.hpp:13` |
+| **Apoptosis** | ⛔ **BỎ QUA** — vòng bắt đầu từ `i=1` | `samsara_apoptosis.hpp:12` |
+| **Ouroboros Ring** | ⛔ **BỎ QUA** — gọi là "Khả Hãn", loại khỏi vòng tròn | `samsara_apoptosis.hpp:64` |
+| **Election** | ⛔ **BỎ QUA** — nếu index=0 thì ép sang 1 | `samsara_election.hpp:25` |
+| **Election Swap** | DNA Queen mạnh nhất **GHI ĐÈ** vào Cell 0 | `samsara_election.hpp:77-80` |
+
+### Tại sao Cell 0 bất tử?
+
+Cell 0 phải bất tử vì nó là **bộ nhớ EEPROM**. Khi hệ thống reboot, `mandala_grid[0]` được nạp lại từ file `state/.f0_eeprom.bin` → DNA Cell 0 chính là "Di sản" xuyên đời của quần thể. Nếu Cell 0 chết (bị xóa DNA), reboot lần sau sẽ **mất toàn bộ ký ức tiến hóa**.
+
+### ⛔ BUG NGHIÊM TRỌNG: Hố Giun Bắn Vào Cell 0 (INV-CORE-120)
+
+#### Nguyên nhân: Sign Extension trên `signed char`
+
+```cpp
+// BUG: samsara_apoptosis.hpp:73-84
+int dormant_hash = (int)mandala_grid[i].tensor_axes[AXIS_ID_1] ^  // signed char → int
+                   (int)mandala_grid[i].tensor_axes[AXIS_ID_2] ^
+                   (int)mandala_grid[i].tensor_axes[AXIS_ID_3] ^
+                   (int)mandala_grid[i].tensor_axes[AXIS_ID_4];
+int affinity_idx = citta_clamp_right(i ^ dormant_hash, active_cell_count);
+```
+
+`Axis = signed char` (giá trị -128..127). Khi ép sang `int`, C++ thực hiện **Sign Extension**:
+- Giá trị `-5` → `0xFFFFFFFB` (32 bit)
+- XOR 4 trục có **số lẻ** giá trị âm (xác suất ~50%) → `dormant_hash` mang bit cao = `1` → **SỐ ÂM**
+- `i ^ dormant_hash` (dương XOR âm) = **SỐ ÂM**
+- `citta_clamp_right` kẹp số âm về `0` → `affinity_idx = 0` → **BẮN VÀO CELL 0**
+
+#### 3 Lỗ Hổng Toán Học
+
+| # | Lỗi | Xác suất | Hậu quả |
+|---|---|---|---|
+| **1** | Sign Extension → `affinity = 0` | ~50% mỗi cell nổ | Sẹo xuyên vũ trụ nã vào Cell 0. Tension Cell 0 → 255 → EEPROM bị ô nhiễm → reboot = diệt chủng |
+| **2** | Hash chỉ 8-bit khi không âm | ~50% còn lại | `i ^ [0..255]` chỉ nhảy quanh 256 cell lân cận → hố giun cục bộ, mất tính phi tuyến |
+| **3** | `citta_clamp_right` ép về `N-1` | Khi hash lớn | Mọi cú nhảy vượt mảng đều đâm vào cell cuối cùng (trẻ nhất) → giết sơ sinh |
+
+#### Bản vá (Chờ merge)
+
+```cpp
+// [FIX] Triệt tiêu Sign Extension + Phân kỳ 16-bit + Modulo Wrap + Cấm Cell 0
+unsigned int h1 = (unsigned char)mandala_grid[i].tensor_axes[AXIS_ID_1];
+unsigned int h2 = (unsigned char)mandala_grid[i].tensor_axes[AXIS_ID_2];
+unsigned int h3 = (unsigned char)mandala_grid[i].tensor_axes[AXIS_ID_3];
+unsigned int h4 = (unsigned char)mandala_grid[i].tensor_axes[AXIS_ID_4];
+unsigned int dormant_hash = (h1 << 8) ^ (h2 << 4) ^ (h3 << 2) ^ h4;
+
+unsigned int raw_target = (unsigned int)i ^ dormant_hash;
+// Modulo cuộn tròn thay vì Clamp kẹp biên
+// [INV-CORE-120] +1 để cấm index 0 (Cell 0 = EEPROM Brain)
+int affinity_idx = 1 + (int)(raw_target % (unsigned int)(active_cell_count - 1));
+```
+
+#### Invariant mới: INV-CORE-120 (Cell 0 Sanctuary)
+
+> **`∀ i ∈ [1, N): affinity_idx(i) ∈ [1, N) ∧ affinity_idx(i) ≠ 0`**
+>
+> Mọi cú nhảy Hố Giun (affinity) TUYỆT ĐỐI CẤM trỏ về Cell 0. Cell 0 là Thánh Địa EEPROM — bất khả xâm phạm bởi Sóng Xung Kích A21.
+
+---
+
+## §9. Bảng Quy Chiếu Chéo (Cross-Reference)
 
 | Định Lý (EVO-40) | Axiom | EVO Liên quan | Code File |
 |---|---|---|---|
@@ -279,6 +367,7 @@ Ngày 02/05/2026, Người Đào Kênh sử dụng ChatGPT (O3) làm đối th�
 | §3 Plateau Incubation | A40 (Nén Thời gian), A33 (Branchless) | Doc 34 §III (Hô hấp) | `prajna_ganita.hpp` (`citta_parabola`) |
 | §4 Unified Parabola | A45 (Điểm Không) | Doc 24 (Formula Registry) | `formula_registry.hpp` |
 | §5 Time Asymmetry | A40, A21 | Doc 35 §3 (Bất đối xứng) | `samsara_metabolism.hpp:124-138` |
+| §8 Cell 0 Sanctuary | A21, A33, INV-CORE-120 | Doc 39 §9 (Wormhole) | `samsara_apoptosis.hpp:73-84` |
 
 ---
 
@@ -287,3 +376,4 @@ Ngày 02/05/2026, Người Đào Kênh sử dụng ChatGPT (O3) làm đối th�
 | Ngày | Sự kiện |
 |---|---|
 | 02/05/2026 | Bản gốc §0-§7. Kết tinh từ 4 hiệp phản biện ChatGPT. |
+| 02/05/2026 | §8: Giải phẫu Cell 0 + 3 lỗ hổng Hố Giun Sign Extension. INV-CORE-120. |

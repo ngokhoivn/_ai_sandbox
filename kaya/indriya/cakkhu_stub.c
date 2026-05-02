@@ -15,6 +15,7 @@ extern "C" {
 static zen_u8 *g_shared_map = (zen_u8 *)-1;
 static zen_u8 *g_ojas_map = (zen_u8 *)-1;
 static zen_u8 *g_scent_map = (zen_u8 *)-1;  // [PB-6] Bản đồ mùi kiến riêng
+static zen_u8 *g_grazing_map = (zen_u8 *)-1; // [EVO-42] Bản đồ Áp Lực Chăn Thả (R/W)
 static zen_u8 *g_courtship_map = (zen_u8 *)-1; // [SEXUAL] Bản đồ mùi sinh dục
 static int g_mmap_retry_counter = 0;
 #define MMAP_RETRY_INTERVAL 1000
@@ -54,11 +55,29 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
       (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
                              ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, cfd_use, 0);
 
+  // [EVO-42] Bản đồ Grazing Pressure
+  int gfd = zen_abi_open("/dev/shm/citta_grazing.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
+  long valid_gfd = -(gfd > 0);
+  long gfd_use = (gfd & valid_gfd) | (-1 & ~valid_gfd);
+  zen_abi_ftruncate(gfd_use, CAKKHU_W * CAKKHU_H);
+  g_grazing_map =
+      (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
+                             ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, gfd_use, 0);
+
   if (pfd > 0) { // [BYPASS_BRANCH] Guard I/O syscall
     zen_abi_close(pfd);
   }
   if (ofd > 0) { // [BYPASS_BRANCH] Guard I/O syscall
     zen_abi_close(ofd);
+  }
+  if (sfd > 0) { // [BYPASS_BRANCH] Guard I/O syscall
+    zen_abi_close(sfd);
+  }
+  if (cfd > 0) { // [BYPASS_BRANCH] Guard I/O syscall
+    zen_abi_close(cfd);
+  }
+  if (gfd > 0) { // [BYPASS_BRANCH] Guard I/O syscall
+    zen_abi_close(gfd);
   }
 }
 
@@ -206,6 +225,20 @@ int kaya_cakkhu_read(int cell_idx) {
   int move_cost = actual_step >> 1;  // Simplified: proportional to step
   ret_ojas = ret_ojas - move_cost;
 
+  // [EVO-42] Tăng áp lực chăn thả tại vị trí TƯƠNG LAI (nơi sắp đến)
+  {
+    long valid_g = -(((long)g_grazing_map != -1) & ((long)g_grazing_map != 0));
+    int graz_idx = (int)ny * CAKKHU_W + (int)nx;
+    static zen_u8 dummy_g = 0;
+    zen_u8 *graz_ptr = (zen_u8 *)(((long)(g_grazing_map + graz_idx) & valid_g) | ((long)&dummy_g & ~valid_g));
+    int cur_g = *graz_ptr;
+    // Áp lực tăng theo mật độ: càng đông ăn càng nhanh cạn
+    int inc = GRAZING_INC + (new_density >> 2);
+    int new_g = cur_g + inc;
+    new_g = citta_select(new_g > GRAZING_MAX, GRAZING_MAX, new_g);
+    *graz_ptr = (zen_u8)new_g;
+  }
+
   return ret_ojas;
 }
 
@@ -227,7 +260,15 @@ int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy) {
   long valid_o = -(((long)g_ojas_map != -1) & ((long)g_ojas_map != 0));
   static zen_u8 dummy = 0;
   zen_u8 *ptr_o = (zen_u8 *)(((long)(g_ojas_map + map_idx) & valid_o) | ((long)&dummy & ~valid_o));
-  return *ptr_o;
+  int raw = *ptr_o;
+  
+  // [EVO-42] Đọc áp lực chăn thả (branchless)
+  long valid_g = -(((long)g_grazing_map != -1) & ((long)g_grazing_map != 0));
+  zen_u8 *ptr_g = (zen_u8 *)(((long)(g_grazing_map + map_idx) & valid_g) | ((long)&dummy & ~valid_g));
+  int grazing = *ptr_g;
+  
+  // effective_ojas = raw - grazing (cho phép ÂM = Ngộ Độc)
+  return raw - grazing;
 }
 
 int kaya_cakkhu_get_phero(unsigned short cx, unsigned short cy) {

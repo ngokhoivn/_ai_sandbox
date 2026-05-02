@@ -380,6 +380,7 @@ def main():
         cakkhu_bardo_path = '/dev/shm/citta_alaya.bin'
         if citta_active_cells > 0 and os.path.exists(cakkhu_bardo_path):
             bytes_to_read = citta_active_cells * STRUCT_SIZE
+            alive_count = 0  # [FIX] Đếm số kiến còn sống thực tế
             if os.path.getsize(cakkhu_bardo_path) >= bytes_to_read:
                 with open(cakkhu_bardo_path, 'rb') as f:
                     cell_data = f.read(bytes_to_read)
@@ -388,6 +389,7 @@ def main():
                         if offset + STRUCT_SIZE <= len(cell_data):
                             cx, cy, mass, is_queen, _pad = struct.unpack('<HHhBB', cell_data[offset:offset+STRUCT_SIZE])
                             if mass != 0:
+                                alive_count += 1
                                 if 0 <= cx < MAP_W and 0 <= cy < MAP_H:
                                     ant_density[cy, cx] += PHEROMONE_EMISSION_RATE
 
@@ -425,6 +427,23 @@ def main():
                     frame[:, :, 2] = frame[:, :, 2] >> 2 # Kênh Red tối đi
                     frame[:, :, 1] = np.clip((frame[:, :, 1] >> 2).astype(np.int16) + ojas_resized, 0, 255).astype(np.uint8) # Thức ăn thuần -> GREEN
 
+        # [EVO-42] Tái sinh Grazing Pressure (mỗi frame camera)
+        grazing_path = '/dev/shm/citta_grazing.bin'
+        if os.path.exists(grazing_path):
+            with open(grazing_path, 'r+b') as f:
+                g_buf = bytearray(f.read(PHEROMONE_SIZE))
+                if len(g_buf) == PHEROMONE_SIZE:
+                    g_arr = np.frombuffer(g_buf, dtype=np.uint8).copy()
+                    # Tái sinh: giảm áp lực ở khắp nơi
+                    regen_rate = MATRIX.get('GRAZING', {}).get('GRAZING_REGEN_RATE', 1)
+                    regen = np.clip(g_arr.astype(np.int16) - regen_rate, 0, 255).astype(np.uint8)
+                    f.seek(0)
+                    f.write(regen.tobytes())
+                    
+                    # Vẽ HUD màu đỏ cho Vùng Độc (Grazing cao)
+                    grazing_resized = cv2.resize(regen.reshape((MAP_H, MAP_W)), (HUD_W, HUD_H), interpolation=cv2.INTER_NEAREST)
+                    frame[:, :, 2] = np.clip(frame[:, :, 2].astype(np.int16) + grazing_resized, 0, 255).astype(np.uint8)
+
         # Vẽ BẦY KIẾN THẬT TỪ C++ CORE
         cakkhu_bardo_path = '/dev/shm/citta_alaya.bin'
         if citta_active_cells > 0 and os.path.exists(cakkhu_bardo_path):
@@ -437,6 +456,7 @@ def main():
                         if offset + STRUCT_SIZE <= len(cell_data):
                             cx, cy, mass, is_queen, _pad = struct.unpack('<HHhBB', cell_data[offset:offset+STRUCT_SIZE])
                             if mass != 0:
+                                alive_count += 1
                                 screen_x = int(cx * HUD_W / MAP_W)
                                 screen_y = int(cy * HUD_H / MAP_H)
                                 if 0 <= screen_x < HUD_W and 0 <= screen_y < HUD_H:
@@ -465,7 +485,12 @@ def main():
         hud[0:HUD_H, 0:HUD_W] = frame
 
         cv2.putText(hud, "=== CITTA STATS ===", (820, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
-        cv2.putText(hud, f"Kien C++: {citta_active_cells:,} hat", (820, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
+        
+        # Fallback if alive_count is not defined
+        if 'alive_count' not in locals():
+            alive_count = citta_active_cells
+            
+        cv2.putText(hud, f"Kien C++: {alive_count:,} hat", (820, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
         cv2.putText(hud, f"Luc Cang: {citta_tension}", (820, 90), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255) if citta_tension > 50 else (0, 255, 0), 1)
 
         cv2.putText(hud, "=== KARMA LOGS ===", (820, 130), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)

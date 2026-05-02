@@ -211,6 +211,7 @@ void kaya_alaya_spawn_at(int cell_idx, unsigned short x, unsigned short y) {
   int dy = (int)(hash_y & 3) - 1;
   alaya_matrix[cell_idx].x = (unsigned short)(x + dx);
   alaya_matrix[cell_idx].y = (unsigned short)(y + dy);
+  alaya_matrix[cell_idx].mass = 1;
 }
 
 void kaya_alaya_spawn_child(int child_idx, int parent_idx) {

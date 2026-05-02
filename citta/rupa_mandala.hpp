@@ -254,6 +254,12 @@ namespace debug {
     inline constexpr int B9_OFF_HAS = 7;
     inline constexpr int B9_OFF_INT = 12;
 }
+namespace grazing {
+    inline constexpr int GRAZING_INC = 1;
+    inline constexpr int GRAZING_REGEN_RATE = 1;
+    inline constexpr int GRAZING_MAX = 255;
+    inline constexpr int GRAZING_TOXIC_THRESHOLD = 200;
+}
 } // namespace matrix
 
 namespace config {

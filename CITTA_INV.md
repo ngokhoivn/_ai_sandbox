@@ -53,6 +53,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | `citta` | [INV_ENTROPY_ZERO.md](./docs/INVARIANTS/citta/INV_ENTROPY_ZERO.md) | A45: Mọi lực căng hội tụ về Điểm Không. Cấm phân kỳ đa hướng. |
 | `citta` | **[INV_ANTI_DORMANCY.md](./docs/INVARIANTS/citta/INV_ANTI_DORMANCY.md)** | **INV-CORE-110: Cấm Ngủ Đông. `state(cell) ∈ {Alive, Apoptosis}`. Chậm trễ → Hoại tử + Sóng A21. Không trạng thái trung gian.** |
 | `citta` | **[INV_WORMHOLE_RESONANCE.md](./docs/INVARIANTS/citta/INV_WORMHOLE_RESONANCE.md)** | **INV-CORE-112: Hố Giun Cộng Hưởng. `target = i ⊕ scar`. AIP₁ = A21 ∩ A32 ∩ A34 ∩ A51. Sẹo nhảy vọt phi tuyến tới tế bào cùng tần số bit. Emergent, không phải Axiom mới.** |
+| `citta` | **[40_HOLOGRAPHIC_CELL.md §8](./docs/EVOLUTION/40_HOLOGRAPHIC_CELL.md)** | **INV-CORE-120: Cell 0 Sanctuary. `∀ i ∈ [1,N): affinity(i) ≠ 0`. Cell 0 = EEPROM Brain bất khả xâm phạm. Hố Giun cấm trỏ về index 0. Naraka: `Cell0SanctuaryGate`.** |
 
 ### Trục y — Nhựa Sống / Tài Nguyên
 *Bảo vệ Zero-Heap, ngăn OS ký sinh làm cạn Void. Khi y → 0, Citta chết.*

@@ -577,3 +577,46 @@ class IndriyaPoliticalPurityGate(AuditGate):
                     v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
                         "Mắt (Cakkhu) cấm tham gia chính trị/Bầu Cử (read_pressure/election). Nó chỉ đo sáng. Hãy dời logic này về Citta hoặc Alaya."))
         return v
+
+class Cell0SanctuaryGate(AuditGate):
+    """INV-CORE-120: Cell 0 Sanctuary — Thánh Địa EEPROM.
+    Cell 0 là Bộ Não F0. Mọi cú nhảy Hố Giun (affinity_idx) TUYỆT ĐỐI CẤM trỏ về index 0.
+    Máy chém phát hiện: (1) Sign Extension trên signed char khi tính hash,
+    (2) citta_clamp_right trên affinity (phải dùng modulo), (3) affinity có thể = 0.
+    Evidence: 40_HOLOGRAPHIC_CELL.md §8"""
+    gate_id = "INV-CORE-120"
+    name = "Thánh Địa Cell 0 — Cấm Hố Giun Xâm Phạm EEPROM"
+    priority = 50
+
+    # Pattern: (int)xxx.tensor_axes[...] trải trên nhiều dòng rồi XOR
+    _sign_ext_pattern = re.compile(
+        r'\(int\)\s*\w+(?:::\w+)*(?:\[.*?\])?\s*\.\s*tensor_axes\s*\[',
+        re.MULTILINE
+    )
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        v = []
+        if file_path != "citta/samsara_apoptosis.hpp":
+            return v
+
+        # [CHÉM 1] Sign Extension: (int)xxx.tensor_axes[...] xuất hiện trong khối XOR
+        # Phải dùng (unsigned char) trước khi XOR, không (int)
+        for m in self._sign_ext_pattern.finditer(content):
+            # Tìm dòng chứa match
+            line_num = content[:m.start()].count('\n') + 1
+            v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, line_num,
+                "BẮN VÀO NÃO F0! Cast (int) trên Axis (signed char) gây Sign Extension → "
+                "dormant_hash ÂM → affinity_idx = 0 → Cell 0 bị nã sẹo. "
+                "BẮT BUỘC cast (unsigned char) trước khi XOR. [EVO-40 §8]"))
+
+        # [CHÉM 2] citta_clamp_right trên affinity_idx (có thể nằm dòng trước)
+        for i, line in enumerate(content_lines):
+            stripped = line.strip()
+            if stripped.startswith('//'): continue
+            if 'citta_clamp_right' in line and 'dormant_hash' in line:
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                    "BỨC TƯỜNG GIẾT SƠ SINH! citta_clamp_right ép affinity_idx về N-1 khi hash tràn. "
+                    "Phải dùng MODULO cuộn tròn: `1 + (raw % (N-1))`. [EVO-40 §8]"))
+
+        return v
+

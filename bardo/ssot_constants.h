@@ -181,6 +181,12 @@
 #define B9_OFF_HAS                    7
 #define B9_OFF_INT                    12
 
+// ===== GRAZING (samsara_matrix.json:GRAZING) =====
+#define GRAZING_INC                   1
+#define GRAZING_REGEN_RATE            1
+#define GRAZING_MAX                   255
+#define GRAZING_TOXIC_THRESHOLD       200
+
 
 // ===== MATH (vật lý bất biến — Gốc A) =====
 #define KARMA_Q16_ONE              65536

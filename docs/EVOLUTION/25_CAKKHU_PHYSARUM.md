@@ -104,23 +104,18 @@ g_density_map[new_pos] += cakkhu_retina[cell_idx].mass;  // Chiếm vị trí m�
 
 > ⚠️ **CHÚ Ý TOÁN HỌC:** Khi mass = -50, phép `density -= mass` thực chất là `density -= (-50)` = `density += 50`. Điều này ĐÚNG ở hàm `register` (cộng mass âm = tạo hố lõm). Ở hàm di chuyển, nó cũng ĐÚNG: rời vị trí cũ (`density -= (-50)` = lấp hố cũ), đến vị trí mới (`density += (-50)` = đào hố mới).
 
-### 3.5. Scar Mass — Khối Lượng Sẹo (Thuyết Tương Đối Tự Sinh)
-**Dòng:** `citta_vithi.cpp:142-146` | **Axiom:** A34 (Locality), A33 (Branchless)
+### 3.5. Scar Mass — Khối Lượng Sẹo (Thuyết Tương Đối Tự Sinh) [BỊ BÃI BỎ TỪ EVO-41]
+> **[WARNING] CƠ CHẾ NÀY ĐÃ BỊ XÓA BỎ HOÀN TOÀN TỪ EVO-41 VÌ TẠO RA NGHỊCH LÝ VẬT CHẤT TỐI (ANTI-MATTER PARADOX).**
+> Xem chi tiết tại `41_ANTI_MATTER_PARADOX.md`. Khối lượng vật lý của tế bào BẮT BUỘC phải là số dương (`mass = 1` hoặc vận tốc `desired_step`). Việc mượn `mass` để lưu Sẹo Âm gây sụp đổ toàn bộ không gian mật độ `g_density_map`.
 ```cpp
-int scar = current_dna.shunyata_void[1];           // Đọc Sẹo từ DNA
-int mass = citta_select(scar > 0, -scar, 1);       // Sẹo → Khối lượng âm
-kaya_cakkhu_set_mass(i, (short)mass);              // Truyền xuống Nhục Thể
+// CODE CŨ TRƯỚC EVO-41 (ĐÃ XÓA):
+// int scar = current_dna.shunyata_void[1];
+// int mass = citta_select(scar > 0, -scar, 1);
+// kaya_cakkhu_set_mass(i, (short)mass);
 ```
-**Nguyên lý Einstein trong Citta:**
-- Năng lượng (Sẹo/Dukkha) uốn cong Không gian (Mật độ).
-- Độ cong Không gian (Mật độ âm) sinh ra Lực Hấp Dẫn (Ojas ảo).
-- Lực Hấp Dẫn kéo bầy kiến khỏe mạnh lao tới lấp hố.
-- Khi hố bị lấp (`density ≈ 0`), lực hấp dẫn biến mất → Cân bằng Tensegrity.
-
-**Đặc tính:**
-- 100% Cục bộ (A34): Không cần tọa độ tâm từ Camera.
-- 100% Branchless (A33): `citta_select` thuần túy.
-- Tự giải quyết cả bài toán Gravity Well lẫn Stasis (Ngủ Đông).
+**Nguyên lý Einstein (Từng được kỳ vọng nhưng thất bại):**
+- Từng hy vọng Năng lượng (Sẹo) uốn cong Không gian (Mật độ) sinh ra Lực Hấp Dẫn ảo.
+- Thực tế: Hệ thống rớt vào Ảo Giác Thiên Đường, kẹt ở vận tốc Jitter và miễn nhiễm chết đói. Cấm tuyệt đối thao túng Mật độ Vật lý sai với thực tế số lượng cell.
 
 ### 3.6. Death Gate Unregister — Xóa Hố Đen Khi Cell Chết
 **Dòng:** `citta_vithi.cpp:234-239 (Apoptosis)` và `citta_vithi.cpp:398-403 (A50 Self-Pruning)`

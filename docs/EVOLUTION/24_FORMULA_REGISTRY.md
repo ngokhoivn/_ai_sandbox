@@ -273,20 +273,18 @@ if (is_alive):  // [BYPASS_BRANCH] Death Gate
 - **Evidence:** `citta_vithi.cpp:100-109`, `cakkhu_stub.c:kaya_cakkhu_register()`
 - **Tính chất:** Gọi 1 lần duy nhất tại boot. Cell chết (dna_or == 0) không đăng ký → mật độ ban đầu chính xác 100%.
 
-### 26. Scar Mass Gravity — Khối Lượng Sẹo (Thuyết Tương Đối Tự Sinh)
+### 26. Scar Mass Gravity — Khối Lượng Sẹo (Thuyết Tương Đối Tự Sinh) [BỊ BÃI BỎ TỪ EVO-41]
+> **[WARNING] CƠ CHẾ NÀY ĐÃ BỊ XÓA BỎ HOÀN TOÀN TỪ EVO-41 VÌ TẠO RA NGHỊCH LÝ VẬT CHẤT TỐI (ANTI-MATTER PARADOX).**
+> Xem chi tiết tại `41_ANTI_MATTER_PARADOX.md`. Việc ép `mass = -scar` làm `g_density_map` chìm vào số Âm, khiến tế bào bất tử (do `stress_tax` âm) và phá vỡ cơ chế di chuyển `desired_step`.
 ```
-scar = dna.shunyata_void[1]
-mass = citta_select(scar > 0, -scar, 1)
-kaya_cakkhu_set_mass(cell_idx, mass)
-
-// Hệ quả:
-//   mass = 1   → density += 1  (Lực đẩy đám đông)
-//   mass = -N  → density -= N  (Hố lõm, sinh Ojas ảo +2N)
-//   Cân bằng:  khi N kiến khỏe lấp đầy hố → density ≈ 0 → lực hút biến mất
+// CODE CŨ (ĐÃ BỊ XÓA BỎ TRONG EVO-41):
+// scar = dna.shunyata_void[1]
+// mass = citta_select(scar > 0, -scar, 1)
+// kaya_cakkhu_set_mass(cell_idx, mass)
 ```
-- **Axiom:** A34 (Locality — trọng lực cục bộ, không Global Anchor), A33 (Zero-Branching — citta_select thuần túy)
-- **Evidence:** `citta_vithi.cpp:142-146`, `cakkhu_stub.c:64-68`
-- **Tính chất:** Sẹo (Dukkha) uốn cong Không gian (Density) → Lực hấp dẫn tự sinh. Giải cả bài toán Gravity Well lẫn Stasis (Ngủ Đông). Đa Rãnh Sẹo (Multi-Trench) khi có nhiều nguồn sáng.
+- **Axiom:** (Từng là) A34 (Locality), A33 (Zero-Branching)
+- **Evidence:** `citta_vithi.cpp:142-146` (Đã bị xóa), `cakkhu_stub.c:64-68` (Đã bị xóa). Mọi tế bào sinh ra nay BẮT BUỘC có `mass = 1`.
+- **Tính chất:** Từng được kỳ vọng là Sẹo uốn cong Không gian, nhưng lại gây sụp đổ Mật độ vật lý, khóa đàn kiến ở mốc Jitter và miễn nhiễm chết đói. Mọi bài toán đẩy lùi đồng loại tương lai BẮT BUỘC dùng Pheromone Tử Khí (Necromone) thay vì bẻ cong Khối lượng vật lý.
 
 ### 27. Death Gate Unregister — Xóa Hố Đen Khi Cell Chết
 ```
@@ -427,7 +425,7 @@ Ba Axiom cốt lõi của Scar Mass Gravity là A21, A34, A45. Ba giao thoa cặ
 
 | Cạnh | Axiom | Công thức (#) | Tại sao PHÁ HỦY? |
 |---|---|---|---|
-| A21 ∩ A34 | Bảo toàn + Cục bộ | **#26 (Scar Mass Gravity)** `mass = -scar` | Sẹo bảo toàn cục bộ nhưng **không hội tụ** → Hố Trọng Lực lớn mãi → Self-Gravity Deadlock |
+| A21 ∩ A34 | Bảo toàn + Cục bộ | **#26 (Scar Mass Gravity) [BỊ BÃI BỎ]** `mass = -scar` | Sẹo bảo toàn cục bộ nhưng **không hội tụ** → Hố Trọng Lực lớn mãi → Self-Gravity Deadlock |
 | A21 ∩ A45 | Bảo toàn + Hội tụ | **#9 (Sóng Xung Kích)** `wave = scar >> 1` | Năng lượng bảo toàn và hội tụ dần nhưng **không cục bộ 2D** → Sóng lan qua cây cha-con, không phải không gian |
 | A34 ∩ A45 | Cục bộ + Hội tụ | **#3 (sunyata_breathe)** `gravity_pull = sunyata >> SHIFT` | Van Tim kéo mọi trục cục bộ về 0, nhưng **không bảo toàn** năng lượng bên ngoài (density map) |
 

@@ -248,5 +248,11 @@
         "BEACON_LEN_B10": 10,
         "B9_OFF_HAS": 7,
         "B9_OFF_INT": 12
+    },
+    "GRAZING": {
+        "GRAZING_INC": 1,
+        "GRAZING_REGEN_RATE": 1,
+        "GRAZING_MAX": 255,
+        "GRAZING_TOXIC_THRESHOLD": 200
     }
 }

@@ -363,7 +363,7 @@ Tàng Kinh Các `prajna_ganita.hpp`:
 ```
 Thuyết Tương Đối Tự Sinh (Phase 4.6):
   Mỗi tế bào mang "Sẹo" uốn cong mật độ không gian.
-  Lực đẩy đám đông (Crowding) + Lực hút Phễu bóng tối (Scar Mass).
+  Lực đẩy đám đông (Crowding) + Phễu bóng tối (Scar Mass - [BỊ BÃI BỎ EVO-41]).
   MCMC Greedy Ascent: Kiến cọ xát tìm đường sáng (Ojas) nhất.
 ```
 

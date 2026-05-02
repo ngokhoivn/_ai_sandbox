@@ -21,11 +21,8 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
 
       zen::genome::current_dna = zen::genome::mandala_grid[i];
 
-      // --- SCAR MASS: Truyền Khối Lượng Sẹo xuống Nhục Thể (Phase 4.6) ---
-      int scar = zen::genome::current_dna.shunyata_void[1];
-      int mass = citta_select(scar > 0, -scar, 1);
-      kaya_alaya_set_mass(i, (short)mass);
-      // -------------------------------------------------------------------
+      // Khối lượng sẹo đã bị tước bỏ vì nó phá vỡ định luật bảo toàn khối lượng
+      // trên g_density_map và vô hiệu hóa hoàn toàn cơ chế Sin Speed di chuyển.
 
       // Pha 1: Cakkhu Quang Hợp (Đọc từ Nhục Thể)
       int ojas = kaya_cakkhu_read(i);
@@ -78,8 +75,11 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         zen::Byte reserve =
             zen::genome::current_dna
                 .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
-        int is_feeding = -(ojas > 0);
-        int is_starving = ~is_feeding; // ojas <= 0 implies starvation
+        // [EVO-41 §4] Kênh Thức Ăn thuần túy (CHỈ Face Mesh, không trộn scent)
+        // Lấy thẳng tín hiệu quang học Ojas từ điểm (t6_sx, t6_sy). Ojas này là Tuyến tính.
+        int food_only = kaya_cakkhu_get_ojas(t6_sx, t6_sy);
+        int is_feeding = -(food_only > 0); // Mùi trail KHÔNG LÀ THỨC ĂN
+        int is_starving = ~is_feeding;
         
         // [EVO-40 §4] ① Lõi Tuổi Thọ (Aging Momentum)
         int gen = (int)zen::genome::current_dna
@@ -109,13 +109,38 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         int reserve_vitality = reserve_momentum >> zen::matrix::physiology::RESERVE_PARABOLA_SHIFT;
         int reserve_tax = zen::matrix::physiology::RESERVE_TAX_MAX - citta_select(reserve_vitality > zen::matrix::physiology::RESERVE_TAX_MAX, zen::matrix::physiology::RESERVE_TAX_MAX, reserve_vitality);
 
-        // [EVO-39] ⑤ effective_starve (A45: 5 yếu tố → 1 số)
+        // [EVO-41 §4.2b] ⑤b Cơn Thèm Khát (Frustration Parabola)
+        // Đói + ngửi mùi trail = điên cuồng chen lấn → gia tốc cái chết
+        // frustration = scent_nav × hunger >> (COST_DERIV_SHIFT + EXCRETION_SHIFT)
+        int phero_val = kaya_cakkhu_get_phero(t6_sx, t6_sy);
+        int positive_scent = citta_select(net_scent > 0, net_scent, 0);
+        int scent_nav = positive_scent + phero_val;
+        int hunger = (int)zen::matrix::topology::VOID_FILLED - (int)reserve;
+        int frustration_tax = (scent_nav * hunger) >> (zen::matrix::physiology::COST_DERIV_SHIFT + zen::matrix::physiology::EXCRETION_SHIFT);
+
+        // =====================================================================
+        // [EVO-40 §4 / EVO-41] TỔNG LUẬN THUẾ VÀ NẠP DẠ DÀY (Metabolism)
+        // Đây là trái tim của hệ trao đổi chất. Ojas thuần túy quyết định sống
+        // chết, trong khi Parabol quyết định Tốc độ/Thuế dự trữ/Cơn điên loạn.
+        // =====================================================================
+
+        // [EVO-40 §4] BƯỚC 1: TỔNG THUẾ (Effective Starve)
+        // Gom 6 yếu tố (Cơ bản + Tuổi già + Chật chội + Khí độc + Gầy/Béo + Điên loạn)
+        // Tất cả hội tụ tại 1 điểm duy nhất (Axiom A45).
         int effective_starve = zen::matrix::physiology::METABOLISM_STARVE_RATE
-                             + aging_tax + stress_tax + scent_tax + reserve_tax;
+                             + aging_tax + stress_tax + scent_tax + reserve_tax
+                             + frustration_tax;
         effective_starve = citta_select(effective_starve > 0, effective_starve, 1);
 
-        // [EVO-39] ⑥ Nạp/Rút bụng
-        int feed_net_gain = zen::matrix::physiology::METABOLISM_FEED_RATE - effective_starve;
+        // [EVO-41 §4] BƯỚC 2: CỬA THU NHẬP (Ojas Feed)
+        // Chỉ thức ăn Face Mesh mới làm no bụng. Mùi Pheromone (scent) chỉ dắt đường, KHÔNG THỂ ĂN.
+        int ojas_feed = citta_select(is_feeding, food_only >> zen::matrix::physiology::EXCRETION_SHIFT, 0);
+        
+        // [EVO-41 §4] BƯỚC 3: GHI SỔ NỢ/CÓ VÀO DẠ DÀY (Reserve Record)
+        // is_feeding=1 (Có ánh sáng): Tăng dạ dày = Reserve + (Ojas nạp + Lương CB - Tổng Thuế)
+        // is_feeding=0 (Bóng tối):   Trừ thẳng tay = Reserve - Tổng Thuế
+        // Lượng thực nạp (feed_net_gain) = ojas_feed + Lương_cơ_bản - effective_starve;
+        int feed_net_gain = ojas_feed + zen::matrix::physiology::METABOLISM_FEED_RATE - effective_starve;
         int r_add = citta_clamp((int)reserve + feed_net_gain, 0, (int)zen::matrix::topology::VOID_FILLED);
         int r_sub = citta_clamp((int)reserve - effective_starve, 0, (int)zen::matrix::topology::VOID_FILLED);
         int nxt_r = citta_select(is_feeding, r_add, r_sub);
@@ -130,9 +155,11 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
                 (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION]);
 
         // [S1.b] TENSION INCREASE ON STARVATION
-        // Nếu đói và bụng rỗng (nxt_r == 0), chịu sát thương TENSION (bơm 4 điểm = PILLARS)
+        // Bụng rỗng (nxt_r == 0), chịu sát thương TENSION (bơm 4 điểm = PILLARS)
+        // [FIX] Bỏ is_starving (dựa trên ojas). Dù đứng trong sáng (ojas > 0)
+        // nhưng thuế quá cao làm rỗng bụng thì vẫn phải chết đói!
         int is_empty_stomach = -(nxt_r == 0);
-        int starvation_dmg = is_starving & is_empty_stomach & zen::matrix::topology::INVARIANT_PILLARS;
+        int starvation_dmg = is_empty_stomach & zen::matrix::topology::INVARIANT_PILLARS;
         
         int cur_t = zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
         int nxt_t = cur_t + starvation_dmg;
