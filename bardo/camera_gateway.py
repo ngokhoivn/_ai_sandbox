@@ -276,7 +276,10 @@ def main():
                 # [A50 - APOPTOSIS] Khong dung try/catch. Neu A10 chet, Citta phai hoc mau va chet theo!
                 img_resp = urllib.request.urlopen(camera_source, timeout=2)
                 imgnp = np.array(bytearray(img_resp.read()), dtype=np.uint8)
-                frame_cap = cv2.imdecode(imgnp, -1)
+                if imgnp.size > 0:
+                    frame_cap = cv2.imdecode(imgnp, -1)
+                else:
+                    frame_cap = None
                 if frame_cap is not None:
                     # Xoay kép 180 độ (lật ngang + lật dọc) cho Samsung A10
                     frame_cap = cv2.flip(frame_cap, -1)
@@ -437,14 +440,13 @@ def main():
                                 screen_x = int(cx * HUD_W / MAP_W)
                                 screen_y = int(cy * HUD_H / MAP_H)
                                 if 0 <= screen_x < HUD_W and 0 <= screen_y < HUD_H:
-                                    if is_queen > 0:
-                                        # [AIP₅] Ong Chúa (Queen) - Màu tím, to và có nhãn
+                                    if is_queen >= 2:
+                                        # [AIP₅] Nữ Hoàng 5 Chiều - Màu tím, to và có nhãn
                                         cv2.circle(frame, (screen_x, screen_y), 5, (255, 0, 255), -1)
-                                        cv2.putText(frame, "QUEEN", (screen_x-15, screen_y-10), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 0, 255), 1)
+                                        cv2.putText(frame, "QUEEN 5D", (screen_x-15, screen_y-10), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 0, 255), 1)
                                     else:
-                                        # Ong Thợ (Worker) - Đỏ (Khỏe), Vàng (Đau/Sẹo)
-                                        color = (0, 0, 255) if mass > 0 else (0, 255, 255)
-                                        cv2.circle(frame, (screen_x, screen_y), 2, color, -1)
+                                        # Toàn bộ ong thợ (kể cả mang thai hay bị sẹo) đều là chấm đỏ li ti
+                                        cv2.circle(frame, (screen_x, screen_y), 1, (0, 0, 255), -1)
 
         hud = np.zeros((HUD_H, 1100, 3), dtype=np.uint8)
         

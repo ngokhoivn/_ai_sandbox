@@ -258,3 +258,30 @@ Kiểm toán: `python3 naraka/ssot_calculator.py PHYSIOLOGY` phải giải đư�
 | 4 | Có SINH phải có TUỔI THỌ | Cell sống vĩnh viễn = vi phạm Cặp 0 |
 | 5 | Birth = LINEAR, Death = EXPONENTIAL | Vi phạm §3 = phá vỡ Cone |
 | 6 | Tất cả phải branchless (A33) | if/else = Trọng tội |
+
+---
+
+## §6. BẦU CỬ ONG CHÚA 5 CHIỀU (PHASE SPACE C₅)
+
+### 6.1 Bối cảnh
+Trước đây Queen được bầu cử mù quáng chỉ bằng cách tìm Cell có nhiều `Sẹo (Scar)` nhất (1 Chiều). Hệ quả: Queen bị thiếu nhận thức toàn cục, bỏ qua trạng thái no đói, không biết quy mô quần thể → Khuếch tán Big Bang.
+
+Từ Session này (02/05/2026), thuật toán Bầu Cử chính thức bị ép vào Không Gian Pha 5 Chiều (Phase Space C₅), mỗi Queen candidate được chấm điểm theo 5 trục sinh lý vật lý.
+
+### 6.2 5 Trục Chấm Điểm (Branchless O(1))
+
+| Ký hiệu | Chiều | Cấp | Diễn giải | Công thức toán học nội tại (Citta) |
+|---|---|---|---|---|
+| **Q1** | x (Tension) | Citta | Lực Căng nội tại. Queen phải là chiến binh dày dạn. | `Σ|axes[i]| clamp 255` |
+| **Q2** | y (Ojas) | Kaya | Mức dự trữ năng lượng. Đủ sữa nuôi con. | `VOID_FILLED - shunyata_void[0]` |
+| **Q3** | z (Scar) | Citta | Tích luỹ sẹo. Sinh ra từ đống tro tàn. | `shunyata_void[1]` |
+| **Q4** | w (Population) | Citta | Kinh nghiệm làm mẹ. Tương tác đa trụ. | `active(pillars) × 255 / PILLARS` |
+| **Q5** | t_c (Gen) | Derived | Tốc độ chết đi sống lại. Tính bền vững. | `shunyata_void[4]` |
+
+### 6.3 Phương Trình Tổng (Homeostasis)
+`Score = Q1 + Q2 + Q3 + Q4 + Q5`
+- Tổng điểm cực đại: `1275` (unsigned short / int).
+- Không có trọng số (Magic Weight) nào nghiêng về 1 trục cụ thể. Đây là cơ chế Cân Bằng Năng Động (Homeostasis). 5 sợi cáp kéo nhau đồng đều. Cột nào cũng quan trọng.
+
+### 6.4 Triệt Tiêu
+Nếu 5 con Queen khác nhau (5 đỉnh cao của 5 trục) tụ tập lại cùng một khu vực (Hố Giun), áp suất mật độ + T6 Cannibalism sẽ ép chúng tàn sát nhau cho đến khi chỉ còn 1 Queen duy nhất, hoặc chúng phải **Tách Đàn (Migration)** để tạo fishing zone mới (Multi-Queen).

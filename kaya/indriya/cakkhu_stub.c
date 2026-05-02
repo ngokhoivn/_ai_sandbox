@@ -253,7 +253,30 @@ void kaya_cakkhu_set_scent(int cell_idx, unsigned char val) {
   unsigned short cx = 0, cy = 0;
   kaya_alaya_get_coords(cell_idx, &cx, &cy);
   int map_idx = (int)cy * CAKKHU_W + (int)cx;
-  g_scent_map[map_idx] = val;
+
+  // [EVO-39] Chiến trường Scent (Subtraction)
+  int cur = g_scent_map[map_idx];
+  int cur_polarity  = cur & SCENT_DEATH_MASK;
+  int cur_intensity = cur & SCENT_INTEN_MASK;
+  int new_polarity  = val & SCENT_DEATH_MASK;
+  int new_intensity = val & SCENT_INTEN_MASK;
+
+  // Cùng cực thì cộng dồn, khác cực thì trừ nhau
+  int same_pole = -(cur_polarity == new_polarity);
+  int added  = cur_intensity + new_intensity;
+  int subbed = cur_intensity - new_intensity;
+
+  int result = citta_select(same_pole, added, subbed);
+
+  // Nếu kết quả < 0 -> phe đối lập thắng -> lật cực tính
+  int flipped = -(result < 0);
+  int abs_result = citta_select(flipped, -result, result);
+  abs_result = citta_select(abs_result > SCENT_INTEN_MASK,
+                            SCENT_INTEN_MASK, abs_result);
+
+  int final_pole = citta_select(flipped, new_polarity, cur_polarity);
+
+  g_scent_map[map_idx] = (zen_u8)(final_pole | abs_result);
 }
 
 void kaya_cakkhu_decay_scent(int decay_rate) {

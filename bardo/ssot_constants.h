@@ -107,7 +107,7 @@
 #define INSTINCT_COUNT                3  // Convention Gốc C: 3 trục bản năng (0,5,6)
 #define TROPHALLAXIS_SHIFT            3
 #define EXCRETION_SHIFT               3
-#define EXCRETION_COST_SHIFT          2
+#define EXCRETION_COST_SHIFT          4
 #define EMOTION_DELTA_COUNT           35
 #define MANAS_STATES_COUNT            4
 #define MATRIX_ACTS                   4
@@ -115,8 +115,8 @@
 #define PLUTCHIK_DIMENSIONS           8
 #define EMOTION_PEAK_THRESHOLD        80
 #define EMOTION_MIN                   0
-#define METABOLISM_FEED_RATE          8
-#define METABOLISM_STARVE_RATE        4
+#define METABOLISM_FEED_RATE          2
+#define METABOLISM_STARVE_RATE        1
 
 // ===== BARDO (samsara_matrix.json:BARDO) =====
 #define CAKKHU_W                      416

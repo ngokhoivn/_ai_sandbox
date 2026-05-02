@@ -40,7 +40,7 @@ extern "C" void _start() {
     int best_scar = 0;
     kaya_alaya_clear_all_queens();
     zen::samsara::phase_election(best_queen_idx, best_scar, start_tick, explode_count);
-    zen::samsara::phase_birth();
+    zen::samsara::phase_birth(best_queen_idx);
 
     // [STDOUT TELEMETRY] Bắt buộc phát nhịp tim mỗi tick để HUD Python đọc (Cells, Tension).
     // Trước đây nó dựa vào STDIN, nhưng sau khi tắt inject_ojas_to_f0, STDIN rỗng nên bị câm lăng.

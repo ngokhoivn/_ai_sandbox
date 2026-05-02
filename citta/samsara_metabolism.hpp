@@ -81,14 +81,53 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         int is_feeding = -(ojas > 0);
         int is_starving = ~is_feeding; // ojas <= 0 implies starvation
         
-        // Tốc độ ăn = 8 (vượt qua EXCRETION_COST max=4), tốc độ đói = 4
-        int r_add = citta_clamp((int)reserve + zen::matrix::physiology::METABOLISM_FEED_RATE, 0, (int)zen::matrix::topology::VOID_FILLED);
-        int r_sub = citta_clamp((int)reserve - zen::matrix::physiology::METABOLISM_STARVE_RATE, 0, (int)zen::matrix::topology::VOID_FILLED);
+        // [EVO-40 §4] ① Lõi Tuổi Thọ (Aging Momentum)
+        int gen = (int)zen::genome::current_dna
+            .shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
+        int aging_momentum = citta_momentum(gen, (int)zen::matrix::topology::VOID_FILLED);
+        int vitality = aging_momentum >> zen::matrix::physiology::AGING_PARABOLA_SHIFT;
+        int aging_tax = zen::matrix::physiology::AGING_TAX_MAX - citta_select(vitality > zen::matrix::physiology::AGING_TAX_MAX, zen::matrix::physiology::AGING_TAX_MAX, vitality);
+
+        // [EVO-39] ② Stress (Density / 16)
+        int stress_tax = t6_density >> zen::matrix::physiology::DENSITY_STRESS_SHIFT;
+
+        // [EVO-39] ③ Scent (Bipolar & AIP₆ Depth Amplification)
+        int raw_scent = kaya_cakkhu_get_scent(t6_sx, t6_sy);
+        int net_scent = citta_formula_bipolar_scent(raw_scent,
+            zen::matrix::physiology::SCENT_DEATH_MASK,
+            zen::matrix::physiology::SCENT_INTEN_MASK);
+            
+        // [EVO-39 BUG-001] A47 Void Padding cho active_segments
+        int safe_segments = zen::genome::active_segments + (zen::genome::active_segments == 0);
+        int seg_size_m = zen::genome::active_cell_count / safe_segments;
+        int depth = i / citta_select(seg_size_m > 0, seg_size_m, 1);
+        int necro_shift = zen::matrix::physiology::NECRO_SHIFT_BASE - citta_select(depth > zen::matrix::physiology::NECRO_SHIFT_MAX, zen::matrix::physiology::NECRO_SHIFT_MAX, depth);
+        int scent_tax = -(net_scent >> necro_shift);
+
+        // [EVO-40 §4] ④ Lõi Năng Lượng (Reserve Momentum)
+        int reserve_momentum = citta_momentum((int)reserve, (int)zen::matrix::topology::VOID_FILLED);
+        int reserve_vitality = reserve_momentum >> zen::matrix::physiology::RESERVE_PARABOLA_SHIFT;
+        int reserve_tax = zen::matrix::physiology::RESERVE_TAX_MAX - citta_select(reserve_vitality > zen::matrix::physiology::RESERVE_TAX_MAX, zen::matrix::physiology::RESERVE_TAX_MAX, reserve_vitality);
+
+        // [EVO-39] ⑤ effective_starve (A45: 5 yếu tố → 1 số)
+        int effective_starve = zen::matrix::physiology::METABOLISM_STARVE_RATE
+                             + aging_tax + stress_tax + scent_tax + reserve_tax;
+        effective_starve = citta_select(effective_starve > 0, effective_starve, 1);
+
+        // [EVO-39] ⑥ Nạp/Rút bụng
+        int feed_net_gain = zen::matrix::physiology::METABOLISM_FEED_RATE - effective_starve;
+        int r_add = citta_clamp((int)reserve + feed_net_gain, 0, (int)zen::matrix::topology::VOID_FILLED);
+        int r_sub = citta_clamp((int)reserve - effective_starve, 0, (int)zen::matrix::topology::VOID_FILLED);
         int nxt_r = citta_select(is_feeding, r_add, r_sub);
         
         zen::genome::current_dna
-            .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
-            (zen::Byte)nxt_r;
+            .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] = (zen::Byte)nxt_r;
+
+        // [EVO-39] ⑦ T7 — Obesity Gate (Béo phì = Nổ tức thì)
+        int is_obese = -(nxt_r >= (int)zen::matrix::physiology::OBESITY_THRESHOLD);
+        zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] =
+            (zen::Byte)citta_select(is_obese, (int)zen::matrix::topology::VOID_FILLED,
+                (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION]);
 
         // [S1.b] TENSION INCREASE ON STARVATION
         // Nếu đói và bụng rỗng (nxt_r == 0), chịu sát thương TENSION (bơm 4 điểm = PILLARS)

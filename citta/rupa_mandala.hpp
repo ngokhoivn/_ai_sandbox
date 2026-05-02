@@ -150,7 +150,8 @@ namespace physiology {
     inline constexpr int HALF_RESERVE = 128;
     inline constexpr auto GESTATION_TICKS = physiology::ZENO_SCAR_FLOOR;
     inline constexpr auto BIRTH_DENSITY_MAX = physiology::ZENO_SCAR_FLOOR >> 2;
-    inline constexpr auto NECROMONE_BIRTH_BLOCK = physiology::HALF_RESERVE >> 1;
+    inline constexpr auto BIRTH_THRESHOLD_MIN = physiology::HALF_RESERVE >> 1;
+    inline constexpr auto BIRTH_THRESHOLD_MAX = topology::VOID_FILLED - (topology::VOID_FILLED >> 3);
     inline constexpr auto SIN_SPEED_SHIFT = topology::AXIS_COUNT + topology::DRAWER_COUNT;
     inline constexpr int COST_DERIV_SHIFT = 7;
     inline constexpr auto MAX_SEGMENTS_ARRAY = physiology::ZENO_SCAR_FLOOR + 1;
@@ -158,7 +159,7 @@ namespace physiology {
     inline constexpr auto MIGRATION_BOOST = physiology::INSTINCT_COUNT;
     inline constexpr int TROPHALLAXIS_SHIFT = 3;
     inline constexpr int EXCRETION_SHIFT = 3;
-    inline constexpr int EXCRETION_COST_SHIFT = 2;
+    inline constexpr int EXCRETION_COST_SHIFT = 4;
     inline constexpr auto BOOT_GRACE_TICKS = physiology::RESONANCE_MAX - physiology::TRAUMA_DELTA;
     inline constexpr auto HEALING_BIRTH_THRESHOLD = (1024 + physiology::ZENO_SCAR_FLOOR - 1) / physiology::ZENO_SCAR_FLOOR;
     inline constexpr auto SIGNED_BYTE_PIVOT = (topology::VOID_FILLED >> 1);
@@ -173,8 +174,16 @@ namespace physiology {
     inline constexpr int EMOTION_MIN = 0;
     inline constexpr auto EMOTION_MAX = topology::VIKALPA_TENSION_BOUNDARY;
     inline constexpr auto SWARM_SCAVENGE_DIRS = topology::AXIS_COUNT - physiology::INSTINCT_COUNT;
-    inline constexpr int METABOLISM_FEED_RATE = 8;
-    inline constexpr int METABOLISM_STARVE_RATE = 4;
+    inline constexpr int METABOLISM_FEED_RATE = 2;
+    inline constexpr int METABOLISM_STARVE_RATE = 1;
+    inline constexpr auto AGING_PARABOLA_SHIFT = 2 * topology::DRAWER_COUNT;
+    inline constexpr auto AGING_TAX_MAX = physiology::INSTINCT_COUNT;
+    inline constexpr auto DENSITY_STRESS_SHIFT = topology::INVARIANT_PILLARS;
+    inline constexpr auto NECRO_SHIFT_BASE = topology::DRAWER_COUNT - 1;
+    inline constexpr auto NECRO_SHIFT_MAX = physiology::INSTINCT_COUNT;
+    inline constexpr auto RESERVE_PARABOLA_SHIFT = 2 * topology::DRAWER_COUNT;
+    inline constexpr auto RESERVE_TAX_MAX = physiology::INSTINCT_COUNT;
+    inline constexpr auto OBESITY_THRESHOLD = topology::VOID_FILLED - physiology::NECRO_SHIFT_BASE;
 }
 namespace bardo {
     inline constexpr int CAKKHU_W = 416;

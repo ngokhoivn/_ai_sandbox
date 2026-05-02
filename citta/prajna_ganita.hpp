@@ -191,6 +191,22 @@ static inline uint8_t citta_motor_mask(int8_t d1, int8_t d2) {
                    ((s2 == -1) << (2 + 1)));
 }
 
+// [EVO-40] Động Năng Gốc (Unified Momentum) của không gian pha
+// Trả về x * (K - x) mà KHÔNG có shift. Dùng làm động cơ trung tâm.
+static inline int32_t citta_momentum(int32_t x, int32_t K) {
+  int32_t clamped = citta_select(x > K, K, x);
+  return clamped * (K - clamped); // max = 255*255 = 65025
+}
+
+// [Kỳ Quan 13] Mặt Nạ Parabola AIP₆ (Hàm Chuyển Vạn Năng)
+// P(x, K, shift) = x × (K - x) >> shift
+// P(0) = P(K) = 0, P(K/2) = max = K²/4 >> shift
+// Dùng cho: Movement Speed (shift=13), Birth Budget (shift=13),
+//           Aging Vitality (shift=12), Trophallaxis (tương lai)
+static inline int32_t citta_parabola(int32_t x, int32_t K, int32_t shift) {
+    return citta_momentum(x, K) >> shift;
+}
+
 // [Kỳ Quan 11] Dò Dẫm Ký Ức (Branchless Memcmp)
 static inline int32_t citta_memcmp(const void *s1, const void *s2,
                                    unsigned long n) {
