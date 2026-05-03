@@ -87,6 +87,8 @@ namespace topology {
     inline constexpr int VOID_OFFSET_EMO_WEIGHT = 5;
     inline constexpr int VOID_OFFSET_BIRTH_TIMER = 6;
     inline constexpr int VOID_OFFSET_SEGMENTS = 7;
+    inline constexpr int VOID_OFFSET_SIZE = 8;
+    inline constexpr int VOID_OFFSET_SCAR = 1;
     inline constexpr int VOID_OFFSET_SHADOW_D0 = 2;
     inline constexpr int VOID_OFFSET_EPIGENETIC = 3;
     inline constexpr int VOID_EMPTY = 0;
@@ -215,15 +217,13 @@ namespace bardo {
     inline constexpr auto VACA_TENSION_THRESHOLD = physiology::RESONANCE_PEAK_THRESHOLD;
     inline constexpr auto ANT_RENDER_THRESHOLD = physiology::RESONANCE_MAX + 1;
     inline constexpr int CROWDING_PENALTY_ALPHA = 2;
-    inline constexpr int PHEROMONE_EMISSION_RATE = 255.0;
-    inline constexpr int PHEROMONE_BLUR_KERNEL = 31;
     inline constexpr int BRIGHTNESS_ATTENUATION_SHIFT = 2;
     inline constexpr int SROTRA_MEL_SHIFT = 20;
     inline constexpr int VACA_SUBDIVISION_STEPS = 16;
-    inline constexpr int OJAS_BUILDUP_RATE = 50.0;
-    inline constexpr int OJAS_DECAY_K = 1.5;
-    inline constexpr int OJAS_MIN_DECAY = 1.0;
-    inline constexpr int OJAS_BLUR_KERNEL = 31;
+    inline constexpr int MEMBRANE_R_OJAS = 0;
+    inline constexpr int MEMBRANE_G_HURT = 1;
+    inline constexpr int MEMBRANE_B_PHERO = 2;
+    inline constexpr int MEMBRANE_A_TRAIL = 3;
 }
 namespace sync {
     inline constexpr int IDLE = 0;

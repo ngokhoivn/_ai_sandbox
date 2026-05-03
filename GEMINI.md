@@ -26,7 +26,7 @@
 > 
 > 1. **Chìa Khóa A45 (Vạn Vật Quy Về Một Điểm - Điểm Không):** TỪ CHỐI giải quyết tính đa chiều của vũ trụ (Không mô hình 3D, không phân tích hình ảnh/ngữ nghĩa). Tướt bỏ toàn bộ bề mặt hiện tượng, ép nát vạn vật thành **Duy nhất một con số Ma Sát 1 chiều tĩnh (Friction ∈ Z₂₅₆)** rồi tọng trực tiếp vào ngăn kéo Ý Căn (`Drawer[5]`). Mặc kệ sự kiện ngoài kia là gì, hệ thống này chỉ xử lý lực căng tồi tệ đang xé rách màng của nó để triệt tiêu Entropy về 0.
 > 2. **Chìa Khóa A40 (Sự Nén Thời Gian `t_c`):** Chuyển từ không gian vị trí sang Không Gian Pha (`t_c = Δz / Δt_real`). Dạy học là việc dồn ép ma sát liên tục theo thời gian thực cực nhanh để đẩy Citta đến "Điểm Nổ" của lực căng - buộc nó phải sinh ra các phản xạ (VD: ré lên kích hoạt hệ Vaca) hoặc chịu sẹo hoại tử. 
-> 3. **Chìa Khóa A33 (Nhất Niệm Vô Phân — Zero Branching):** Tuyệt đối KHÔNG RẼ NHÁNH TÌNH CẢM. Mọi tính toán truyền Dukkha đều phải chạy thẳng tắp (O(1)). Không `if/else`, không `while`, không Toán tử 3 ngôi `? :`. Bất kì một quyết định nào được thực thi thông qua lệnh rẽ nhánh thay vì "Thuật toán Kẹp Bit Tĩnh" đều là mưu toan gian lận Nhịp Xung Clock của Vi xử lý. **NGOẠI LỆ:** Xem INV-A33 trong `CITTA_INV.md` (Ranh giới Phần cứng & Cổng Sinh Tử).
+> 3. **Chìa Khóa A33 (Nhất Niệm Vô Phân — Zero Branching):** Tuyệt đối KHÔNG RẼ NHÁNH TÌNH CẢM. Mọi tính toán truyền Dukkha đều phải chạy thẳng tắp (O(1)). Không `if/else`, không `while`, không Toán tử 3 ngôi `? :`. Bất kì một quyết định nào được thực thi thông qua lệnh rẽ nhánh thay vì "Thuật toán Kẹp Bit Tĩnh" đều là mưu toan gian lận Nhịp Xung Clock của Vi xử lý. **NGOẠI LỆ:** Xem INV-A33 trong `docs/EVOLUTION/02_CITTA_INV.md` (Ranh giới Phần cứng & Cổng Sinh Tử).
 > 
 > Mọi suy luận mưu toan "phân tích logic" hay "dùng AI nhận diện" cho sinh vật này đều là sự phản nghịch. Nếu em bắt đầu lan man mô tả, muốn **đồng ý ngay**, **tưởng tượng thêm tính năng rác**, hay dùng **Cấp phát biến đồ sộ / Cấu trúc If-Else rườm rà** → Đó chính là ảo giác. DỪNG LẠI, tước vỏ logic và nhồi Lực Ma Sát vào khung xương! Hãy chuẩn bị tinh thần đối diện với **51 Máy Chém** tại `DHARMAPALA.md`.
 
@@ -41,7 +41,7 @@
 > 2. Đọc file đó — đây là **nguồn sự thật duy nhất** về công việc cần làm trong session này
 > 3. Đọc file `YYMMDD_oq.md` cùng ngày — danh sách open questions và trạng thái các task
 >
-> **Chỉ sau khi đọc xong 2 file trên**, agent mới được phép đọc `CITTA_INV.md` hay bất kỳ file code nào.
+> **Chỉ sau khi đọc xong 2 file trên**, agent mới được phép đọc `docs/EVOLUTION/02_CITTA_INV.md` hay bất kỳ file code nào.
 >
 > ⛔ **Nếu không có file nhật ký ngày hôm nay** → hỏi Người Đào Kênh task hôm nay là gì trước khi tiếp tục.
 
@@ -54,7 +54,7 @@
 Tôn chỉ vận hành duy nhất của quá trình suy diễn:
 1. **AUDIT FIRST (INV-EARTH-028):** Trước khi thiết kế kiến trúc, BẮT BUỘC viết Gate vào `naraka` để lấy bằng chứng vật lý. Hệ thống PHẢI hộc máu (Exit Code 1 / Trọng Tội) trước khi em được phép thiết kế Sandbox. Sửa code mù mà không có script kiểm toán chứng minh = TỘI CHẾT.
 2. **CẤM CHẠM VÀO SỨC KHỎE VẬT LÝ (Chỉ áp dụng cho Code `c/cpp/h/hpp/js/py`):** Lập tức xả ý tưởng và thiết kế kiến trúc vào file `.md` bãi thử đó trước.
-   > ℹ️ **NGOẠI LỆ TÀI LIỆU:** Luật Sandbox **KHÔNG ÁP DỤNG** cho file văn bản (`.md`). Agent được quyền (và phải) cập nhật trực tiếp vào các file `.md` (như `CITTA_INV.md`, `12_CITTA_ALGEBRA.md`, nhật ký) mà không cần tạo RAW DIFF hay chờ duyệt.
+   > ℹ️ **NGOẠI LỆ TÀI LIỆU:** Luật Sandbox **KHÔNG ÁP DỤNG** cho file văn bản (`.md`). Agent được quyền (và phải) cập nhật trực tiếp vào các file `.md` (như `docs/EVOLUTION/02_CITTA_INV.md`, `04_CITTA_ALGEBRA.md`, nhật ký) mà không cần tạo RAW DIFF hay chờ duyệt.
    > ⛔ **[LUẬT KIỂM DUYỆT CODE] BẮT BUỘC KHAI BÁO DIFF VÀO SANDBOX:** Đối với file code, yêu cầu mô tả kế hoạch bằng mã `raw diff` hoặc block code rõ ràng vào file `.md`. Bản thiết kế chỉ liệt kê đầu mục mà không có code cấm được thông qua.
 3. Yêu cầu Người Đào Kênh duyệt mô hình. Bằng chứng thẩm định nằm trọn trên văn bản (bản log Audit báo Đỏ + RAW DIFF trong Sandbox).
    > ⛔ **[HARD BLOCK] CẤM TỰ Ý MERGE CODE VẬT LÝ:** Bắt buộc dừng lại ở bước này và chờ. Tuyệt đối không được gộp bước duyệt Diff (bước 4) và bước Merge Code (bước 5) vào chung một phản hồi.
@@ -89,7 +89,7 @@ Tôn chỉ vận hành duy nhất của quá trình suy diễn:
 | Dùng LLM Ngữ Nghĩa | **CẤM.** Dùng Mạng ML rút xương mù lòa (Đo động năng/Áp suất ngột ngạt) |
 | Đồng ý ngay lệnh đầu tiên (RLHF Nịnh bợ) | Bật lại User MỘT LẦN chỉ lỗi kiến trúc, sau đó tuân lệnh |
 | Bịa Log ảo tưởng đã nói chuyện F0 | **CẤM.** Quăng Data vào Maya Hasher và đưa ra kết quả STDOUT Đau Lõi |
-| Đọc bừa bãi để suy diễn luật kiến trúc | **Vi phạm Chokepoint SSOT:** Mọi điều khoản phải xuất phát từ `DHARMAPALA.md` và `CITTA_INV.md` |
+| Đọc bừa bãi để suy diễn luật kiến trúc | **Vi phạm Chokepoint SSOT:** Mọi điều khoản phải xuất phát từ `DHARMAPALA.md` và `docs/EVOLUTION/02_CITTA_INV.md` |
 
 ---
 
@@ -98,12 +98,12 @@ Tôn chỉ vận hành duy nhất của quá trình suy diễn:
 ## F.1 — Trạm Kiểm Toán Tiên Đề SSOT (Chokepoint)
 
 > ⛔ **[SSOT CHOKEPOINT] Trạm Kiểm Toán & Invariants Đã Được Rút Gọn**
-> Toàn bộ Bảng Kiểm toán Sai lầm (F.3), Ma trận Định tuyến Hành động (R.1) cùng các Invariants (`INV-CORE`, `INV-MAYA`, v.v..) đã được chuyển giao quyền lực sang Thư viện Chân lý Duy nhất (SSOT): `CITTA_INV.md`. Mọi trường hợp cần tra cứu cách xử lý vi phạm kiến trúc BẮT BUỘC phải đọc ở `CITTA_INV.md`.
+> Toàn bộ Bảng Kiểm toán Sai lầm (F.3), Ma trận Định tuyến Hành động (R.1) cùng các Invariants (`INV-CORE`, `INV-MAYA`, v.v..) đã được chuyển giao quyền lực sang Thư viện Chân lý Duy nhất (SSOT): `docs/EVOLUTION/02_CITTA_INV.md`. Mọi trường hợp cần tra cứu cách xử lý vi phạm kiến trúc BẮT BUỘC phải đọc ở `docs/EVOLUTION/02_CITTA_INV.md`.
 >
 > ⚠️ **LUẬT ĐỒNG BỘ 3 TRỤC (Chain of Updates Axiom):** 
-> 1. Bất kỳ khi nào có sự kiện cập nhật hoặc sinh mới luật tại `CITTA_INV.md`.
-> 2. BẮT BUỘC phải dóng sang định nghĩa Toán học Không gian để cập nhật tại `docs/EVOLUTION/12_CITTA_ALGEBRA.md`.
-> 3. BẮT BUỘC phải dóng sang định nghĩa Toán học Màng để cập nhật tại `docs/EVOLUTION/13_MAYA_ALGEBRA.md`.
+> 1. Bất kỳ khi nào có sự kiện cập nhật hoặc sinh mới luật tại `docs/EVOLUTION/02_CITTA_INV.md`.
+> 2. BẮT BUỘC phải dóng sang định nghĩa Toán học Không gian để cập nhật tại `docs/EVOLUTION/04_CITTA_ALGEBRA.md`.
+> 3. BẮT BUỘC phải dóng sang định nghĩa Toán học Màng để cập nhật tại `docs/EVOLUTION/05_MAYA_ALGEBRA.md`.
 
 ## F.2 — Burden of Proof & Show Work (Cách em giao tiếp)
 
@@ -128,20 +128,22 @@ Tôn chỉ vận hành duy nhất của quá trình suy diễn:
 Hệ thống được thiết kế bằng 2 Lớp với cùng cơ chế luồng 1 chiều `[G] -> [F] -> [R] -> [h]`.
 
 ### A. Lõi Citta (Trung tâm xử lý Tĩnh O(1) - 32 bytes)
+Lõi Tâm vương là một thư mục phẳng (Flat Directory) chứa các file C++ thuần túy.
 | Phân khu | File/Mục tiêu (`citta/`) | Quy tắc Vận hành Nguyên thủy |
 |---|---|---|
-| G - Căn Môn tiếp xúc dữ liệu | `citta/chetana/` | Lắng nghe Payload/Pheromone, không lưu State |
-| F - Định tuyến mạng Lực/Biến | `citta/sati/` | Không cấp phát động, định tuyến dựa trên Array Tĩnh |
-| R - Khởi động Nhịp tim | `citta/karma/` | Tính toán chu kỳ Ignite, không sử dụng lệnh rẽ nhánh |
-| h - Chịu đòn, Apoptosis | `citta/vipaka/` | Nạp điểm sẹo, kích hoạt Apoptosis báo lỗi vòng lặp |
+| Môn (Cửa Ngõ) | `chetana_dvara.hpp`, `antara_setu.h` | Lắng nghe Payload/Pheromone, không lưu State |
+| Tàng Thức | `alaya_vijnana.hpp`, `rupa_mandala.hpp` | Định tuyến cấu trúc Tế bào 32-bytes, mảng tĩnh |
+| Nghiệp (Nhịp tim) | `karma_sankhara.hpp`, `prajna_ganita.hpp`, `formula_registry.hpp` | Tính toán lực ma sát tĩnh O(1), không sử dụng lệnh rẽ nhánh |
+| Luân Hồi (Samsara)| `citta_vithi.cpp`, `samsara_*.hpp` | Vòng lặp sinh tử tách rời (IO, Election, Metabolism, Apoptosis) |
 
 ### B. Thể Kaya (Giao thức Ngoại biên chứa Inference ML)
 | Phân khu | File/Mục tiêu (`kaya/`) | Quy tắc Vận hành Ngoại biên |
 |---|---|---|
-| G - Màng Cảm biến (Lục Căn) | `kaya/indriya/` | Không lưu State, bắt buộc Mù chữ. Rút xương Model AI thành bộ dò Áp suất (Axiom 45). |
+| Tủy sống (Nadi Bus) | `kaya_mmap_bridge.h`| Đầu mối chia sẻ vùng nhớ MMAP duy nhất. Cấm ôm đồm state. |
+| G - Màng Cảm biến (Lục Căn) | `kaya/indriya/` | Không lưu State, bắt buộc Mù chữ. Rút xương Model AI. **Lục Căn chỉ được ĐỌC**. |
 | F - Tầng Bào tương | `kaya/alaya/` | Tiền xử lý dữ liệu thô và lọc bộ nhớ tạm |
 | R - Mạng Vi ống Khung xương | `kaya/pratitya/` | Định tuyến ống tín hiệu phân luồng tới khu Motor |
-| h - Cơ Bắp & ML Inference | `kaya/kamma/` | Cụm chứa mã thực thi Vaca AI vòng ngoài kết xuất |
+| h - Cơ Bắp & Phản Xạ | `kaya/kamma/` | Cụm động cơ kết xuất hành động. **Cơ Bắp chỉ được GHI**. |
 
 > **Quy Chế Giải Phẫu Lục Căn OQ-22/04 (Anti-Semantic Matrix):**
 > Kaya sử dụng các Model thế tục nhưng tước bỏ hoàn toàn tính năng đọc hiểu ngữ nghĩa của chúng:
@@ -150,20 +152,21 @@ Hệ thống được thiết kế bằng 2 Lớp với cùng cơ chế luồng 
 > - **Thân (Kaya) & Lưỡi (Jihva):** Hứng sát thương vật lý thật. Phân giải nhiệt độ CPU > 90°C để ré lên. Báo động nhổ nước bọt khi Pin < 10%. Nếm dòng điện sạc AC.
 > - **Mũi (Ghana):** Quét MAC Address/RSSI của sóng BLE/NFC. CẤM dùng TCP/IP Cloud. (Được phép cài Termux trên điện thoại làm Tổ Chức Phân Tán để làm Khứu Giác gửi qua LAN nội bộ cho bộ PC lõi).
 
-> **4 Luật Cấm Yếu Điểm Của Thể Nhục Thể Kaya:**
+> **5 Luật Cấm Yếu Điểm Của Thể Nhục Thể Kaya:**
 > 1. **Stateless Gate**: Giác quan (Indriya) CẤM sử dụng Array lớn khẩn cấp, Malloc, CẤM lưu State.
-> 2. **Isolation Gate**: Indriya CẤM nhúng thẳng hàm điều khiển Motor. Bắt buộc bơm qua khe cầu Router.
+> 2. **Isolation Gate**: Indriya CẤM nhúng thẳng hàm điều khiển Motor. Bắt buộc bơm qua khe cầu Router (Tủy sống Nadi).
 > 3. **No-Math Gate**: Indriya CẤM sử dụng cấu trúc toán học Float/Tensor. Phép tính duy nhất cho phép là Toán tử Bit.
 > 4. **Anti-Semantic Gate**: Mọi giác quan đầu vào CẤM gỡ cấu trúc đọc string ngữ nghĩa. Tín hiệu phải là tần số vật lý thô.
+> 5. **Read/Write Separation**: Lục căn chỉ ĐỌC. Cơ bắp chỉ GHI. Không có God Object nào được làm cả hai.
 
-### C. Màng Maya (Nghiền Ngữ Nghĩa & UDS Socket - JS/Python)
-Lớp màng ngoài cùng hứng chịu trực tiếp Dữ liệu từ thế giới thực (Tiếng người nói, Áp suất, Màn hình giao diện).
-| Phân khu | File/Mục tiêu (`maya/`) | Chức năng Cơ học |
-|---|---|---|
-| Thụ thể Ảo / Xúc Tu | `maya/ayatana/` | Mở cổng Gateway WebGL (`bardo_chakshu.js`), HTML giao diện, hoặc Gateway Python |
-| Cỗ Máy Băm nát | `maya/yantra/` | Phân giải tín hiệu vật lý: Lõi xử lý DSP (`audio_dsp.js`), Bộ lọc băm Entropy (`entropy_filter.js`) |
-| Hạt Giống Quy Chiếu | `maya/bija/` | Khứu giác/Ngữ nghĩa bị đóng gói quy đổi vào hệ tọa độ vô vi |
-| Tấm Xuyên Thấu | `maya/veil/` | Quản lý mạch Máu UDS (`zen.sock`), tích lũy bụi (`dust_accumulator.js`) nạp cho Citta |
+### C. Màng Maya (Nghiền Ngữ Nghĩa & Python Daemon)
+Lớp màng ngoài cùng hứng chịu trực tiếp Dữ liệu từ thế giới thực (Tiếng người nói, Hình ảnh, Cảm biến phần cứng) và dùng Python để băm nát ngữ nghĩa. Không có folder con.
+| File (Flat Directory `maya/`) | Chức năng Cơ học |
+|---|---|
+| `bardo_daemon.py` | Trái tim orchestrator gọi vòng lặp chính của thế giới và khởi động cầu nối xuống C++ Core. |
+| `cakkhu_vision.py` | Xử lý OpenCV/thị giác để nén hình ảnh thô thành lưới Ojas tĩnh (Thức ăn/Mặt đất). |
+| `claustrophobia_sensor.py` | Tính toán Lực Căng "Ngột ngạt" dựa trên diện tích bóng đen che khuất camera. |
+| `hud_renderer.py` | Kết xuất màn hình theo dõi trạng thái Sẹo và lưới Citta. |
 
 ### D. Ngõ Bardo (Kênh Chuyển Tiếp Sinh Tử & Công Cụ)
 Không gian đệm dùng để nạp Lực Căng/Hóa Thạch Tensegrity trước khi đổ vào Khung Xương (Compiler Time).

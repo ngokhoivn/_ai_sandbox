@@ -52,11 +52,11 @@ extern "C" void _start() {
     dbg_tick++;
     
     // [PB-8] Pheromone Decay (Cặp 7 Sáng/Tối)
-    kaya_cakkhu_decay_scent(1);
+    kaya_kamma_decay_scent(1);
     
     // [EVO-46] In hình lên Membrane và khuếch tán CA
     kaya_kamma_render_membrane(zen::genome::alive_count);
-    citta_membrane_ca_step();
+    kaya_kamma_ca_step();
     
     // [BOOT-GRACE] Đếm ngược Ân Xá bằng toán học branchless (O(1))
     boot_grace_ticks = citta_select(boot_grace_ticks > 0, boot_grace_ticks - 1, 0);
@@ -72,8 +72,8 @@ extern "C" void _start() {
     int healing = safe_q_d0 + safe_q_d4;
 
     unsigned long long dt_real = citta_rdtsc() - start_tick;
-    // [BYPASS_BRANCH — A49 DEATH]: exit() không thể branchless.
-    if (dt_real > zen::matrix::system::LATENCY_LIMIT_CYCLES) { // [BYPASS_BRANCH]
+    // [BYPASS_OS_BOUNDARY — A49 DEATH]: exit() không thể branchless.
+    if (dt_real > zen::matrix::system::LATENCY_LIMIT_CYCLES) { // [BYPASS_OS_BOUNDARY]
       zen::shunyata::pheromone::emit_latency_death();
       zen::syscall::exit(1);
     }

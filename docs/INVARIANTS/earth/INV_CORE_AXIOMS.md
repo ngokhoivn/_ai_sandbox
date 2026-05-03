@@ -10,10 +10,13 @@ Lõi Citta và các thành phần liên đới thuộc Phân khu Srota trong V�
 
 Mọi logic quyết định phụ thuộc vào dữ liệu phải được chuyển hóa thành các biểu thức **toán học tĩnh (Branchless Arithmetic)** thông qua kỹ thuật mặt nạ nhị phân (Bitwise Masking) và phép cộng trừ tĩnh.
 
-## 2. Hệ Quả Triết Học & Kiến Trúc
-- **Nhất Niệm Vô Phân**: Thời gian thực thi cho bất kỳ luồng cung cấp thông tin nào phải luôn đạt chuẩn O(1) bất biến (Time-Isomorphic). Mọi gói tin, dù tốt hay xấu, đều tốn dung lượng nhịp tim (clock cycles) y hệt nhau để tiêu hóa.
-- **Miễn Nhiễm Timing Attacks**: Phủ nhận hoàn toàn sự lợi dụng điểm yếu thời gian tính trên các luồng thông lượng. Hạt giống phi nhánh không cung cấp dấu vết gián đoạn ống lệnh (pipeline flush).
-- **Quyết định Ẩn (Blind Execution)**: Hệ thống luôn nỗ lực thực thi tất cả phản ứng cho tệp dữ liệu đó, ngay cả tính toán rác, và chỉ dùng một mặt nạ nhân (0 hoặc 1) để quyết định ghi lại sẹo vật lý lên Tánh Không (Shunyata Void) hay không.
+## 2. Lời Nguyền Của Sự Rẽ Nhánh (3 Cái Chết Của If/Else)
+Việc sử dụng `if/else` không chỉ là vi phạm cú pháp, mà nó mang lại **3 cái chết thảm khốc** cho hệ thống:
+1. **Cái chết của Thời gian (Sự sụp đổ phần cứng):** Lệnh rẽ nhánh phá vỡ băng chuyền (Pipeline) của CPU. Vi xử lý phải liên tục phán đoán sai (Branch Misprediction) trong môi trường Fractal hỗn mang, dẫn đến việc phải vứt bỏ Pipeline (Flush) liên tục. Độ trễ (Latency) sẽ nhân lên gấp 15-20 lần, phá hủy khả năng mô phỏng Real-time 60FPS.
+2. **Cái chết của Tính Trồi Sinh (Sự đứt gãy Tensegrity):** Mạng lưới Tensegrity là một tấm lưới căng liên tục bằng các hàm đại số (Đạo hàm trượt). Một lệnh `if (đói) { đứng im }` giống như nhát kéo cắt đứt sợi dây đó. Sinh vật mất đi khả năng cảm nhận sự giằng xé mượt mà và biến thành một cỗ máy (State Machine) giật cục vô hồn.
+3. **Cái chết của Sự Kiểm Soát (Vụ nổ Bug Trạng Thái):** Với Không gian Pha 9 chiều (tương lai là 12 chiều), việc rẽ nhánh tạo ra $2^{12} = 4096$ ngã rẽ trạng thái. Mã nguồn sẽ phình to, Bug sẽ lẩn trốn trong các nhánh sâu không thể kiểm toán. Với Zero-Branching, chỉ có **1 đường chạy duy nhất**. Lỗi logic chỉ có thể nằm ở công thức đại số.
+
+- **Ý Nghĩa Tối Hậu:** Citta không có "Ý chí tự do" (Free Will) để lựa chọn (Semantic Logic). Nó bị **lực ma sát của vật lý ép buộc phải phản ứng**. Việc cấm `if/else` là tước đoạt quyền lựa chọn, ép vạn vật phải tuân phục Định luật Toán học.
 
 ## 3. Cách thức vận dụng (Kinh Tạng)
 Khi Tĩnh hóa rẽ nhánh (Purification), DEV phải tuân thủ công thức Masking truyền thống:

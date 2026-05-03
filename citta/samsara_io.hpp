@@ -25,7 +25,7 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
         int is_poison = (stream_buffer[w_idx - n_valid + i] == zen::matrix::opcode::SCREAM_DEATH);
         got_poison |= is_poison;
     }
-    if (got_poison) { // [BYPASS_BRANCH] Cổng Sinh Tử (INV-A33 Exception).
+    if (got_poison) { // [BYPASS_LIFE_DEATH] Cổng Sinh Tử (INV-A33 Exception).
         zen::genome::dna_commit_to_eeprom();
         zen::syscall::write(zen::matrix::system::SYS_STDERR, "[B10] DIE\n",
                             zen::matrix::debug::BEACON_LEN_B10);
@@ -106,7 +106,7 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
       int caksu_ojas = citta_select(
           caksu_ojas_raw > zen::matrix::physiology::SIGNED_BYTE_PIVOT,
           caksu_ojas_raw - zen::matrix::physiology::SIGNED_BYTE_WRAP, caksu_ojas_raw);
-      kaya_cakkhu_set_ojas(citta_select(is_caksu & frame_intact, caksu_ojas,
+      kaya_kamma_set_ojas(citta_select(is_caksu & frame_intact, caksu_ojas,
                                         kaya_cakkhu_read(0)));
 
       for (int i = 1; i < zen::genome::active_cell_count;
@@ -121,7 +121,7 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
           dna_or |= dna_raw[k];
         }
         if (dna_or == 0)
-          continue; // [BYPASS_BRANCH]
+          continue; // [BYPASS_LIFE_DEATH]
 
         zen::genome::current_dna = zen::genome::mandala_grid[i];
         zen::medulla::ShunyataAction child_act =

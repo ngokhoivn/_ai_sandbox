@@ -21,7 +21,7 @@ void* memset(void* dest, int val, unsigned long len) {
 // kaya_cakkhu_read broadcast giá trị cho mọi cell mỗi tick.
 static int g_cakkhu_last_ojas = 0;
 
-void kaya_cakkhu_set_ojas(int ojas) {
+void kaya_kamma_set_ojas(int ojas) {
     g_cakkhu_last_ojas = ojas;
 }
 
@@ -125,7 +125,7 @@ static int caksu_read_stdin_full(void *buf, long total) {
     long received = 0;
     while (received < total) {
         long n = caksu_raw_read((char*)buf + received, total - received);
-        if (n <= 0) return 0; // EOF hoặc lỗi ống dẫn [BYPASS_BRANCH] Luật Ngoại Lệ I/O Biên Giới
+        if (n <= 0) return 0; // EOF hoặc lỗi ống dẫn [BYPASS_OS_BOUNDARY] Luật Ngoại Lệ I/O Biên Giới
         received += n;
     }
     return 1;

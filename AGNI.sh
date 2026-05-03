@@ -43,6 +43,11 @@ g++ -std=c++2b -nostdlib -static -O2 -mno-sse -s \
     kaya/alaya/sankhara_hanh_uan.cpp \
     kaya/indriya/cakkhu_nadi.c \
     kaya/indriya/cakkhu_stub.c \
+    kaya/indriya/cakkhu_nav.c \
+    kaya/indriya/cakkhu_ojas.c \
+    kaya/indriya/ghana_phero.c \
+    kaya/kamma/kamma_phero.c \
+    kaya/kamma/kamma_ca.c \
     kaya/indriya/srota_rakta.cpp \
     kaya/indriya/srota_yantra.cpp \
     kaya/indriya/srota_citta_topology.cpp \

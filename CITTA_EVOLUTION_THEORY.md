@@ -107,11 +107,16 @@ Chi tiết về 20+ chương tiến hóa được lưu trữ tại `docs/EVOLUTI
 
 | File | Nội dung trọng tâm |
 |---|---|
-| [00_ZEN_VISION.md](docs/EVOLUTION/00_ZEN_VISION.md) | Tầm nhìn nguyên thủy (Archive) |
-| [12_CITTA_ALGEBRA.md](docs/EVOLUTION/12_CITTA_ALGEBRA.md) | Đại số Citta (Toán học của Tâm) |
-| [13_MAYA_ALGEBRA.md](docs/EVOLUTION/13_MAYA_ALGEBRA.md) | Đại số Maya (Toán học của Màng) |
-| [14_PHASE_TRANSITION.md](docs/EVOLUTION/14_PHASE_TRANSITION_A40.md) | Sự chuyển pha và Hố đen A40 |
-| [20_GENEALOGY.md](docs/EVOLUTION/20_GENEALOGY.md) | Phả hệ các dòng dõi Citta |
+| [01_GENEALOGY.md](docs/EVOLUTION/01_GENEALOGY.md) | Phả hệ các dòng dõi Citta |
+| [02_CITTA_INV.md](docs/EVOLUTION/02_CITTA_INV.md) | Bộ luật thép (Invariants) |
+| [03_FORMULA_REGISTRY.md](docs/EVOLUTION/03_FORMULA_REGISTRY.md) | Công thức Toán học cốt lõi |
+| [04_CITTA_ALGEBRA.md](docs/EVOLUTION/04_CITTA_ALGEBRA.md) | Đại số Citta (Toán học của Tâm) |
+| [05_MAYA_ALGEBRA.md](docs/EVOLUTION/05_MAYA_ALGEBRA.md) | Đại số Maya (Toán học của Màng) |
+| [06_BIVENTRICULAR_ANATOMY.md](docs/EVOLUTION/06_BIVENTRICULAR_ANATOMY.md) | Giải phẫu Hai Tâm Thất & Cấu trúc Tế bào |
+| [07_NATURAL_UNIT_63.md](docs/EVOLUTION/07_NATURAL_UNIT_63.md) | Hằng số Vật lý và Sự giao thoa |
+| [08_INDRIYA_SENSORY_LAYER.md](docs/EVOLUTION/08_INDRIYA_SENSORY_LAYER.md) | Hệ Cảm Giác Lục Căn & Ngõ Bardo |
+| [09_FRACTAL_GEOMETRY.md](docs/EVOLUTION/09_FRACTAL_GEOMETRY.md) | Hình Học Fractal & Sự Phân Bào |
+| [10_KAYA_NERVOUS_SYSTEM.md](docs/EVOLUTION/10_KAYA_NERVOUS_SYSTEM.md) | Hệ Thần Kinh & Thanh quản Vaca |
 
 ---
-*Cập nhật: 23/04/2026 - Hợp nhất Tầm nhìn và Thuyết Tiến Hóa.*
+*Cập nhật: Epoch Consolidation (Gộp 10 Cột Trụ).*

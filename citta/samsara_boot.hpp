@@ -10,10 +10,15 @@ extern "C" long viveka_gabhira_v2(void **out_grid, int *out_fan_out,
                                   int *out_depth);
 extern "C" int kaya_cakkhu_read(int cell_idx);
 extern "C" void kaya_cakkhu_refresh_io(void);
-extern "C" void kaya_cakkhu_set_ojas(int ojas);
+extern "C" void kaya_kamma_set_ojas(int ojas);
 extern "C" void kaya_cakkhu_init(int max_cells, void *retina_ptr);
 extern "C" void kaya_alaya_register(int cell_idx);
 extern "C" void kaya_alaya_set_mass(int cell_idx, short mass);
+extern "C" void kaya_alaya_set_reserve(int cell_idx, unsigned char reserve);
+extern "C" void kaya_alaya_set_tension(int cell_idx, unsigned char tension);
+extern "C" void kaya_alaya_set_scar(int cell_idx, unsigned char scar);
+extern "C" void kaya_alaya_set_gen(int cell_idx, unsigned char gen);
+extern "C" void kaya_alaya_set_radius(int cell_idx, unsigned char radius);
 extern "C" void kaya_alaya_set_queen(int cell_idx, int is_queen);
 extern "C" int kaya_alaya_is_queen(int cell_idx);
 extern "C" void kaya_alaya_clear_all_queens();
@@ -26,20 +31,21 @@ extern "C" int kaya_get_spawn_count(void);
 extern "C" void kaya_cakkhu_noop(int cell_idx);
 extern "C" void kaya_cakkhu_noop_spawn(int child_idx, int parent_idx);
 extern "C" void kaya_alaya_spawn_child(int child_idx, int parent_idx);
-extern "C" void kaya_cakkhu_set_scent(int cell_idx, unsigned char val);
+extern "C" void kaya_kamma_set_scent(int cell_idx, unsigned char val);
 extern "C" int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy);
 extern "C" int kaya_cakkhu_get_phero(unsigned short cx, unsigned short cy);
 extern "C" int kaya_cakkhu_get_scent(unsigned short cx, unsigned short cy);
-extern "C" void kaya_cakkhu_decay_scent(int decay_rate);
+extern "C" void kaya_kamma_decay_scent(int decay_rate);
 extern "C" int kaya_alaya_get_density(unsigned short cx, unsigned short cy);
 extern "C" void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y);
 extern "C" void kaya_alaya_spawn_at(int cell_idx, unsigned short x, unsigned short y);
+extern "C" void kaya_alaya_noop_spawn_at(int cell_idx, unsigned short x, unsigned short y);
 extern "C" int kaya_cakkhu_get_courtship(unsigned short cx, unsigned short cy);
-extern "C" void kaya_cakkhu_set_courtship(int cell_idx, unsigned char val);
-extern "C" void kaya_cakkhu_decay_courtship(int decay_rate);
+extern "C" void kaya_kamma_set_courtship(int cell_idx, unsigned char val);
+extern "C" void kaya_kamma_decay_courtship(int decay_rate);
 extern "C" void kaya_kamma_render(void *raw_grid);
 extern "C" void kaya_kamma_render_membrane(int active_cells);
-extern "C" void citta_membrane_ca_step(void);
+extern "C" void kaya_kamma_ca_step(void);
 
 // [TH-001] KIỂM TOÁN TÓAN HỌC (Checksum Dấu Ấn Tự Sinh)
 static inline bool is_frame_intact(const zen::Byte *frame) {
@@ -210,7 +216,7 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
     void (*reg[2])(int) = {kaya_cakkhu_noop, kaya_alaya_register};
     reg[do_boot != 0](i);
     
-    void (*spawn[2])(int, unsigned short, unsigned short) = {(void (*)(int, unsigned short, unsigned short))kaya_cakkhu_noop_spawn, kaya_alaya_spawn_at};
+    void (*spawn[2])(int, unsigned short, unsigned short) = {kaya_alaya_noop_spawn_at, kaya_alaya_spawn_at};
     spawn[do_boot != 0](i, sx, sy);
   }
   
@@ -226,7 +232,7 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
       dna_or |= ((zen::Byte *)&zen::genome::mandala_grid[i])[b];
     }
     int is_alive = (dna_or != 0);
-    if (is_alive) { // [BYPASS_BRANCH] Death Gate đăng ký
+    if (is_alive) { // [BYPASS_LIFE_DEATH] Death Gate đăng ký
       kaya_alaya_register(i);
     }
   }

@@ -20,7 +20,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
       dna_or |= dna_raw[k];
     }
     if (dna_or == 0)
-      continue; // [BYPASS_BRANCH]
+      continue; // [BYPASS_LIFE_DEATH]
 
     int explode =
         (zen::genome::mandala_grid[i]
@@ -167,7 +167,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
           zen::matrix::physiology::EXCRETION_COST_SHIFT - 1, // shift=1
           zen::matrix::physiology::SCENT_DEATH_MASK,
           zen::matrix::physiology::SCENT_INTEN_MASK);
-      kaya_cakkhu_set_scent(i, (unsigned char)(death_scent & (-explode)));
+      kaya_kamma_set_scent(i, (unsigned char)(death_scent & (-explode)));
     }
 
     // ════════════════════════════════════════════════════════════

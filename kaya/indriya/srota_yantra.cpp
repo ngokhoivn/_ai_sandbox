@@ -25,7 +25,7 @@ struct karma_cgraph *srota_build_graph_conv(srota_samsara &samsara,
   const auto &hparams = model.hparams;
 
   int is_exp_ctx = (bhava.exp_n_audio_ctx > 0);
-  const int n_ctx = (int)citta_select_ull(is_exp_ctx, bhava.exp_n_audio_ctx,
+  const int n_ctx = citta_formula_srota_ctx_select(is_exp_ctx, bhava.exp_n_audio_ctx,
                                           hparams.n_audio_ctx);
 
   const int n_mels = hparams.n_mels;
@@ -75,7 +75,7 @@ struct karma_cgraph *srota_build_graph_encoder(srota_samsara &samsara,
   const auto &hparams = model.hparams;
 
   int is_exp_ctx = (bhava.exp_n_audio_ctx > 0);
-  const int n_ctx = (int)citta_select_ull(is_exp_ctx, bhava.exp_n_audio_ctx,
+  const int n_ctx = citta_formula_srota_ctx_select(is_exp_ctx, bhava.exp_n_audio_ctx,
                                           hparams.n_audio_ctx);
 
   const int n_state = hparams.n_audio_state;
@@ -244,7 +244,7 @@ bool srota_encode_internal(srota_samsara &samsara, srota_bhava &bhava,
     {
       const auto &mel_inp = bhava.mel;
       int is_exp_ctx = (bhava.exp_n_audio_ctx > 0);
-      const int n_ctx = (int)citta_select_ull(
+      const int n_ctx = citta_formula_srota_ctx_select(
           is_exp_ctx, bhava.exp_n_audio_ctx, samsara.model.hparams.n_audio_ctx);
 
       int16_t *dst = alaya_s_rakta_arena;
@@ -338,20 +338,20 @@ extern "C" void citta_srota_extract_dukkha(const int16_t *pcm, int samples,
   for (int i = 0; i < n_elems; i++) {
     mean += data[i];
   }
-  int n_elems_safe = n_elems + (int)citta_select_ull(n_elems <= 0, 1, 0);
+  int n_elems_safe = citta_formula_srota_safe_elems(n_elems);
   mean = mean / n_elems_safe;
 
   int32_t tension_sum = 0;
   for (int i = 0; i < n_elems; i++) {
     int32_t diff = data[i] - mean;
     // Lấy trị tuyệt đối làm Lực Ma sát tĩnh
-    tension_sum += (int32_t)citta_select_ull(diff > 0, diff, -diff);
+    tension_sum += citta_formula_srota_abs_diff(diff);
   }
 
   // Nén Tensegrity (Tension sum -> Dukkha 0-255)
   uint32_t avg_tension = tension_sum / n_elems_safe;
   uint8_t final_dukkha =
-      (uint8_t)citta_select_ull(avg_tension <= 255, avg_tension, 255);
+      (uint8_t)citta_min(avg_tension, 255);
 
   *out_dukkha = final_dukkha;
 }

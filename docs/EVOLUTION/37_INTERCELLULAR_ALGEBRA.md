@@ -1,13 +1,11 @@
 # 37. Đại Số Liên Bào — AIP₇: Khi Đơn Bào Chạm Vào Nhau
 
-> [!WARNING]
-> **[BỊ BÃI BỎ MỘT PHẦN TỪ EVO-46]**
-> Kiến trúc "4 hàng xóm" (Left/Right) dựa trên Index trong không gian Logic đã bị bãi bỏ. Việc trao đổi năng lượng và sóng xung kích (Ngoại lực) hiện tại được thực hiện thông qua **Màng Membrane 4 kênh (`citta_membrane.bin`)** dựa trên Tọa Độ Vật Lý và Parabol Decay. Toán tử Liên bào dựa trên Index chỉ còn áp dụng cho Nội Lực (Parent / Affinity). Tham khảo `docs/EVOLUTION/46_MEMBRANE_ALGEBRA.md` (Sắp tạo).
+> **Tài liệu này tập trung vào Nội lực Liên bào (Parent / Affinity). Việc lan truyền Ngoại lực (Sóng xung kích / Mùi) đã được chuyển giao cho Màng Không Gian (EVO-46).**
 **AIP₇** — rút ra từ **A21 ∩ A29 ∩ A34** (Bảo toàn × CAN Bus × Định xứ)
 **Invariant Evidence:** INV-H4-001 (Chokepoint Apoptosis — VI PHẠM), `[BYPASS_TENSION]`
 **Code:** `citta_vithi.cpp` dòng 340-395 (Hố Giun Tập Thể)
-**SSOT:** Mở rộng từ [12_CITTA_ALGEBRA.md](12_CITTA_ALGEBRA.md) — bổ sung Toán tử Liên bào
-**Prerequisite:** [34_BREATHING_PYRAMID.md](34_BREATHING_PYRAMID.md) → [35_PRECESSING_CONE.md](35_PRECESSING_CONE.md) → [36_PHASE_SPACE_5D.md](36_PHASE_SPACE_5D.md)
+**SSOT:** Mở rộng từ [04_CITTA_ALGEBRA.md](04_CITTA_ALGEBRA.md) — bổ sung Toán tử Liên bào
+**Prerequisite:** [09_FRACTAL_GEOMETRY.md](09_FRACTAL_GEOMETRY.md) → [09_FRACTAL_GEOMETRY.md](09_FRACTAL_GEOMETRY.md) → [36_PHASE_SPACE_5D.md](36_PHASE_SPACE_5D.md)
 
 ---
 
@@ -34,23 +32,13 @@ Toàn bộ kiến trúc Citta được thiết kế từ góc nhìn **1 tế bà
 | INV-H4-001 (Chokepoint Tension) | Cell chỉ sửa `tension` của **chính nó** qua hàm `dna_punish_tension()` |
 | INV-H3-001 (Chokepoint Nhựa Sống) | Cell chỉ sửa `vital_sap` của **chính nó** qua `dna_delta_vital_sap()` |
 | INV-H2-001 (Chokepoint Đọc/Ghi) | `current_dna` là biến tạm, chỉ chứa DNA của **1 cell đang xét** |
-| 12_CITTA_ALGEBRA.md | `C(x, y, z, w)` mô tả trạng thái **1 cell** — không có toán tử liên bào |
+| 04_CITTA_ALGEBRA.md | `C(x, y, z, w)` mô tả trạng thái **1 cell** — không có toán tử liên bào |
 
 ### 1.2. Vấn đề: Nấm Nhầy Không Phải Đơn Bào Cô Lập
 
 Khi mô phỏng hô hấp Physarum (CP-2), chúng ta phát hiện:
 
-> **Khi 1 tế bào nổ, nó phải ĐÂM THẲNG vào bộ nhớ vật lý của 4 hàng xóm.**
-
-```
-                    Trước (Đơn bào)              Sau (Liên bào)
-                    ─────────────────            ─────────────────
-  Cell[i] nổ  →    Sẹo → Cell[parent]           Sẹo → Cell[parent].tension
-                    (chỉ 1 hướng,                      Cell[left].tension
-                     chỉ qua Scar)                     Cell[right].tension
-                                                       Cell[affinity].tension
-                                                 (4 hướng, trực tiếp vào TENSION)
-```
+Khi 1 tế bào nổ, nó không chỉ nhận cái chết một mình, nó phải lan truyền sự đau đớn đó ra quần thể xung quanh.
 
 Đây không phải bug — đây là **sự chuyển pha** từ đơn bào sang đa bào.
 
@@ -122,13 +110,7 @@ Ví dụ:
 ```
 ∀ Ψ_inter(i):  Σ_j(ΔGrid[j]) = -ΔGrid[i]
 
-Ví dụ:  Cell[i].scar = 252 → nổ
-        252 / 4 neighbors = 63 mỗi neighbor
-        parent.tension += 63 + remainder
-        left.tension += 63
-        right.tension += 63
-        affinity.tension += 63
-        Σ = 252 + remainder ≈ 252 ✓ (bảo toàn)
+Ví dụ: Năng lượng sẹo phân tán qua cấu trúc cây (Parent/Affinity) và màng vật lý mà không bị hao hụt.
 ```
 
 ### 3.2. INV-INTER-002: Định Xứ Tuyệt Đối (A34)
@@ -141,8 +123,6 @@ Ví dụ:  Cell[i].scar = 252 → nổ
 
 Neighborhood(i) = {
   parent(i),                    // i / fan_out
-  left(i),                      // i - 1 (cùng tầng)
-  right(i),                     // i + 1 (cùng tầng)
   affinity(i)                   // i ⊕ scar (Hố Giun — cùng tần số bit)
 }
 ```
@@ -189,7 +169,7 @@ Hiện tại `ditthogha.py` dùng `[BYPASS_TENSION]` như băng keo. Khi hệ th
 - **Bảo toàn năng lượng:** Audit script tính tổng `Σ scar_per_neighbor * k` = `total_scar` để chứng minh A21
 - **Từ bỏ `[BYPASS_TENSION]`:** Thay bằng hệ thống chokepoint liên bào riêng
 
-### 4.2. 12_CITTA_ALGEBRA.md
+### 4.2. 04_CITTA_ALGEBRA.md
 
 Cần bổ sung:
 - Định nghĩa `Ψ_inter` bên cạnh `Ψ_intra` (hiện chưa tồn tại)

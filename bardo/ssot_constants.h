@@ -66,6 +66,8 @@
 #define VOID_OFFSET_EMO_WEIGHT        5
 #define VOID_OFFSET_BIRTH_TIMER       6
 #define VOID_OFFSET_SEGMENTS          7
+#define VOID_OFFSET_SIZE              8
+#define VOID_OFFSET_SCAR              1
 #define VOID_OFFSET_SHADOW_D0         2
 #define VOID_OFFSET_EPIGENETIC        3
 #define VOID_EMPTY                    0
@@ -146,11 +148,13 @@
 #define SROTRA_SENSITIVITY            12
 #define MEL_N_FILTERS                 40
 #define CROWDING_PENALTY_ALPHA        2  // Gốc C (probe): hệ số đàn áp mật độ kiến
-#define PHEROMONE_BLUR_KERNEL         31
 #define BRIGHTNESS_ATTENUATION_SHIFT  2
 #define SROTRA_MEL_SHIFT              20
 #define VACA_SUBDIVISION_STEPS        16
-#define OJAS_BLUR_KERNEL              31
+#define MEMBRANE_R_OJAS               0
+#define MEMBRANE_G_HURT               1
+#define MEMBRANE_B_PHERO              2
+#define MEMBRANE_A_TRAIL              3
 
 // ===== SYNC (samsara_matrix.json:SYNC) =====
 #define SYNC_IDLE                     0

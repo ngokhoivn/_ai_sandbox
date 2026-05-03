@@ -71,10 +71,10 @@ class CITTAIndexSync(AuditGate):
 
     def check_global(self, file_index: dict[str, str]) -> List[Violation]:
         violations = []
-        citta_inv_content = file_index.get("CITTA_INV.md", "")
+        citta_inv_content = file_index.get("docs/EVOLUTION/02_CITTA_INV.md", "")
         
         if not citta_inv_content:
-            violations.append(Violation(self.gate_id, "HOẠI TỬ", "CITTA_INV.md", 0, "Không tìm thấy tệp cốt lõi CITTA_INV.md! Nguồn Sự Thật Chân Lý đã biến mất!"))
+            violations.append(Violation(self.gate_id, "HOẠI TỬ", "docs/EVOLUTION/02_CITTA_INV.md", 0, "Không tìm thấy tệp cốt lõi CITTA_INV.md! Nguồn Sự Thật Chân Lý đã biến mất!"))
             return violations
 
         lines = citta_inv_content.splitlines()

@@ -270,7 +270,7 @@ namespace medulla::kriya {
         tension::on_vikalpa_friction(friction);
 
         ShunyataAction act;
-        act.emit_heartbeat = (mask != 0); // [BYPASS_BRANCH] Chỉ emit nếu khớp
+        act.emit_heartbeat = (mask != 0); // Chỉ emit nếu khớp
         act.emit_firewall = false;
         
         return act;

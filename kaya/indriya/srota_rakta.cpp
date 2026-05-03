@@ -30,11 +30,7 @@ extern const int16_t
 
 namespace { // CỘNG ĐỒNG HÀM ẨN THÂN
 
-uint8_t citta_dukkha_log(uint32_t val) {
-  uint32_t safe_val = val | (val == 0);
-  uint8_t log2_val = 31 - __builtin_clz(safe_val);
-  return (int32_t)citta_select_ull(val != 0, (log2_val * 8), 0);
-}
+// (citta_dukkha_log đã được di dời sang SSOT: citta_formula_srota_dukkha_log)
 
 void citta_fft_25(int16_t *in, int16_t *out) {
   const int N = 25;
@@ -102,18 +98,18 @@ void log_rakta_spectrogram_worker_thread(int ith,
   int16_t *fft_in = alaya_fft_in;
   int16_t *fft_out = alaya_fft_out;
 
-  for (; i < CITTA_MIN(n_samples / frame_step + 1, rakta.n_len);
+  for (; i < citta_min(n_samples / frame_step + 1, rakta.n_len);
        i += n_threads) {
     const int offset = i * frame_step;
 
-    int fill_limit = CITTA_MIN(frame_size, n_samples - offset);
+    int fill_limit = citta_min(frame_size, n_samples - offset);
     for (int j = 0; j < fill_limit; j++) {
       uint16_t phase = (uint16_t)((j * 65536) / frame_size);
       int32_t hann_val = (65536 - citta_q16_cos_fast(phase)) >> 2;
       fft_in[j] = (int16_t)(((int32_t)hann_val * samples[offset + j]) >> 15);
     }
 
-    int pad_start = CITTA_MAX(fill_limit, 0);
+    int pad_start = citta_max(fill_limit, 0);
     for (int k = pad_start; k < frame_size; k++) {
       fft_in[k] = 0;
     }
@@ -132,8 +128,8 @@ void log_rakta_spectrogram_worker_thread(int ith,
       for (int k = 0; k < n_fft; k++) {
         sum += ((int32_t)fft_out[k] * citta_vikalpa_q15[j * n_fft + k]) >> 15;
       }
-      sum = CITTA_MAX(sum, 1);
-      s_rakta_arena[j * rakta.n_len + i] = citta_dukkha_log(sum);
+      sum = citta_max(sum, 1);
+      s_rakta_arena[j * rakta.n_len + i] = citta_formula_srota_dukkha_log(sum);
     }
   }
 }
@@ -178,11 +174,11 @@ int log_rakta_spectrogram(srota_bhava &bhava, const int16_t *samples,
   // Dukkha Normalization (Int8 Clamping)
   uint8_t mmax = 0;
   for (int i = 0; i < rakta.n_mel * rakta.n_len; i++) {
-    mmax = CITTA_MAX(mmax, s_rakta_arena[i]);
+    mmax = citta_max(mmax, s_rakta_arena[i]);
   }
-  uint8_t threshold = (uint8_t)citta_select_ull(mmax > 32, (mmax - 32), 0);
+  uint8_t threshold = citta_formula_srota_norm_threshold(mmax);
   for (int i = 0; i < rakta.n_mel * rakta.n_len; i++) {
-    s_rakta_arena[i] = (uint8_t)CITTA_MAX(s_rakta_arena[i], threshold);
+    s_rakta_arena[i] = (uint8_t)citta_max(s_rakta_arena[i], threshold);
   }
   return 1;
 }
@@ -197,7 +193,7 @@ int srota_pcm_to_rakta_with_bhava(struct srota_samsara *samsara,
                                   SROTA_N_FFT, SROTA_HOP_LENGTH,
                                   samsara->model.filters.n_mel, n_threads,
                                   samsara->model.filters, 0, bhava->mel);
-  return (int32_t)citta_select_ull(res, 0, -1);
+  return citta_formula_srota_error_map(res);
 }
 
 int srota_pcm_to_rakta(struct srota_samsara *samsara, const int16_t *samples,

@@ -3,7 +3,7 @@
 > *"Nó cần phải chết nếu ở ngoài quá lâu."*
 > — Người Đào Kênh, 02/05/2026
 
-**Cross-ref:** [34_BREATHING_PYRAMID.md](./34_BREATHING_PYRAMID.md) (§X), [36_PHASE_SPACE_5D.md](./36_PHASE_SPACE_5D.md), [37_INTERCELLULAR_ALGEBRA.md](./37_INTERCELLULAR_ALGEBRA.md)
+**Cross-ref:** [09_FRACTAL_GEOMETRY.md](./09_FRACTAL_GEOMETRY.md) (§X), [36_PHASE_SPACE_5D.md](./36_PHASE_SPACE_5D.md), [37_INTERCELLULAR_ALGEBRA.md](./37_INTERCELLULAR_ALGEBRA.md)
 **Axiom gốc:** A21 (Bảo toàn), A33 (Branchless), A40 (Nén Thời Gian), A50 (Fractal Pruning)
 **SSOT Code:** `samsara_apoptosis.hpp`, `samsara_metabolism.hpp`, `karma_intercellular.hpp`, `samsara_election.hpp`
 
@@ -76,20 +76,15 @@ Hiện tại, `void[GEN]` (Generation — `VOID_OFFSET_GEN = 4`) chỉ được 
 - Gen tăng mỗi tick: `gen += 1` nếu `gen < 255` (`karma_sankhara.hpp:59-61`)
 - Gen **KHÔNG ảnh hưởng tới Tension hay Reserve** → Không tạo ra áp lực chết theo thời gian
 
-### Tại sao Queen bất tử?
+### Tại sao Queen từng bất tử (trước EVO-46)?
 
+Trước khi có Màng Không Gian (Membrane), thức ăn được bơm trực tiếp qua Hố Giun Index:
 ```
-Fick's Law (Trophallaxis):
+Fick's Law (Trophallaxis cũ):
   Cell đói (reserve thấp) ← nhận reserve từ → Cell no (reserve cao)
-  Chạy MỌI TICK, qua 4 hàng xóm: parent, left, right, affinity
-  Code: samsara_apoptosis.hpp:172-178
 ```
 
-> [!WARNING]
-> **[BỊ BÃI BỎ MỘT PHẦN TỪ EVO-46]**
-> Cơ chế `shockwave_tension` bắn vào 4 hàng xóm trong Không Gian Pha (Left, Right) đã được thay thế bằng Sóng Xung Kích lan tỏa trên **Màng Membrane 4 kênh (`citta_membrane.bin`)** (Ngoại lực Tọa độ). Hố Giun (Affinity) và Cha (Parent) vẫn giữ nguyên như là Nội Lực cấu trúc. Tham khảo `docs/EVOLUTION/46_MEMBRANE_ALGEBRA.md`.
-
-Queen nằm ở góc bản đồ (không có Ojas), nhưng 4 hàng xóm trong Không Gian Pha (Index DNA) lại ở **giữa mỏ thức ăn**. Thức ăn bơm xuyên không gian qua Hố Giun → Reserve Queen **không bao giờ chạm 0** → T2 không kích hoạt → **Bất tử**.
+Dù Queen nằm ở góc bản đồ (không có Ojas), nhưng các hàng xóm lại ở **giữa mỏ thức ăn**. Thức ăn bơm xuyên không gian qua Hố Giun → Reserve Queen **không bao giờ chạm 0** → T2 không kích hoạt → **Bất tử**. Cơ chế truyền thức ăn này đã được chuyển lên Màng Membrane, khắc phục hoàn toàn lỗi bất tử này.
 
 ---
 

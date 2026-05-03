@@ -67,6 +67,10 @@ inline void birth_zero_init(int child_idx, int queen_idx, int do_birth) {
   genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
       static_cast<Byte>(citta_select(do_birth, zen::matrix::physiology::ZENO_SCAR_FLOOR,
           genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]));
+  // [EVO-52] Kích thước sơ sinh = 1 pixel (Không ngoại lệ)
+  genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE] =
+      static_cast<Byte>(citta_select(do_birth, zen::matrix::physiology::CELL_RADIUS_DEFAULT,
+          genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE]));
 }
 
 // ─── Ψ_inter Type 2.5: BIRTH SEXUAL INIT ──────────────────────────
@@ -94,7 +98,12 @@ inline void birth_sexual_init(int child_idx, int mother_idx, int do_birth, int c
   
   // Cài đặt thông số sinh học (Tánh Không khởi thủy cho Sẹo và Năng lượng)
   Byte m_gen = genome::mandala_grid[mother_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
-  Byte next_gen = static_cast<Byte>(citta_select(m_gen < zen::matrix::topology::VOID_FILLED, m_gen + 1, zen::matrix::topology::VOID_FILLED));
+  
+  // [EVO-51 §4] Kế thừa Epigenetic (Scar_bố_mẹ -> Gen_con)
+  int epigenetic_load = ((int)mother_scar >> 4) + ((int)partner_scar >> 4); // [BYPASS_MAGIC] EPIGENETIC_SHIFT = 4
+  int raw_next_gen = (int)m_gen + 1 + epigenetic_load;
+  
+  Byte next_gen = static_cast<Byte>(citta_select(raw_next_gen < zen::matrix::topology::VOID_FILLED, raw_next_gen, zen::matrix::topology::VOID_FILLED));
   genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] = 
       static_cast<Byte>(citta_select(do_birth, next_gen, genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN]));
       
@@ -110,6 +119,10 @@ inline void birth_sexual_init(int child_idx, int mother_idx, int do_birth, int c
   genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
       static_cast<Byte>(citta_select(do_birth, zen::matrix::physiology::ZENO_SCAR_FLOOR,
           genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]));
+  // [EVO-52] Kích thước sơ sinh = 1 pixel (Không ngoại lệ)
+  genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE] =
+      static_cast<Byte>(citta_select(do_birth, zen::matrix::physiology::CELL_RADIUS_DEFAULT,
+          genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE]));
 }
 
 // ─── Ψ_inter Type 3: FEEDBACK INDRIYA ────────────────────────────

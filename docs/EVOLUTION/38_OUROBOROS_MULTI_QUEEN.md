@@ -114,21 +114,7 @@ int kaya_spawn_from_shm(int max_cells) {
 - **Fallback chain:** SHM có → cụm landmark | SHM không có → Avalanche Hash scatter
 - **Boot order:** Chạy SAU `kaya_cakkhu_init` (mmap xong), TRƯỚC `dna_load_from_eeprom`
 
-#### G7 — ~~Maya Landmark Bridge~~ → Bản Đồ Ngư Trường (`camera_gateway.py`)
-> ⚠️ **DEPRECATED (G9):** GROUPS landmark ngữ nghĩa đã bị thay thế bởi Bản Đồ Ngư Trường.
-> Xem §VIII — G9 Dandelion Dispersal.
-
-**Phiên bản cũ (G7 — DEPRECATED):**
-```python
-# 7 nhóm giác quan hardcode → centroid (x,y) → SHM
-GROUPS = [
-    [33, 133, 160, 159],    # eye_L  ← NGỮ NGHĨA, vi phạm A45
-    [362, 263, 387, 386],   # eye_R
-    # ...
-]
-```
-
-**Phiên bản mới (G9 — Bản Đồ Ngư Trường):**
+#### G9 — Bản Đồ Ngư Trường (`camera_gateway.py`)
 ```python
 # Quét pheromone map tìm đỉnh sáng cục bộ → SHM
 # Số Queen = số đỉnh sáng (emergent, không hardcode)

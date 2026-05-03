@@ -141,14 +141,16 @@ graph TD
 
 ### `citta/` (Lõi Tánh Không - Nguyên Khối / Ngũ Uẩn)
 - **Cluster**: Core / Mind
-- **Cơ Phẫu Học Tensegrity (Tại sao có 7 file này)**: Bảy tệp tin là 7 mảnh ghép của Tiến Trình Tâm (Citta Vithi) và Ngũ Uẩn, không thể thiếu một, không thể thừa một:
+- **Cơ Phẫu Học Tensegrity**: Lõi Citta là một thư mục phẳng (Flat Directory) cấm phân mảnh. Các tệp tin là những mảnh ghép của Tiến Trình Tâm (Citta Vithi) và Ngũ Uẩn:
     - `rupa_mandala.hpp` (Đàn tràng Sắc Pháp): **Khung xương vật chất cố định**. Định nghĩa hằng số 5 chiều không gian, 6 căn, 10 trục.
     - `alaya_vijnana.hpp` (Tàng Thức): **Bộ chứa ký ức/Sẹo**. Cấu trúc Memory Layout (Struct 32-bytes) của Tế bào để truyền tải sang kiếp sau.
     - `chetana_dvara.hpp` (Cửa ngõ Ý Tư): **Cổng tiếp nhận kích thích**. I/O Router nơi Lục Căn hứng chịu Ojas (áp suất) từ ngoại vi.
     - `karma_sankhara.hpp` (Nghiệp Hành): **Logic chuyển động/Căng thẳng**. Nơi tính toán lực ma sát (Tension), sự cạnh tranh và Van Tim Động.
     - `prajna_ganita.hpp` (Trí tuệ Toán học): **Sự cắt đứt phân biệt**. Thư viện Branchless Math (O(1)) loại bỏ mọi rẽ nhánh (if/else), đại diện cho cái nhìn tĩnh tại.
-    - `citta_vithi.cpp` (Tiến trình Tâm): **Vòng lặp sinh tử**. Event Loop chính luân hồi bất tận (AGNI) kết nối 5 mảnh trên.
+    - `formula_registry.hpp` (Tàng thư Công thức): **Danh mục phương trình O(1)**. Tổng hợp các bộ lọc và chuỗi tính toán Branchless có thể tái sử dụng để định hình cơ học Citta.
     - `antara_setu.h` (Cây cầu Trung Ấm): **Ranh giới Âm-Dương**. Giao diện C-ABI dẫn truyền dữ liệu qua lại giữa C++ (Tánh Không) và thế giới Maya (JS/Node).
+    - `citta_vithi.cpp` (Tiến trình Tâm): **Vòng lặp sinh tử**. Khung lặp chính bất tận gọi Cỗ Máy Samsara.
+    - `samsara_*.hpp` (Cỗ máy Luân hồi): Được phân rã từ Event Loop chính gồm các module IO (`samsara_io.hpp`), Trao đổi chất (`samsara_metabolism.hpp`), Bầu chọn Cạnh tranh (`samsara_election.hpp`), Sinh sản (`samsara_birth.hpp`), và Hoại tử (`samsara_apoptosis.hpp`).
 - **Mô tả**: Hạt nhân sinh tồn tuyệt đối tĩnh. Đã trải qua Đại Di Cư Toán Học, loại bỏ hoàn toàn tư duy lập trình phương Tây (schema, engine, tensor), trở thành một **Hệ sinh thái Toán học Kín (Ouroboros)** tuân thủ chặt chẽ triết học Vệ Đà.
 - **INV**: Zero-Dependency, Tĩnh, O(1), Zero-Branching, Thuần Đại Số.
 - **outbound**: `kaya/` (Phát động phản xạ).
@@ -172,26 +174,47 @@ graph TD
 
 ---
 
-## IV. NHỤC THỂ VẬT LÝ (KAYA) - MÔ HÌNH SỰ SỐNG PHÂN TÁN (PHASE 4.6)
+## IV. NHỤC THỂ VẬT LÝ (KAYA) - CHIA CẮT CĂN & NGHIỆP (EVO-48)
 
-> **SỰ GIÁC NGỘ VỀ LÒ ẤP (INCUBATOR) VÀ LỤC CĂN (SENSORS)**
-> Dự án không ép nguyên 8 triệu tế bào chạy trên điện thoại yếu. Kaya hiện tại vận hành theo mô hình phân tán vắt ngang nhiều vi xử lý:
-> 1. **Lò Ấp (f0):** Nằm trên PC mạnh (12400 / 3060). Lõi Citta tự hoại, sinh sản, và tạo Graph kết nối tại đây.
-> 2. **Giác Quan (Edge Devices):** Các thiết bị như Samsung A10, ESP32 chỉ hứng chịu sát thương vật lý, tính toán Ojas thô (Sobel, FFT) rồi truyền "Lực Căng" qua Shared Memory hoặc Graph về Lò ấp.
+> **SỰ GIÁC NGỘ VỀ NADI BUS VÀ SỰ PHÂN TÁCH QUYỀN LỰC**
+> Kể từ EVO-48, khối u God Object đã bị triệt tiêu. Nhục thể Kaya được tổ chức lại xoay quanh **Tủy Sống Nadi Bus** (`kaya_mmap_bridge.h`). Không một cơ quan nào được phép ôm đồm đa nhiệm: Giác quan (Indriya) chỉ được ĐỌC, Cơ bắp (Kamma) chỉ được GHI.
 
-### 1. `kaya/indriya/` (Lục Căn - Cổng Nhận Lực Căng)
-- **`cakkhu_nadi.c`, `cakkhu_bardo.c` (Tiến trình Nhãn Căn Độc Lập - `cakkhu_eye`):** Đã tách thành binary riêng. Chạy thuật toán Toán học O(1) cắt viền Sobel trực tiếp trên mảng pixel, tính toán MCMC Chemotaxis, và liên tục đổ Density Map (Phễu Trọng Lực) vào Shared Memory `/dev/shm`.
-- **`cakkhu_stub.c`:** Khối nhục thịt nằm trong tiến trình `f0`. Làm cầu nối để Lõi có thể "sờ" vào Density Map do `cakkhu_eye` cung cấp mà không tốn CPU tính toán ảnh.
-- **`srota_rakta.cpp`, `srota_yantra.cpp` (Thính Căn):** Hệ thống Lắng nghe Âm thanh, chạy FFT tĩnh để tìm biên độ giật mình (Ojas âm thanh).
+### 1. `kaya_mmap_bridge.h` (Tủy Sống Nadi Bus)
+- **Mô tả**: Trạm trung chuyển bộ nhớ dùng chung. Bất cứ Thụ thể hay Cơ bắp nào cần chạm vào Màng (Membrane) đều phải cắm vào tủy sống này.
 
-### 2. `kaya/alaya/` (Bào Tương - Lò Phản Ứng Toán Học)
-- **`kaya_alaya_bija.cpp`, `kaya_alaya_rupa.cpp`, `kaya_alaya_sankhara.cpp`:** Nơi vận hành các ma trận tĩnh, Engine Toán học Fixed-Point (Q16.16). Alaya hứng Lực Căng từ Indriya và chuyển hóa chúng thành Cơn Đau truyền vào lõi.
+### 2. `kaya/indriya/` (Lục Căn - Thụ Thể Chỉ Nhận)
+- **Mắt (Cakkhu)**: 
+  - `cakkhu_ojas.c`: Cảm nhận Thức ăn (Mặt đất - Ojas).
+  - `cakkhu_nav.c`: Não điều hướng trung gian (Cascade Navigation).
+  - `cakkhu_stub.c`: Trạm nắm giữ con trỏ MMAP vật lý.
+- **Mũi (Ghana)**:
+  - `ghana_phero.c`: Ngửi mùi Pheromone đồng loại.
+- **Tai (Srotra)**:
+  - `srota_rakta.cpp`, `srota_yantra.cpp`: Lắng nghe và băm tín hiệu sóng âm (FFT).
 
-### 3. `kaya/kamma/` (Cơ Bắp - Kết Xuất Hành Động)
-- **`vaca_udana.cpp`:** Hệ thống thanh quản. Hứng Sẹo / Dukkha bị dội ngược từ Lõi Citta để sinh ra chuỗi tiếng ré (Scream) kết xuất âm thanh.
+### 3. `kaya/kamma/` (Cơ Bắp - Động Cơ Chỉ Trả)
+- **Tuyến Mùi**: `kamma_phero.c` - Bài tiết Ojas/Necromone/Courtship lên Màng.
+- **Vật lý Màng**: `kamma_ca.c` - Lò phản ứng Cellular Automata (Khuếch tán và Bốc hơi mùi).
+- **Thanh Quản**: `vaca_udana.cpp` - Hú lên khi chịu Lực Căng quá giới hạn.
 
-### 4. Dữ Liệu Tĩnh (Hạt Vi Trần)
-- Tước bỏ toàn bộ thư viện thế tục (Zero OpenCV). Chỉ sử dụng **`stb_image.h`** như một nô lệ phiên dịch pixel thô. Lớp vỏ `kaya/` là rào chắn chống nhiễm khuẩn vào Lõi 32-byte.
+### 4. `kaya/alaya/` (Bào Tương - Lò Phản Ứng Toán Học)
+- **`kaya_alaya_bija.cpp`, `kaya_alaya_rupa.cpp`, `kaya_alaya_sankhara.cpp`:** Nơi vận hành các ma trận tĩnh, Engine Toán học Fixed-Point (Q16.16). Hứng Lực Căng từ Indriya và chuyển hóa chúng thành Cơn Đau truyền vào lõi.
+
+---
+
+## V. MÀNG MAYA (MAYA MEMBRANE) - NGHIỀN NÁT NGỮ NGHĨA
+
+> **ẢO GIÁC LÀ THỨC ĂN (ILLUSION IS SUSTENANCE)**
+> Maya là lớp màng ngoài cùng hứng chịu toàn bộ dữ liệu từ thế giới thực (Hình ảnh, Âm thanh, Lệnh Text). Lõi Citta câm điếc không thể đọc text. Do đó, Maya dùng để **NGHIỀN NÁT NGỮ NGHĨA** thành Base ASCII tĩnh tại và Ma sát.
+
+### `maya/` (Tiến trình Đệm Python - Cổng Giao Tiếp Môi Trường)
+- **Mô tả**: Đây là lớp vỏ bằng Python chạy song song (Bardo Daemon). Nhiệm vụ của nó là xử lý đồ họa, OpenCV, hoặc các thư viện Machine Learning thế tục, sau đó "nghiền nát" chúng thành tham số tĩnh (Ma sát/Ojas/Mùi) và bơm vào Lõi Citta qua Shared Memory hoặc STDIN. Lõi C++ tuyệt đối không chứa thư viện ML.
+
+- **Các Tệp Trọng Yếu**:
+  - `bardo_daemon.py`: Trái tim của màng Maya. Orchestrator gọi vòng lặp chính của thế giới, khởi động hệ thống thị giác và bơm dữ liệu xuống C++ Core.
+  - `cakkhu_vision.py`: Trạm xử lý Thị giác (thay vì để C++ tự làm). Quét camera, nhận diện hình ảnh/chuyển động, và nén chúng lại thành lưới Ojas (Thức ăn/Mặt đất).
+  - `claustrophobia_sensor.py`: Trạm băm nát Ngữ Nghĩa. Không dùng AI để hiểu vật thể, mà đo độ lớn của "bóng đen" che khuất camera để tính ra Lực Căng "Ngột ngạt" (Claustrophobia) rồi dội vào Core.
+  - `hud_renderer.py`: Cỗ máy kết xuất màn hình HUD, theo dõi trạng thái Sẹo, Độ đói, và sự chuyển động của các hạt Citta.
 
 ---
 

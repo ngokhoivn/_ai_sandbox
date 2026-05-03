@@ -161,7 +161,7 @@ class AxiomB(AuditGate):
         for i, line in enumerate(clean_lines):
             bypass = False
             for j in range(i, min(i + 3, len(clean_lines))):
-                if "[BYPASS_BRANCH]" in clean_lines[j]:
+                if "[BYPASS_LIFE_DEATH]" in clean_lines[j] or "[BYPASS_OS_BOUNDARY]" in clean_lines[j]:
                     bypass = True
                     break
             if bypass:
@@ -174,7 +174,7 @@ class AxiomB(AuditGate):
                 if pat.search(clean_line):
                     violations.append(Violation(
                         self.gate_id, "HOẠI TỬ", file_path, i + 1,
-                        "Nhất Niệm Vô Phân! Lõi Cấu trúc cấm tuyệt đối mọi sự rẽ nhánh (if/else/ternary). Hãy tĩnh hóa bằng Toán Học!"
+                        "Nhất Niệm Vô Phân! Cấm rẽ nhánh (if/else/ternary). Kỹ thuật Boundary IO (Dummy Pointer) ĐÃ CÓ SẴN để xử lý I/O không nhánh. Chỉ chấp nhận ngoại lệ hệ điều hành [BYPASS_OS_BOUNDARY] và sinh tử [BYPASS_LIFE_DEATH]!"
                     ))
         return violations
 
@@ -598,6 +598,50 @@ class IndriyaPoliticalPurityGate(AuditGate):
                         "Mắt (Cakkhu) cấm tham gia chính trị/Bầu Cử (read_pressure/election). Nó chỉ đo sáng. Hãy dời logic này về Citta hoặc Alaya."))
         return v
 
+class IndriyaKammaSeparationGate(AuditGate):
+    """INV-INDRIYA-003: Lục Căn (Indriya) cấm dùng tiền tố kaya_cakkhu_ cho hàm Ghi (set/decay/ca_step)."""
+    gate_id = "INV-INDRIYA-003"
+    name = "Chống Lấn Quyền Cơ Bắp của Lục Căn"
+    priority = 47
+    
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        v = []
+        if file_path.startswith("kaya/indriya/") and file_path.endswith(".c"):
+            for i, line in enumerate(content_lines):
+                if line.strip().startswith("//"): continue
+                if "kaya_cakkhu_set_" in line or "kaya_cakkhu_decay_" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                        "Giác quan (Indriya) cấm dùng tiền tố kaya_cakkhu_ cho hàm GHI! "
+                        "Mọi hàm GHI (set/decay) phải dùng tiền tố kaya_kamma_ (Cơ bắp). [EVO-48]"))
+        if file_path.startswith("citta/") and file_path.endswith((".hpp", ".cpp")):
+            for i, line in enumerate(content_lines):
+                if line.strip().startswith("//"): continue
+                if "kaya_cakkhu_set_" in line or "kaya_cakkhu_decay_" in line or "citta_membrane_ca_step" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                        "Lõi Citta đang gọi hàm GHI bằng tên cũ (kaya_cakkhu_set_/decay_/citta_membrane_ca_step)! "
+                        "BẮT BUỘC đổi sang kaya_kamma_set_/kaya_kamma_decay_/kaya_kamma_ca_step. [EVO-48]"))
+        return v
+
+class IndriyaPhysicalSeparationGate(AuditGate):
+    """INV-INDRIYA-004: Chống khối u God Object. Phải tách file vật lý thật sự."""
+    gate_id = "INV-INDRIYA-004"
+    name = "Lưỡi Hái Chia Cắt Nhục Thể (Nadi Bus)"
+    priority = 48
+    
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        v = []
+        if file_path == "kaya/indriya/cakkhu_stub.c":
+            if len(content_lines) > 200:
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, len(content_lines),
+                    "Khối u God Object phát tác! File cakkhu_stub.c quá 200 dòng. "
+                    "BẮT BUỘC khởi chạy EVO-48: Tách thành cakkhu_ojas.c, ghana_phero.c, kamma_phero.c và xây dựng Nadi Bus."))
+            for i, line in enumerate(content_lines):
+                if line.strip().startswith("//"): continue
+                if "kaya_kamma_" in line and "void" in line and "{" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                        "Cấm chứa code thân hàm Cơ bắp (Kamma) trong file Giác quan! Phải tách file vật lý sang kaya/kamma/."))
+        return v
+
 class Cell0SanctuaryGate(AuditGate):
     """INV-CORE-120: Cell 0 Sanctuary — Thánh Địa EEPROM.
     Cell 0 là Bộ Não F0. Mọi cú nhảy Hố Giun (affinity_idx) TUYỆT ĐỐI CẤM trỏ về index 0.
@@ -640,3 +684,120 @@ class Cell0SanctuaryGate(AuditGate):
 
         return v
 
+class MembraneOjasDecouplingGate(AuditGate):
+    """INV-INDRIYA-044: Ojas (Thức ăn) là vật chất vật lý, tuyệt đối không được khuếch tán hay bốc hơi (Decay) như Pheromone."""
+    gate_id = "INV-INDRIYA-044"
+    name = "Tách Dính Ojas/Pheromone Khỏi Sự Bốc Hơi (EVO-44)"
+    priority = 100
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
+        v = []
+        if file_path == "kaya/indriya/cakkhu_stub.c":
+            lines = content.split('\n')
+            for i, line in enumerate(lines):
+                # Nếu ch0 (Kênh R - Ojas) bị ném vào DECAY_LUT thì chém!
+                if "zen_u8 ch0 = DECAY_LUT" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                        "[EVO-44] LỖ HỔNG KIẾN TRÚC! Kênh R (ch0 - Ojas/Thức ăn) đang bị Bốc hơi (DECAY_LUT) cùng với Pheromone. "
+                        "Ojas là Vĩnh cửu (Ground Truth từ Camera), bốc hơi Ojas sẽ làm Kiến mù lòa và chết đói. "
+                        "BẮT BUỘC Bypass (Miễn nhiễm) ch0 khỏi quá trình khuếch tán (CA) và Bốc hơi (Decay)!"))
+        return v
+
+class MayaMembraneZeroCopyGate(AuditGate):
+    """INV-MAYA-046: Maya chỉ là phép chiếu. Đọc màng Membrane bắt buộc phải dùng mmap (zero-copy), cấm dùng f.read() copy dữ liệu."""
+    gate_id = "INV-MAYA-046"
+    name = "Phép Chiếu Màng Mmap (Zero-Copy)"
+    priority = 100
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
+        v = []
+        if file_path == "maya/bardo_daemon.py":
+            lines = content.split('\n')
+            for i, line in enumerate(lines):
+                # Phát hiện f.read() thay vì mmap
+                if "f.read(" in line and "MAP_W * MAP_H * 4" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                        "[EVO-46] TÀN DƯ KIẾN TRÚC! Maya đang dùng f.read() để copy 692KB màng Membrane mỗi frame. "
+                        "Hành vi này làm giảm hiệu năng (3 syscalls + 1 memcpy) và vi phạm nguyên tắc 'Maya chỉ là phép chiếu'. "
+                        "BẮT BUỘC dùng mmap để ánh xạ trực tiếp bộ nhớ chia sẻ (zero-copy)!"))
+        return v
+
+class MayaAntiReverseImportGate(AuditGate):
+    """INV-MAYA-052: Maya tuyệt đối không được phép import ngược vào các lớp vật lý lõi (bardo, kaya, citta)."""
+    gate_id = "INV-MAYA-052"
+    name = "Chống Dính Kiến Trúc Ngược Chiều"
+    priority = 100
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
+        v = []
+        if file_path.startswith("maya/") and file_path.endswith(".py"):
+            lines = content.split('\n')
+            for i, line in enumerate(lines):
+                # Phát hiện import ngược vào bardo, kaya, citta
+                line_stripped = line.strip()
+                if line_stripped.startswith("import ") or line_stripped.startswith("from "):
+                    if " bardo" in line_stripped or " kaya" in line_stripped or " citta" in line_stripped:
+                        v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                            "[INV-MAYA-052] VI PHẠM LUỒNG THÔNG TIN MỘT CHIỀU! "
+                            f"Lớp Maya không được phép import ngược vào các module lõi: `{line_stripped}`. "
+                            "Maya chỉ là phép chiếu, chỉ được giao tiếp qua Shared Memory (mmap) hoặc Ống dẫn (stdin/stdout)!"))
+        return v
+
+class CakkhuAntiMatterParadoxGate(AuditGate):
+    """INV-CAKKHU-053: Cấm gộp chung Ojas và Pheromone trong cùng một phép cộng/toán tử."""
+    gate_id = "INV-CAKKHU-053"
+    name = "Anti-Matter Paradox Gate"
+    priority = 101
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
+        v = []
+        if file_path == "kaya/indriya/cakkhu_stub.c":
+            lines = content.split('\n')
+            for i, line in enumerate(lines):
+                # Phát hiện lỗi trộn kênh
+                if ("val_ojas" in line and "val_phero" in line and "+" in line) or ("ojas" in line and "phero" in line and "+" in line and not ">>" in line):
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                        "[INV-CAKKHU-053] VI PHẠM NGUYÊN TẮC TÁCH MÀNG! "
+                        "Không được phép cộng gộp Thức ăn (Ojas) và Mùi (Phero) vào cùng một giá trị. "
+                        "Kiến phải đọc Gradient Ojas riêng, và Phero riêng (khi đói/lạc)."))
+                # Phát hiện truy xuất màng bằng số ma thuật thay vì SSOT
+                if "ptr_mem[0]" in line or "ptr_mem[1]" in line or "ptr_mem[2]" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                        "[INV-CAKKHU-053] MAGIC NUMBER DETECTED! "
+                        "Nghiêm cấm dùng `ptr_mem[0]`, `ptr_mem[2]`. BẮT BUỘC dùng `ptr_mem[MEMBRANE_R_OJAS]`, "
+                        "`ptr_mem[MEMBRANE_B_PHERO]` từ ssot_constants.h."))
+        return v
+
+class MathFormalizationGate(AuditGate):
+    """INV-KAYA-049: Cấm Kaya tự ý tính toán bằng citta_select hoặc các macro toán học."""
+    gate_id = "INV-KAYA-049"
+    name = "Lưỡi Hái Tịnh Hóa Toán Học Kaya (EVO-49)"
+    priority = 102
+
+    # Ngoại lệ hợp pháp: Rendering pixel overlay (Kamma chỉ GHI)
+    _render_exempt = re.compile(r'pixel\[MEMBRANE_')
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
+        v = []
+        # Chỉ chém file .c và .cpp trong kaya/indriya/ và kaya/kamma/ (KHÔNG chém .hpp — Float Emulation)
+        if (file_path.startswith("kaya/indriya/") or file_path.startswith("kaya/kamma/")) and file_path.endswith((".c", ".cpp")):
+            for i, line in enumerate(content_lines):
+                if line.strip().startswith("//"): continue
+                if "citta_select" not in line: continue
+                # Ngoại lệ: Rendering pixel (Kamma viết pixel lên Membrane là đúng vai trò Cơ bắp)
+                if self._render_exempt.search(line): continue
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                    "[EVO-49] LỖ HỔNG TOÁN HỌC! Kaya (Da thịt) cấm gọi trực tiếp `citta_select`. "
+                    "Mọi công thức phải được đăng ký và gọi thông qua `citta_formula_...` trong SSOT Registry."))
+        
+        # Chém Macro lậu (mọi file trong kaya/ trừ alaya_mandala.hpp và karma_macros.hpp — Float Emulation + Vaca hợp pháp)
+        if file_path.startswith("kaya/") and file_path.endswith((".h", ".hpp", ".c", ".cpp")):
+            if "alaya_mandala.hpp" in file_path: return v  # Miễn trừ Float Emulation
+            if "karma_macros.hpp" in file_path: return v   # Miễn trừ Vaca Engine macros (Phase 2)
+            for i, line in enumerate(content_lines):
+                if line.strip().startswith("//"): continue
+                if "CITTA_MIN" in line or "CITTA_MAX" in line or "#define MIN(" in line or "#define MAX(" in line:
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
+                        "[EVO-49] MACRO LẬU! Phát hiện Macro toán học tự chế (MIN/MAX/CITTA_MIN). "
+                        "BẮT BUỘC dùng hàm chuẩn `citta_min/citta_max` từ Lõi, cấm lén lút tạo bọc."))
+        return v

@@ -82,6 +82,8 @@
         "VOID_OFFSET_EMO_WEIGHT": 5,
         "VOID_OFFSET_BIRTH_TIMER": 6,
         "VOID_OFFSET_SEGMENTS": 7,
+        "VOID_OFFSET_SIZE": 8,
+        "VOID_OFFSET_SCAR": 1,
         "VOID_OFFSET_SHADOW_D0": 2,
         "VOID_OFFSET_EPIGENETIC": 3,
         "VOID_EMPTY": 0,
@@ -210,15 +212,13 @@
         "VACA_TENSION_THRESHOLD": "physiology::RESONANCE_PEAK_THRESHOLD",
         "ANT_RENDER_THRESHOLD": "physiology::RESONANCE_MAX + 1",
         "CROWDING_PENALTY_ALPHA": 2,
-        "PHEROMONE_EMISSION_RATE": 255.0,
-        "PHEROMONE_BLUR_KERNEL": 31,
         "BRIGHTNESS_ATTENUATION_SHIFT": 2,
         "SROTRA_MEL_SHIFT": 20,
         "VACA_SUBDIVISION_STEPS": 16,
-        "OJAS_BUILDUP_RATE": 50.0,
-        "OJAS_DECAY_K": 1.5,
-        "OJAS_MIN_DECAY": 1.0,
-        "OJAS_BLUR_KERNEL": 31
+        "MEMBRANE_R_OJAS": 0,
+        "MEMBRANE_G_HURT": 1,
+        "MEMBRANE_B_PHERO": 2,
+        "MEMBRANE_A_TRAIL": 3
     },
     "SYNC": {
         "IDLE": 0,

@@ -13,14 +13,13 @@ inline void phase_birth(int best_queen_idx) {
     // Phá vỡ chokepoint O(1) Top-Down cũ. Bây giờ quét O(N) mọi cell.
     // Nếu là Cái (Gen lẻ) + No + Đủ không gian + Ngửi mùi Đực → Đẻ!
     // ════════════════════════════════════════════════════════════════
-    // [§3 PARABOL] Birth Budget = alive × (K - alive) >> (AXIS+DRAWER)
-    // Lên chậm, giữ đỉnh lâu (40-60% K), xuống nhanh
+    // [§3 HALF-SIN] Birth Budget = sin(π * alive/K) * K >> (shift+2)
+    // Lên chậm, giữ đỉnh lâu (Bình Nguyên Ảo), xuống nhanh
     // Shift = AXIS_COUNT + DRAWER_COUNT = 13 (dẫn xuất, không hardcode)
-    int global_birth_token = citta_formula_parabolic_birth_budget(
+    int global_birth_token = citta_formula_half_sin_birth_budget(
         (int)zen::genome::active_cell_count,
         (int)zen::genome::max_cell_capacity,
-        zen::matrix::topology::AXIS_COUNT + zen::matrix::topology::DRAWER_COUNT,
-        zen::matrix::physiology::BIRTH_DENSITY_MAX);
+        zen::matrix::topology::AXIS_COUNT + zen::matrix::topology::DRAWER_COUNT);
 
     for (int i = 0; i < zen::genome::active_cell_count; ++i) {
       // 1. Kiểm tra Cell có đang sống không?

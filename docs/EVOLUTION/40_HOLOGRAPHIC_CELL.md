@@ -1,12 +1,10 @@
 # 40. Định Lý Tế Bào Toàn Ảnh (Holographic Cell Theorem)
 
-> [!WARNING]
-> **[BỊ BÃI BỎ MỘT PHẦN TỪ EVO-46]**
-> Quan niệm "ADN Bầy Đàn" lưu trữ trạng thái của "4 hàng xóm" qua Mảng 1D Index đã được tách biệt. Ngoại Lực (Sóng Xung Kích, Truyền Thức Ăn) không còn đi qua Index (Trái/Phải) mà thông qua Màng Không Gian (Membrane Layer). Tham khảo `docs/EVOLUTION/46_MEMBRANE_ALGEBRA.md`.
+> **Ghi chú:** Tài liệu này tập trung vào Nguyên lý Tế Bào Toàn Ảnh (Holographic Cell). Sự liên lạc Ngoại Lực (Sóng xung kích, Truyền thức ăn) đã được tách riêng vào Màng Không Gian (Membrane - EVO-46).
 > — Người Đào Kênh, 02/05/2026
 
 **Invariant Evidence:** A21, A33, A40, A45, A46
-**Cross-ref:** [35_PRECESSING_CONE.md](./35_PRECESSING_CONE.md) (§2, 8 Cặp Đối Nghịch), [39_DEATH_GATES_WORMHOLE.md](./39_DEATH_GATES_WORMHOLE.md) (§2, 7 Cửa Tử), [24_FORMULA_REGISTRY.md](./24_FORMULA_REGISTRY.md)
+**Cross-ref:** [09_FRACTAL_GEOMETRY.md](./09_FRACTAL_GEOMETRY.md) (§2, 8 Cặp Đối Nghịch), [39_DEATH_GATES_WORMHOLE.md](./39_DEATH_GATES_WORMHOLE.md) (§2, 7 Cửa Tử), [24_FORMULA_REGISTRY.md](./24_FORMULA_REGISTRY.md)
 **SSOT Code:** `samsara_metabolism.hpp`, `samsara_birth.hpp`, `samsara_apoptosis.hpp`, `formula_registry.hpp`
 **Peer Review:** 4 hiệp phản biện với ChatGPT (02/05/2026). Tóm tắt tại §6.
 

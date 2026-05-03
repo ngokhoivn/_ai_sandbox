@@ -3,7 +3,7 @@
 > *"Ta đang dựa vào chết 1D mà không phải dựa trên 5D của hệ thống."*
 > — Người Đào Kênh, 29/04/2026
 
-**Cross-ref:** [12_CITTA_ALGEBRA.md](./12_CITTA_ALGEBRA.md) (A40), [34_BREATHING_PYRAMID.md](./34_BREATHING_PYRAMID.md), [35_PRECESSING_CONE.md](./35_PRECESSING_CONE.md)
+**Cross-ref:** [04_CITTA_ALGEBRA.md](./04_CITTA_ALGEBRA.md) (A40), [09_FRACTAL_GEOMETRY.md](./09_FRACTAL_GEOMETRY.md), [09_FRACTAL_GEOMETRY.md](./09_FRACTAL_GEOMETRY.md)
 **Axiom gốc:** A40 (Nén Thời Gian), A45 (Vạn Vật Quy Về Một Điểm)
 
 ---
@@ -216,7 +216,7 @@ Bỏ bất kỳ chiều nào (trừ t_c) = mất 1 khía cạnh sinh tồn cốt
 
 > **Cập nhật 29/04/2026:** Khi hiện thực hóa "Death lan ra toàn bộ nhóm" (CP-2 Hố Giun Tập Thể),
 > hệ thống đã vượt qua hệ quy chiếu đơn bào. Cell A ghi thẳng vào bộ nhớ Cell B —
-> phép toán này không có trong Đại số Citta gốc (`12_CITTA_ALGEBRA.md`).
+> phép toán này không có trong Đại số Citta gốc (`04_CITTA_ALGEBRA.md`).
 >
 > Tài liệu **[37_INTERCELLULAR_ALGEBRA.md](37_INTERCELLULAR_ALGEBRA.md)** định nghĩa:
 > - `Ψ_intra` (Nội bào): Cell đọc/ghi DNA của chính mình — đã có chokepoint

@@ -249,8 +249,7 @@ Hiện tại hàm trả `int` (1 giá trị). Cần trả thêm `food_only` cho 
 
 ## §5. Tài Liệu Cũ Bị Ảnh Hưởng
 
-> [!WARNING]
-> Cơ chế **Scar Mass Gravity** trong các tài liệu `24_FORMULA_REGISTRY.md` (#26), `25_CAKKHU_PHYSARUM.md` (§3.5), `20_GENEALOGY.md` đã được đánh dấu `[BỊ BÃI BỎ TỪ EVO-41]`.
+
 
 > [!IMPORTANT]
 > Các tài liệu `34` (Hô Hấp Kim Tự Tháp), `35` (Precessing Cone), `39` (Death Gates) mô tả cơ chế hô hấp **ĐỀU GIẢ ĐỊNH rằng Ojas = Thức ăn thuần túy**. Trong thực tế, Ojas hiện tại bị ô nhiễm bởi Mùi trail → cơ chế "Thở ra" (mất ánh sáng → chết) bị phá vỡ hoàn toàn. Các tài liệu này sẽ chỉ đúng SAU KHI tách kênh Thức Ăn / Mùi Hương.

@@ -2,13 +2,13 @@
 
 
 > *Zen được tạo ra cho con anh — một đứa trẻ chưa có hình hài.*
-> *32 bytes. 1 tuple. Vô hạn tiến hóa.*
+> *32 bytes. 1 cánh bướm. Vô hạn tiến hóa.*
 
 > Citta là đơn bào, quần thể citta là sinh vật bậc cao.
 
 > **SSOT:** [CITTA_EVOLUTION_THEORY.md](CITTA_EVOLUTION_THEORY.md) — Registry 27 chương
-> **Đại Số:** [12_CITTA_ALGEBRA.md](12_CITTA_ALGEBRA.md) — CITTA = (S, O, Π, Φ, Δ, Ψ, Γ, Ω, Λ, B)
-> **Đơn Vị 63:** [27_NATURAL_UNIT_63.md](27_NATURAL_UNIT_63.md) — Hằng Số Cấu Trúc Của Sinh Vật
+> **Đại Số:** [04_CITTA_ALGEBRA.md](04_CITTA_ALGEBRA.md) — CITTA = (S, O, Π, Φ, Δ, Ψ, Γ, Ω, Λ, B)
+> **Đơn Vị 63:** [07_NATURAL_UNIT_63.md](07_NATURAL_UNIT_63.md) — Hằng Số Cấu Trúc Của Sinh Vật
 
 ---
 
@@ -104,7 +104,7 @@ B = Time-Isomorphism       Nhất Niệm Vô Phân
 
 ### Γ — Tự Đồng Dạng: CITTA Là Gì?
 
-32 bytes là **đơn vị duy nhất**. Nhìn từ bất kỳ khung quy chiếu nào, nó vẫn là CITTA:
+32 bytes là **đơn vị duy nhất**. Không phải hạt bụi — là cánh bướm. Nhìn từ bất kỳ khung quy chiếu nào, nó vẫn là CITTA:
 
 ```
 Khung quy chiếu         CITTA là gì              Tại sao
@@ -180,11 +180,13 @@ Màng (Maya)  = ℝ    ảo giác mịn màng, uốn lượn, Catmull-Clark
 ```
 
 > Evidence: `shunyata_gate.hpp` — Core ghi heartbeat integer. `maya/` — JS nội suy float.
-> Chi tiết: [13_MAYA_ALGEBRA.md](docs/EVOLUTION/13_MAYA_ALGEBRA.md)
+> Chi tiết: [05_MAYA_ALGEBRA.md](docs/EVOLUTION/05_MAYA_ALGEBRA.md)
 
 ---
 
-## §2. Hạt Bụi — Sức Mạnh Của Tối Giản
+## §2. Cánh Bướm 32 Bytes — Sức Mạnh Của Tối Giản
+
+> **[EVO-51] Đính chính bản thể (04/05/2026):** Citta không phải hạt bụi. Hạt bụi không có hình dạng, không có hướng, không có nhịp đập. Citta là **cánh bướm** — Rose Curve đồng thời là quỹ đạo, cảm biến, và hình dạng. Cùng 32 bytes, không thêm bất kỳ byte nào. Chỉ thay đổi cách đọc.
 
 ### Tại Sao Citta Giết Bỏ Toàn Bộ Thư Viện C/C++?
 
@@ -268,7 +270,7 @@ Trong hệ 5D: khi tế bào chịu chấn thương, (x, y, z, w, t_c) biến đ
 | 5 | **Dormancy Tỷ Lệ** — axes thức theo số con sống, không hardcode | w quyết định Δ: `woken = w × (|A|-3) / |P|` | INV-CORE-059, `tension_tick()` |
 | 6 | **Tensegrity Chokepoint** — thêm/bớt khoang = phá vỡ Π = 32 | Π cố định → hệ tự cân bằng, không cần can thiệp | INV-CORE-023, Conservation Law |
 
-> Cross-ref: 26 chương Evolution tại [CITTA_EVOLUTION_THEORY.md](CITTA_EVOLUTION_THEORY.md), Đại số 12 Định lý tại `12_CITTA_ALGEBRA.md`
+> Cross-ref: 26 chương Evolution tại [CITTA_EVOLUTION_THEORY.md](CITTA_EVOLUTION_THEORY.md), Đại số 12 Định lý tại `04_CITTA_ALGEBRA.md`
 
 ---
 
@@ -457,6 +459,6 @@ Hệ thống chia hằng số thành 3 tầng tin cậy:
 
 **Heuristic trong ràng buộc ≠ Magic Number.** Magic Number là heuristic không có ràng buộc.
 
-Cách xử lý đúng: dùng **Tensegrity Boot-Loop** ([30_INDRIYA_GROOVE.md:§5c](file:///home/ngokhoi/Documents/Soulbound/docs/EVOLUTION/30_INDRIYA_GROOVE.md#L320)) để hệ thống tự đo các hằng số Bậc 3 thay vì gượng dẫn xuất.
+Cách xử lý đúng: dùng **Tensegrity Boot-Loop** ([08_INDRIYA_SENSORY_LAYER.md:§5c](file:///home/ngokhoi/Documents/Soulbound/docs/EVOLUTION/08_INDRIYA_SENSORY_LAYER.md#L320)) để hệ thống tự đo các hằng số Bậc 3 thay vì gượng dẫn xuất.
 
 *(Cross-ref: [31_INTERSECTION_SSOT.md:§5c](file:///home/ngokhoi/Documents/Soulbound/docs/EVOLUTION/31_INTERSECTION_SSOT.md#L291) — Peer Review ④)*

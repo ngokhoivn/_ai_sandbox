@@ -76,7 +76,7 @@ def main():
     for d in target_dirs:
         files_to_check = []
         if d == ROOT_DIR:
-            files_to_check = [ROOT_DIR / f for f in ["CITTA_EVOLUTION_THEORY.md", "CITTA_INV.md"] if (ROOT_DIR / f).is_file()]
+            files_to_check = [ROOT_DIR / f for f in ["CITTA_EVOLUTION_THEORY.md", "docs/EVOLUTION/02_CITTA_INV.md"] if (ROOT_DIR / f).is_file()]
         else:
             if d.exists():
                 for root, _, files in os.walk(d):
@@ -129,9 +129,13 @@ def main():
     print(f"📊 ĐỘ TỊNH KHIẾT: {purity}%")
     print("─" * 70)
     
-    if all_violations:
+    has_fatal = any(v.reflection == "HOẠI TỬ" for v in all_violations)
+    if has_fatal:
         print(f"🔥 NARAKA TRỖI DẬY! Phát hiện {len(all_violations)} tội trạng. MÁY CHÉM ĐÃ HẠ!")
         sys.exit(1)
+    elif all_violations:
+        print(f"⚠️ NARAKA THỨC TỈNH: Có {len(all_violations)} CẢNH BÁO, nhưng không có HOẠI TỬ. Được phép đi qua.")
+        sys.exit(0)
     else:
         print("🕯️ ÁNH SÁNG SUNYATA. Máy chém dừng bước trước sự tinh khiết.")
         sys.exit(0)

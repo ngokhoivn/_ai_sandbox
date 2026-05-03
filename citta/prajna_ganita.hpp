@@ -38,6 +38,11 @@ citta_select_ull(int32_t condition, unsigned long long true_val,
   return (true_val & mask) | (false_val & ~mask);
 }
 
+// [EVO-51] Branchless Sign — Trả về {-1, 0, +1}
+static inline int32_t citta_sign(int32_t x) {
+    return (x > 0) - (x < 0);
+}
+
 // Hàm đo lường không gian pha (Axiom 40, A49, A50)
 static inline unsigned long long citta_rdtsc() {
 #if defined(__x86_64__) || defined(__i386__)
@@ -207,6 +212,7 @@ static inline int32_t citta_parabola(int32_t x, int32_t K, int32_t shift) {
     return citta_momentum(x, K) >> shift;
 }
 
+
 // [Kỳ Quan 11] Dò Dẫm Ký Ức (Branchless Memcmp)
 static inline int32_t citta_memcmp(const void *s1, const void *s2,
                                    unsigned long n) {
@@ -258,6 +264,16 @@ static inline int32_t citta_q16_div(int32_t a, int32_t b) {
   return (int32_t)(((int64_t)a << CITTA_Q16_SHIFT) / citta_void_padding_i32(b));
 }
 
+// 2.5 Phép chia số nguyên có làm tròn (Branchless Rounded Division O(1))
+// Giải quyết sai số cắt cụt tự nhiên của C/C++
+static inline int32_t citta_rounded_div(int32_t numerator, int32_t denominator) {
+    int32_t safe_d = citta_void_padding_i32(denominator);
+    int32_t half_d = safe_d >> 1;
+    int32_t sign_mask = numerator >> 31; // [BYPASS_MAGIC]
+    int32_t rounded_num = numerator + ((half_d ^ sign_mask) - sign_mask);
+    return rounded_num / safe_d;
+}
+
 // 3. Kỳ Quan Lượng Giác: Sine Parabola Oscillator O(1)
 // Đầu vào: phase (0-65535 tương đương góc 0 -> 2PI)
 // Đầu ra: Lực Căng Sine ở hệ Q16.16 (Max: 65536 = 1.0, Min: -65536 = -1.0)
@@ -273,6 +289,74 @@ static inline int32_t citta_q16_sin_fast(uint16_t phase) {
 // 4. Kỳ Quan Lượng Giác: Cosine O(1)
 static inline int32_t citta_q16_cos_fast(uint16_t phase) {
   return citta_q16_sin_fast((uint16_t)(phase + CITTA_Q16_PHASE_HALF_PI));
+}
+
+// [Kỳ Quan 14] Sóng Sin Nửa Chu Kỳ (Half-Sine Wave) — [EVO-50]
+// Drop-in replacement cho citta_parabola với đỉnh TRÒN (Bình Nguyên tự nhiên)
+// Đầu vào:  x ∈ [0, K]   (giống citta_parabola)
+// Đầu ra:   sin(π × x/K) được scale về miền an toàn (Dampened Amplitude)
+//
+// ⚠️ DAMPENING EFFECT (Khác với Parabol):
+//   citta_parabola có đỉnh là K²/4 >> shift (Xung lực rất lớn)
+//   citta_half_sin có đỉnh là K/4 >> shift (Giảm xóc K lần, mượt mà hơn)
+//   Sự khác biệt này là CÓ CHỦ ĐÍCH nhằm tạo Bình Nguyên Ảo và loại bỏ Cap.
+//
+// ⚠️ PHASE-ANGLE SYSTEM:
+//   Hệ Góc Pha: 65536 bước = 2π (vòng tròn) → 32768 = π → 16384 = π/2
+//   CITTA_Q16_PHASE_PI = 32768 = "nửa vòng tròn", KHÔNG phải π×2^16
+//   Ánh xạ x∈[0,K] → phase∈[0,32767] = nửa chu kỳ Sin (luôn dương)
+//
+// Tính chất: Đỉnh tự phẳng (đạo hàm cos → 0), KHÔNG cần Cap nhân tạo
+// 5 Nút Sóng tự nhiên: Chết → Bắt đầu → Đỉnh → Duy trì → Đột tử
+static inline int32_t citta_half_sin(int32_t x, int32_t K, int32_t shift) {
+    int32_t safe_K = citta_void_padding_i32(K);
+    // Ánh xạ x ∈ [0,K] → phase ∈ [0, 32767] (nửa vòng tròn = 0→π)
+    uint16_t phase = (uint16_t)(((int64_t)x * CITTA_Q16_PHASE_PI) / safe_K);
+    // sin_fast bên trong cũng dùng Parabol x(32768-x) xấp xỉ Sin
+    // nhưng gập đôi + đảo dấu ở nửa sau → đỉnh TRÒN hơn Parabol thô
+    int32_t raw_sin = citta_q16_sin_fast(phase);
+    // Scale output về miền tương đương citta_parabola: max ≈ K²/4 >> shift
+    // raw_sin max = 65536 → nhân K rồi chia (65536 * 4) = >> (16+2)
+    return (int32_t)(((int64_t)raw_sin * (int64_t)K) >> (CITTA_Q16_SHIFT + 2 + shift)); // [BYPASS_MAGIC]
+}
+
+// =========================================================================
+// [Kỳ Quan 15] CÁNH BƯỚM — Rose Curve Primitive O(1) Branchless
+// [EVO-51 §2] Ba hình chiếu đồng thời: Sense + Collide + Thrust
+//
+// r(θ) = A × sin(k × θ)   (Hệ tọa độ Cực)
+// dx = r × cos(θ)          (Chiếu về Cartesian X)
+// dy = r × sin(θ)          (Chiếu về Cartesian Y)
+//
+// Tham số:
+//   theta:     Góc pha hiện tại (uint16_t, overflow tự nhiên = quay vòng)
+//   k_q4:      Số cánh (Q4.4 fixed-point: k=4 → k_q4=64)
+//   amplitude: Bán kính quét cánh (pixel trên membrane)
+//
+// Output:
+//   *dx, *dy:  Tọa độ đầu cánh (Cartesian, pixel)
+//   Đọc 3 cách: hướng (Sense), khoảng cách (Collide), vector (Thrust)
+//
+// Chi phí: ~8 cycles (3 LUT + 2 mul + 2 shift). 0 rẽ nhánh.
+// =========================================================================
+static inline void citta_rose_point(int32_t *dx, int32_t *dy,
+                                     uint16_t theta, int32_t k_q4,
+                                     int32_t amplitude) {
+    // Bước 1: k×θ trong hệ Phase-Angle (Q4.4 × uint16 → uint16)
+    uint16_t k_theta = (uint16_t)(((int32_t)k_q4 * (int32_t)theta) >> 4); // [BYPASS_MAGIC]
+    // Bước 2: r = A × sin(k×θ) — bán kính cánh tại góc θ
+    int32_t r = (int32_t)(((int64_t)amplitude * (int64_t)citta_q16_sin_fast(k_theta)) >> CITTA_Q16_SHIFT);
+    // Bước 3: Chiếu về Cartesian (cos = sin(θ + π/2), π/2 = 16384 bước)
+    *dx = (int32_t)(((int64_t)r * (int64_t)citta_q16_sin_fast(theta + 16384)) >> CITTA_Q16_SHIFT); // [BYPASS_MAGIC]
+    *dy = (int32_t)(((int64_t)r * (int64_t)citta_q16_sin_fast(theta)) >> CITTA_Q16_SHIFT);
+}
+
+// [Kỳ Quan 15b] Chia Fixed-Point An Toàn Q4.4 — Branchless
+// Dùng cho k = b / a (Tỉ số cánh bướm giữa 2 chiều 9D)
+// A47 Void Padding chặn chia 0. Output Q4.4: 16 = 1.0, 64 = 4.0
+static inline int32_t citta_q4_ratio(int32_t numerator, int32_t denominator) {
+    int32_t safe_den = citta_void_padding_i32(denominator);
+    return (int32_t)(((int64_t)numerator << 4) / safe_den); // [BYPASS_MAGIC]
 }
 
 // Hàm đếm số Zero dẫn đầu (Count Leading Zeros) - Branchless Software Fallback

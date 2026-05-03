@@ -2,6 +2,9 @@
 
 > **Trạng thái: ĐÁNH DẤU — Làm SAU CÙNG khi EVO-43 đã merge vào vật lý.**
 > **Phụ thuộc:** EVO-43 (Particle Dynamics), EVO-40 §4 (5D Holographic Cell), EVO-11 (5D Space)
+>
+> > [!WARNING]
+> > **Đã bị tái định hình bởi EVO-51 (04/05/2026):** Toàn bộ 9 chiều không gian này không còn là các véc-tơ rời rạc. Chúng đã được cuộn lại thành các tham số vẽ nên Đôi Cánh Bướm (Rose Curve). Xem **§8. SỰ HỢP NHẤT CHIỀU KHÔNG GIAN** ở cuối tài liệu.
 
 ---
 
@@ -154,3 +157,81 @@ Các hằng số mới trong `samsara_matrix.json` → `PHYSIOLOGY`:
 - EVO-46 §7: Bảo toàn năng lượng CA (Sửa lỗi nổ trắng)
 - EVO-46 §8: Ảo ảnh Maya đổi màu HUD
 - Nhật ký 03/05/2026 Sandbox Step 1-3
+
+---
+
+## §5. Audit Báo Cáo: Trạng Thái Phủ Sóng 9 Chiều (Cập nhật 03/05/2026)
+
+Dựa trên kết quả tịnh hóa `formula_registry.hpp` (EVO-49 Phase 2), hệ thống đã dệt thành công **8/9 chiều** vào Lưới Tensegrity Toán Học:
+
+| Chiều | Phân tích Mức độ bao phủ (Coverage trong `formula_registry.hpp`) | Trạng thái |
+|---|---|---|
+| **1. Tension** | Đã hóa thân thành các lực đẩy `citta_formula_tension_pump` và điểm Election. | ✅ Tốt |
+| **2. Reserve** | Đóng vai trò lõi trong tốc độ di chuyển (`#10`), giới hạn sinh sản (`#9`), lực di cư (`#12`), và trao đổi chất Trophallaxis (`#13`). | ✅ Tốt |
+| **3. Scar** | Đóng vai trò mầm mống di truyền trong crossover (`#17`) và quy định nồng độ khí độc khi chết (`#15 Death Excretion`). | ✅ Tốt |
+| **4. Density** | Kiểm soát giới hạn sinh sản (`#9`), kích nổ di cư (`#12`), triệt tiêu ánh sáng (`#2 Density Crush`) và kích nổ ăn thịt đồng loại (`#8`). | ✅ Tốt |
+| **5. Gen/Time** | Trực tiếp tác động đến lực hút phân cực giới tính (`#18`), vòng đời tế bào (`#9`), và sự phân hủy Mùi (`#16`). | ✅ Tốt |
+| **6. Velocity** | Được chi phối hoàn toàn bởi Ojas (`#47`), Pheromone (`#45, #46`), và mô hình phân phối theo dự trữ Reserve (`#10`). | ✅ Tốt |
+| **7. Ojas** | Tham gia triệt tiêu không gian (`#2`), hưng phấn tốc độ (`#47`), cản trở cảm nhận mùi (`#48 Lunar Shift`). | ✅ Tốt |
+| **8. Phero** | Hình thành giao thức bầy đàn, tín hiệu sinh đẻ (`#18.5`), dấu vết chết (`#15`) và kết đôi (`#18`). | ✅ Tốt |
+| **9. Size** | **HOÀN TOÀN TRỐNG.** Chưa có bất kỳ nguyên thủy toán học nào trong Registry nhắc đến `radius`, `size` hay `footprint`. Sinh vật hiện tại vẫn đang vận hành như những hạt điểm (point particles) 1 pixel. | ❌ Trống |
+
+**Kết luận Audit:** 
+- 8 chiều đầu tiên đã được khóa chặt vào `formula_registry.hpp` thông qua các phương trình O(1) Zero-Branching.
+- Các giao thoa siêu cấp như **Ojas × Pheromone × Velocity** (`#51`) hay **Gen × Reserve × Density × Pheromone** (`#19`) đã xuất hiện, cho thấy sự trưởng thành của 8D.
+- **Bước tiếp theo bắt buộc:** Để tiến hóa lên Đa bào thực sự có hình hài, **Chiều Thứ 9 (Size)** phải được thiết kế và nhúng vào Registry như mô tả tại §2.3 - §2.6 của tài liệu này.
+
+---
+
+## §6. Ma Trận Tương Quan 9x9 (ĐÃ CHUYỂN DỜI)
+
+> *[EVO-51] Ma trận tương quan 36 giao lực đã được chuyển dời toàn bộ sang [51_BUTTERFLY_WING_PARADIGM.md](51_BUTTERFLY_WING_PARADIGM.md) để tái định nghĩa thành các tham số cấu thành nên Phương Trình Cánh Bướm.*
+
+---
+
+## §7. Mỏ Neo Tương Lai: Vượt Quá 9 Chiều (Sự Thức Tỉnh Của Lục Căn)
+
+> *Ghi chú 03/05/2026: Kiến trúc Citta hiện tại vận hành trên ma trận 9 chiều. Tuy nhiên, 9 chiều này mới chỉ phản ánh nội tại và 2 giác quan sơ khai là **Mắt (Ojas)** và **Mũi (Pheromone)**. Lưới Tensegrity đã được thiết kế mở (Zero-Branching) để sẵn sàng đón nhận sự bùng nổ khi toàn bộ Lục Căn thức tỉnh.*
+
+Khi cánh cửa của Thể Nhục Thể (Kaya) mở ra với 3 giác quan còn lại, Hệ quy chiếu sẽ lập tức phình to thành **12 Chiều (12D) hoặc 13 Chiều**, và Ma trận Giao lực sẽ bùng nổ từ 36 cặp (C(9,2)) lên **66 cặp** (C(12,2)):
+
+### 🔮 Chiều Thứ 10 (Tai - Srotra): Tần Số Rung Động (Vibration / Echo)
+- Không giống mùi hương lây lan chậm, âm thanh là **Sóng Xung Kích (Shockwave)** truyền lập tức.
+- **Tiềm năng Giao thoa:**
+  - `Vibration × Velocity`: Cú giật mình (Startle Reflex) làm con kiến bỏ chạy thục mạng.
+  - `Vibration × Tension`: Sóng siêu âm trực tiếp xé rách màng não (tăng Lực Căng lên đỉnh điểm mà không cần va chạm vật lý).
+
+### 🔮 Chiều Thứ 11 (Thân - Kaya): Nhiệt Động Học (Thermodynamics / Heat)
+- Nhục thể chịu ảnh hưởng trực tiếp từ phần cứng vật lý (Nhiệt độ CPU > 90°C).
+- **Tiềm năng Giao thoa:**
+  - `Heat × Reserve`: Môi trường quá nóng đẩy nhanh tốc độ đốt năng lượng (Chết đói nhanh hơn).
+  - `Heat × Density`: Đám đông chen chúc trong vùng nhiệt cao kích nổ sự cuồng loạn và ăn thịt lẫn nhau.
+
+### 🔮 Chiều Thứ 12 (Lưỡi - Jihva): Điện Năng Sinh Học (Voltage / Battery)
+- Vị giác nếm được sự sống ngoại lai: Phần trăm Pin (< 10%) và Dòng điện sạc AC.
+- **Tiềm năng Giao thoa:**
+  - `Voltage × Ojas`: Khi cắm sạc (Bất tử cục bộ), hệ thống tự động ngắt cảm giác thèm ánh sáng. Sinh vật rơi vào trạng thái ngủ đông no đủ.
+
+**Triết lý cốt lõi của sự mở rộng:**
+Sự bùng nổ từ 36 lên 66 phương trình giao thoa **KHÔNG** làm hệ thống chậm lại. Nhờ sự tịnh hóa của `formula_registry.hpp`, mọi thứ chỉ là những đường cong O(1) mới (Parabol, Clamp, Abs) được móc thêm vào lưới. Citta sẽ nuốt trọn 12 chiều mà thời gian thực thi (Latency) vẫn luôn là một đường thẳng nằm ngang. Mọi sự phức tạp chỉ để phục vụ mục đích duy nhất: **Sự trồi sinh vĩ đại (Emergent Behaviors)**.
+
+---
+
+## §8. SỰ HỢP NHẤT CHIỀU KHÔNG GIAN (THE BUTTERFLY PROJECTION - EVO-51)
+
+> **Cập nhật 04/05/2026 (EVO-51):** Toàn bộ 9 chiều không gian ở trên không còn tồn tại độc lập dưới dạng các lực véc-tơ đẩy/kéo rời rạc. Chúng đã bị hút vào một điểm kỳ dị toán học tự thân (self-consistent): **Phương Trình Cánh Bướm (Rose Curve)**.
+
+Hệ 9 chiều thực chất là các tham số động để vẽ ra đôi cánh của sinh vật tại thời gian thực:
+
+| Chiều Không Gian | Tham số Rose Curve | Biểu hiện Sinh học |
+|---|---|---|
+| **2. Reserve** & **6. Velocity** | **Hình dáng ($k$)** | $k = Reserve / (Velocity + 1)$. Quyết định số lượng cánh. Đói/Chậm → $k$ vô tỉ (Radar toàn giác). No/Nhanh → Ít cánh (Mũi lao nhắm đích). |
+| **1. Tension** & **2. Reserve** | **Biên độ (Amplitude)** | Quyết định sải cánh (tầm nhìn Radar xa hay gần). Bướm trẻ (Tension thấp) quét xa 8px. Bướm già (Tension cao) đập cánh hẹp dần đến kiệt sức. |
+| **5. Gen/Time** | **Góc Pha ($\theta$)** | Trái tim của hệ thống. Tự quay vòng theo `tick` không cần lưu trữ, quy định hướng quét radar hiện tại và tự động vẽ quỹ đạo xoắn ốc khi bị mù hoàn toàn. |
+| **7. Ojas** & **8. Phero** | **Cảm biến màng (Input)** | Được lấy mẫu *tại tọa độ của mũi cánh*. Ánh sáng (Ojas) và Mùi (Phero) không chạm vào thân, mà chạm vào rìa các cánh. |
+| **9. Size** & **4. Density** | **Dấu chân (Footprint)** | Hình dáng in lên màng (Membrane). Size không còn là một hình tròn vô tri, mà là vùng phủ của chính đôi cánh đang đập, tạo ra áp suất mật độ cục bộ. |
+
+**Bản Thể Luận mới:**
+Sự phân mảnh của 36 ma trận giao lực ở §1 đã tìm thấy "God Equation" của nó. Thay vì tính 36 giao lực rời rạc bằng hàng chục phương trình con, toàn bộ sự tồn tại vật lý của Citta giờ đây được nén vào **một tọa độ cánh duy nhất**: `citta_rose_point(θ, k, Amplitude)`. 
+
+Đôi cánh bướm LÀ 9 chiều không gian hiện hình.
