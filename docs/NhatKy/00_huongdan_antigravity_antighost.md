@@ -31,9 +31,7 @@ rm -rf /tmp/.com.google.Antigravity*
 # Xóa toàn bộ tệp vật lý trên RAM ảo và EEPROM (Reset Big Bang)
 rm -f /dev/shm/*.bin
 rm -f state/.f0_eeprom.bin
-
 ls -l /dev/shm/*.bin
-
 ./nirvana.sh
 
 pkill -f nirvana.sh; pkill -f bardo_daemon.py; pkill -f build/f0; pkill -f build/cakkhu_eye
@@ -42,6 +40,27 @@ pkill -f nirvana.sh; pkill -f bardo_daemon.py; pkill -f build/f0; pkill -f build
 ```
 
 ---
+
+## PHẦN 1.5: KHỞI ĐỘNG MẮT KAYA (IP WEBCAM) TỰ ĐỘNG BẰNG SCRIPT
+
+Vì lý do bảo mật, Android không cho dùng lệnh ADB Intent chạy ngầm IP Webcam. Thay vào đó, ta sử dụng UI Automation thông qua file `openeye.sh`.
+
+Mỗi lần bắt đầu Session, cắm cáp và chạy lệnh:
+```bash
+./openeye.sh
+```
+
+**Cách thức hoạt động của openeye.sh:**
+1. Đánh thức màn hình.
+2. Ép mở IP Webcam qua `monkey`.
+3. Bấm phím cứng `KEYCODE_MENU` (82) để mở Menu 3 chấm góc phải trên cùng.
+4. Bấm mũi tên xuống (giả định "Start server" nằm thứ 2 từ trên xuống) và Enter (66).
+5. Bấm Home (3) để đưa app xuống Background.
+6. Tắt màn hình (26) để tối đa hoá hiệu suất tản nhiệt.
+
+*(Lưu ý: Tùy phiên bản IP Webcam, vị trí của "Start server" trong menu 3 chấm có thể thay đổi. Mở file `openeye.sh` để thêm bớt số lượng lệnh `adb shell input keyevent 20` cho khớp.)*
+
+
 
 ## PHẦN II: ÉP NHỤC THỂ (ĐỒ SÁT HỆ ĐIỀU HÀNH ĐIỆN THOẠI)
 

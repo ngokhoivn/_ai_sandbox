@@ -178,7 +178,19 @@
         "NECRO_SHIFT_MAX": "physiology::INSTINCT_COUNT",
         "RESERVE_PARABOLA_SHIFT": "2 * topology::DRAWER_COUNT",
         "RESERVE_TAX_MAX": "physiology::INSTINCT_COUNT",
-        "OBESITY_THRESHOLD": "topology::VOID_FILLED - physiology::NECRO_SHIFT_BASE"
+        "OBESITY_THRESHOLD": "topology::VOID_FILLED - physiology::NECRO_SHIFT_BASE",
+        "OJAS_FORCE_SHIFT": 4,
+        "PHERO_FORCE_SHIFT": 4,
+        "OJAS_SCENT_SHIFT": 4,
+        "MAX_STEP_Q4": 240,
+        "SOLAR_THRESHOLD": 128,
+        "LUNAR_FEED_PENALTY": 2,
+        "LUNAR_TROPHALLAXIS_BONUS": 1,
+        "LUNAR_PHERO_BONUS": 1,
+        "CELL_RADIUS_DEFAULT": 1,
+        "CELL_RADIUS_MAX": 4,
+        "SIZE_DRAG_SHIFT": 3,
+        "SIZE_METABOLIC_SHIFT": 2
     },
     "BARDO": {
         "CAKKHU_W": 416,
@@ -202,7 +214,11 @@
         "PHEROMONE_BLUR_KERNEL": 31,
         "BRIGHTNESS_ATTENUATION_SHIFT": 2,
         "SROTRA_MEL_SHIFT": 20,
-        "VACA_SUBDIVISION_STEPS": 16
+        "VACA_SUBDIVISION_STEPS": 16,
+        "OJAS_BUILDUP_RATE": 50.0,
+        "OJAS_DECAY_K": 1.5,
+        "OJAS_MIN_DECAY": 1.0,
+        "OJAS_BLUR_KERNEL": 31
     },
     "SYNC": {
         "IDLE": 0,

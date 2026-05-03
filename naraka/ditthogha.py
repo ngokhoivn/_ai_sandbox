@@ -363,6 +363,28 @@ class ArupoghaMayaGate(AuditGate):
                         line_num=i,
                         indictment="Phát hiện Từ điển Ngữ Nghĩa (Semantic Dictionary). Citta mù chữ (Zero-Semantic). Mọi văn bản phải qua Máy Băm Entropy."
                     ))
+
+        if file_path.startswith("maya/") and file_path.endswith((".js", ".py")):
+            for i, line in enumerate(lines, 1):
+                if line.strip().startswith('#') or line.strip().startswith('//'): continue
+                
+                # INV-MAYA-044: Holographic Maya (Anti-Semantic Projection)
+                if re.search(r'\b(is_queen|mass|citta_active_cells)\b', line) and ('if ' in line or '==' in line or '>=' in line):
+                    violations.append(Violation(
+                        gate_id="INV-MAYA-044",
+                        reflection="HOẠI TỬ",
+                        file_path=file_path,
+                        line_num=i,
+                        indictment="Holographic Maya: CẤM Maya dùng biến cấu trúc (is_queen, mass) để đưa ra quyết định hiển thị! Maya là ảo giác mù lòa, mọi màu sắc/hình dạng do C++ ấn định lên Membrane."
+                    ))
+                if re.search(r'cv2\.circle\s*\(', line):
+                    violations.append(Violation(
+                        gate_id="INV-MAYA-044",
+                        reflection="HOẠI TỬ",
+                        file_path=file_path,
+                        line_num=i,
+                        indictment="Holographic Maya: CẤM Maya tự định hình thực thể bằng cv2.circle! C++ phải tự in chấm ảnh lên Membrane, Maya chỉ ốp màng đó lên màn hình."
+                    ))
         return violations
 
 class FrictionFieldAuditGate(AuditGate):
@@ -377,14 +399,12 @@ class FrictionFieldAuditGate(AuditGate):
             v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_nadi.c", 0, "Chưa thiết kế Lưỡi dao trích xuất Trường Ma Sát Native Resolution!"))
             
         bardo = file_index.get("kaya/indriya/cakkhu_bardo.c", "")
-        if "citta_pheromone.bin" not in bardo:
-            v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Pheromone (citta_pheromone.bin) qua mmap!"))
-        if "citta_ojas.bin" not in bardo:
-            v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Ojas (citta_ojas.bin) qua mmap!"))
+        if "citta_membrane.bin" not in bardo:
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Membrane (citta_membrane.bin) qua mmap!"))
             
         gateway = file_index.get("maya/bardo_daemon.py", "")
-        if 'pheromone_map_hex' not in gateway and 'citta_pheromone.bin' not in gateway:
-            v.append(Violation(self.gate_id, "HOẠI TỬ", "maya/bardo_daemon.py", 0, "Mạch Máu UDS chưa hứng được bản đồ từ citta_pheromone.bin!"))
+        if 'citta_membrane.bin' not in gateway:
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "maya/bardo_daemon.py", 0, "Mạch Máu UDS chưa hứng được bản đồ từ citta_membrane.bin!"))
             
         return v
 

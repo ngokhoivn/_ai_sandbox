@@ -11,69 +11,37 @@ class HudRenderer:
         self.HUD_H = HUD_H
         self.STRUCT_SIZE = STRUCT_SIZE
         
-    def render(self, frame, ant_density, grazing_regen, ojas_array, ph_array, 
-               citta_active_cells, citta_tension, citta_logs, current_input, debug_sobel):
+    def render(self, frame, membrane_rgba, citta_active_cells, citta_tension, citta_logs, current_input, debug_sobel):
         
         # [A21] Tối ưu: Chỉ resize nếu kích thước thực tế khác HUD_W/H
         if frame.shape[1] != self.HUD_W or frame.shape[0] != self.HUD_H:
             frame = cv2.resize(frame, (self.HUD_W, self.HUD_H))
         
-        # 1. Overlay Mùi (Pheromone) -> BLUE
-        if ph_array is not None:
-            if ph_array.shape[1] != self.HUD_W:
-                ph_ant_resized = cv2.resize(ph_array, (self.HUD_W, self.HUD_H), interpolation=cv2.INTER_NEAREST)
+        # [EVO-46] Overlay Màng Membrane 4 kênh (Holographic Projection) - Maya bị mù lòa
+        if membrane_rgba is not None:
+            if membrane_rgba.shape[1] != self.HUD_W:
+                membrane_resized = cv2.resize(membrane_rgba, (self.HUD_W, self.HUD_H), interpolation=cv2.INTER_NEAREST)
             else:
-                ph_ant_resized = ph_array
-            frame[:, :, 0] = np.clip((frame[:, :, 0] >> 2).astype(np.int16) + ph_ant_resized, 0, 255).astype(np.uint8)
+                membrane_resized = membrane_rgba
+                
+            # [Ảo ảnh Maya] Tráo đổi màu sắc theo ý chí Người Đào Kênh:
             
-        # 2. Overlay Thức Ăn (Ojas) -> GREEN
-        if ojas_array is not None:
-            if ojas_array.shape[1] != self.HUD_W:
-                ojas_resized = cv2.resize(ojas_array, (self.HUD_W, self.HUD_H), interpolation=cv2.INTER_NEAREST)
-            else:
-                ojas_resized = ojas_array
-            frame[:, :, 2] = frame[:, :, 2] >> 2 # Kênh Red tối đi để ưu tiên Green
-            frame[:, :, 1] = np.clip((frame[:, :, 1] >> 2).astype(np.int16) + ojas_resized, 0, 255).astype(np.uint8)
-
-        # 3. [EVO-42] Overlay Vùng Độc Chăn thả (Grazing) -> WHITE
-        if grazing_regen is not None:
-            graz_map = grazing_regen.reshape((self.MAP_H, self.MAP_W))
-            if self.MAP_W != self.HUD_W:
-                grazing_resized = cv2.resize(graz_map, (self.HUD_W, self.HUD_H), interpolation=cv2.INTER_NEAREST)
-            else:
-                grazing_resized = graz_map
-            frame[:, :, 0] = np.clip(frame[:, :, 0].astype(np.int16) + grazing_resized, 0, 255).astype(np.uint8)
-            frame[:, :, 1] = np.clip(frame[:, :, 1].astype(np.int16) + grazing_resized, 0, 255).astype(np.uint8)
-            frame[:, :, 2] = np.clip(frame[:, :, 2].astype(np.int16) + grazing_resized, 0, 255).astype(np.uint8)
-
-        # 4. Vẽ bầy kiến từ C++ Core
-        cakkhu_bardo_path = '/dev/shm/citta_alaya.bin'
-        alive_count = 0
-        if citta_active_cells > 0 and os.path.exists(cakkhu_bardo_path):
-            bytes_to_read = citta_active_cells * self.STRUCT_SIZE
-            if os.path.getsize(cakkhu_bardo_path) >= bytes_to_read:
-                with open(cakkhu_bardo_path, 'rb') as f:
-                    cell_data = f.read(bytes_to_read)
-                    for i in range(citta_active_cells):
-                        offset = i * self.STRUCT_SIZE
-                        if offset + self.STRUCT_SIZE <= len(cell_data):
-                            cx, cy, mass, is_queen, _pad = struct.unpack('<HHhBB', cell_data[offset:offset+self.STRUCT_SIZE])
-                            if mass != 0:
-                                alive_count += 1
-                                # [A21] Đồng nhất 1:1 từ Cakkhu - Phóng đại theo tỷ lệ HUD/MAP
-                                screen_x = int(cx * self.HUD_W / self.MAP_W)
-                                screen_y = int(cy * self.HUD_H / self.MAP_H)
-                                
-                                if 0 <= screen_x < self.HUD_W and 0 <= screen_y < self.HUD_H:
-                                    if is_queen >= 2:
-                                        # Nữ hoàng (Queen) - Màu tím, bán kính 5 (Giống file cũ)
-                                        cv2.circle(frame, (screen_x, screen_y), 5, (255, 0, 255), -1)
-                                        cv2.putText(frame, "QUEEN", (screen_x-15, screen_y-10), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 0, 255), 1)
-                                    else:
-                                        # Ong thợ (Worker) - Đỏ (Khỏe), Vàng (Đau)
-                                        # Bán kính 2 (Giống hệt file cũ để đảm bảo kích thước bạn muốn)
-                                        color = (0, 0, 255) if mass > 0 else (0, 255, 255)
-                                        cv2.circle(frame, (screen_x, screen_y), 2, color, -1)
+            # 1. Thức ăn (Membrane R - 0) -> Biến thành Xanh Lục (Frame 1)
+            frame[:, :, 1] = np.clip(frame[:, :, 1].astype(np.int16) + membrane_resized[:, :, 0], 0, 255).astype(np.uint8)
+            
+            # 2. Kiến thợ / Pheromone (Membrane A - 3) -> Biến thành màu Đỏ máu (Frame 2)
+            frame[:, :, 2] = np.clip(frame[:, :, 2].astype(np.int16) + membrane_resized[:, :, 3], 0, 255).astype(np.uint8)
+            
+            # 3. Hoại tử / Xác chết (Membrane G - 1) -> Biến thành màu Trắng tro xương (Cộng vào cả 3 kênh)
+            necromone = membrane_resized[:, :, 1]
+            frame[:, :, 0] = np.clip(frame[:, :, 0].astype(np.int16) + necromone, 0, 255).astype(np.uint8)
+            frame[:, :, 1] = np.clip(frame[:, :, 1].astype(np.int16) + necromone, 0, 255).astype(np.uint8)
+            frame[:, :, 2] = np.clip(frame[:, :, 2].astype(np.int16) + necromone, 0, 255).astype(np.uint8)
+            
+            # 4. Nữ Hoàng (Membrane B - 2) -> Biến thành màu Xanh Lam (Frame 0)
+            frame[:, :, 0] = np.clip(frame[:, :, 0].astype(np.int16) + membrane_resized[:, :, 2], 0, 255).astype(np.uint8)
+            
+        alive_count = citta_active_cells # Python không được quyền đọc Struct để đếm. Lấy từ F0.
 
         # 5. Khởi tạo màn hình chính (HUD)
         PANEL_W = 300

@@ -184,6 +184,18 @@ namespace physiology {
     inline constexpr auto RESERVE_PARABOLA_SHIFT = 2 * topology::DRAWER_COUNT;
     inline constexpr auto RESERVE_TAX_MAX = physiology::INSTINCT_COUNT;
     inline constexpr auto OBESITY_THRESHOLD = topology::VOID_FILLED - physiology::NECRO_SHIFT_BASE;
+    inline constexpr int OJAS_FORCE_SHIFT = 4;
+    inline constexpr int PHERO_FORCE_SHIFT = 4;
+    inline constexpr int OJAS_SCENT_SHIFT = 4;
+    inline constexpr int MAX_STEP_Q4 = 240;
+    inline constexpr int SOLAR_THRESHOLD = 128;
+    inline constexpr int LUNAR_FEED_PENALTY = 2;
+    inline constexpr int LUNAR_TROPHALLAXIS_BONUS = 1;
+    inline constexpr int LUNAR_PHERO_BONUS = 1;
+    inline constexpr int CELL_RADIUS_DEFAULT = 1;
+    inline constexpr int CELL_RADIUS_MAX = 4;
+    inline constexpr int SIZE_DRAG_SHIFT = 3;
+    inline constexpr int SIZE_METABOLIC_SHIFT = 2;
 }
 namespace bardo {
     inline constexpr int CAKKHU_W = 416;
@@ -208,6 +220,10 @@ namespace bardo {
     inline constexpr int BRIGHTNESS_ATTENUATION_SHIFT = 2;
     inline constexpr int SROTRA_MEL_SHIFT = 20;
     inline constexpr int VACA_SUBDIVISION_STEPS = 16;
+    inline constexpr int OJAS_BUILDUP_RATE = 50.0;
+    inline constexpr int OJAS_DECAY_K = 1.5;
+    inline constexpr int OJAS_MIN_DECAY = 1.0;
+    inline constexpr int OJAS_BLUR_KERNEL = 31;
 }
 namespace sync {
     inline constexpr int IDLE = 0;

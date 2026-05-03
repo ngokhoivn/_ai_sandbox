@@ -49,6 +49,34 @@ def read_ojas_map(map_w, map_h):
                 return np.frombuffer(ojas_bytes, dtype=np.uint8).reshape((map_h, map_w))
     return None
 
+# [EVO-43] Khuyếch tán Ojas (Ánh sáng lan tỏa) và phân hủy Parabol
+def diffuse_ojas(ojas_field, face_mask, buildup_rate, decay_k, min_decay, blur_kernel):
+    # 1. Bơm Ojas tại vị trí có mặt người (Face ON)
+    ojas_field[face_mask > 0] += buildup_rate
+    
+    # [FIX #1] CHẶN tại 255 TRƯỚC KHI blur để tránh bão hòa toàn bản đồ
+    np.clip(ojas_field, 0.0, 255.0, out=ojas_field)
+    
+    # 2. Khuyếch tán (Gió thổi lan Ojas)
+    if blur_kernel > 0:
+        ojas_field = cv2.GaussianBlur(ojas_field, (blur_kernel, blur_kernel), 0)
+        
+    # 3. Phân hủy Parabol: k * sqrt(255 - y). Càng ít Ojas, tan càng nhanh.
+    decay = np.sqrt(np.maximum(255.0 - ojas_field, 0.0)) * decay_k + min_decay
+    ojas_field -= decay
+    
+    # 4. Giới hạn [0, 255]
+    np.clip(ojas_field, 0.0, 255.0, out=ojas_field)
+    
+    return ojas_field, ojas_field.astype(np.uint8)
+
+# [FIX #2] Ghi Ojas đã khuếch tán trực tiếp vào SHM (bypass eye_process C++)
+def write_ojas_shm(ojas_uint8, map_w, map_h):
+    ph_size = map_w * map_h
+    if os.path.exists(OJAS_PATH):
+        with open(OJAS_PATH, 'r+b') as f:
+            f.write(ojas_uint8.tobytes()[:ph_size])
+
 # [EVO-42] Tái sinh mặt đất: Bốc hơi chất độc chăn thả (Grazing) theo thời gian
 def regen_grazing(map_w, map_h, regen_rate, face_mask=None):
     ph_size = map_w * map_h

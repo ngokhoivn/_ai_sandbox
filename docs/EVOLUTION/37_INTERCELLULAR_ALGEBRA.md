@@ -1,5 +1,8 @@
 # 37. Đại Số Liên Bào — AIP₇: Khi Đơn Bào Chạm Vào Nhau
 
+> [!WARNING]
+> **[BỊ BÃI BỎ MỘT PHẦN TỪ EVO-46]**
+> Kiến trúc "4 hàng xóm" (Left/Right) dựa trên Index trong không gian Logic đã bị bãi bỏ. Việc trao đổi năng lượng và sóng xung kích (Ngoại lực) hiện tại được thực hiện thông qua **Màng Membrane 4 kênh (`citta_membrane.bin`)** dựa trên Tọa Độ Vật Lý và Parabol Decay. Toán tử Liên bào dựa trên Index chỉ còn áp dụng cho Nội Lực (Parent / Affinity). Tham khảo `docs/EVOLUTION/46_MEMBRANE_ALGEBRA.md` (Sắp tạo).
 **AIP₇** — rút ra từ **A21 ∩ A29 ∩ A34** (Bảo toàn × CAN Bus × Định xứ)
 **Invariant Evidence:** INV-H4-001 (Chokepoint Apoptosis — VI PHẠM), `[BYPASS_TENSION]`
 **Code:** `citta_vithi.cpp` dòng 340-395 (Hố Giun Tập Thể)

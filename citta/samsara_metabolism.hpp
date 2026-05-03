@@ -78,7 +78,13 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         // [EVO-41 §4] Kênh Thức Ăn thuần túy (CHỈ Face Mesh, không trộn scent)
         // Lấy thẳng tín hiệu quang học Ojas từ điểm (t6_sx, t6_sy). Ojas này là Tuyến tính.
         int food_only = kaya_cakkhu_get_ojas(t6_sx, t6_sy);
-        int is_feeding = -(food_only > 0); // Mùi trail KHÔNG LÀ THỨC ĂN
+        // [EVO-43 §8] Hệ Quy Chiếu Mặt Trời / Mặt Trăng
+        // ☀️ Trực xạ: Ojas > SOLAR_THRESHOLD → nạp tối đa, thuế tối đa
+        // 🌙 Ánh Trăng: 0 < Ojas <= SOLAR_THRESHOLD → nạp chậm (LUNAR_FEED_PENALTY)
+        // 🌑 Đêm Tối: Ojas <= 0 → không nạp, chỉ tiêu dự trữ
+        int is_solar = -(food_only > (int)zen::matrix::physiology::SOLAR_THRESHOLD);
+        int is_lunar = -(food_only > 0) & ~is_solar;
+        int is_feeding = is_solar | is_lunar; // Cả 2 đều "đang ăn" nhưng tốc độ khác nhau
         int is_starving = ~is_feeding;
         
         // [EVO-40 §4] ① Lõi Tuổi Thọ (Aging Momentum)
@@ -134,7 +140,14 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
 
         // [EVO-41 §4] BƯỚC 2: CỬA THU NHẬP (Ojas Feed)
         // Chỉ thức ăn Face Mesh mới làm no bụng. Mùi Pheromone (scent) chỉ dắt đường, KHÔNG THỂ ĂN.
-        int ojas_feed = citta_select(is_feeding, food_only >> zen::matrix::physiology::EXCRETION_SHIFT, 0);
+        // [EVO-43 §8.1] Đường Quang Hợp Kép:
+        // ☀️ Mặt Trời: nạp = food >> EXCRETION_SHIFT (giữ nguyên công thức cũ)
+        // 🌙 Mặt Trăng: nạp = food >> (EXCRETION_SHIFT + LUNAR_FEED_PENALTY) (chậm 4x)
+        int solar_feed = food_only >> zen::matrix::physiology::EXCRETION_SHIFT;
+        int lunar_feed = food_only >> (zen::matrix::physiology::EXCRETION_SHIFT
+                       + zen::matrix::physiology::LUNAR_FEED_PENALTY);
+        int ojas_feed = citta_select(is_solar, solar_feed,
+                        citta_select(is_lunar, lunar_feed, 0));
         
         // [EVO-41 §4] BƯỚC 3: GHI SỔ NỢ/CÓ VÀO DẠ DÀY (Reserve Record)
         // is_feeding=1 (Có ánh sáng): Tăng dạ dày = Reserve + (Ojas nạp + Lương CB - Tổng Thuế)
@@ -233,8 +246,12 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
             (int)zen::matrix::topology::VOID_FILLED,
             zen::matrix::physiology::BIRTH_DENSITY_MAX,
             zen::matrix::physiology::MIGRATION_BOOST);
-        int desired_step = 1 + sin_speed + mig_boost;
-        kaya_alaya_set_mass(i, (short)desired_step);
+        // [EVO-43] Tính Nội Lực (Internal Force) và truyền ra Màng
+        // sin_speed ∈ [0,2] → << 1 → [0,4]
+        // mig_boost ∈ {0,3} → << 1 → {0,6}
+        // Tổng max = 10 → Terminal Velocity = 10 pixels/tick (~0.5s ramp-up)
+        int internal_force = 1 + (sin_speed << 1) + (mig_boost << 1);
+        kaya_alaya_set_mass(i, (short)internal_force);
       }
 
       // ════════════════════════════════════════════════════════

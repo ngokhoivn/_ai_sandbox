@@ -39,6 +39,11 @@ PHEROMONE_EMISSION_RATE = float(MATRIX['BARDO']['PHEROMONE_EMISSION_RATE'])
 PHEROMONE_BLUR_KERNEL = int(MATRIX['BARDO']['PHEROMONE_BLUR_KERNEL'])
 GRAZING_REGEN_RATE = MATRIX.get('GRAZING', {}).get('GRAZING_REGEN_RATE', 1)
 
+OJAS_BUILDUP_RATE = float(MATRIX['BARDO'].get('OJAS_BUILDUP_RATE', 50.0))
+OJAS_DECAY_K = float(MATRIX['BARDO'].get('OJAS_DECAY_K', 1.5))
+OJAS_MIN_DECAY = float(MATRIX['BARDO'].get('OJAS_MIN_DECAY', 1.0))
+OJAS_BLUR_KERNEL = int(MATRIX['BARDO'].get('OJAS_BLUR_KERNEL', 31))
+
 # Biến toàn cục cho IPC
 citta_logs = []
 citta_tension = 0
@@ -148,6 +153,8 @@ def main():
 
     debug_sobel = False
 
+    debug_sobel = False
+
     # 5. Vòng lặp luân hồi (Samsara Loop)
     while f0_process.poll() is None:
         # Nhãn căn: Nhìn thấy thức ăn
@@ -158,27 +165,33 @@ def main():
             
         resized, face_binary, gray = vision.process_frame(raw_frame)
         
-        # Vật lý vùng đệm: Mùi đồng loại
-        b_channel, alive_count = physics.calc_ant_density(citta_active_cells, MAP_W, MAP_H, STRUCT_SIZE, PHEROMONE_EMISSION_RATE, PHEROMONE_BLUR_KERNEL)
+        resized, face_binary, gray = vision.process_frame(raw_frame)
         
-        # Gửi dữ liệu vào Mắt thần C++
-        rgb_int32 = cv2.merge([face_binary, gray, b_channel]).astype(np.int32)
+        # [EVO-46] [MAYA BỊ TƯỚC QUYỀN] 
+        # Python không còn được phép tính toán Ojas, Phân rã, hay Mùi Pheromone.
+        # Tất cả đã được giao về C++ Cellular Automata (citta_membrane.bin)
+        
+        # [EVO-46] Đọc màng Membrane 4 kênh từ C++ (RGBA)
+        membrane_rgba = None
+        membrane_path = '/dev/shm/citta_membrane.bin'
+        if os.path.exists(membrane_path):
+            with open(membrane_path, 'rb') as f:
+                membrane_bytes = f.read(MAP_W * MAP_H * 4)
+                if len(membrane_bytes) == MAP_W * MAP_H * 4:
+                    membrane_rgba = np.frombuffer(membrane_bytes, dtype=np.uint8).reshape((MAP_H, MAP_W, 4))
+        
+        # Gửi dữ liệu vào Mắt thần C++ (Chỉ gửi rupa_mask và grayscale)
+        # B_channel (Mùi kiến) đã chuyển về C++, Python gửi mảng 0
+        b_channel_stub = np.zeros_like(gray)
+        rgb_int32 = cv2.merge([face_binary, gray, b_channel_stub]).astype(np.int32)
         if eye_process and eye_process.poll() is None:
             eye_process.stdin.write(rgb_int32.tobytes())
             eye_process.stdin.flush()
-            
-        # Tái sinh áp lực chăn thả
-        # [EVO-42] Tính toán sự bay hơi của chất độc chăn thả
-        # [EVO-44] Face lướt qua sẽ xóa độc ngay lập tức
-        grazing_regen = physics.regen_grazing(MAP_W, MAP_H, GRAZING_REGEN_RATE, face_mask=face_binary)
         
-        # Đọc dữ liệu thô cho giao diện (từ citta_pheromone.bin và citta_ojas.bin)
-        ojas_array = physics.read_ojas_map(MAP_W, MAP_H)
-        ph_array = physics.read_pheromone_map(MAP_W, MAP_H)
+        # [EVO-42] Tái sinh mặt đất: C++ sẽ tự làm
         
-        # Render HUD (Maya)
-        hud = renderer.render(resized, b_channel, grazing_regen, ojas_array, ph_array, 
-                              citta_active_cells, citta_tension, citta_logs, current_input, debug_sobel)
+        # Vẽ HUD và Logs - Chỉ truyền membrane_rgba
+        hud = renderer.render(resized, membrane_rgba, citta_active_cells, citta_tension, citta_logs, current_input, debug_sobel)
         
         cv2.imshow('Citta HUD (Kho Hanh)', hud)
         

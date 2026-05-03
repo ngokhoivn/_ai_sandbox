@@ -117,6 +117,18 @@
 #define EMOTION_MIN                   0
 #define METABOLISM_FEED_RATE          2
 #define METABOLISM_STARVE_RATE        1
+#define OJAS_FORCE_SHIFT              4
+#define PHERO_FORCE_SHIFT             4
+#define OJAS_SCENT_SHIFT              4
+#define MAX_STEP_Q4                   240
+#define SOLAR_THRESHOLD               128
+#define LUNAR_FEED_PENALTY            2
+#define LUNAR_TROPHALLAXIS_BONUS      1
+#define LUNAR_PHERO_BONUS             1
+#define CELL_RADIUS_DEFAULT           1
+#define CELL_RADIUS_MAX               4
+#define SIZE_DRAG_SHIFT               3
+#define SIZE_METABOLIC_SHIFT          2
 
 // ===== BARDO (samsara_matrix.json:BARDO) =====
 #define CAKKHU_W                      416
@@ -138,6 +150,7 @@
 #define BRIGHTNESS_ATTENUATION_SHIFT  2
 #define SROTRA_MEL_SHIFT              20
 #define VACA_SUBDIVISION_STEPS        16
+#define OJAS_BLUR_KERNEL              31
 
 // ===== SYNC (samsara_matrix.json:SYNC) =====
 #define SYNC_IDLE                     0

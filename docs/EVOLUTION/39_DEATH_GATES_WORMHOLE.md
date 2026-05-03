@@ -85,6 +85,10 @@ Fick's Law (Trophallaxis):
   Code: samsara_apoptosis.hpp:172-178
 ```
 
+> [!WARNING]
+> **[BỊ BÃI BỎ MỘT PHẦN TỪ EVO-46]**
+> Cơ chế `shockwave_tension` bắn vào 4 hàng xóm trong Không Gian Pha (Left, Right) đã được thay thế bằng Sóng Xung Kích lan tỏa trên **Màng Membrane 4 kênh (`citta_membrane.bin`)** (Ngoại lực Tọa độ). Hố Giun (Affinity) và Cha (Parent) vẫn giữ nguyên như là Nội Lực cấu trúc. Tham khảo `docs/EVOLUTION/46_MEMBRANE_ALGEBRA.md`.
+
 Queen nằm ở góc bản đồ (không có Ojas), nhưng 4 hàng xóm trong Không Gian Pha (Index DNA) lại ở **giữa mỏ thức ăn**. Thức ăn bơm xuyên không gian qua Hố Giun → Reserve Queen **không bao giờ chạm 0** → T2 không kích hoạt → **Bất tử**.
 
 ---

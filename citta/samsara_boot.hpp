@@ -15,6 +15,7 @@ extern "C" void kaya_cakkhu_init(int max_cells, void *retina_ptr);
 extern "C" void kaya_alaya_register(int cell_idx);
 extern "C" void kaya_alaya_set_mass(int cell_idx, short mass);
 extern "C" void kaya_alaya_set_queen(int cell_idx, int is_queen);
+extern "C" int kaya_alaya_is_queen(int cell_idx);
 extern "C" void kaya_alaya_clear_all_queens();
 extern "C" void kaya_alaya_init(int max_cells);
 
@@ -37,6 +38,8 @@ extern "C" int kaya_cakkhu_get_courtship(unsigned short cx, unsigned short cy);
 extern "C" void kaya_cakkhu_set_courtship(int cell_idx, unsigned char val);
 extern "C" void kaya_cakkhu_decay_courtship(int decay_rate);
 extern "C" void kaya_kamma_render(void *raw_grid);
+extern "C" void kaya_kamma_render_membrane(int active_cells);
+extern "C" void citta_membrane_ca_step(void);
 
 // [TH-001] KIỂM TOÁN TÓAN HỌC (Checksum Dấu Ấn Tự Sinh)
 static inline bool is_frame_intact(const zen::Byte *frame) {

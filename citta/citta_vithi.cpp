@@ -54,6 +54,10 @@ extern "C" void _start() {
     // [PB-8] Pheromone Decay (Cặp 7 Sáng/Tối)
     kaya_cakkhu_decay_scent(1);
     
+    // [EVO-46] In hình lên Membrane và khuếch tán CA
+    kaya_kamma_render_membrane(zen::genome::alive_count);
+    citta_membrane_ca_step();
+    
     // [BOOT-GRACE] Đếm ngược Ân Xá bằng toán học branchless (O(1))
     boot_grace_ticks = citta_select(boot_grace_ticks > 0, boot_grace_ticks - 1, 0);
 

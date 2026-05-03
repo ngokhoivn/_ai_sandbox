@@ -15,4 +15,19 @@ static inline unsigned long citta_strlen(const char *s) {
     return len;
 }
 
+// [EVO-43] Động Lực Học Hạt Bụi (Q4 Fixed-Point Integrator)
+// CẤM dùng float. CẤM lệnh rẽ nhánh. Dùng cho Kaya C thuần.
+static inline int citta_formula_acceleration_q4(int thrust, int v_q4, int max_q4) {
+    // Drag tỉ lệ thuận 1:1 với vận tốc pixel thực (v_q4 >> 4)
+    int drag = v_q4 >> 4;
+    int accel = thrust - drag;
+    int new_v_q4 = v_q4 + accel;
+    
+    // Clamp [0, max_q4] branchless (A33)
+    new_v_q4 = citta_select(new_v_q4 < 0, 0, new_v_q4);
+    new_v_q4 = citta_select(new_v_q4 > max_q4, max_q4, new_v_q4);
+    
+    return new_v_q4;
+}
+
 #endif

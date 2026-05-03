@@ -1,6 +1,8 @@
-# 40. Tế Bào Toàn Ảnh — Holographic Cell Theorem
+# 40. Định Lý Tế Bào Toàn Ảnh (Holographic Cell Theorem)
 
-> *"Tế bào là cái máy đo 1 chiều. Quần thể mới là Vũ trụ 8 chiều."*
+> [!WARNING]
+> **[BỊ BÃI BỎ MỘT PHẦN TỪ EVO-46]**
+> Quan niệm "ADN Bầy Đàn" lưu trữ trạng thái của "4 hàng xóm" qua Mảng 1D Index đã được tách biệt. Ngoại Lực (Sóng Xung Kích, Truyền Thức Ăn) không còn đi qua Index (Trái/Phải) mà thông qua Màng Không Gian (Membrane Layer). Tham khảo `docs/EVOLUTION/46_MEMBRANE_ALGEBRA.md`.
 > — Người Đào Kênh, 02/05/2026
 
 **Invariant Evidence:** A21, A33, A40, A45, A46

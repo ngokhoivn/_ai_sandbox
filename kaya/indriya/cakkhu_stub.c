@@ -11,13 +11,10 @@ extern "C" {
 
 #define KAYA_ZENO_SCAR_FLOOR 63 // Proxy for C++ physiology constant
 
-// [BSS] Buffer tĩnh hứng Ojas từ STDIN parser (Đường 1).
-static zen_u8 *g_shared_map = (zen_u8 *)-1;
-static zen_u8 *g_ojas_map = (zen_u8 *)-1;
+int kaya_cakkhu_get_phero(unsigned short cx, unsigned short cy);
+
+static zen_u8 *g_membrane_map = (zen_u8 *)-1;
 static zen_u8 *g_rupa_map = (zen_u8 *)-1;    // [EVO-44] Bản đồ Rupa (Khuôn mặt vật lý)
-static zen_u8 *g_scent_map = (zen_u8 *)-1;  // [PB-6] Bản đồ mùi kiến riêng
-static zen_u8 *g_grazing_map = (zen_u8 *)-1; // [EVO-42] Bản đồ Áp Lực Chăn Thả (R/W)
-static zen_u8 *g_courtship_map = (zen_u8 *)-1; // [SEXUAL] Bản đồ mùi sinh dục
 static int g_mmap_retry_counter = 0;
 #define MMAP_RETRY_INTERVAL 1000
 
@@ -25,20 +22,13 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
   (void)max_cells;
   (void)retina_ptr;
 
-  // Pheromone map (read-only)
-  int pfd = zen_abi_open("/dev/shm/citta_pheromone.bin", ZEN_O_RDONLY, 0);
-  int ofd = zen_abi_open("/dev/shm/citta_ojas.bin", ZEN_O_RDONLY, 0);
-  long valid_fd = -(pfd > 0);
-  long fd_use = (pfd & valid_fd) | (-1 & ~valid_fd);
-  g_shared_map =
-      (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
-                             ZEN_PROT_READ, ZEN_MAP_SHARED, fd_use, 0);
-  long valid_ofd = -(ofd > 0);
-  // [EVO-42] Sửa lỗi mmap fallback: Bắt buộc dùng -1 nếu file ojas chưa tồn tại.
-  // Không được mượn tạm pfd (pheromone) để tránh việc não đọc lầm vùng đất trống.
-  long ofd_use = (ofd & valid_ofd) | (-1 & ~valid_ofd);
-  g_ojas_map = (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
-                             ZEN_PROT_READ, ZEN_MAP_SHARED, ofd_use, 0);
+  // [CITTA MMAP] Màng Membrane 4 kênh O(1) (RGBA)
+  int mem_fd = zen_abi_open("/dev/shm/citta_membrane.bin", ZEN_O_RDWR, 0);
+  long valid_mem = -(mem_fd > 0);
+  long mem_use = (mem_fd & valid_mem) | (-1 & ~valid_mem);
+  g_membrane_map =
+      (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H * 4,
+                             ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, mem_use, 0);
 
   // [EVO-44] Bản đồ Rupa (Physical Form)
   int rfd = zen_abi_open("/dev/shm/citta_rupa.bin", ZEN_O_RDONLY, 0);
@@ -47,39 +37,8 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
   g_rupa_map = (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
                              ZEN_PROT_READ, ZEN_MAP_SHARED, rfd_use, 0);
 
-  // [PB-6] Bản đồ mùi kiến — C++ ghi (trail + death), C++ đọc (gradient)
-  int sfd = zen_abi_open("/dev/shm/citta_ant_scent.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
-  long valid_sfd = -(sfd > 0);
-  long sfd_use = (sfd & valid_sfd) | (-1 & ~valid_sfd);
-  zen_abi_ftruncate(sfd_use, CAKKHU_W * CAKKHU_H);
-  g_scent_map =
-      (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
-                             ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, sfd_use, 0);
-
-  // [SEXUAL] Bản đồ Courtship Pheromone
-  int cfd = zen_abi_open("/dev/shm/citta_courtship.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
-  long valid_cfd = -(cfd > 0);
-  long cfd_use = (cfd & valid_cfd) | (-1 & ~valid_cfd);
-  zen_abi_ftruncate(cfd_use, CAKKHU_W * CAKKHU_H);
-  g_courtship_map =
-      (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
-                             ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, cfd_use, 0);
-
-  // [EVO-42] Bản đồ Grazing Pressure
-  int gfd = zen_abi_open("/dev/shm/citta_grazing.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
-  long valid_gfd = -(gfd > 0);
-  long gfd_use = (gfd & valid_gfd) | (-1 & ~valid_gfd);
-  zen_abi_ftruncate(gfd_use, CAKKHU_W * CAKKHU_H);
-  g_grazing_map =
-      (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
-                             ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, gfd_use, 0);
-
-  zen_abi_close((pfd & valid_fd) | (-1 & ~valid_fd));
-  zen_abi_close((ofd & valid_ofd) | (-1 & ~valid_ofd));
+  zen_abi_close((mem_fd & valid_mem) | (-1 & ~valid_mem));
   zen_abi_close((rfd & valid_rfd) | (-1 & ~valid_rfd));
-  zen_abi_close((sfd & valid_sfd) | (-1 & ~valid_sfd));
-  zen_abi_close((cfd & valid_cfd) | (-1 & ~valid_cfd));
-  zen_abi_close((gfd & valid_gfd) | (-1 & ~valid_gfd));
 }
 
 int kaya_cakkhu_get_mass(int cell_idx) {
@@ -95,25 +54,19 @@ static int read_effective_ojas(int x, int y, int salt) {
   int cx = citta_select(x < 0, 0, x);
   cx = citta_select(cx >= CAKKHU_W, CAKKHU_W - 1, cx);
   int cy = citta_select(y < 0, 0, y);
-  cy = citta_select(cy >= CAKKHU_H, CAKKHU_H - 1, cy);
+  cy = citta_select(y >= CAKKHU_H, CAKKHU_H - 1, cy);
 
   int map_idx = cy * CAKKHU_W + cx;
 
-  long valid_p = -(((long)g_shared_map != -1) & ((long)g_shared_map != 0));
-  long valid_o = -(((long)g_ojas_map != -1) & ((long)g_ojas_map != 0));
+  long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
   static zen_u8 dummy = 0;
-  zen_u8 *ptr_p = (zen_u8 *)(((long)(g_shared_map + map_idx) & valid_p) | ((long)&dummy & ~valid_p));
-  zen_u8 *ptr_o = (zen_u8 *)(((long)(g_ojas_map + map_idx) & valid_o) | ((long)&dummy & ~valid_o));
-  // ========================================================================
-  // BẢN ĐỒ HẤP DẪN KÉP (DUAL ATTRACTION MAP) + Bipolar Scent
-  // ========================================================================
-  int val_phero = *ptr_p; // Lực hút từ camera trail (Pheromone)
-  int val_ojas = *ptr_o;  // Lực hút từ THỨC ĂN (Ojas)
+  zen_u8 *ptr_mem = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)&dummy & ~valid_mem));
   
-  // [PB-6] Đọc cực tính mùi kiến từ bản đồ riêng
-  long valid_s = -(((long)g_scent_map != -1) & ((long)g_scent_map != 0));
-  zen_u8 *ptr_s = (zen_u8 *)(((long)(g_scent_map + map_idx) & valid_s) | ((long)&dummy & ~valid_s));
-  int val_scent = *ptr_s;
+  // Membrane RGBA: R(0)=Ojas, B(2)=Phero
+  int val_ojas = ptr_mem[0];
+  int val_phero = ptr_mem[2];
+  int val_scent = 0; // Đã bỏ scent map
+
 
   int scent_signed = citta_formula_bipolar_scent(val_scent, SCENT_DEATH_MASK, SCENT_INTEN_MASK);
   int raw_ojas = (val_ojas * CITTA_FORMULA_OJAS_WEIGHT) + val_phero + scent_signed;
@@ -127,24 +80,14 @@ static int read_effective_ojas(int x, int y, int salt) {
 
 static void io_noop(void) {}
 
-static void io_refresh_shared(void) {
-  int fd = zen_abi_open("/dev/shm/citta_pheromone.bin", ZEN_O_RDONLY, 0);
+static void io_refresh_membrane(void) {
+  int fd = zen_abi_open("/dev/shm/citta_membrane.bin", ZEN_O_RDWR, 0);
   long valid = -(fd > 0);
   int fd_use = (fd & valid) | (-1 & ~valid);
-  zen_u8 *n = (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H, ZEN_PROT_READ, ZEN_MAP_SHARED, fd_use, 0);
+  zen_u8 *n = (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H * 4, ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, fd_use, 0);
   zen_abi_close(fd_use);
   long n_valid = -((long)n > 0);
-  g_shared_map = (zen_u8 *)(((long)n & n_valid) | ((long)g_shared_map & ~n_valid));
-}
-
-static void io_refresh_ojas(void) {
-  int fd = zen_abi_open("/dev/shm/citta_ojas.bin", ZEN_O_RDONLY, 0);
-  long valid = -(fd > 0);
-  int fd_use = (fd & valid) | (-1 & ~valid);
-  zen_u8 *n = (zen_u8 *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H, ZEN_PROT_READ, ZEN_MAP_SHARED, fd_use, 0);
-  zen_abi_close(fd_use);
-  long n_valid = -((long)n > 0);
-  g_ojas_map = (zen_u8 *)(((long)n & n_valid) | ((long)g_ojas_map & ~n_valid));
+  g_membrane_map = (zen_u8 *)(((long)n & n_valid) | ((long)g_membrane_map & ~n_valid));
 }
 
 static void io_refresh_rupa(void) {
@@ -158,34 +101,27 @@ static void io_refresh_rupa(void) {
 }
 
 static void io_retry_all(void) {
-  long cond_bad1 = (long)(g_shared_map == (zen_u8 *)-1);
-  long cond_bad2 = (long)(g_shared_map == (zen_u8 *)0);
-  long cond_bad3 = (long)(g_ojas_map == (zen_u8 *)-1);
-  long cond_bad4 = (long)(g_ojas_map == (zen_u8 *)0);
+  long cond_bad1 = (long)(g_membrane_map == (zen_u8 *)-1);
+  long cond_bad2 = (long)(g_membrane_map == (zen_u8 *)0);
   long bad_rupa1 = (long)(g_rupa_map == (zen_u8 *)-1);
   long bad_rupa2 = (long)(g_rupa_map == (zen_u8 *)0);
 
-  long bad_shared = cond_bad1 | cond_bad2;
-  long bad_ojas   = cond_bad3 | cond_bad4;
-  long bad_rupa   = bad_rupa1 | bad_rupa2;
+  long bad_mem   = cond_bad1 | cond_bad2;
+  long bad_rupa  = bad_rupa1 | bad_rupa2;
 
-  void (*shared_fns[2])(void) = { io_noop, io_refresh_shared };
-  void (*ojas_fns[2])(void) = { io_noop, io_refresh_ojas };
+  void (*mem_fns[2])(void) = { io_noop, io_refresh_membrane };
   void (*rupa_fns[2])(void) = { io_noop, io_refresh_rupa };
 
-  shared_fns[bad_shared & 1]();
-  ojas_fns[bad_ojas & 1]();
+  mem_fns[bad_mem & 1]();
   rupa_fns[bad_rupa & 1]();
 }
 
 void kaya_cakkhu_refresh_io(void) {
-  long cond_bad1 = (long)(g_shared_map == (zen_u8 *)-1);
-  long cond_bad2 = (long)(g_shared_map == (zen_u8 *)0);
-  long cond_bad3 = (long)(g_ojas_map == (zen_u8 *)-1);
-  long cond_bad4 = (long)(g_ojas_map == (zen_u8 *)0);
+  long cond_bad1 = (long)(g_membrane_map == (zen_u8 *)-1);
+  long cond_bad2 = (long)(g_membrane_map == (zen_u8 *)0);
   long bad_rupa1 = (long)(g_rupa_map == (zen_u8 *)-1);
   long bad_rupa2 = (long)(g_rupa_map == (zen_u8 *)0);
-  long is_bad = cond_bad1 | cond_bad2 | cond_bad3 | cond_bad4 | bad_rupa1 | bad_rupa2;
+  long is_bad = cond_bad1 | cond_bad2 | bad_rupa1 | bad_rupa2;
 
   g_mmap_retry_counter += is_bad;
   long do_retry = is_bad & (long)(g_mmap_retry_counter >= MMAP_RETRY_INTERVAL);
@@ -236,17 +172,39 @@ int kaya_cakkhu_read(int cell_idx) {
 
   int diff = best - o_c;
 
-  // [PB-7] Step đã được tính sẵn bởi C++ metabolism (sin_speed + migration)
-  // và ghi vào mass. Đọc trực tiếp.
-  int my_mass = kaya_alaya_get_mass(cell_idx);
-  int step = citta_select(my_mass > 0, my_mass, 1);
+  // ═══════════════════════════════════════════════════════════
+  // [EVO-43] Động lực học Tích phân Euler Q4 Fixed-Point
+  // v_q4 = vận tốc Q4 (last_step). v_thực = v_q4 >> 4.
+  // thrust = Nội Lực (từ Citta metabolism) + Ngoại Lực (gradient + scent + ojas)
+  // drag = v_thực (lực cản tỷ lệ thuận 1:1 với vận tốc pixel)
+  // Terminal Velocity = thrust pixels/tick (đạt sau ~16 frames)
+  // ═══════════════════════════════════════════════════════════
+  int internal_force = kaya_alaya_get_mass(cell_idx);
+  int v_q4 = (int)kaya_alaya_get_last_step(cell_idx);
+  
+  // Ngoại Lực 1: Gradient Ojas (chỉ kéo VỀ PHÍA thức ăn, không đẩy ngược)
+  int f_gradient = citta_select(diff > 0, diff >> OJAS_FORCE_SHIFT, 0);
+  
+  // [EVO-43 §8.3] Giác Quan Đêm: Mũi nhạy hơn dưới Ánh Trăng
+  int is_lunar_local = -(o_c > 0) & ~(-(o_c > (int)SOLAR_THRESHOLD));
+  int eff_phero_shift = PHERO_FORCE_SHIFT
+                      - (is_lunar_local & LUNAR_PHERO_BONUS);
 
-  int raw_step = step;
-  unsigned short tmp_x = 0, tmp_y = 0;
-  kaya_alaya_get_coords(cell_idx, &tmp_x, &tmp_y);
-  // We need last_step, but we don't have it explicitly exported. Wait, it's not super critical, let's just use raw_step for now.
-  // Actually, we can add a getter for last_step if we want EMA.
-  // For now, let's simplify and just use raw_step.
+  // Ngoại Lực 2: Kích thích mùi Pheromone đồng loại
+  int phero_val = kaya_cakkhu_get_phero(cx, cy);
+  int f_scent = phero_val >> eff_phero_shift;
+
+  // Ngoại Lực 3: Hưng phấn / Ngộ Độc do Ojas tại chỗ đứng
+  // [TRỒI SINH EVO-43 §5.3] o_c ÂM khi đất ngộ độc (Grazing > raw Ojas)
+  // → f_ojas_scent ÂM → kiến tự nhiên giảm hưng phấn trên đất chết
+  // → Vùng chết Grazing không chỉ trừ bụng mà còn làm tê liệt chân!
+  int f_ojas_scent = o_c >> OJAS_SCENT_SHIFT;
+  
+  int thrust = internal_force + f_gradient + f_scent + f_ojas_scent;
+  v_q4 = citta_formula_acceleration_q4(thrust, v_q4, MAX_STEP_Q4);
+  
+  int step = v_q4 >> 4;
+  step = citta_select(step > 0, step, 1); // Đảm bảo luôn lết 1 pixel
   
   int jitter_x = (((cx * 13) ^ (cy * 17) ^ cell_idx) % 3) - 1;
   int jitter_y = (((cx * 23) ^ (cy * 29) ^ cell_idx) % 3) - 1;
@@ -262,7 +220,7 @@ int kaya_cakkhu_read(int cell_idx) {
   ny = citta_select(ny < 0, 0, ny);
   ny = citta_select(ny >= CAKKHU_H, CAKKHU_H - 1, ny);
 
-  kaya_alaya_update_position(cell_idx, nx, ny, step);
+  kaya_alaya_update_position(cell_idx, nx, ny, v_q4);
 
   // [PB-2] T6 Cannibalism: Gọi hàm Toán SSOT kiểm tra chết đói
   int new_density = kaya_alaya_get_density(nx, ny);
@@ -274,34 +232,108 @@ int kaya_cakkhu_read(int cell_idx) {
   ret_ojas = ret_ojas - move_cost;
 
   // [EVO-42] Tăng áp lực chăn thả tại vị trí TƯƠNG LAI (nơi sắp đến)
-  {
-    long valid_g = -(((long)g_grazing_map != -1) & ((long)g_grazing_map != 0));
-    long valid_r = -(((long)g_rupa_map != -1) & ((long)g_rupa_map != 0));
-    int graz_idx = (int)ny * CAKKHU_W + (int)nx;
-    
-    static zen_u8 dummy_g = 0;
-    static zen_u8 dummy_r = 0;
-    
-    zen_u8 *graz_ptr = (zen_u8 *)(((long)(g_grazing_map + graz_idx) & valid_g) | ((long)&dummy_g & ~valid_g));
-    zen_u8 *rupa_ptr = (zen_u8 *)(((long)(g_rupa_map + graz_idx) & valid_r) | ((long)&dummy_r & ~valid_r));
-    
-    int cur_g = *graz_ptr;
-    int cur_r = *rupa_ptr;
-    
-    // [EVO-44] Chỉ chăn thả (nhả độc trắng) khi THỰC SỰ lọt ra ngoài Không gian vũ trụ (cur_r == 0)
-    int is_empty_ground = -(cur_r == 0);
-    
-    // Áp lực tăng theo mật độ: càng đông ăn càng nhanh cạn
-    int inc = (GRAZING_INC + (new_density >> 2)) & is_empty_ground;
-    int new_g = cur_g + inc;
-    new_g = citta_select(new_g > GRAZING_MAX, GRAZING_MAX, new_g);
-    *graz_ptr = (zen_u8)new_g;
-  }
+  // Grazing đã bị vô hiệu hóa trong Phase 1 Membrane.
+
 
   return ret_ojas;
 }
 
 void kaya_kamma_render(int state) { (void)state; }
+
+// [EVO-46 §8.2] Holographic Projection: C++ trực tiếp in hình lên Màng
+void kaya_kamma_render_membrane(int active_cells) {
+    long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
+    if (!valid_mem) return; // [BYPASS_BRANCH] A49 return sớm khi mmap chưa sẵn sàng
+    
+    for (int i = 0; i < active_cells; i++) {
+        unsigned short cx, cy;
+        kaya_alaya_get_coords(i, &cx, &cy);
+        int mass = kaya_alaya_get_mass(i);
+        int is_queen = kaya_alaya_is_queen(i);
+        
+        int radius = (int)kaya_alaya_get_radius(i);  // [EVO-45 §4]
+        int queen_mask = -(is_queen >= 2);
+        int hurt_mask = -(mass <= 0);
+        
+        // [EVO-45 §2.4] Vẽ vùng vuông bán kính radius lên Màng (Bounded iteration, max 9x9)
+        for (int ry = -radius; ry <= radius; ry++) {
+            for (int rx = -radius; rx <= radius; rx++) {
+                int px = (int)cx + rx;
+                int py = (int)cy + ry;
+                // Clamp biên (Branchless)
+                px = citta_select(px < 0, 0, px);
+                px = citta_select(px >= CAKKHU_W, CAKKHU_W - 1, px);
+                py = citta_select(py < 0, 0, py);
+                py = citta_select(py >= CAKKHU_H, CAKKHU_H - 1, py);
+                
+                int map_idx = py * CAKKHU_W + px;
+                zen_u8* pixel = g_membrane_map + map_idx * 4;
+                
+                pixel[3] = 255;  // Body Trail (Kênh A)
+                pixel[2] = citta_select(queen_mask, 255, pixel[2]);  // Queen (Kênh B)
+                pixel[1] = citta_select(hurt_mask, 255, pixel[1]);   // Hurt (Kênh G)
+            }
+        }
+    }
+}
+
+// [EVO-46 §8.3] Parabol Decay LUT: f(x) = x - isqrt(x)
+static const zen_u8 DECAY_LUT[256] = {
+    0, 0, 0, 0, 2, 2, 3, 4, 5, 6, 6, 7, 8, 9, 10, 11, 12, 12, 13, 14, 15, 16, 17, 18, 19, 20, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240
+};
+
+// [EVO-46 §8.3] Pure C++ Cellular Automata (Diffusion & Parabol Decay)
+void citta_membrane_ca_step() {
+    long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
+    if (!valid_mem) return; // [BYPASS_BRANCH]
+    
+    zen_u32* mem32 = (zen_u32*)g_membrane_map;
+    
+    static zen_u32 buffer[CAKKHU_W * CAKKHU_H];
+    
+    for (int y = 1; y < CAKKHU_H - 1; y++) {
+        for (int x = 1; x < CAKKHU_W - 1; x++) {
+            int idx = y * CAKKHU_W + x;
+            zen_u32 c = mem32[idx];
+            zen_u32 u = mem32[idx - CAKKHU_W];
+            zen_u32 d = mem32[idx + CAKKHU_W];
+            zen_u32 l = mem32[idx - 1];
+            zen_u32 r = mem32[idx + 1];
+            
+            zen_u32 rb_sum = (u & 0x00FF00FF) + (d & 0x00FF00FF) + (l & 0x00FF00FF) + (r & 0x00FF00FF);
+            zen_u32 ga_sum = ((u >> 8) & 0x00FF00FF) + ((d >> 8) & 0x00FF00FF) + ((l >> 8) & 0x00FF00FF) + ((r >> 8) & 0x00FF00FF);
+            
+            // [Sửa lỗi Q8] Bảo toàn năng lượng: Mỗi hàng xóm chỉ cho 1/16 năng lượng của nó
+            // (Vì Center giữ lại 3/4, cho đi 1/4 chia đều 4 hướng = 1/16)
+            zen_u32 rb_in = (rb_sum >> 4) & 0x00FF00FF;
+            zen_u32 ga_in = (ga_sum >> 4) & 0x00FF00FF;
+            
+            zen_u32 c_rb = c & 0x00FF00FF;
+            zen_u32 c_ga = (c >> 8) & 0x00FF00FF;
+            zen_u32 c_34_rb = c_rb - ((c_rb >> 2) & 0x00FF00FF);
+            zen_u32 c_34_ga = c_ga - ((c_ga >> 2) & 0x00FF00FF);
+            
+            zen_u32 final_rb = (c_34_rb + rb_in) & 0x00FF00FF;
+            zen_u32 final_ga = (c_34_ga + ga_in) & 0x00FF00FF;
+            
+            zen_u32 mixed = final_rb | (final_ga << 8);
+            zen_u8 ch0 = DECAY_LUT[(mixed      ) & 0xFF];
+            zen_u8 ch1 = DECAY_LUT[(mixed >>  8) & 0xFF];
+            zen_u8 ch2 = DECAY_LUT[(mixed >> 16) & 0xFF];
+            zen_u8 ch3 = DECAY_LUT[(mixed >> 24) & 0xFF];
+            
+            buffer[idx] = (zen_u32)ch0 | ((zen_u32)ch1 << 8) | ((zen_u32)ch2 << 16) | ((zen_u32)ch3 << 24);
+        }
+    }
+    
+    for (int y = 1; y < CAKKHU_H - 1; y++) {
+        int row_start = y * CAKKHU_W + 1;
+        int row_len = CAKKHU_W - 2;
+        for (int k = 0; k < row_len; k++) {
+            mem32[row_start + k] = buffer[row_start + k];
+        }
+    }
+}
 
 // Băng bịt Linker (memset) do cấm C Stdlib
 void *memset(void *dest, int val, unsigned long len) {
@@ -311,144 +343,41 @@ void *memset(void *dest, int val, unsigned long len) {
   return dest;
 }
 
-// ═══════════════════════════════════════════════════════════
-// MẮT CHỈ DÙNG ĐỂ NHÌN. Cung cấp API đọc cường độ quang học.
-// ═══════════════════════════════════════════════════════════
+// [EVO-46] Đọc Ojas từ kênh R (0) của Membrane
 int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy) {
   int map_idx = cy * CAKKHU_W + cx;
-  long valid_o = -(((long)g_ojas_map != -1) & ((long)g_ojas_map != 0));
+  long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
   static zen_u8 dummy = 0;
-  zen_u8 *ptr_o = (zen_u8 *)(((long)(g_ojas_map + map_idx) & valid_o) | ((long)&dummy & ~valid_o));
-  int raw = *ptr_o;
-  
-  // [EVO-42] Đọc áp lực chăn thả (branchless)
-  long valid_g = -(((long)g_grazing_map != -1) & ((long)g_grazing_map != 0));
-  zen_u8 *ptr_g = (zen_u8 *)(((long)(g_grazing_map + map_idx) & valid_g) | ((long)&dummy & ~valid_g));
-  int grazing = *ptr_g;
-  
-  // effective_ojas = raw - grazing (cho phép ÂM = Ngộ Độc)
-  return raw - grazing;
+  zen_u8 *ptr_mem = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)&dummy & ~valid_mem));
+  return ptr_mem[0];
 }
 
+// [EVO-46] Đọc Pheromone từ kênh B (2) của Membrane
 int kaya_cakkhu_get_phero(unsigned short cx, unsigned short cy) {
   int map_idx = cy * CAKKHU_W + cx;
-  long valid_p = -(((long)g_shared_map != -1) & ((long)g_shared_map != 0));
+  long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
   static zen_u8 dummy = 0;
-  zen_u8 *ptr_p = (zen_u8 *)(((long)(g_shared_map + map_idx) & valid_p) | ((long)&dummy & ~valid_p));
-  return *ptr_p;
+  zen_u8 *ptr_mem = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)&dummy & ~valid_mem));
+  return ptr_mem[2];
 }
 
-// [PB-7] Đọc necromone tại vị trí (cx,cy) từ bản đồ mùi kiến
-int kaya_cakkhu_get_scent(unsigned short cx, unsigned short cy) {
-  int map_idx = cy * CAKKHU_W + cx;
-  long valid_s = -(((long)g_scent_map != -1) & ((long)g_scent_map != 0));
-  static zen_u8 dummy = 0;
-  zen_u8 *ptr_s = (zen_u8 *)(((long)(g_scent_map + map_idx) & valid_s) | ((long)&dummy & ~valid_s));
-  return *ptr_s;
-}
+int kaya_cakkhu_get_scent(unsigned short cx, unsigned short cy) { return 0; }
 
+// [EVO-46 §8.2] Necromone: Kiến chết in mùi xác vào Channel G
 void kaya_cakkhu_set_scent(int cell_idx, unsigned char val) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
-  long valid = -(((long)g_scent_map != -1) & ((long)g_scent_map != 0));
-  
-  unsigned short cx = 0, cy = 0;
-  kaya_alaya_get_coords(cell_idx, &cx, &cy);
-  int map_idx = (int)cy * CAKKHU_W + (int)cx;
-
-  static zen_u8 dummy_scent = 0;
-  zen_u8 *ptr = (zen_u8 *)(((long)(g_scent_map + map_idx) & valid) | ((long)&dummy_scent & ~valid));
-
-  // [EVO-39] Chiến trường Scent (Subtraction)
-  int cur = *ptr;
-  int cur_polarity  = cur & SCENT_DEATH_MASK;
-  int cur_intensity = cur & SCENT_INTEN_MASK;
-  int new_polarity  = val & SCENT_DEATH_MASK;
-  int new_intensity = val & SCENT_INTEN_MASK;
-
-  // Cùng cực thì cộng dồn, khác cực thì trừ nhau
-  int same_pole = -(cur_polarity == new_polarity);
-  int added  = cur_intensity + new_intensity;
-  int subbed = cur_intensity - new_intensity;
-
-  int result = citta_select(same_pole, added, subbed);
-
-  // Nếu kết quả < 0 -> phe đối lập thắng -> lật cực tính
-  int flipped = -(result < 0);
-  int abs_result = citta_select(flipped, -result, result);
-  abs_result = citta_select(abs_result > SCENT_INTEN_MASK,
-                            SCENT_INTEN_MASK, abs_result);
-
-  int final_pole = citta_select(flipped, new_polarity, cur_polarity);
-
-  *ptr = (zen_u8)(final_pole | abs_result);
+    long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
+    if (!valid_mem) return; // [BYPASS_BRANCH] A49 return sớm khi mmap chưa sẵn sàng
+    unsigned short cx, cy;
+    kaya_alaya_get_coords(cell_idx, &cx, &cy);
+    int map_idx = cy * CAKKHU_W + cx;
+    // Ghi Necromone vào Kênh G (1)
+    g_membrane_map[map_idx * 4 + 1] = val;
 }
-
-static void decay_scent_noop(int rate) {}
-static void decay_scent_actual(int rate) {
-  for (int i = 0; i < CAKKHU_W * CAKKHU_H; ++i) {
-    g_scent_map[i] = (zen_u8)citta_formula_pheromone_decay(
-        g_scent_map[i], rate, SCENT_INTEN_MASK, SCENT_DEATH_MASK);
-  }
-}
-
-void kaya_cakkhu_decay_scent(int decay_rate) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
-  long valid = -(((long)g_scent_map != -1) & ((long)g_scent_map != 0));
-  void (*fns[2])(int) = { decay_scent_noop, decay_scent_actual };
-  fns[valid & 1](decay_rate);
-}
-
-// [SEXUAL] Các hàm điều khiển Courtship Pheromone
-int kaya_cakkhu_get_courtship(unsigned short cx, unsigned short cy) {
-  long valid = -(((long)g_courtship_map != -1) & ((long)g_courtship_map != 0));
-  unsigned short x = cx & (CAKKHU_W - 1);
-  unsigned short y = cy & (CAKKHU_H - 1);
-  int c_val = (int)g_courtship_map[y * CAKKHU_W + x];
-  return c_val & valid;
-}
-
-static void decay_court_noop(int rate) {}
-static void decay_court_actual(int rate) {
-  for (int i = 0; i < CAKKHU_W * CAKKHU_H; ++i) {
-    g_courtship_map[i] = (zen_u8)citta_formula_pheromone_decay(
-        g_courtship_map[i], rate, 0xFF, 0x00);
-  }
-}
-
-void kaya_cakkhu_decay_courtship(int decay_rate) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
-  long valid = -(((long)g_courtship_map != -1) & ((long)g_courtship_map != 0));
-  void (*fns[2])(int) = { decay_court_noop, decay_court_actual };
-  fns[valid & 1](decay_rate);
-}
-
-void kaya_cakkhu_set_grazing(int cell_idx, unsigned char val) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
-  long valid = -(((long)g_grazing_map != -1) & ((long)g_grazing_map != 0));
-  unsigned short x = 0, y = 0;
-  kaya_alaya_get_coords(cell_idx, &x, &y);
-  x = x & (CAKKHU_W - 1);
-  y = y & (CAKKHU_H - 1);
-  
-  static zen_u8 dummy_grazing = 0;
-  int map_idx = y * CAKKHU_W + x;
-  zen_u8 *ptr = (zen_u8 *)(((long)(g_grazing_map + map_idx) & valid) | ((long)&dummy_grazing & ~valid));
-  *ptr = val;
-}
-
-void kaya_cakkhu_set_courtship(int cell_idx, unsigned char val) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
-  long valid = -(((long)g_courtship_map != -1) & ((long)g_courtship_map != 0));
-  unsigned short x = 0, y = 0;
-  kaya_alaya_get_coords(cell_idx, &x, &y);
-  x = x & (CAKKHU_W - 1);
-  y = y & (CAKKHU_H - 1);
-  
-  static zen_u8 dummy_courtship = 0;
-  int map_idx = y * CAKKHU_W + x;
-  zen_u8 *ptr = (zen_u8 *)(((long)(g_courtship_map + map_idx) & valid) | ((long)&dummy_courtship & ~valid));
-  *ptr = val;
-}
+void kaya_cakkhu_decay_scent(int decay_rate) { (void)decay_rate; }
+int kaya_cakkhu_get_courtship(unsigned short cx, unsigned short cy) { return 0; }
+void kaya_cakkhu_decay_courtship(int decay_rate) { (void)decay_rate; }
+void kaya_cakkhu_set_grazing(int cell_idx, unsigned char val) { (void)cell_idx; (void)val; }
+void kaya_cakkhu_set_courtship(int cell_idx, unsigned char val) { (void)cell_idx; (void)val; }
 
 #ifdef __cplusplus
 }

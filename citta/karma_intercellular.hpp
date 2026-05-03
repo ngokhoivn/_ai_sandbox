@@ -12,6 +12,11 @@
 // ═══════════════════════════════════════════════════════════════
 #pragma once
 
+extern "C" {
+  void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y);
+  int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy);
+}
+
 namespace zen {
 namespace intercellular {
 
@@ -129,8 +134,18 @@ inline void trophallaxis_share(int my_idx, int neighbor_idx, int apply) {
       genome::mandala_grid[my_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]);
   int nb_res = static_cast<int>(
       genome::mandala_grid[neighbor_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]);
-  int transfer = citta_formula_trophallaxis(
-      my_res, nb_res, zen::matrix::physiology::TROPHALLAXIS_SHIFT);
+  // [EVO-43 §8.2] Nocturnal Trophallaxis: Dưới Ánh Trăng, mớm mồi gấp đôi
+  // Đọc Ojas tại vị trí cell (tra bảng SHM, O(1))
+  unsigned short mx = 0, my_y = 0;
+  kaya_alaya_get_coords(my_idx, &mx, &my_y);
+  int local_ojas = kaya_cakkhu_get_ojas(mx, my_y);
+  // Ánh Trăng = Ojas > 0 nhưng <= SOLAR_THRESHOLD
+  int is_local_lunar = -(local_ojas > 0)
+                     & ~(-(local_ojas > (int)zen::matrix::physiology::SOLAR_THRESHOLD));
+  // Shift giảm 1 dưới Ánh Trăng → lượng mớm mồi tăng gấp đôi
+  int effective_shift = zen::matrix::physiology::TROPHALLAXIS_SHIFT
+                      - (is_local_lunar & zen::matrix::physiology::LUNAR_TROPHALLAXIS_BONUS);
+  int transfer = citta_formula_trophallaxis(my_res, nb_res, effective_shift);
   transfer = transfer & apply;
   int res_my = citta_clamp(my_res - transfer, 0, (int)zen::matrix::topology::VOID_FILLED);
   int res_nb = citta_clamp(nb_res + transfer, 0, (int)zen::matrix::topology::VOID_FILLED);

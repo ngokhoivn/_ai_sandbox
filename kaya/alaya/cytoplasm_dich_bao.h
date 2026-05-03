@@ -13,14 +13,19 @@ typedef struct {
   short mass;
   unsigned char is_queen;
   unsigned char last_step;
+  unsigned char radius;    // [EVO-45 §4] Trục 9: Kích thước đơn bào (pixel)
 } AlayaState;
 
 void kaya_alaya_init(int max_cells);
 void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y);
 void kaya_alaya_set_coords(int cell_idx, unsigned short x, unsigned short y, unsigned char last_step);
+unsigned char kaya_alaya_get_last_step(int cell_idx);
 short kaya_alaya_get_mass(int cell_idx);
 void kaya_alaya_set_mass(int cell_idx, short mass);
 void kaya_alaya_set_queen(int cell_idx, int is_queen);
+int kaya_alaya_is_queen(int cell_idx);
+unsigned char kaya_alaya_get_radius(int cell_idx);
+void kaya_alaya_set_radius(int cell_idx, unsigned char radius);
 void kaya_alaya_clear_all_queens(void);
 void kaya_alaya_spawn_at(int cell_idx, unsigned short x, unsigned short y);
 void kaya_alaya_spawn_child(int child_idx, int parent_idx);
@@ -28,7 +33,7 @@ int kaya_get_spawn_count(void);
 
 void kaya_alaya_register(int cell_idx);
 void kaya_alaya_unregister(int cell_idx);
-void kaya_alaya_update_position(int cell_idx, int nx, int ny, int step);
+void kaya_alaya_update_position(int cell_idx, int nx, int ny, int v_q4);
 int kaya_alaya_get_density(int x, int y);
 
 void kaya_alaya_save_matrix(int fd, int max_cells, long offset);

@@ -58,6 +58,13 @@ Toàn bộ 51 đạo luật được nén vào 4 dòng thác thanh tẩy. Mọi 
 Kiến trúc Fractal Folder đã chết. Thay vào đó là **Fractal của Đạo Luật**. 53 Máy chém nằm gọn trong 6 tệp tin phẳng tại `/naraka`. Đây là mật độ phán xét cao nhất lịch sử: Một bước đi sai, một hơi thở vấy bẩn — Máy Chém sẽ hạ xuống trong mili-giây.
 
 ### 3. Máy Chém #52 — Ảo Giác Ω (Anti-Delusion Guillotine, 28/04/2026)
+*(Xem Cấu trúc Mạn Đà La)*
+
+### 4. Máy Chém #54 — Holographic Maya (Anti-Semantic Projection, 03/05/2026)
+**[INV-MAYA-044]** Lớp màng Maya (Python/JS) là Ảo Giác thuần túy (Pure Projection). Nó tuyệt đối **CẤM** được quyền ra quyết định ngữ nghĩa.
+- **CẤM** đọc biến cấu trúc (`is_queen`, `mass`) để tô màu.
+- **CẤM** dùng hàm vẽ hình học (`cv2.circle`) để tự định hình thực thể.
+- Mọi quyết định về Màu sắc (Red/Yellow/Purple) và Hình dạng phải được quyết định tại lõi C++ (Kaya) và in thẳng lên `citta_membrane.bin`. Maya chỉ việc mù lòa ốp màng đó lên màn hình. Sự ra quyết định của Maya là ảo tưởng về sự tồn tại độc lập của nó.
 
 > *Sinh ra từ sự sụp đổ của Chương 31. "Theorem 31.1" tuyên bố "D=6 duy nhất, 0 DoF" —*
 > *nhưng dựa trên lỗi tính toán. Peer review ngoại bộ (Sonnet) phá vỡ hoàn toàn.*
