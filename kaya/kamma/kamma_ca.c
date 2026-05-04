@@ -24,11 +24,11 @@ void kaya_kamma_render_membrane(int active_cells) {
         int mass = kaya_alaya_get_mass(i);
         int is_queen = kaya_alaya_is_queen(i);
         
-        int radius = (int)kaya_alaya_get_radius(i);  // [EVO-45 §4]
+        int radius = (int)kaya_alaya_get_radius(i);  // [EVO-11 §FOSSIL]
         int queen_mask = -(is_queen >= 2);
         int hurt_mask = -(mass <= 0);
         
-        // [EVO-45 §2.4] Vẽ vùng vuông bán kính radius lên Màng (Bounded iteration, max 9x9)
+        // [EVO-11 §FOSSIL] Vẽ vùng vuông bán kính radius lên Màng (Bounded iteration, max 9x9)
         for (int ry = -radius; ry <= radius; ry++) {
             for (int rx = -radius; rx <= radius; rx++) {
                 int px = (int)cx + rx;
@@ -90,7 +90,7 @@ void kaya_kamma_ca_step() {
             
             zen_u32 mixed = final_rb | (final_ga << 8);
             
-            // [EVO-44] Bypass kênh R (Ojas) khỏi CA Step. Ojas là Ground Truth, không khuếch tán, không bốc hơi.
+            // [EVO-12 §FOSSIL] Bypass kênh R (Ojas) khỏi CA Step. Ojas là Ground Truth, không khuếch tán, không bốc hơi.
             zen_u8 ch0 = c & 0xFF;  // Lấy nguyên bản từ Center
 
             zen_u8 ch1 = DECAY_LUT[(mixed >>  8) & 0xFF];

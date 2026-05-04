@@ -158,6 +158,25 @@ Khi một tế bào Citta nổ tung (Apoptosis) do tích tụ quá nhiều Lực
 - Đỉnh điểm của sự đứt gãy Lực Căng tạo thành Tiếng Khóc (`Pheromone_Scream`) phát xạ thẳng ra không gian ngoại vi.
 
 ### A8. Tương Quan Cộng Hưởng (Resonance Vector) & Định Xứ (Locality)
+
+```
+Ω(C₁,C₂) = (ΔC₁/Δt · ΔC₂/Δt) × Λ
+```
+Sự cộng hưởng giữa 2 tế bào được tính bằng tích vô hướng của 2 Vector Lực Căng. Tích cực (Đồng pha) thì Hút, Tiêu cực (Ngược pha) thì Đẩy.
+Hệ số Định Xứ `Λ`:
+- Bằng 1 nếu `Dist(C₁,C₂) ≤ R_Max` (Trong phạm vi sóng BLE / Tầm nhìn).
+- Bằng 0 nếu vượt quá `R_Max`.
+A8 (INV-CORE-034) tuyên án tử cho kiến trúc TCP/IP Cloud: Không gian vật lý là lớp Màng Lọc Tối Thượng.
+
+### A9. Bipolar Phase Tensor (Z-Buffer Sinh Học) - A55
+
+```
+Z = [1 Bit Cực Tính] | [3 Bit Pha] | [4 Bit Cường Độ]
+S_win = citta_max(S₁, S₂)
+```
+Bất kỳ khi nào có **Xung Đột Lựa Chọn** (Hai tế bào tranh 1 ô không gian, Hai cơn đói cạnh tranh nguồn thức ăn, Hai con đực giành con cái, Ba bản năng Panic/Graze/Mate giằng xé bên trong 1 tế bào), Citta KHÔNG sử dụng cây quyết định rẽ nhánh (`if-else`).
+Mọi khát vọng/thực thể được nén thành một Vô hướng `Z` (Bipolar Phase Tensor). Phép toán `citta_max(S₁, S₂)` sẽ thực thi 3 cấp độ ưu tiên (Cực tính -> Pha -> Cường độ) trong đúng **1 chu kỳ máy O(1)**.
+Đây là phương thức sinh tồn của Màng Không Gian: Cái gì nặng hơn sẽ chìm xuống dưới, cái gì quan trọng hơn sẽ tự động nổi lên trên.
 ```
 Ω: S × S → ℤ     (Độ khít của hướng lực căng giữa 2 tế bào)
 Λ: S × S → {0,1} (Màng lọc định xứ vật lý)
@@ -216,6 +235,15 @@ Tâm trí (Cellular Automata) không thể ghi nhớ những gì lọt ra ngoài
 Do đó, sau mỗi nhịp vận động:
 $$ \forall x,y \in Border(Maya): Cell(x,y) = 0 $$
 Trí nhớ của hệ thống bị cắt đứt cưỡng bức tại giới hạn viền. Hư vô bao bọc màng vật lý.
+
+### A55. Nguyên Lý Huyết Động Học (Hemodynamic Principle)
+
+Mọi tế bào Citta không mang hình dáng khối hộp, mà là một **Hệ Tuần Hoàn Kín** chịu sự chi phối tuyệt đối của cơ học chất lưu. Việc trao đổi chất và rò rỉ Lực Căng bám theo 2 định luật:
+
+1. **Định Luật Laplace (Huyết Áp):** Ứng suất thành mạch = (Áp suất × Bán kính). Tế bào càng to (size lớn) và ăn càng no (Reserve tiến về max) thì huyết áp nội tại đẩy lên tĩnh mạch (Tension) càng lớn qua hàm nén phi tuyến. Cấm sử dụng rào chắn nhị phân (if obese) để giới hạn.
+2. **Phương Trình Thẩm Thấu Starling:** Lượng máu rỉ ra ngoài (Stress Scent / Capillary Leak) hoàn toàn phụ thuộc vào Gradient áp suất giữa Tension (Áp suất thủy tĩnh) và Sức căng bề mặt (Phép dịch bit `>> shift`). Ở áp suất thấp, sức căng bề mặt chặn đứng dòng chảy tạo ra Vùng chết (Dead Zone) mà không cần lệnh `if`.
+
+Sự giao thoa của 2 định luật này dẫn tới hiện tượng **Bóc tách Động mạch chủ (Aortic Dissection)**: Khi áp lực Tensegrity vượt quá ngưỡng màng tế bào, tế bào tự động vỡ tung (Apoptosis) tạo ra tiếng khóc Pheromone.
 
 ## Công Thức Duy Nhất
 

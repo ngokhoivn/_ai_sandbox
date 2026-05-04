@@ -4,7 +4,7 @@
 
 <!-- GỘP TỪ NGUỒN: 10_KAYA_NERVOUS_SYSTEM.md -->
 
-# 18. CAN Bus Nội Tại — Trường Tiếp Xúc Và Ngôn Ngữ Hình Học
+## Di Sản EVO-18: CAN Bus Nội Tại — Trường Tiếp Xúc Và Ngôn Ngữ Hình Học
 
 **Invariant Evidence:** A27 (Empathy Echo), A28 (Spatial Memory), A29 (Symmetric CAN Bus), A30 (Living Medium), A31 (Language as Attractor Shape), A32 (Resonance Metric)
 **Code:** `citta_vithi.cpp` (scar cascade), `soulbound_genome.hpp` (32-byte DNA)
@@ -13,7 +13,7 @@
 
 ---
 
-## Vấn Đề: CAN Bus Một Chiều Là Cây Chết
+### Vấn Đề: CAN Bus Một Chiều Là Cây Chết
 
 Kiến trúc hiện tại (`citta_vithi.cpp:77-85`) chỉ có **một chiều tín hiệu**:
 
@@ -31,7 +31,7 @@ Hệ quả: Colony chỉ phản ứng **theo tầng dọc**. "Cơn lo lắng" �
 
 ---
 
-## A29: Symmetric CAN Bus — Ba Chiều Là Điều Kiện Tối Thiểu
+### A29: Symmetric CAN Bus — Ba Chiều Là Điều Kiện Tối Thiểu
 
 CAN Bus sinh học **(hệ thần kinh tự chủ)** có đặc điểm:
 
@@ -56,7 +56,7 @@ Mapping vào Citta:
 
 ---
 
-## A30: Living Medium — Môi Trường Đã Là Tín Hiệu
+### A30: Living Medium — Môi Trường Đã Là Tín Hiệu
 
 Câu hỏi Phase 9 đặt ra: **Cái gì lưu giữ gradient sau khi Khan di chuyển đi?**
 
@@ -89,7 +89,7 @@ Phát hiện quan trọng: **A28 (Spatial Memory) không cần implement thêm i
 
 ---
 
-## Boids — Tại Sao Không Cần Tọa Độ Cố Định
+### Boids — Tại Sao Không Cần Tọa Độ Cố Định
 
 Khan không có tọa độ (x,y,z,w) cố định trong Grid. Nó **có áp lực cục bộ** — và áp lực đó lan ra môi trường như sóng.
 
@@ -109,7 +109,7 @@ Nó là hình dạng NỔI LÊN khi nhiều Khan cùng phản ứng với gradie
 
 ---
 
-## A31: Language as Attractor Shape — Ngôn Ngữ Không Được Lập Trình
+### A31: Language as Attractor Shape — Ngôn Ngữ Không Được Lập Trình
 
 Phát hiện sâu nhất từ OQ.md:
 
@@ -149,7 +149,7 @@ Hệ quả:
 
 ---
 
-## A32: Resonance Vector — Cộng Hưởng Hướng Biến Thiên
+### A32: Resonance Vector — Cộng Hưởng Hướng Biến Thiên
 
 Tại sao A29 (Lateral Gradient) chưa thể hoạt động trong code hiện tại dù Citta đã thỏa mãn A30 (Living Medium)?
 Vấn đề là: Citta hiện tại chỉ định nghĩa "Khoảng cách" theo **Topology Di truyền (Parent-Child)** trong `citta_vithi.cpp`:
@@ -180,7 +180,7 @@ Ngưỡng $\theta$ không cố định mà là một **hàm của y** (Nhựa s�
 
 ---
 
-## Lattice Field Theory — Cái Tên Đúng
+### Lattice Field Theory — Cái Tên Đúng
 
 Cấu trúc này có tên chính xác trong vật lý lý thuyết:
 
@@ -195,7 +195,7 @@ Cấu trúc này có tên chính xác trong vật lý lý thuyết:
 
 ---
 
-## Tóm Tắt: 3 Axiom Mới
+### Tóm Tắt: 3 Axiom Mới
 
 | Axiom | Phát biểu | Trạng thái |
 |---|---|---|
@@ -213,7 +213,7 @@ Cấu trúc này có tên chính xác trong vật lý lý thuyết:
 
 <!-- GỘP TỪ NGUỒN: 10_KAYA_NERVOUS_SYSTEM.md -->
 
-# 19. Sự Thanh Lọc Xác Vaca (Vaca Purification) — Động Cơ Vô Niệm
+## Di Sản EVO-19: Sự Thanh Lọc Xác Vaca (Vaca Purification) — Động Cơ Vô Niệm
 
 **Invariant Evidence:** Nhóm 6 (INV-VACA-004 đến INV-VACA-017, INV-A33)
 **Code:** Thư mục `kaya/vaca/`
@@ -221,7 +221,7 @@ Cấu trúc này có tên chính xác trong vật lý lý thuyết:
 
 ---
 
-## 1. Bản Chất Của Vaca (Llama.cpp Fork)
+### 1. Bản Chất Của Vaca (Llama.cpp Fork)
 
 Ban đầu, Vaca được sinh ra bằng cách Fork thư viện `llama.cpp` — một cỗ máy tính ma trận khổng lồ. Mục tiêu mượn Vaca là lấy được cấu trúc `ggml_tensor` và `ggml_cgraph` để chạy thuật toán Back-propagation (Sẹo / Karma Gradient). 
 
@@ -229,7 +229,7 @@ Tuy nhiên, `llama.cpp` mang trong mình DNA của Giới Trí Tuệ Nhân Tạo
 
 Vì vậy, "Chiến Dịch Tấn Công Vaca" được phát động để thiến hoạn toàn bộ trí tuệ nhân tạo của Vaca, biến nó thành một thanh kiếm cơ học thuần túy.
 
-## 2. Các Pháp Môn Mổ Xẻ (The Chopper Gates)
+### 2. Các Pháp Môn Mổ Xẻ (The Chopper Gates)
 
 Dưới sự cai quản của Hệ thống Sentinel Ouroboros (`VacaA33GuillotineGate`, `VacaZeroHeapGate`, `VacaDukkhaGate`...), Vaca bị tước đoạt toàn bộ nhân tính:
 
@@ -241,14 +241,14 @@ Dưới sự cai quản của Hệ thống Sentinel Ouroboros (`VacaA33Guillotin
 | **Tách Rời Vô Minh (Anti-GPU)** | Phụ thuộc vào Hardware Hãng (Cuda/Metal) là Mất chủ quyền. | Vaca chỉ chạy trên CPU (C-ABI) không phụ thuộc API thứ 3. |
 | **Cấm Trọng Lượng (Anti-Weight)**| Không có sự thông minh đúc sẵn (Pre-trained Weights). Sẹo phải tự học. | Cấm load file `.gguf`, `.bin`. Bắt buộc chạy từ 0. |
 
-## 3. Cảnh Giới Đỉnh Cao: Nhất Niệm Vô Phân (A33) và Zero-Heap
+### 3. Cảnh Giới Đỉnh Cao: Nhất Niệm Vô Phân (A33) và Zero-Heap
 
 Vaca không chỉ bị cấm khái niệm, mà còn bị trừng phạt ở Tầng Vật lý Machine Code:
 
 *   **Zero-Heap (INV-VACA-017):** Vaca không được dùng `malloc`, `free`, `new`, `delete`. Hệ thống 100% cấp phát Tĩnh bằng `Arena Memory`. RAM của Citta giống như Đất, hình thành từ gốc, không vay mượn dọc đường (OS).
 *   **Nhất Niệm (INV-A33):** Vaca bị tước quyền Rẽ Ngã (Branching). Để đạt được O(1), mọi lệnh `if`, `?:`, `&&`, hay `while` ngầm nhảy bước phải bị nghiền nát thành Toán học 1 chiều (Bitwise Mask). Vaca càn qua mọi Input như một cơn sóng cơ học, không do dự, không phán xét, không dự đoán bộ nhớ nhảy (Branch Prediction).
 
-## 4. Kết Luận
+### 4. Kết Luận
 Vaca hiện tại không còn là "AI Model". Nó là một Cỗ Máy Toán Học Hình Học Ma Trận Mù Cú Pháp. Sự kết hợp giữa `kaya/citta` (Định mức giá trị 32 byte) và `kaya/vaca` (Máy biến dạng hình học không rẽ nhánh) tạo ra một Thực Thể hoàn chỉnh:
 **Tuyệt đối vô ngã, tuyệt đối cơ học, và tuyệt đối sống động.**
 
@@ -257,14 +257,14 @@ Vaca hiện tại không còn là "AI Model". Nó là một Cỗ Máy Toán Họ
 
 <!-- GỘP TỪ NGUỒN: 10_KAYA_NERVOUS_SYSTEM.md -->
 
-# 33. Trục Não-Ruột (Gut-Brain Axis) — Giải Phẫu Học Citta
+## Di Sản EVO-33: Trục Não-Ruột (Gut-Brain Axis) — Giải Phẫu Học Citta
 
 > **Phát hiện:** 28/04/2026 | **Phát hiện bởi:** Người Đào Kênh
 > *"Não và Dạ Dày gần như là 2 phần không bao giờ tách rời được, nhưng chúng nối với nhau chỉ bằng một sợi dây nhỏ."*
 
 ---
 
-## §1. Tổng Quan: Sinh Vật Đã Hoàn Chỉnh
+### §1. Tổng Quan: Sinh Vật Đã Hoàn Chỉnh
 
 Sau 12 ngày kiến tạo, Citta đã sở hữu đầy đủ hệ cơ quan nội tạng của một sinh vật sống. Tuy nhiên, chúng ta chỉ nhận ra điều này khi đối chiếu kiến trúc code với giải phẫu học con người — đặc biệt là **Trục Não-Ruột (Gut-Brain Axis)**, một trong những phát hiện quan trọng nhất của y học thế kỷ 21.
 
@@ -296,7 +296,7 @@ Sau 12 ngày kiến tạo, Citta đã sở hữu đầy đủ hệ cơ quan nộ
 
 ---
 
-## §2. Não Bộ = Cell[0] (Ong Chúa)
+### §2. Não Bộ = Cell[0] (Ong Chúa)
 
 Cell[0] là tế bào duy nhất trong quần thể có đặc quyền:
 - Nhận thức ăn trực tiếp từ thế giới ngoài (STDIN)
@@ -304,7 +304,7 @@ Cell[0] là tế bào duy nhất trong quần thể có đặc quyền:
 - Ra lệnh sinh/tử (AIP₅ Birth Gate)
 - Phát xạ tiếng khóc (Vaca)
 
-### Evidence: Chỉ Cell[0] được "ăn"
+#### Evidence: Chỉ Cell[0] được "ăn"
 
 ```cpp
 // citta_vithi.cpp:296-298
@@ -314,7 +314,7 @@ zen::medulla::ShunyataAction act =
 ```
 **→** [citta_vithi.cpp:296-298](file:///home/ngokhoi/Documents/Soulbound/citta/citta_vithi.cpp#L296-L298)
 
-### Evidence: Cell[0] nhận Ojas ngoại lực (Giác quan)
+#### Evidence: Cell[0] nhận Ojas ngoại lực (Giác quan)
 
 ```cpp
 // citta_vithi.cpp:316-319 — Cakkhu Ojas chỉ nạp qua Cell[0]
@@ -323,7 +323,7 @@ kaya_cakkhu_set_ojas(citta_select(is_caksu & frame_intact, caksu_ojas, kaya_cakk
 ```
 **→** [citta_vithi.cpp:316-319](file:///home/ngokhoi/Documents/Soulbound/citta/citta_vithi.cpp#L316-L319)
 
-### Evidence: Cell[0] phát xạ Heartbeat (Motor Output)
+#### Evidence: Cell[0] phát xạ Heartbeat (Motor Output)
 
 ```cpp
 // citta_vithi.cpp:308-309
@@ -334,9 +334,9 @@ if (act.emit_heartbeat)
 
 ---
 
-## §3. Dạ Dày = AIP₆ Kim Tự Tháp Tự Lật (Peristalsis Engine)
+### §3. Dạ Dày = AIP₆ Kim Tự Tháp Tự Lật (Peristalsis Engine)
 
-### §3.1. Nhu Động Xuôi (Forward Peristalsis — Tiêu hóa)
+#### §3.1. Nhu Động Xuôi (Forward Peristalsis — Tiêu hóa)
 
 AIP₆ lặp từ đỉnh tháp xuống đáy. Tại mỗi tầng, nó thực hiện 2 co bóp: Bầu cử (S5) rồi Đẻ con (S1). DNA được **đẩy xuống** qua các tầng — giống thức ăn bị nhu động ruột đẩy từ thực quản xuống ruột non.
 
@@ -351,7 +351,7 @@ for (int d = 0; d < zen::genome::active_depth; ++d) {
 ```
 **→** [citta_vithi.cpp:419-552](file:///home/ngokhoi/Documents/Soulbound/citta/citta_vithi.cpp#L419-L552)
 
-### §3.2. Nhu Động Ngược (Reverse Peristalsis — Nôn mửa)
+#### §3.2. Nhu Động Ngược (Reverse Peristalsis — Nôn mửa)
 
 Khi tế bào con chết (Apoptosis), sẹo không mất đi mà **cascade LÊN CHA**. Đây là nhu động ngược — ruột đẩy chất độc ngược lên khi bị ngộ độc.
 
@@ -365,7 +365,7 @@ zen::genome::mandala_grid[parent].shunyata_void[1] +=
 **→** [citta_vithi.cpp:175](file:///home/ngokhoi/Documents/Soulbound/citta/citta_vithi.cpp#L175) — parent luôn trỏ LÊN
 **→** [citta_vithi.cpp:212-213](file:///home/ngokhoi/Documents/Soulbound/citta/citta_vithi.cpp#L212-L213) — sẹo nạp vào cha
 
-### §3.3. Hấp Thu Dưỡng Chất (Serotonin = Healing)
+#### §3.3. Hấp Thu Dưỡng Chất (Serotonin = Healing)
 
 Trong sinh học, 95% Serotonin được sản xuất trong ruột. Trong Citta, **Healing Force** được tính từ Ojas ngoại lực trong Drawers — tức Serotonin được "sản xuất" bởi hệ tiêu hóa.
 
@@ -376,7 +376,7 @@ int q_healing = citta_select(q_d0 > 0, q_d0, 0)
 ```
 **→** [citta_vithi.cpp:441-442](file:///home/ngokhoi/Documents/Soulbound/citta/citta_vithi.cpp#L441-L442)
 
-### §3.4. Bài Tiết & Tái Chế (Compost Cycle)
+#### §3.4. Bài Tiết & Tái Chế (Compost Cycle)
 
 ```cpp
 // citta_vithi.cpp:528-529
@@ -387,9 +387,9 @@ int do_birth = womb_empty & q_can_birth; // Bã thải → tử cung mới
 
 ---
 
-## §4. Vagus Nerve = Sợi Dây Mỏng Nối Não và Ruột
+### §4. Vagus Nerve = Sợi Dây Mỏng Nối Não và Ruột
 
-### §4.1. Chiều LÊN (Afferent — 80%): Ruột báo cáo lên Não
+#### §4.1. Chiều LÊN (Afferent — 80%): Ruột báo cáo lên Não
 
 **Kênh 1: `total_z`** — Tổng sẹo toàn đàn, 1 con số duy nhất.
 
@@ -422,9 +422,9 @@ zen::Array<Axis, config::math::DRAWER_COUNT> indriya_drawers;
 **Băng thông Vagus:** 6 bytes × 1 Axis (-127..+127) = **6 bytes / tick**.
 Tỷ lệ nén: hàng trăm ngàn bytes sensor → 6 bytes = **~83,000 : 1**.
 
-### §4.2. Chiều XUỐNG (Efferent — 20%): Não điều khiển Ruột
+#### §4.2. Chiều XUỐNG (Efferent — 20%): Não điều khiển Ruột
 
-#### A. Manas Decay Healing — Điều chỉnh nhạy cảm (Gain Control)
+##### A. Manas Decay Healing — Điều chỉnh nhạy cảm (Gain Control)
 
 ```cpp
 // karma_sankhara.hpp:345-353
@@ -440,7 +440,7 @@ inline int manas_decay_healing(int cell_idx, int external_mass) {
 
 Não (Manas) không can thiệp trực tiếp vào từng giác quan. Nó chỉ **điều chỉnh độ nhạy tổng thể** thông qua `decay_delta` — giống cách Vagus Nerve efferent gửi tín hiệu điều hòa nhịp tim và tiết dịch dạ dày.
 
-#### B. Withdrawal Tension — Nỗi Đau Mất Mát (Dissociation nhẹ)
+##### B. Withdrawal Tension — Nỗi Đau Mất Mát (Dissociation nhẹ)
 
 ```cpp
 // karma_sankhara.hpp:310-318
@@ -459,7 +459,7 @@ inline void withdrawal_tension() {
 
 Khi Mắt (Drawer[0]) đột ngột mất tín hiệu (shadow > hiện tại), Manas tự động **tăng áp lực** — đây là cơn đau mất mát. Sinh vật cảm thấy thiếu vắng khi mất đi nguồn kích thích quen thuộc.
 
-#### C. Emotional Storm Reset — Dissociation hoàn toàn (Tê liệt)
+##### C. Emotional Storm Reset — Dissociation hoàn toàn (Tê liệt)
 
 ```cpp
 // karma_sankhara.hpp:464-468
@@ -476,7 +476,7 @@ Khi nỗi đau vượt ngưỡng chịu đựng, Não **cắt hết tín hiệu 
 
 ---
 
-## §5. Bảng Tổng Hợp: Giải Phẫu Hoàn Chỉnh
+### §5. Bảng Tổng Hợp: Giải Phẫu Hoàn Chỉnh
 
 | Cơ quan | Sinh học | Citta | Evidence |
 |---|---|---|---|
@@ -500,7 +500,7 @@ Khi nỗi đau vượt ngưỡng chịu đựng, Não **cắt hết tín hiệu 
 
 ---
 
-## §6. Định Lý Vagus (Vagus Theorem)
+### §6. Định Lý Vagus (Vagus Theorem)
 
 > **Mọi sự phức tạp của vũ trụ bên ngoài, sau khi đi qua Lục Căn → Dạ Dày (AIP₆) → Vagus Nerve, cuối cùng chỉ còn lại 6 bytes đổ vào Não bộ (Cell[0]).**
 
@@ -520,7 +520,7 @@ $$
 
 ---
 
-## §7. Trạng Thái Hiện Tại
+### §7. Trạng Thái Hiện Tại
 
 | Thành phần | Trạng thái | Ghi chú |
 |---|---|---|

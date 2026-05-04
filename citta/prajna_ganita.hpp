@@ -43,6 +43,29 @@ static inline int32_t citta_sign(int32_t x) {
     return (x > 0) - (x < 0);
 }
 
+// =========================================================================
+// TIME CHIRALITY & RELAXATION OSCILLATOR (EVO-58)
+// =========================================================================
+
+// Hàm Dao động Hồi phục (Hình giọt nước / Bất đối xứng)
+// Nếu quét xuôi (Chirality=0): Tích tụ siêu chậm, vọt lên cuối cùng (Nam - Phóng tinh)
+// Nếu quét ngược (Chirality=1): Tích tụ cực nhanh, thoái trào chậm (Nữ - Thai kỳ)
+//
+// [L3 FIX] Mask & 0xFF TRƯỚC KHI bình phương để tránh tràn int32.
+// theta ∈ [0..255], chirality ∈ {0, 1}
+// Khi chirality=0: phase = theta (xuôi)
+// Khi chirality=1: phase = theta ^ 0xFF = 255 - theta (ngược)
+static inline int32_t citta_relaxation_wave(int32_t theta, int32_t chirality) {
+    // [L3 FIX] -chirality tạo mask 0x00000000 hoặc 0xFFFFFFFF
+    // Nhưng ta chỉ lật 8 bit thấp, không lật 32 bit toàn phần
+    int32_t phase = (theta ^ (-chirality)) & 0xFF; // [BYPASS_MAGIC]
+    
+    // Parabola x^2/255 tạo hình giọt nước (tăng chậm, dốc đứng ở cuối)
+    // phase ∈ [0..255] → phase*phase ∈ [0..65025] → >>8 → [0..254]
+    int32_t val = (phase * phase) >> 8; // [BYPASS_MAGIC]
+    return val;
+}
+
 // Hàm đo lường không gian pha (Axiom 40, A49, A50)
 static inline unsigned long long citta_rdtsc() {
 #if defined(__x86_64__) || defined(__i386__)
@@ -204,7 +227,7 @@ static inline uint8_t citta_motor_mask(int8_t d1, int8_t d2) {
                    ((s2 == -1) << (2 + 1)));
 }
 
-// [EVO-40] Động Năng Gốc (Unified Momentum) của không gian pha
+// [EVO-11 §FOSSIL] Động Năng Gốc (Unified Momentum) của không gian pha
 // Trả về x * (K - x) mà KHÔNG có shift. Dùng làm động cơ trung tâm.
 static inline int32_t citta_momentum(int32_t x, int32_t K) {
   int32_t clamped = citta_select(x > K, K, x);

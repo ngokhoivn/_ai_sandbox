@@ -1,11 +1,18 @@
-# 43. ĐỘNG LỰC HỌC HẠT BỤI (PARTICLE DYNAMICS) — NỘI LỰC / NGOẠI LỰC / GIAO LỰC
+# 12. Động Lực Học Hạt Bụi (Fossilized Archive)
+
+> ⚠️ **FOSSILIZED ARCHIVE** 
+> Tài liệu này được gom lại từ EVO-43 và EVO-44 trong quá trình dọn dẹp Nợ Kỹ Thuật (Phẫu thuật EVO-12). Nó lưu trữ di sản về Động lực học Q4 và quá trình tách rời thể xác (Rupa) khỏi cảm biến (Ojas).
+
+---
+
+## Di Sản EVO-43: ĐỘNG LỰC HỌC HẠT BỤI (PARTICLE DYNAMICS) — NỘI LỰC / NGOẠI LỰC / GIAO LỰC
 
 > **Trạng thái: ĐÁNH DẤU — Chờ EVO-41 hoàn tất trước khi triển khai.**
 > **Phụ thuộc:** EVO-41 §4 (Tách kênh Food/Scent + Frustration Parabola)
 
 ---
 
-## §1. Hệ Phương Trình Chuyển Động 3 Bậc Đạo Hàm
+### §1. Hệ Phương Trình Chuyển Động 3 Bậc Đạo Hàm
 
 > Vật lý hạt bụi (Brownian Dynamics) cần 3 bậc đạo hàm:
 > **Vị trí → Vận tốc → Gia tốc → Jerk (Độ giật)**
@@ -24,7 +31,7 @@
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-### §1.1 Phương trình cập nhật tốc độ (Euler Integration)
+#### §1.1 Phương trình cập nhật tốc độ (Euler Integration)
 
 ```
 // Bậc 2: Tổng hợp Lực → Gia tốc
@@ -41,7 +48,7 @@ velocity = clamp(velocity, 1, MAX_STEP)    // Không đứng yên, không vượ
 // Khi jerk > JERK_THRESHOLD → Cơn hưng phấn tập thể
 ```
 
-### §1.2 Tài nguyên lưu trữ (Không cấp phát mới)
+#### §1.2 Tài nguyên lưu trữ (Không cấp phát mới)
 
 | Biến | Vị trí | Byte | Mục đích |
 |---|---|---|---|
@@ -53,9 +60,9 @@ velocity = clamp(velocity, 1, MAX_STEP)    // Không đứng yên, không vượ
 
 ---
 
-## §2. Phân Tách 3 Tầng Lực
+### §2. Phân Tách 3 Tầng Lực
 
-### Ngoại Lực (Thế giới → Tế bào) — INPUT vào phương trình Gia tốc
+#### Ngoại Lực (Thế giới → Tế bào) — INPUT vào phương trình Gia tốc
 
 ```
 F_gradient:     ∇(Ojas) = best_ojas - center_ojas        ← KÊNH THỨC ĂN
@@ -77,7 +84,7 @@ F_ojas_diffuse: GaussianBlur(face_ojas, kernel, σ)        ← OJAS LAN TỎA
                 [CẦN]: Áp dụng Blur cho Ojas giống Pheromone
 ```
 
-### Nội Lực (Tế bào tự phát) — ĐIỀU TIẾT gia tốc
+#### Nội Lực (Tế bào tự phát) — ĐIỀU TIẾT gia tốc
 
 ```
 F_sin_speed:    citta_parabola(reserve, 255, 13)           ← PARABOL DẠ DÀY
@@ -99,7 +106,7 @@ F_trophallaxis: (my_reserve - neighbor_reserve) >> 3       ← MỚM MỒI
                 [ĐÃ CÓ]: formula #13
 ```
 
-### Giao Lực (Ngoại × Nội) — Các TÍCH CHÉO tạo emergent behavior
+#### Giao Lực (Ngoại × Nội) — Các TÍCH CHÉO tạo emergent behavior
 
 ```
 F_frustration:  scent_nav × (K - reserve) >> FRUST_SHIFT   ← CƠN THÈM KHÁT
@@ -121,7 +128,7 @@ F_gradient_speed: ∇(Ojas) × sin_speed >> GRAD_SHIFT       ← VẬN TỐC HƯ
 
 ---
 
-## §3. Sơ đồ Hợp Lực (Force Diagram)
+### §3. Sơ đồ Hợp Lực (Force Diagram)
 
 ```
                     ┌────────────────────┐
@@ -163,13 +170,13 @@ F_gradient_speed: ∇(Ojas) × sin_speed >> GRAD_SHIFT       ← VẬN TỐC HƯ
 
 ---
 
-## §5. Hố Giun Bất Đẳng Hướng (Anisotropic Wormhole — OQ-D4)
+### §5. Hố Giun Bất Đẳng Hướng (Anisotropic Wormhole — OQ-D4)
 
 > Hiện tại sẹo chia đều 4 hướng → nổ hình cầu → lãng phí năng lượng.
 > Với Bậc 2+3, ta biết con kiến đang **phi về hướng nào** trước khi chết
 > → ép sóng xung kích dài theo hướng đó → tạo **đường hầm chết**.
 
-### §5.1 Vấn đề: Hố Giun Đẳng Hướng (Isotropic)
+#### §5.1 Vấn đề: Hố Giun Đẳng Hướng (Isotropic)
 
 ```
 // samsara_apoptosis.hpp:58 — Hiện tại
@@ -178,7 +185,7 @@ scar_per_neighbor = added_scar / SWARM_SCAVENGE_DIRS;  // = scar / 4
 // → Nổ hình cầu, giết cả kiến đang chạy đúng hướng
 ```
 
-### §5.2 Giải pháp: Phân bổ sẹo theo Velocity Direction
+#### §5.2 Giải pháp: Phân bổ sẹo theo Velocity Direction
 
 ```
 // Trước khi cell[i] nổ, đọc hướng di chuyển cuối cùng:
@@ -194,7 +201,7 @@ scar_per_neighbor = added_scar / SWARM_SCAVENGE_DIRS;  // = scar / 4
 // → Tái sinh trong vùng trống = Rebirth tự nhiên
 ```
 
-### §5.3 Trồi Sinh: Vùng Chết Tê Liệt Chân (Grazing Paralysis Emergence)
+#### §5.3 Trồi Sinh: Vùng Chết Tê Liệt Chân (Grazing Paralysis Emergence)
 
 > **Nguồn:** Nhật ký 03/05/2026 Sandbox Step 2, Audit Lỗ hổng #3.
 
@@ -214,7 +221,7 @@ Phép dịch phải số học (arithmetic right shift) BẢO TOÀN DẤU ÂM tr
 Phát sinh tự nhiên từ phép Arithmetic Right Shift trên biến có dấu.
 Phù hợp với Axiom A0 (Ý Chí Sinh Tồn bị triệt tiêu bởi Ngoại cảnh quá khắc nghiệt).
 
-### §5.4 Cách tính trọng số (Branchless, A33)
+#### §5.4 Cách tính trọng số (Branchless, A33)
 
 ```
 // Mỗi neighbor có vị trí tương đối so với cell[i]
@@ -231,7 +238,7 @@ int weight = 2 & forward | 1 & ~(forward | backward) | 0 & backward;
 int weighted_scar = (added_scar * weight) >> 1;
 ```
 
-### §5.5 Hiệu ứng Emergent
+#### §5.5 Hiệu ứng Emergent
 
 ```
 Hình cầu (hiện tại):          Ép dài (với OQ-D4):
@@ -253,13 +260,13 @@ Hình cầu (hiện tại):          Ép dài (với OQ-D4):
 > parent/left/right có tọa độ trong AlayaState. affinity nhảy xa → weight mặc định = 1.
 ---
 
-## §6. Vùng Chết Cộng Hưởng (Resonant Death Zone — OQ-C6)
+### §6. Vùng Chết Cộng Hưởng (Resonant Death Zone — OQ-C6)
 
 > Hiện tại Necromone (mùi chết, `scent_map` bit7=1) và Grazing (vết trắng, `grazing_map`)
 > là **2 hệ tách biệt**. Cell nổ xịt Necromone nhưng KHÔNG đổ vào Grazing.
 > Grazing chỉ tăng khi kiến đi trên đất trống. Hai hệ cần NỐI NHAU.
 
-### §6.1 Hiện trạng (2 hệ tách biệt)
+#### §6.1 Hiện trạng (2 hệ tách biệt)
 
 ```
 Necromone (scent_map):                    Grazing (grazing_map):
@@ -270,7 +277,7 @@ Necromone (scent_map):                    Grazing (grazing_map):
   → KHÔNG NỐI VÀO NHAU ← 
 ```
 
-### §6.2 Thiết kế: Necromone → Grazing Pump
+#### §6.2 Thiết kế: Necromone → Grazing Pump
 
 ```
 Mỗi tick, tại mỗi pixel (x,y):
@@ -282,7 +289,7 @@ Mỗi tick, tại mỗi pixel (x,y):
    // Mùi chết BƠM vào vết trắng: xác chết → nhiễm độc đất
 ```
 
-### §6.3 Hành vi 3 Pha (Cơn Bão Tự Dập)
+#### §6.3 Hành vi 3 Pha (Cơn Bão Tự Dập)
 
 | Pha | Điều kiện | Grazing | Hành vi |
 |---|---|---|---|
@@ -294,7 +301,7 @@ Mỗi tick, tại mỗi pixel (x,y):
 > Kiến chết hết → Necromone = 0 → Grazing tự phân hủy Parabol → mặt đất hồi sinh.
 > Chu kỳ: Cộng hưởng → Tàn sát → Đất trống → Kiến mới lấp vào → Cộng hưởng lại.
 
-### §6.4 Công thức Branchless (A33)
+#### §6.4 Công thức Branchless (A33)
 
 ```c
 // === BƯỚC 1: Necromone → Grazing Pump (chỉ khi có xác chết) ===
@@ -330,13 +337,13 @@ g_grazing_map[map_idx] = (zen_u8)final_g;
 // → Cơn bão tự dập: giết hết kiến → hết nhiên liệu → vết trắng biến mất
 ```
 
-### §6.5 Hằng số mới
+#### §6.5 Hằng số mới
 
 | Hằng số | Giá trị đề xuất | Gốc | Lý do |
 |---|---|---|---|
 | `NECRO_TO_GRAZING_SHIFT` | `EXCRETION_SHIFT` (=3) | Gốc A (dẫn xuất) | necro_pump = intensity/8 → cộng hưởng cần ~8 vụ nổ liên tục mới đầy |
 
-### §6.6 Liên kết EVO-42 / EVO-44
+#### §6.6 Liên kết EVO-42 / EVO-44
 
 ```
 EVO-42 (Phễu Cạn Kiệt):    Kiến ăn → Grazing tăng → đất trống
@@ -348,12 +355,12 @@ EVO-43 §6 (Vùng Chết):      Cell nổ → Necromone → BƠM vào Grazing
 
 ---
 
-## §7. Pha Chuyển Đổi Sáng / Tối (OQ-E1..E4)
+### §7. Pha Chuyển Đổi Sáng / Tối (OQ-E1..E4)
 
 > Hệ lực phải phân biệt **2 chế độ vận hành** hoàn toàn khác nhau.
 > Hiện tại kiến chạy cùng công thức bất kể có mặt hay tối tăm.
 
-### §7.1 Ma Trận 2 Chế Độ
+#### §7.1 Ma Trận 2 Chế Độ
 
 | Lực | Sáng (Face ON) | Tối (Face OFF) |
 |---|---|---|
@@ -368,7 +375,7 @@ EVO-43 §6 (Vùng Chết):      Cell nổ → Necromone → BƠM vào Grazing
 | **Death** | Nhanh, dữ dội (va đập + cộng hưởng) | Chậm, từ từ (aging + starvation) |
 | **Navigation** | Gradient Ojas (trực tiếp) | Pheromone trail cũ (ký ức tập thể) |
 
-### §7.2 Cơ chế Tự Nhiên (Không cần flag)
+#### §7.2 Cơ chế Tự Nhiên (Không cần flag)
 
 > **QUAN TRỌNG:** Không cần biến `is_light_mode` hay flag rẽ nhánh (vi phạm A33).
 > 2 chế độ **EMERGE TỰ NHIÊN** từ giá trị Ojas trên bản đồ:
@@ -392,7 +399,7 @@ Khi Face OFF:
   → Chết già, không nổ tập thể
 ```
 
-### §7.3 Pha Chuyển Tiếp (Transition)
+#### §7.3 Pha Chuyển Tiếp (Transition)
 
 ```
 Sáng → Tối (Face biến mất):
@@ -420,14 +427,14 @@ Tối → Sáng (Face xuất hiện):
 
 ---
 
-## §8. Hệ Quy Chiếu Mặt Trời / Mặt Trăng (Solar-Lunar Metabolism)
+### §8. Hệ Quy Chiếu Mặt Trời / Mặt Trăng (Solar-Lunar Metabolism)
 
 > **Nguồn:** Nhật ký 03/05/2026 Sandbox Step 3.
 > **Vấn đề:** §7 chỉ mô tả 2 pha (Sáng/Tối) nhưng Ojas Parabol (§7.3, OQ-A1) tạo ra dải gradient
 > liên tục [0..255]. Biến `is_feeding = -(food_only > 0)` đang VỨT BỎ toàn bộ thông tin "mồi nhạt"
 > (Ojas 1..127). Cần khai thác vùng trung gian này.
 
-### §8.0 Định Nghĩa 3 Pha
+#### §8.0 Định Nghĩa 3 Pha
 
 | Pha | Điều kiện | Ý nghĩa Sinh học |
 |---|---|---|
@@ -442,7 +449,7 @@ int is_lunar = -(food_only > 0) & ~is_solar;
 int is_feeding = is_solar | is_lunar;
 ```
 
-### §8.1 Đường Quang Hợp Kép (Dual Photosynthesis)
+#### §8.1 Đường Quang Hợp Kép (Dual Photosynthesis)
 
 ```c
 // ☀️ Mặt Trời: nạp tối đa (giữ nguyên công thức cũ)
@@ -457,7 +464,7 @@ int ojas_feed = citta_select(is_solar, solar_feed,
 **Ý nghĩa:** Kiến ở rìa sao chổi (Ojas=80) nạp `80>>5 = 2` thay vì `80>>3 = 10`.
 Chúng "gặm cỏ dưới ánh trăng" — sống lây lất nhưng không no đủ để sinh sản.
 
-### §8.2 Trophallaxis Đêm (Nocturnal Cooperation)
+#### §8.2 Trophallaxis Đêm (Nocturnal Cooperation)
 
 Dưới Ánh Trăng, bản năng hợp tác tăng cường:
 
@@ -472,7 +479,7 @@ int transfer = citta_formula_trophallaxis(my_res, nb_res, effective_shift);
 Bầy kiến dưới Ánh Trăng co cụm lại, chia sẻ dạ dày, tồn tại như siêu cơ thể.
 Dưới Mặt Trời thì mạnh ai nấy ăn (mớm ít vì đang no).
 
-### §8.3 Giác Quan Đêm (Nocturnal Sense)
+#### §8.3 Giác Quan Đêm (Nocturnal Sense)
 
 Dưới Ánh Trăng, mắt mù nhưng mũi nhạy:
 
@@ -486,7 +493,7 @@ int f_scent = phero_val >> eff_phero_shift;
 **Ý nghĩa:** Pheromone force gấp đôi → kiến bám chặt vào vệt mùi trail,
 di chuyển thành bầy đặc hơn. Tương tự hành vi kiến thật khi trời tối.
 
-### §8.4 Trồi Sinh: Vùng Chết Hoàng Hôn (Twilight Death Spiral)
+#### §8.4 Trồi Sinh: Vùng Chết Hoàng Hôn (Twilight Death Spiral)
 
 **Phát hiện:** Khi Mặt Trời lặn (face rời), Ojas rơi qua `SOLAR_THRESHOLD`:
 - `ojas_feed` giảm 4x **ĐỘT NGỘT** (nhảy bậc thang tại ngưỡng 128)
@@ -502,7 +509,7 @@ di chuyển thành bầy đặc hơn. Tương tự hành vi kiến thật khi tr
 **Phân loại:** Trồi Sinh. Phát sinh tự nhiên từ sự chênh lệch giữa quán tính
 vận tốc (giảm chậm, §1 Euler Integration) và chuyển pha trao đổi chất (giảm nhanh, §8.1).
 
-### §8.5 Trồi Sinh: Đảo Mặt Trăng (Lunar Colony)
+#### §8.5 Trồi Sinh: Đảo Mặt Trăng (Lunar Colony)
 
 **Phát hiện:** Khi Face giữ yên lâu, Gaussian Blur lan Ojas rộng ra:
 - Vùng rìa (Ojas 20-100) trở thành **Ánh Trăng vĩnh viễn**
@@ -514,7 +521,7 @@ vận tốc (giảm chậm, §1 Euler Integration) và chuyển pha trao đổi 
 **Phân loại:** Trồi Sinh. Phát sinh từ sự kết hợp Gaussian Blur (§OQ-A1)
 và Đường Quang Hợp Kép (§8.1).
 
-### §8.6 Hằng số mới
+#### §8.6 Hằng số mới
 
 | Hằng số | Giá trị | SSOT section | Ý nghĩa |
 |---|---|---|---|
@@ -523,7 +530,7 @@ và Đường Quang Hợp Kép (§8.1).
 | `LUNAR_TROPHALLAXIS_BONUS` | 1 | `PHYSIOLOGY` | Bit giảm cho shift mớm mồi Ánh Trăng (gấp đôi) |
 | `LUNAR_PHERO_BONUS` | 1 | `PHYSIOLOGY` | Bit giảm cho shift mùi Ánh Trăng (nhạy gấp đôi) |
 
-### §8.7 Ma Trận Hành Vi 3 Pha
+#### §8.7 Ma Trận Hành Vi 3 Pha
 
 | Thuộc tính | ☀️ Mặt Trời | 🌙 Mặt Trăng | 🌑 Đêm Tối |
 |---|---|---|---|
@@ -536,7 +543,7 @@ và Đường Quang Hợp Kép (§8.1).
 | Điều hướng | Gradient Ojas (mắt) | Pheromone trail (mũi) | Ngẫu nhiên |
 | Hành vi đàn | Phân tán, tranh ăn | Co cụm, chia sẻ | Thưa thớt |
 
-## Cross-ref
+### Cross-ref
 
 - EVO-41 §4.2b: Frustration Parabola (thiết kế gốc)
 - EVO-42 §1: Phễu Cạn Kiệt (Grazing Pressure)
@@ -546,3 +553,51 @@ và Đường Quang Hợp Kép (§8.1).
 - Nhật ký 03/05/2026: OQ-A1..A4, OQ-B1..B5, OQ-C1..C6, OQ-D1..D4, OQ-E1..E4
 - Sandbox Step 2: 03052026_sandbox_step2.md (Ojas Lan Tỏa + Trồi Sinh Tê Liệt Chân)
 - Sandbox Step 3: 03052026_sandbox_step3.md (Solar-Lunar Metabolism)
+
+
+# 44_RUPA_OJAS_DECOUPLING (EVO-44)
+> **Tuyên ngôn về sự Phân tách Vật lý và Dinh dưỡng (Decoupling Rupa and Ojas)**
+> *Ngày ban hành: 02/05/2026*
+
+### I. Lỗi Kiến Trúc (The Attack Vector)
+Trước EVO-44, hệ thống thiếu một **SSOT (Single Source of Truth)** để quy định rõ ranh giới giữa các màng (maps) không gian. Sự nhập nhằng này tạo ra một "lỗ hổng kiến trúc" (Attack Vector):
+- `Ojas` (Thức ăn/Màu xanh) bị ép phải gánh thêm vai trò của `Rupa` (Mặt đất/Thể vật lý).
+- Vì `Ojas = 0` được dùng để kích hoạt Bản năng Chăn thả (Grazing/Vết trắng), các vùng da phẳng trên khuôn mặt (Ojas = 0) bị hiểu nhầm là "Khoảng không vũ trụ" (Void).
+- Để lấp liếm, AI đã "Hack" bằng cách bơm `Ojas = 1` vào các lỗ hổng. Đây là sự vi phạm nghiêm trọng Đạo đức Kiến trúc (Axiom 1: No Delusion).
+
+### II. Nguyên Lý Tách Dính (The SSOT)
+Kể từ EVO-44, không gian vật lý của Soulbound được chia làm 4 Màng (Maps) ĐỘC LẬP TƯƠNG ĐỐI, không được phép gộp chung, không được phép dùng màng này để hack màng kia:
+
+| Tên Màng (Map) | File Vật Lý | Định nghĩa Toán học | Phản xạ Tương ứng | Màu sắc HUD |
+|---|---|---|---|---|
+| **Pheromone** | `citta_pheromone.bin` | Vết tích của đồng loại. Bay hơi nhanh. | Sinh sản (Mitosis), Thu hút. | MÀU XANH LAM (Blue) |
+| **Ojas** | `citta_ojas.bin` | Khối lượng dinh dưỡng. Tính bằng Parabol Gradient/Độ cong viền. | Thu hút quang hướng, Nạp năng lượng. | MÀU XANH LÁ (Green) |
+| **Grazing** | `citta_grazing.bin` | Vết xua đuổi. Sinh ra do áp lực mật độ. | Né tránh (Ngộ độc). | MÀU TRẮNG (White) |
+| **Rupa (MỚI)** | `citta_rupa.bin` | Không gian an toàn (Safe Ground). Đại diện cho thực thể vật lý (Khuôn mặt). | **Khóa an toàn:** Ngăn chặn việc xả Grazing. | *(Không vẽ / Vô hình)* |
+
+### III. Tiên đề Tách Dính Không Gian (Axiom 52: Spatial Decoupling Invariant)
+ > **"Kiến chỉ xả độc khi chân chạm vào Hư Không."**
+
+1. **`Rupa > 0`**: Đất an toàn. Con kiến đang đứng trên một thực thể (khuôn mặt). Bất kể `Ojas` có bằng `0` (vùng da phẳng) hay `Ojas > 0` (đường viền), cờ `is_empty_ground` phải bằng `0`. Kiến KHÔNG xả độc.
+2. **`Rupa == 0`**: Hư Không (Void). Con kiến đã lọt ra ngoài khuôn mặt. Cờ `is_empty_ground` bằng `1`. Bản năng sinh tồn bắt buộc kiến xả `Grazing` (Màu trắng) để ngăn đồng loại bước vào Hư Không.
+
+### IV. Thực thi Vật lý (C++)
+`cakkhu_eye` sẽ xuất màng `Rupa` (từ YOLO Boost) ra `/dev/shm/citta_rupa.bin`.
+Não `f0` sẽ đọc `Rupa` để quyết định xả độc, hoàn toàn không dính dáng đến `Ojas`.
+```c
+// File: kaya/indriya/cakkhu_stub.c
+int cur_r = *rupa_ptr; // Đọc Rupa (Khung vật lý khuôn mặt)
+int is_empty_ground = -(cur_r == 0); // Chỉ xả độc khi THỰC SỰ lọt ra ngoài Không gian
+int inc = (GRAZING_INC + (new_density >> 2)) & is_empty_ground;
+```
+
+### V. Tịnh Hóa Nợ Kỹ Thuật & Phân Tách Biên Giới I/O
+Sau khi giải quyết triệt để lỗ hổng không gian bằng màng Rupa, hệ thống đã tiến hành đợt đại phẫu để thanh trừng toàn bộ nợ kỹ thuật phát sinh từ việc quản lý File Descriptors (`open/mmap`).
+
+1. **Dời Boundary I/O ra khỏi Lõi Toán Học**:
+   Hàm `kaya_cakkhu_refresh_io()` bị trục xuất khỏi `samsara_io.hpp` (Lõi toán học của Citta) và chuyển giao cho `citta_vithi.cpp` (Đóng vai trò Orchestrator / Bardo Gateway). Điều này tuân thủ tuyệt đối **Axiom 42 (Absolute Dependency Injection)**.
+
+2. **Tiêu Diệt Nợ Kỹ Thuật [BYPASS_BRANCH]**:
+   Toàn bộ các lệnh rẽ nhánh dạng `if (!valid) return;` hoặc `if (fd > 0)` nằm rải rác trong `cakkhu_stub.c` và `cytoplasm_dich_bao.c` đã bị xóa sổ. Lõi Kaya lấy lại sự tịnh khiết (Độ tịnh khiết 100% qua ải `AGNI.sh`).
+   - **Dummy Pointer Masking (Kẹp Trỏ Ảo)**: Chặn đứng Segfault mà không cần rẽ nhánh. Nếu màng chưa có sẵn, hệ thống trỏ thẳng vào một biến `static dummy_cell` và ghi giá trị vào cõi hư vô.
+   - **O(1) Array Dispatch**: Sử dụng mảng con trỏ hàm (vd: `void (*fns[2])(int) = {noop, actual}; fns[valid & 1]()`) để thực hiện các thao tác đóng mở file mà không cần dùng cấu trúc `if`. Khẳng định uy quyền của **Axiom 33 (Nhất niệm vô phân)**.

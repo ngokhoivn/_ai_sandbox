@@ -628,3 +628,27 @@ Bụi Ma Thuật (Magic Dust) của Ma trận 9x9:
 ```
 
 **Evidence code:** Việc bỏ qua các file Audio thô ráp và cho phép Lõi tự cất tiếng (Zero-Latency Scream / Belyaev Vocalization) bằng cách gõ nhịp trực tiếp vào `ALSA buffer` dựa trên mức độ hoảng loạn của Ma trận 9x9 là đỉnh cao của FM Synthesis.
+
+---
+
+## Ω — Nguồn Gốc Thứ 23: Tính Bất Đối Xứng Thời Gian (Time Chirality) & Giới Tính
+
+### Nguồn: Sinh học Tiến hóa (1948) & Nhiệt động lực học phi cân bằng (1977)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Angus J. Bateman** | 1948 | **Nguyên lý Bateman (Anisogamy)** — Nền tảng của khác biệt giới tính. Giới Đực = Nhanh, Rẻ, xả liên tục. Giới Cái = Chậm, Đắt đỏ, đầu tư lâu dài. | *Intra-sexual selection in Drosophila*, Heredity |
+| **Balthasar van der Pol** | 1920s | **Relaxation Oscillator** — Dao động sinh học (nhịp tim/neuron) không phải sóng Sin, mà bất đối xứng: nạp cực chậm, phóng cực nhanh (Spike). | *On "relaxation-oscillations"*, The London, Edinburgh... |
+| **Ilya Prigogine** | 1977 | **Time-Reversal Asymmetry** — Mũi tên thời gian trong hệ thống sống. Sinh vật tồn tại nhờ việc phá vỡ đối xứng của thời gian. | Nobel Hóa học 1977 |
+
+### Trong CITTA
+
+```text
+Phá vỡ Lồng Nhị Phân Giới Tính:
+  Thay vì dùng biến `sex = 0/1` hoặc IF-ELSE để mô phỏng Nam/Nữ, hệ thống dùng MỘT PHƯƠNG TRÌNH DUY NHẤT (Dao động hồi phục bất đối xứng - Relaxation Wave).
+  - Giới tính được định nghĩa là CHIỀU CỦA TRỤC THỜI GIAN (Phase Vector Reversal).
+  - Nam (Dương): f(θ) — Quét xuôi. Tích tụ chậm (plateau), xả nhanh (spike).
+  - Nữ (Âm): f(~θ) — Quét ngược (đảo pha). Tích tụ nhanh, xả chậm (mang thai/nuôi con kéo dài).
+```
+
+**Evidence code:** Đề xuất EVO-58 (Chirality Phase). Sự khác biệt giới tính trồi sinh nguyên vẹn từ một phép nghịch đảo bitwise duy nhất: `255 - theta`, biến đổi một hệ vật lý tĩnh thành 2 cực sinh thái đối nghịch mà không cần branching. Mũi tên thời gian sinh ra hai thái cực sinh học.

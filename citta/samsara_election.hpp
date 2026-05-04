@@ -15,7 +15,7 @@ inline void phase_election(int &best_queen_idx, int &best_scar, unsigned long lo
       best_queen_idx = 1; // KHÔNG shadow biến global, khởi tạo bằng 1 (bỏ qua Cell 0)
       int best_score = -1;
       
-      // [EVO-39 BUG-001] A47 Void Padding
+      // [EVO-14 §FOSSIL] A47 Void Padding
       int safe_segments = zen::genome::active_segments + (zen::genome::active_segments == 0);
       int seg_size = zen::genome::active_cell_count / safe_segments;
       int safe_seg = citta_select(seg_size > 0, seg_size, 1);

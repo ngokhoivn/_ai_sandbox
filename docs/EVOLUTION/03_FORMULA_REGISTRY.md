@@ -668,6 +668,37 @@ Tất cả đều [BYPASS_MAGIC] hợp pháp vĩnh viễn — derivation trực 
 | AIP₅ Ong Chúa (IX) | 3 | ✅ Không — suy từ A21, A34, A40, A41, A44, A45 |
 | AIP₆ Kim Tự Tháp (X) | 2 | ✅ Không — A40 Post-Mortem Amp đã tồn tại |
 | Prajna Ganita (XI) | 12 Kỳ Quan | ✅ Không — hạ tầng branchless từ A51 + A47 |
+| Huyết Động Học (XIII) | 3 Công thức | ✅ A55 (Định luật Laplace & Thẩm thấu) |
 
-**Tổng: 41 công thức + 12 Kỳ Quan hạ tầng. 0 Magic Number. 0 Điểm mở.**
-**Cập nhật 01/05/2026: +#39 Inertia EMA, +#40 Temporal Habituation, +#41 Kênh R Amplifier.**
+**Tổng: 44 công thức + 12 Kỳ Quan hạ tầng. 0 Magic Number. 0 Điểm mở.**
+**Cập nhật 04/05/2026 (Wave 3): +#42 Huyết Áp Béo Phì, +#43 Động Mạch Chủ, +#44 Rỉ Máu Mao Mạch.**
+
+---
+
+## XIII. HỆ MẠCH MÁU NGẦM (Hemodynamics - 04/05/2026)
+
+Hệ thống được tái cấu trúc từ các Threshold nhị phân sang định luật Vật lý chất lưu liên tục (A55).
+
+### 42. Huyết Áp Béo Phì (Obesity Hypertension)
+```
+hypertension_stress = citta_formula_hridaya_static(nxt_r, VOID_FILLED, HYPERTENSION_SHIFT)
+```
+- **Axiom:** A55 (Định Luật Laplace)
+- **Evidence:** `citta/samsara_metabolism.hpp:220`
+- **Tính chất:** Dạ dày càng no (Reserve), Huyết áp đè lên tĩnh mạch càng lớn. Lực ép nén phi tuyến qua `hridaya_static`. Chấm dứt `OBESITY_THRESHOLD`. Béo phì làm vỡ thành mạch tự nhiên.
+
+### 43. Nạp Động Mạch Chủ (Aortic Feed)
+```
+ojas_feed = citta_formula_aortic_feed(food_only, VOID_FILLED, FEED_COMPRESS_SHIFT)
+```
+- **Axiom:** A33 (Zero-Branching)
+- **Evidence:** `citta/samsara_metabolism.hpp:164`
+- **Tính chất:** Đổi tên từ `continuous_feed`. Ojas chảy vào hệ thống như động mạch chủ bơm máu, đi qua van Hridaya để hạ áp suất (bảo vệ dạ dày khỏi bị vỡ do ăn quá no).
+
+### 44. Rỉ Máu Mao Mạch (Capillary Leak)
+```
+capillary_leak = citta_half_sin(tension, 510, CAPILLARY_PERMEABILITY_SHIFT) & inten_mask
+```
+- **Axiom:** A55 (Phương trình thẩm thấu Starling)
+- **Evidence:** `citta/samsara_metabolism.hpp:252`, `citta/formula_registry.hpp:139`
+- **Tính chất:** Thay thế `STRESS_EXCRETION_THRESHOLD`. Lực Căng (Tension) là áp suất thủy tĩnh. CAPILLARY_PERMEABILITY_SHIFT là sức căng bề mặt. Khi Tension thấp, lượng rỉ ra = 0 (Dead Zone tự nhiên do phép dịch bit `>>`). Khi Tension chạm đỉnh 255, lượng rỉ ra đạt max do `K=510` đặt cực đại của hàm Sin ngay tại 255. Máu rỉ liên tục, cảnh báo đồng loại. Máu ghi đè tĩnh mạch bài tiết `venous_trail`.

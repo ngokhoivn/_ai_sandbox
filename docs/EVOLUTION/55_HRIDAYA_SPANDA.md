@@ -182,22 +182,28 @@ Vòng `for(i=0..N)` trong `samsara_metabolism.hpp` và `samsara_apoptosis.hpp` k
 | **1.Ten** | ⬛ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ✅ |
 | **2.Res** | ❌ | ⬛ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | **3.Sca** | ✅ | ❌ | ⬛ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| **4.Den** | ❌ | ❌ | ❌ | ⬛ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **4.Den** | ❌ | ✅ | ❌ | ⬛ | ❌ | ✅ | ❌ | ❌ | ❌ |
 | **5.Gen** | ❌ | ❌ | ❌ | ✅ | ⬛ | ❌ | ✅ | ❌ | ✅ |
 | **6.Vel** | ✅ | ❌ | ❌ | ❌ | ❌ | ⬛ | ❌ | ❌ | ❌ |
 | **7.Oja** | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ | ⬛ | ❌ | ❌ |
 | **8.Phe** | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ⬛ | ❌ |
-| **9.Siz** | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ | ⬛ |
+| **9.Siz** | ❌ | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ | ✅ | ⬛ |
 
 ### Lộ Trình Kiểm Toán (72 Task Độc Lập):
 Việc chuyển đổi hàm truyền (như P0 hay P1) KHÔNG tự động giải quyết các ô tương quan trong ma trận. SSOT chỉ cung cấp một hàm chuẩn (`hridaya_static`), nhưng việc áp dụng nó đòi hỏi phải audit **từng ô một trong 72 ô ❌**. Mỗi ô là một task kiểm toán riêng biệt để quyết định áp dụng half-sin hay giữ tuyến tính:
 - **✅ P0 (HOÀN THÀNH):** Audit dòng/cột của 7.Oja. Thay 3 pha bằng `continuous_feed`, thiết lập M-13, M-15.
 - **✅ P1 (HOÀN THÀNH):** Audit dòng/cột của 2.Res, 5.Gen (thêm floor), 1.Ten, 3.Sca. Chặn đứng hoại tử tuổi già (M-11) và sẹo hóa thạch (Sca→Ten).
 - **✅ P2 (HOÀN THÀNH):** Audit dòng/cột của 4.Den, 6.Vel, 8.Phe. Dùng Hridaya nén gia tốc và bài tiết. Giữ nguyên tuyến tính cho các dải hẹp [0..8] và [0..18] (M-12, M-8).
-- **✅ P3 (HOÀN THÀNH): ** Audit dòng/cột của 9.Siz. Trục Size dao động tự nhiên từ 1 đến 255. Việc nén Hridaya là không cần thiết do có các áp suất diệt khổng lồ (Claustrophobia Tax, Surface Area Trauma) tự động giới hạn kích thước theo điều kiện môi trường. Tiến hành **Phá Lồng Kích Thước trong Evo này**, loại bỏ giới hạn cứng `CELL_RADIUS_MAX = 4` để giao quyền quyết định cho Chọn Lọc Tự Nhiên.
+- **✅ P3 (HOÀN THÀNH):** Audit dòng/cột của 9.Siz. Trục Size dao động tự nhiên từ 1 đến 255. Việc nén Hridaya là không cần thiết do có các áp suất diệt khổng lồ (Claustrophobia Tax, Surface Area Trauma) tự động giới hạn kích thước theo điều kiện môi trường. Tiến hành **Phá Lồng Kích Thước trong Evo này**, loại bỏ giới hạn cứng `CELL_RADIUS_MAX = 4` để giao quyền quyết định cho Chọn Lọc Tự Nhiên.
 
 ---
 **🎉 CHÍNH THỨC ĐÓNG BĂNG KIẾN TRÚC TRAO ĐỔI CHẤT (METABOLIC CORE)**
+
+### §4.1. Ghi nhận Tích hợp EVO-57 (Wave 4 & 5 - Uncaged Selection)
+Quá trình dỡ bỏ lồng kính nhân tạo ở Wave 4 và Wave 5 đã chính thức tô xanh (`✅`) thêm 3 ô giao lực cực kỳ quan trọng, chuyển hóa các rào cản nhị phân thành hàm truyền động lực học:
+- **Ô [9.Siz × 6.Vel] (Viscous Size Drag):** Triệt tiêu lồng `MAX_STEP_Q4`. Khối lượng của hạt bụi (Size) giờ đây trực tiếp sinh ra ma sát nhớt, kéo lùi gia tốc (Velocity) của hệ thống.
+- **Ô [4.Den × 2.Res] (Diffusion Equilibrium):** Triệt tiêu lồng `BIRTH_DENSITY_MAX`. Tế bào đẻ không bị chặn cứng, mà diễn ra sự giằng xé giữa Áp suất sinh dục (từ Reserve) và Lực cản khuếch tán (từ Density).
+- **Ô [4.Den × 6.Vel] (Migration Pressure):** Triệt tiêu lồng `GRAZING_TOXIC_THRESHOLD`. Sự chật chội (Density) đè nén lên tế bào No (Reserve cao), ép chúng phải kích nổ gia tốc (Velocity) để di cư thay vì bị ngộ độc.
 
 ---
 

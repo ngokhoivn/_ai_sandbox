@@ -138,8 +138,6 @@ namespace physiology {
     inline constexpr auto PUNISH_MANAS = BASE_TENSION_QUANTA >> 3;
     inline constexpr auto AXIS_THRESHOLD_HI = BASE_TENSION_QUANTA;
     inline constexpr auto AXIS_THRESHOLD_LO = -AXIS_THRESHOLD_HI;
-    inline constexpr auto RESONANCE_PEAK_THRESHOLD = RESONANCE_MAX * 3 / 4;
-    inline constexpr auto VITAL_SAP_MIN = TRAUMA_MIN * 3 / 4;
     inline constexpr auto TRAUMA_DELTA = RESONANCE_MAX >> 1;
     inline constexpr auto TENSION_VOW_120 = RESONANCE_MAX - TRAUMA_DELTA;
     inline constexpr auto TENSION_THRESHOLD_576 = TENSION_MAX * topology::DRAWER_COUNT;
@@ -148,14 +146,21 @@ namespace physiology {
     inline constexpr auto SHUNYATA_VOID_200 = TENSION_MAX - BASE_TENSION_QUANTA;
     inline constexpr auto SHUNYATA_VOID_INC = BASE_TENSION_QUANTA >> 2;
     inline constexpr int DEATH_APOPTOSIS_MAX = 255;
-    inline constexpr int SCENT_DEATH_MASK = 128;
-    inline constexpr int SCENT_INTEN_MASK = 127;
+    inline constexpr int SCENT_PHASE_MASK = 224;
+    inline constexpr int SCENT_INTEN_MASK = 31;
+    inline constexpr int SCENT_PHASE_NECRO_MASK = 128;
+    inline constexpr int SCENT_PHASE_PANIC_MASK = 96;
+    inline constexpr auto SCENT_PHASE_TRAIL_MASK = RESONANCE_MAX >> 1;
+    inline constexpr int SCENT_PHASE_GENESIS_MASK = 32;
+    inline constexpr auto SCENT_PHASE_SHIFT = BASE_TENSION_QUANTA >> 3;
+    inline constexpr auto SCENT_BIPOLAR_GRADIENT_BASE = BASE_TENSION_QUANTA >> 3;
+    inline constexpr int SCENT_SCALED_SHIFT = 3;
+    inline constexpr int SCENT_THRUST_MAX = 255;
     inline constexpr int T6_PENALTY = 1000;
     inline constexpr int HALF_RESERVE = 128;
     inline constexpr auto GESTATION_TICKS = physiology::ZENO_SCAR_FLOOR;
-    inline constexpr auto BIRTH_DENSITY_MAX = physiology::ZENO_SCAR_FLOOR >> 2;
-    inline constexpr auto BIRTH_THRESHOLD_MIN = physiology::HALF_RESERVE >> 1;
-    inline constexpr auto BIRTH_THRESHOLD_MAX = topology::VOID_FILLED - (topology::VOID_FILLED >> 3);
+    inline constexpr auto DENSITY_RESISTANCE_SHIFT = topology::DRAWER_COUNT >> 1;
+    inline constexpr auto FERTILITY_SHIFT = topology::DRAWER_COUNT - 1;
     inline constexpr auto SIN_SPEED_SHIFT = topology::AXIS_COUNT + topology::DRAWER_COUNT;
     inline constexpr int COST_DERIV_SHIFT = 7;
     inline constexpr auto MAX_SEGMENTS_ARRAY = physiology::ZENO_SCAR_FLOOR + 1;
@@ -175,7 +180,7 @@ namespace physiology {
     inline constexpr int MATRIX_ACTS = 4;
     inline constexpr int MATRIX_INTENSITY = 2;
     inline constexpr int PLUTCHIK_DIMENSIONS = 8;
-    inline constexpr int EMOTION_PEAK_THRESHOLD = 80;
+    inline constexpr auto SYNAPSE_RESISTANCE_SHIFT = topology::AXIS_COUNT + topology::DRAWER_COUNT;
     inline constexpr int EMOTION_MIN = 0;
     inline constexpr auto EMOTION_MAX = topology::VIKALPA_TENSION_BOUNDARY;
     inline constexpr auto SWARM_SCAVENGE_DIRS = topology::AXIS_COUNT - physiology::INSTINCT_COUNT;
@@ -189,7 +194,6 @@ namespace physiology {
     inline constexpr int OJAS_FORCE_SHIFT = 4;
     inline constexpr int PHERO_FORCE_SHIFT = 4;
     inline constexpr int OJAS_SCENT_SHIFT = 4;
-    inline constexpr int MAX_STEP_Q4 = 240;
     inline constexpr int CELL_RADIUS_DEFAULT = 1;
     inline constexpr int CELL_RADIUS_MAX = 255;
     inline constexpr int SIZE_DRAG_SHIFT = 3;
@@ -219,7 +223,7 @@ namespace bardo {
     inline constexpr int SROTRA_BASELINE_RMS = 1500;
     inline constexpr int SROTRA_SENSITIVITY = 12;
     inline constexpr int MEL_N_FILTERS = 40;
-    inline constexpr auto VACA_TENSION_THRESHOLD = physiology::RESONANCE_PEAK_THRESHOLD;
+    inline constexpr auto ACOUSTIC_RESISTANCE_SHIFT = topology::DRAWER_COUNT >> 1;
     inline constexpr auto ANT_RENDER_THRESHOLD = physiology::RESONANCE_MAX + 1;
     inline constexpr int CROWDING_PENALTY_ALPHA = 2;
     inline constexpr int BRIGHTNESS_ATTENUATION_SHIFT = 2;
@@ -279,7 +283,6 @@ namespace grazing {
     inline constexpr int GRAZING_INC = 1;
     inline constexpr int GRAZING_REGEN_RATE = 3;
     inline constexpr int GRAZING_MAX = 255;
-    inline constexpr int GRAZING_TOXIC_THRESHOLD = 200;
 }
 } // namespace matrix
 

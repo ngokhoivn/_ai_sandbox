@@ -211,7 +211,7 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
 
   int actual_spawn = citta_select(spawned_segments > 0, spawned_segments, shm_segments);
   zen::genome::active_segments = citta_select(eeprom_empty, actual_spawn, eeprom_segments);
-  // [EVO-39 BUG-001] Đảm bảo active_segments không bao giờ là 0 khi load từ EEPROM
+  // [EVO-14 §FOSSIL] Đảm bảo active_segments không bao giờ là 0 khi load từ EEPROM
   zen::genome::active_segments = citta_select(
       zen::genome::active_segments > 0, zen::genome::active_segments, 1);
 

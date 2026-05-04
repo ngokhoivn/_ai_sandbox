@@ -13,7 +13,7 @@ typedef struct {
   short mass;
   unsigned char is_queen;
   unsigned char last_step;
-  unsigned char radius;    // [EVO-45 §4] Trục 9: Kích thước đơn bào (pixel)
+  unsigned char radius;    // [EVO-11 §FOSSIL] Trục 9: Kích thước đơn bào (pixel)
   unsigned char reserve;
   unsigned char tension;
   unsigned char scar;

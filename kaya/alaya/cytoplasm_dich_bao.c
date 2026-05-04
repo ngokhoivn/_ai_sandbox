@@ -24,7 +24,7 @@ static void init_alaya_actual(int fd) {
 }
 
 void kaya_alaya_init(int max_cells) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
+  // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   g_alaya_shm_size = max_cells * sizeof(AlayaState);
   int fd = zen_abi_open("/dev/shm/citta_alaya.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
   void (*fns[2])(int) = { init_alaya_noop, init_alaya_actual };
@@ -55,7 +55,7 @@ void kaya_alaya_init(int max_cells) {
 }
 
 void kaya_alaya_register(int cell_idx) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
+  // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid_d = -((long)g_density_map > 0);
   long valid_r = -((long)alaya_matrix > 0);
   long valid = valid_d & valid_r;
@@ -76,7 +76,7 @@ void kaya_alaya_register(int cell_idx) {
 }
 
 void kaya_alaya_unregister(int cell_idx) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
+  // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid_d = -((long)g_density_map > 0);
   long valid_r = -((long)alaya_matrix > 0);
   long valid = valid_d & valid_r;
@@ -100,7 +100,7 @@ void kaya_alaya_unregister(int cell_idx) {
 }
 
 void kaya_alaya_update_position(int cell_idx, int nx, int ny, int v_q4) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
+  // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid_d = -((long)g_density_map > 0);
   long valid_r = -((long)alaya_matrix > 0);
   long valid = valid_d & valid_r;
@@ -134,7 +134,7 @@ void kaya_alaya_update_position(int cell_idx, int nx, int ny, int v_q4) {
 }
 
 int kaya_alaya_get_density(int x, int y) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
+  // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid_d = -((long)g_density_map > 0);
   int map_idx = y * CAKKHU_W + x;
   static short dummy_density = 0;
@@ -186,7 +186,7 @@ static int spawn_shm_actual(int fd, int max_cells) {
 }
 
 int kaya_spawn_from_shm(int max_cells) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
+  // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   int fd = zen_abi_open("/dev/shm/queen_spawn.bin", ZEN_O_RDONLY, 0);
   int (*fns[2])(int, int) = { spawn_shm_noop, spawn_shm_actual };
   return fns[(fd > 0) & 1](fd, max_cells);
@@ -199,7 +199,7 @@ void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y) {
 }
 
 void kaya_alaya_set_coords(int cell_idx, unsigned short x, unsigned short y, unsigned char last_step) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
+  // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid = -((long)alaya_matrix > 0);
   static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
@@ -218,7 +218,7 @@ short kaya_alaya_get_mass(int cell_idx) {
 }
 
 void kaya_alaya_set_mass(int cell_idx, short mass) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
+  // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid = -((long)alaya_matrix > 0);
   static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
@@ -226,7 +226,7 @@ void kaya_alaya_set_mass(int cell_idx, short mass) {
 }
 
 void kaya_alaya_set_queen(int cell_idx, int is_queen) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
+  // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid = -((long)alaya_matrix > 0);
   static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
@@ -238,7 +238,7 @@ int kaya_alaya_is_queen(int cell_idx) {
   return (int)(((long)alaya_matrix[cell_idx].is_queen & valid) | (0 & ~valid));
 }
 
-// [EVO-45 §4] Getter/Setter cho Trục 9: Kích thước
+// [EVO-11 §FOSSIL] Getter/Setter cho Trục 9: Kích thước
 unsigned char kaya_alaya_get_radius(int cell_idx) {
   long valid = -((long)alaya_matrix > 0);
   return (unsigned char)(((long)alaya_matrix[cell_idx].radius & valid) | (CELL_RADIUS_DEFAULT & ~valid));
@@ -258,14 +258,14 @@ static void clear_queens_actual(void) {
   }
 }
 void kaya_alaya_clear_all_queens(void) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
+  // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid = ((long)alaya_matrix > 0);
   void (*fns[2])(void) = { clear_queens_noop, clear_queens_actual };
   fns[valid & 1]();
 }
 
 void kaya_alaya_spawn_at(int cell_idx, unsigned short x, unsigned short y) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
+  // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid = -((long)alaya_matrix > 0);
   unsigned int hash_x = (unsigned int)cell_idx * 2654435761U;
   hash_x ^= hash_x >> 16;
@@ -289,7 +289,7 @@ void kaya_alaya_noop_spawn_at(int cell_idx, unsigned short x, unsigned short y) 
 }
 
 void kaya_alaya_spawn_child(int child_idx, int parent_idx) {
-  // [EVO-44] Tịnh hóa Nợ Kỹ Thuật (Branchless)
+  // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid = -((long)alaya_matrix > 0);
 
   static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};

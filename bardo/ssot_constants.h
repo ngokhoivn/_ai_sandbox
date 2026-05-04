@@ -103,8 +103,13 @@
 #define TENSION_MAX                   255
 #define GRAVITY_SHIFT                 4  // Convention: >> 4 = ÷16
 #define DEATH_APOPTOSIS_MAX           255  // 254 = TENSION_MAX - 1
-#define SCENT_DEATH_MASK              128
-#define SCENT_INTEN_MASK              127
+#define SCENT_PHASE_MASK              224
+#define SCENT_INTEN_MASK              31
+#define SCENT_PHASE_NECRO_MASK        128
+#define SCENT_PHASE_PANIC_MASK        96
+#define SCENT_PHASE_GENESIS_MASK      32
+#define SCENT_SCALED_SHIFT            3
+#define SCENT_THRUST_MAX              255
 #define T6_PENALTY                    1000
 #define HALF_RESERVE                  128
 #define COST_DERIV_SHIFT              7
@@ -118,7 +123,6 @@
 #define MATRIX_ACTS                   4
 #define MATRIX_INTENSITY              2
 #define PLUTCHIK_DIMENSIONS           8
-#define EMOTION_PEAK_THRESHOLD        80
 #define EMOTION_MIN                   0
 #define METABOLISM_FEED_RATE          2
 #define METABOLISM_STARVE_RATE        1
@@ -126,7 +130,6 @@
 #define OJAS_FORCE_SHIFT              4
 #define PHERO_FORCE_SHIFT             4
 #define OJAS_SCENT_SHIFT              4
-#define MAX_STEP_Q4                   240
 #define CELL_RADIUS_DEFAULT           1
 #define CELL_RADIUS_MAX               255
 #define SIZE_DRAG_SHIFT               3
@@ -210,7 +213,6 @@
 #define GRAZING_INC                   1
 #define GRAZING_REGEN_RATE            3
 #define GRAZING_MAX                   255
-#define GRAZING_TOXIC_THRESHOLD       200
 
 
 // ===== MATH (vật lý bất biến — Gốc A) =====

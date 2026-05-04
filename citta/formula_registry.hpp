@@ -134,27 +134,32 @@ static inline int32_t citta_formula_kinetic_friction(int32_t internal_force, int
     return internal_force >> shift;
 }
 
-// M-9: [1.Ten × 8.Phe] Capillary Leak (Rỉ Máu Mao Mạch)
+// M-9: [1.Ten × 8.Phe] Capillary Leak (Rỉ Máu Mao Mạch - Pha 3)
 // [EVO-57 Wave 3] Áp suất tĩnh mạch (Tension) đẩy hoóc-môn hoảng loạn rỉ qua lỗ chân lông liên tục.
-static inline int32_t citta_formula_capillary_leak(int32_t tension, int32_t shift, int32_t death_mask, int32_t inten_mask) {
+static inline int32_t citta_formula_capillary_leak(int32_t tension, int32_t shift, int32_t phase_mask, int32_t inten_mask) {
     // Tension [0..255] ánh xạ qua half_sin(K=510) để đạt đỉnh tại 255.
     int32_t capillary_leak_scent = citta_half_sin(tension, 510, shift) & inten_mask; // [BYPASS_MAGIC]
     int32_t is_leaking = -(capillary_leak_scent > 0);
-    return (death_mask | capillary_leak_scent) & is_leaking;
+    return (phase_mask | capillary_leak_scent) & is_leaking;
 }
 
 // =========================================================================
 // THE RESPIRATORY CYCLE (Vòng Lặp Hô Hấp Kim Tự Tháp - 01/05/2026)
 // =========================================================================
 
-// 7. PB-6: Bipolar Pheromone (Mùi Sống / Mùi Chết)
-// Bit 7 = Cực tính (1=Chết, 0=Sống). Bit 6..0 = Cường độ
+// 7. PB-6: Bipolar Phase Tensor (Mùi Tích cực / Tiêu cực đối với sinh sản)
+// Ánh xạ 5 Pha thành Vector cực tính (Gradient = SCENT_BIPOLAR_GRADIENT_BASE - 2*phase)
 static inline int32_t citta_formula_bipolar_scent(int32_t raw_scent,
-                                                  int32_t death_mask,
-                                                  int32_t inten_mask) {
-  int is_death = -((raw_scent & death_mask) != 0);
-  int intensity = raw_scent & inten_mask;
-  return citta_select(is_death, -intensity, intensity);
+                                                  int32_t phase_mask,
+                                                  int32_t inten_mask,
+                                                  int32_t shift_val,
+                                                  int32_t base_gradient) {
+  int32_t phase_idx = (raw_scent & phase_mask) >> shift_val; // [0..4]
+  int32_t gradient = base_gradient - (phase_idx << 1);
+  int32_t intensity = raw_scent & inten_mask;
+  int32_t net_scent = intensity * gradient; // [-93 .. +93]
+  int32_t is_not_void = -(phase_idx > 0);
+  return net_scent & is_not_void;
 }
 
 // 8. PB-2: T6 Cannibalism (Ngòi Nổ Hô Hấp)
@@ -228,14 +233,15 @@ static inline int32_t citta_formula_wing_amplitude(int32_t reserve,
 
 // 12. PB-7: Migration Pressure — Overfed + đông → boost tốc độ (thay S6
 // tension) Cell no mà không đẻ được → chạy ra vùng trống thay vì nổ chết
+// [EVO-57 §FOSSIL] Triệt tiêu GRAZING_TOXIC_THRESHOLD. Sử dụng Cân Bằng Thẩm Thấu.
 static inline int32_t citta_formula_migration_pressure(int32_t reserve,
                                                        int32_t density,
-                                                       int32_t void_filled,
-                                                       int32_t density_max,
+                                                       int32_t density_shift,
                                                        int32_t boost) {
-  int overfed = -(reserve >= void_filled);
-  int crowded = -(density >= density_max);
-  return boost & (overfed & crowded); // 0 hoặc MIGRATION_BOOST
+  int diffusion_resistance = density << density_shift;
+  int migration_pressure = diffusion_resistance - reserve;
+  int is_overcrowded = -(migration_pressure > 0);
+  return boost & is_overcrowded; // 0 hoặc MIGRATION_BOOST
 }
 
 // 13. PB-7: Trophallaxis — Truyền thức ăn qua Hố Giun (Fick's Law rời rạc)
@@ -248,42 +254,32 @@ static inline int32_t citta_formula_trophallaxis(int32_t my_reserve,
   return (my_reserve - neighbor_reserve) >> shift;
 }
 
-// 14. PB-7: Venous Trail Pheromone (Bài tiết Tĩnh Mạch)
-// Cường độ ∝ reserve (càng no → bài tiết qua tĩnh mạch càng nhiều → hút cell đói đến)
-// Trả về: cường độ mùi trail [0, 31] với shift=3
-// Chi phí bài tiết tính riêng bởi caller
+// 14. PB-7: Venous Trail Pheromone (Pha 2 - Mùi Trụ)
 static inline int32_t citta_formula_venous_trail(int32_t reserve,
-                                                        int32_t venous_shift,
-                                                        int32_t inten_mask) {
-  return (reserve >> venous_shift) & inten_mask;
+                                                 int32_t venous_shift,
+                                                 int32_t phase_mask,
+                                                 int32_t inten_mask) {
+  int32_t intensity = (reserve >> venous_shift) & inten_mask;
+  int32_t is_leaking = -(intensity > 0);
+  return (phase_mask | intensity) & is_leaking;
 }
 
-// 15. PB-8: Death Excretion — Xác chết xịt mùi chết (Cặp 8→3→7)
-// Cell nổ → cường độ mùi ∝ sẹo tích lũy → pheromone = ánh sáng yếu cho survivor
-// Bit7 = 1 (SCENT_DEATH_MASK = 128): đánh dấu mùi CHẾT
-// Bit6..0: cường độ = scar >> shift (shift=1 → max 127 → full intensity)
-// Derivation: shift = CITTA_FORMULA_MOVEMENT_TAX_SHIFT = 1
-// A21 Bảo toàn: Sẹo → Mùi. Năng lượng không mất, chỉ chuyển dạng.
+// 15. PB-8: Death Excretion (Pha 4 - Mùi Tử)
 static inline int32_t citta_formula_death_excretion(int32_t scar, int32_t shift,
-                                                    int32_t death_mask,
-                                                    int32_t inten_mask) {
-  int intensity = (scar >> shift) & inten_mask; // [0, 127]
-  return death_mask | intensity;                // bit7=1 (chết) | cường độ
+                                                    int32_t phase_mask, int32_t inten_mask) {
+  int32_t intensity = (scar >> shift) & inten_mask; 
+  int32_t is_leaking = -(intensity > 0);
+  return (phase_mask | intensity) & is_leaking;                
 }
 
-// 16. PB-8: Pheromone Decay — Mùi tự phân hủy theo thời gian (Cặp 7: Sáng→Tối)
-// Ngăn mùi chết tồn tại vĩnh cửu. Scent giảm 1 đơn vị/tick (evaporation).
-// Khi cường độ = 0 → mùi biến mất hoàn toàn.
-// A5 Một chiều: Thời gian xóa mọi dấu vết. Không có gì vĩnh cửu.
-static inline int32_t citta_formula_pheromone_decay(int32_t current_scent,
-                                                    int32_t decay_rate,
-                                                    int32_t inten_mask,
-                                                    int32_t death_mask) {
+// 16. PB-8: Pheromone Decay (Giữ nguyên Pha, giảm cường độ)
+static inline int32_t citta_formula_pheromone_decay(int32_t current_scent, int32_t decay_rate,
+                                                    int32_t inten_mask, int32_t phase_mask) {
   int intensity = current_scent & inten_mask;
-  int polarity = current_scent & death_mask;
+  int phase = current_scent & phase_mask;
   int decayed = intensity - decay_rate;
   int alive = -(decayed > 0);
-  return (polarity | (decayed & inten_mask)) & alive;
+  return (phase | (decayed & inten_mask)) & alive;
 }
 
 // 17. XOR Crossover (Lai tạo Đực/Cái)
@@ -300,52 +296,47 @@ static inline void citta_formula_crossover(unsigned char *child,
   }
 }
 
-// 18. Courtship Pheromone Emit
-static inline int32_t citta_formula_courtship_emit(int32_t sex,
-                                                   int32_t base_intensity,
-                                                   int32_t mask_death,
-                                                   int32_t mask_inten) {
-  int is_female = -(sex == 1);
-  int polarity = is_female & mask_death; // Nữ = có bit phân cực
-  return polarity | (base_intensity & mask_inten);
+// 18. [EVO-58] Courtship Pheromone Emit (Chirality — Mù Giới Tính)
+// Mọi cell phát CÓ CÙNG MỘT loại mùi (Pha 1 Genesis + Cường độ ∝ Reserve).
+// Sự khác biệt phản ứng Nam/Nữ trồi sinh từ citta_relaxation_wave
+// bên trong bộ não người nhận, không phải từ mùi phát ra.
+static inline int32_t citta_formula_courtship_emit(
+    int32_t base_intensity, int32_t phase_genesis_mask, int32_t inten_mask) {
+  return phase_genesis_mask | (base_intensity & inten_mask);
 }
 
-// 18.5 [EVO-39 / EVO-40] Ngưỡng Reserve động theo Scent (Bình đẳng tuyệt đối)
-// Trail → hạ ngưỡng (đẻ dễ), Necro → nâng ngưỡng (đẻ khó)
-static inline int32_t citta_formula_scent_birth_threshold(
-    int32_t net_scent,          // bipolar_scent [-127, +127]
-    int32_t base_threshold,     // HALF_RESERVE = 128
-    int32_t shift,              // NECRO_SHIFT_BASE = 5
-    int32_t amplify_shift,      // DRAWER_COUNT - 3 = 3 (khuếch đại ×8)
-    int32_t min_threshold,      // 64
-    int32_t max_threshold) {    // 224
+// 18.5 [EVO-58] Chirality Reproductive Pressure
+// Sóng bất đối xứng thời gian thay thế Half-Sin đối xứng.
+// Chirality=0 (Nam): Reserve tăng chậm → áp suất tăng chậm → spike cuối
+// Chirality=1 (Nữ): Reserve tăng nhanh → áp suất tăng nhanh → thoái trào chậm
+static inline int32_t citta_formula_reproductive_pressure(
+    int32_t reserve,
+    int32_t chirality,
+    int32_t net_scent,
+    int32_t scent_shift) {
     
-    int scent_mod = net_scent >> shift;                     // [-3, +3]
-    int delta = scent_mod << amplify_shift;                 // [-24, +24]
-    int threshold = base_threshold - delta;                 // [104, 152]
-    
-    threshold = citta_clamp(threshold, min_threshold, max_threshold);
-    return threshold;
+    int base_pressure = citta_relaxation_wave(reserve, chirality);
+    int scent_mod = net_scent >> scent_shift;
+    return citta_clamp_left(base_pressure + scent_mod, 0);
 }
 
-// 19. Sexual Birth Gate
-static inline int32_t
-citta_formula_sexual_birth_gate(int32_t my_sex, int32_t my_reserve,
-                                int32_t courtship_smell, int32_t local_density,
-                                int32_t reserve_threshold, int32_t density_max,
-                                int32_t mask_death, int32_t mask_inten) {
-
-  int is_ready = -(my_reserve >= reserve_threshold);
-  int is_safe = -(local_density < density_max);
-
-  int smell_polarity = courtship_smell & mask_death;
-  int smell_intensity = courtship_smell & mask_inten;
-
-  int my_polarity = -(my_sex == 1) & mask_death;
-  int diff_polarity = -(smell_polarity != my_polarity); // Mùi của giới đối lập
+// 19. [EVO-58] Chirality Birth Gate
+// XÓA BỎ my_sex và diff_polarity. Không còn khái niệm "Giới đối lập".
+// Mùi Courtship giờ đồng nhất (không phân cực). Chỉ cần:
+//   1. Áp suất sinh sản (đã bị bóp méo bởi Chirality) > Lực cản khuếch tán
+//   2. Có mùi Courtship trong khu vực (tức có đồng loại gần đó)
+static inline int32_t citta_formula_chirality_birth_gate(
+    int32_t reproductive_pressure, int32_t local_density,
+    int32_t density_shift, int32_t courtship_smell, int32_t inten_mask) {
+    
+  int diffusion_resistance = local_density << density_shift;
+  int effective_pressure = reproductive_pressure - diffusion_resistance;
+  int is_ready_and_safe = -(effective_pressure > 0);
+  
+  int smell_intensity = courtship_smell & inten_mask;
   int has_smell = -(smell_intensity > 0);
-
-  return is_ready & is_safe & diff_polarity & has_smell;
+  
+  return is_ready_and_safe & has_smell;
 }
 
 // 20. §3 Precessing Cone: Half-Sin Birth Budget
@@ -400,9 +391,15 @@ static inline int citta_formula_gradient_force(int diff, int shift) {
     return citta_select(diff > 0, diff >> shift, 0);
 }
 
-// #46: Scent Thrust (A33)
-static inline int citta_formula_scent_thrust(int phero_val, int shift) {
-    return phero_val >> shift;
+// 18. M-8: Scent Thrust Function (P2 Compliance)
+// Chuyển mùi thành gia tốc tịnh tiến. Lực đẩy (Thrust) không bao giờ tuyến tính.
+// Khi mùi rất gắt, vận tốc sẽ nhảy vọt tiệm cận 255.
+static inline int citta_formula_scent_thrust(int phero_val, int inten_mask, int thrust_shift, int max_thrust, int force_shift) {
+    int32_t intensity = phero_val & inten_mask;
+    int32_t scaled_intensity = intensity << thrust_shift; // Nén 31 lên dải 248
+    int32_t thrust = citta_formula_hridaya_static(scaled_intensity, max_thrust, force_shift);
+    int32_t is_smelling = -(intensity > 0);
+    return thrust & is_smelling;
 }
 
 // #47: Ojas Excitement (A45)

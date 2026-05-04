@@ -36,7 +36,7 @@ inline void phase_birth(int best_queen_idx) {
       // 2. Lấy thông tin sinh học của Cell (Mother)
       int m_gen = (int)zen::genome::mandala_grid[i]
                       .shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
-      int m_sex = m_gen & 1; // 1 = Female, 0 = Male
+      int chirality = m_gen & 1; // 1 = Reverse Time (Nữ), 0 = Forward Time (Nam)
       int m_reserve =
           (int)zen::genome::mandala_grid[i]
               .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
@@ -48,25 +48,26 @@ inline void phase_birth(int best_queen_idx) {
       int courtship_smell = kaya_cakkhu_get_courtship((int)sx, (int)sy);
       int raw_scent = kaya_cakkhu_get_scent((int)sx, (int)sy);
 
-      // [EVO-39 / EVO-40] Tính Ngưỡng Đẻ Động từ Scent Map
+      // [EVO-11/14 §FOSSIL] Tính Ngưỡng Đẻ Động từ Scent Map
       int net_scent = citta_formula_bipolar_scent(raw_scent,
-          zen::matrix::physiology::SCENT_DEATH_MASK,
-          zen::matrix::physiology::SCENT_INTEN_MASK);
+          zen::matrix::physiology::SCENT_PHASE_MASK,
+          zen::matrix::physiology::SCENT_INTEN_MASK,
+          zen::matrix::physiology::SCENT_PHASE_SHIFT,
+          zen::matrix::physiology::SCENT_BIPOLAR_GRADIENT_BASE);
           
-      int birth_threshold = citta_formula_scent_birth_threshold(
+      int reproductive_pressure = citta_formula_reproductive_pressure(
+          m_reserve,
+          chirality,
           net_scent,
-          zen::matrix::physiology::HALF_RESERVE,
-          zen::matrix::physiology::NECRO_SHIFT_BASE,
-          zen::matrix::topology::DRAWER_COUNT - 1, // [EVO-43] Tăng cường khuếch đại (Shift 5) để ép ngưỡng xuống tận 64 (Gần bằng ngưỡng 63 ZENO_SCAR_FLOOR)
-          zen::matrix::physiology::BIRTH_THRESHOLD_MIN,
-          zen::matrix::physiology::BIRTH_THRESHOLD_MAX);
+          zen::matrix::physiology::NECRO_SHIFT_BASE);
 
-      // 3. Đánh giá Cổng Sinh Sản (Sexual Birth Gate)
-      int birth_gate_ok = citta_formula_sexual_birth_gate(
-          m_sex, m_reserve, courtship_smell, local_d,
-          birth_threshold, // ← Ngưỡng ĐỘNG
-          zen::matrix::physiology::BIRTH_DENSITY_MAX,
-          zen::matrix::physiology::SCENT_DEATH_MASK,
+      // [EVO-57 §FOSSIL] Triệt tiêu BIRTH_DENSITY_MAX. Sinh sản giờ đây là cuộc đấu tranh
+      // giữa Áp suất sinh dục nội tại và Lực cản khuếch tán của môi trường.
+      // [EVO-58] Chirality Birth Gate
+      int birth_gate_ok = citta_formula_chirality_birth_gate(
+          reproductive_pressure, local_d,
+          zen::matrix::physiology::DENSITY_RESISTANCE_SHIFT,
+          courtship_smell,
           zen::matrix::physiology::SCENT_INTEN_MASK);
 
       // Kiểm tra Timer (Chỉ đẻ 1 lần mỗi GESTATION_TICKS)

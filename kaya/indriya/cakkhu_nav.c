@@ -117,20 +117,19 @@ int kaya_cakkhu_read(int cell_idx) {
   // Ngoại Lực 2: Kích thích mùi Pheromone đồng loại
   int phero_val = p_c;
   // [EVO-49 #46] Scent Thrust (SSOT)
-  int f_scent = citta_formula_scent_thrust(phero_val, PHERO_FORCE_SHIFT);
+  int f_scent = citta_formula_scent_thrust(phero_val, 31 /*SCENT_INTEN_MASK*/, 3 /*SCENT_SCALED_SHIFT*/, 255 /*SCENT_THRUST_MAX*/, PHERO_FORCE_SHIFT);
 
   // Ngoại Lực 3: Hưng phấn / Ngộ Độc do Ojas tại chỗ đứng
   // [EVO-49 #47] Ojas Excitement (SSOT)
   int f_ojas_scent = citta_formula_ojas_excitement(o_c, OJAS_SCENT_SHIFT);
   
-  // [EVO-52] Size Drag (To xác -> sức cản lớn -> trần tốc độ giảm)
+  // [EVO-57 §FOSSIL] Động Lực Học Hạt Bụi: Xóa lồng MAX_STEP_Q4. Size Drag is now applied directly as viscous friction, no speed cap
   int radius = (int)kaya_alaya_get_radius(cell_idx);
   int size_drag = radius << SIZE_DRAG_SHIFT;
-  int effective_max_step = citta_clamp(MAX_STEP_Q4 - size_drag, 16, MAX_STEP_Q4);
 
   // [EVO-49 #51] Movement Thrust (SSOT — Dồn kênh Nội + Ngoại Lực)
   int thrust = citta_formula_movement_thrust(internal_force, f_gradient, f_scent, f_ojas_scent);
-  v_q4 = citta_formula_acceleration_q4(thrust, v_q4, effective_max_step);
+  v_q4 = citta_formula_acceleration_q4(thrust, v_q4, size_drag);
   
   int step = v_q4 >> 4;
   // [EVO-49 #52] Ensure Minimum Step (SSOT)

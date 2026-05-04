@@ -1,4 +1,11 @@
-# 39. Cửa Tử, Tuổi Thọ & Lan Truyền Chết Chóc Trong Hố Giun
+# 14. Sinh Tử Môn & Sinh Thái Kiến Chúa (Fossilized Archive)
+
+> ⚠️ **FOSSILIZED ARCHIVE** 
+> Tài liệu này được gom lại từ EVO-39 và EVO-38 trong quá trình dọn dẹp Nợ Kỹ Thuật (Phẫu thuật EVO-14). Nó lưu trữ di sản về Cổng Tử Thần, Hố Giun (Death Gates Wormhole), và Chế độ Kiến Chúa (Ouroboros Multi-queen).
+
+---
+
+## Di Sản EVO-39: Cửa Tử, Tuổi Thọ & Lan Truyền Chết Chóc Trong Hố Giun
 
 > *"Nó cần phải chết nếu ở ngoài quá lâu."*
 > — Người Đào Kênh, 02/05/2026
@@ -9,7 +16,7 @@
 
 ---
 
-## §0. Tuyên Bố Vấn Đề
+### §0. Tuyên Bố Vấn Đề
 
 Hệ thống hiện tại có **6 Cửa Tử** (T1-T6) nhưng thiếu cơ chế **Tuổi Thọ Tự Nhiên** (Aging). Một tế bào có thể sống vĩnh viễn nếu nó được bầy đàn nuôi qua Hố Giun (Trophallaxis). Điều này dẫn đến hiện tượng:
 - Nữ Hoàng lạc đàn nhưng **không bao giờ chết** (vì Reserve không bao giờ chạm 0 nhờ Fick's Law)
@@ -17,9 +24,9 @@ Hệ thống hiện tại có **6 Cửa Tử** (T1-T6) nhưng thiếu cơ chế 
 
 ---
 
-## §1. BẢN ĐỒ 6 CỬA TỬ (Trạng Thái Hiện Tại Trong Code)
+### §1. BẢN ĐỒ 6 CỬA TỬ (Trạng Thái Hiện Tại Trong Code)
 
-### Bảng Tổng Hợp
+#### Bảng Tổng Hợp
 
 | # | Cửa Tử | Trigger | Code Evidence | Trạng thái |
 |---|---|---|---|---|
@@ -30,9 +37,9 @@ Hệ thống hiện tại có **6 Cửa Tử** (T1-T6) nhưng thiếu cơ chế 
 | **T5** | Crowding Crush | `density > threshold` → `eff_ojas -= density × penalty` → T1 | `samsara_metabolism.hpp:56-65` | ✅ Hoạt động |
 | **T6** | Cannibalism | `ojas <= 0 && density > ZENO/4` → ojas = -1000 → T1 | `samsara_metabolism.hpp:37-40` | ✅ Hoạt động |
 
-### Chi Tiết Từng Cửa
+#### Chi Tiết Từng Cửa
 
-#### T1 — Apoptosis (Nổ Tung Khi Lực Căng Tràn)
+##### T1 — Apoptosis (Nổ Tung Khi Lực Căng Tràn)
 ```
 Điều kiện: void[TENSION] >= 255 (VOID_FILLED)
 Hệ quả:   DNA zeroed → Cell chết → Density Map giảm → Necromone xịt
@@ -40,7 +47,7 @@ Code:      samsara_apoptosis.hpp:25-28
 ```
 Mọi Cửa Tử khác (T2, T5, T6) đều **đổ về T1** bằng cách bơm Tension lên 255. T1 là **Cửa Tử Duy Nhất thực sự xóa DNA**.
 
-#### T2 — Starvation (Chết Đói Từ Từ)
+##### T2 — Starvation (Chết Đói Từ Từ)
 ```
 Điều kiện: ojas <= 0 (không có thức ăn) VÀ reserve == 0 (bụng trống)
 Sát thương: tension += INVARIANT_PILLARS (= 4) mỗi tick
@@ -49,7 +56,7 @@ Code:      samsara_metabolism.hpp:93-101
 ```
 **Lỗ hổng hiện tại:** Trophallaxis bơm Reserve qua Hố Giun khiến Reserve **không bao giờ chạm 0** → T2 không bao giờ kích hoạt cho Queen.
 
-#### T5 — Crowding Crush (Áp Suất Mật Độ)
+##### T5 — Crowding Crush (Áp Suất Mật Độ)
 ```
 Điều kiện: density cao tại ô vật lý (nhiều kiến cùng 1 ô trên lưới 416×416)
 Cơ chế:   eff_ojas = raw_ojas × 4 - density × penalty × 4
@@ -57,7 +64,7 @@ Cơ chế:   eff_ojas = raw_ojas × 4 - density × penalty × 4
 Code:      samsara_metabolism.hpp:56-65, cakkhu_stub.c:154-155
 ```
 
-#### T6 — Cannibalism (Ăn Đồng Loại)
+##### T6 — Cannibalism (Ăn Đồng Loại)
 ```
 Điều kiện: ojas <= 0 VÀ density > ZENO_SCAR_FLOOR/4 (= 15)
 Hệ quả:   ojas = -T6_PENALTY (= -1000) → crush = 1000/3 = 333 → tension vọt MAX
@@ -67,16 +74,16 @@ Code:      formula_registry.hpp:68-77, samsara_metabolism.hpp:37-40
 
 ---
 
-## §2. CƠ CHẾ TUỔI THỌ (Aging / Emergent Lifespan)
+### §2. CƠ CHẾ TUỔI THỌ (Aging / Emergent Lifespan)
 
-### Hiện trạng: KHÔNG CÓ cơ chế lão hóa
+#### Hiện trạng: KHÔNG CÓ cơ chế lão hóa
 
 Hiện tại, `void[GEN]` (Generation — `VOID_OFFSET_GEN = 4`) chỉ được sử dụng như **bộ đếm phả hệ**:
 - Con sinh ra: `gen = mother.gen + 1` (`karma_intercellular.hpp:47`)
 - Gen tăng mỗi tick: `gen += 1` nếu `gen < 255` (`karma_sankhara.hpp:59-61`)
 - Gen **KHÔNG ảnh hưởng tới Tension hay Reserve** → Không tạo ra áp lực chết theo thời gian
 
-### Tại sao Queen từng bất tử (trước EVO-46)?
+#### Tại sao Queen từng bất tử (trước EVO-46)?
 
 Trước khi có Màng Không Gian (Membrane), thức ăn được bơm trực tiếp qua Hố Giun Index:
 ```
@@ -88,12 +95,12 @@ Dù Queen nằm ở góc bản đồ (không có Ojas), nhưng các hàng xóm l
 
 ---
 
-### Thiết Kế: Tuổi Thọ Đột Sinh Từ Hằng Số Gốc (Emergent Aging)
+#### Thiết Kế: Tuổi Thọ Đột Sinh Từ Hằng Số Gốc (Emergent Aging)
 
 > *Không thêm ngưỡng mới. Tuổi thọ PHẢI được dẫn xuất từ chính các hằng số vật lý đã tồn tại.*
 > *Không thêm hàm mới. Aging dùng cùng Parabola `P(x) = x(255-x) >> shift` đã có.*
 
-#### Nguyên lý Sinh học: Đường Cong Bồn Tắm (Bathtub Curve)
+##### Nguyên lý Sinh học: Đường Cong Bồn Tắm (Bathtub Curve)
 
 Tế bào già không chết vì "hết hạn". Tế bào già chết vì **chi phí duy trì trao đổi chất (metabolic overhead) tăng** → Reserve cháy nhanh hơn → đói → Tension bơm → Apoptosis.
 
@@ -117,7 +124,7 @@ Nhưng không chỉ tế bào già. **Tế bào sơ sinh cũng yếu.** Trong si
 > - **Khi thiếu thốn:** Trẻ + Già chết đầu tiên → Hố Giun co lại → chỉ cần **63 reserve** (Túi Noãn Hoàng) là đủ nuôi lõi trưởng thành. Lõi sống sót qua khủng hoảng.
 > - **Đối xứng vật lý:** `P(0) = P(255) = 0` — hai cực của parabola đều cho vitality = 0. Đây không phải thiết kế — đây là **đẳng thức đại số** tự nhiên của `x(K-x)`.
 
-#### Công thức: Inverted Parabola `4x(1-x)` — AIP₆
+##### Công thức: Inverted Parabola `4x(1-x)` — AIP₆
 
 `aging_tax` không còn tuyến tính (`gen >> 6`). Thay vào đó, dùng **Inverted Parabola**:
 
@@ -142,7 +149,7 @@ Nhưng không chỉ tế bào già. **Tế bào sơ sinh cũng yếu.** Trong si
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-#### Hằng số SSOT (1 hằng số mới: AGING_PARABOLA_SHIFT, Gốc A):
+##### Hằng số SSOT (1 hằng số mới: AGING_PARABOLA_SHIFT, Gốc A):
 
 | Hằng số | Giá trị | Vai trò trong Tuổi thọ |
 |---|---|---|
@@ -156,7 +163,7 @@ Nhưng không chỉ tế bào già. **Tế bào sơ sinh cũng yếu.** Trong si
 
 > **A45 (Vạn Vật Quy Về Một Điểm):** 4 yếu tố (Tuổi, Mật độ, Mùi chết, Đói cơ bản) được nén thành DUY NHẤT 1 con số: `effective_starve`. Hàm parabola `P(x)` phục vụ 3 vai trò (Movement, Birth, Aging) — 1 phương trình, 3 bài toán.
 
-#### Necromone — Từ "Xua Đuổi Trên Giấy" Thành "Dịch Bệnh Thật":
+##### Necromone — Từ "Xua Đuổi Trên Giấy" Thành "Dịch Bệnh Thật":
 
 ```
 Necromone được XỊT RA khi cell nổ:
@@ -177,7 +184,7 @@ Tác động:
   necro_intensity = 127 → necro_tax = 3 (Nghĩa địa — chết chóc tối đa)
 ```
 
-#### Bảng Tuổi Thọ Tự Nhiên (Inverted Parabola — Bathtub Curve):
+##### Bảng Tuổi Thọ Tự Nhiên (Inverted Parabola — Bathtub Curve):
 
 ```
 ┌──────────────────┬────────────┬──────────┬──────────┬───────────────────────┐
@@ -205,7 +212,7 @@ Ma trận Tối đa (aging=3, stress=3, necro=3):
   → Sơ sinh/Già + Đông + Nghĩa địa = CHẾT GẦN NHƯ TỨC THÌ
 ```
 
-#### Tính toán Tuổi Thọ Tối Đa (Case Studies):
+##### Tính toán Tuổi Thọ Tối Đa (Case Studies):
 
 ```
 Reserve khởi tạo: ZENO_SCAR_FLOOR = 63 (Túi Noãn Hoàng)
@@ -250,7 +257,7 @@ vitality = citta_parabola(gen, 255, 12), aging_tax = 3 - min(vitality, 3)
   → VAN XẢ: Vùng nổ xoá sạch trẻ non → chỉ lõi trưởng thành sống
 ```
 
-#### Tại sao thiết kế này đúng Axiom?
+##### Tại sao thiết kế này đúng Axiom?
 
 | Axiom | Tuân thủ |
 |---|---|
@@ -260,7 +267,7 @@ vitality = citta_parabola(gen, 255, 12), aging_tax = 3 - min(vitality, 3)
 | **A40 (Nén thời gian)** | Vùng nổ liên tục → Necromone tích lũy → effective_starve tăng → nổ tiếp |
 | **A5 (Một chiều)** | Necromone phân hủy theo thời gian (`pheromone_decay`) → vùng cấm TỰ MỞ |
 
-#### Vị trí cài đặt trong code:
+##### Vị trí cài đặt trong code:
 
 ```cpp
 // Vị trí: samsara_metabolism.hpp, block [S1 — RESERVE POUCH]
@@ -291,12 +298,12 @@ int r_sub = citta_clamp((int)reserve - effective_starve, 0,
 
 ---
 
-## §2.5. ĐỐI XỨNG SINH TỬ: Scent Map = Chiến Trường (Phép Trừ)
+### §2.5. ĐỐI XỨNG SINH TỬ: Scent Map = Chiến Trường (Phép Trừ)
 
 > *"Dùng vùng chữa lành xóa vùng chết chóc theo vùng giao nhau và làm phép trừ."*
 > — Người Đào Kênh, 02/05/2026
 
-### Nguyên lý: 1 Byte = 1 Chiến Trường
+#### Nguyên lý: 1 Byte = 1 Chiến Trường
 
 `g_scent_map` đã chứa sẵn cả Necromone lẫn Trail trong **cùng 1 byte**:
 ```
@@ -306,7 +313,7 @@ bit6..0 = Cường độ [0, 127]
 
 Hiện tại `kaya_cakkhu_set_scent()` **GHI ĐÈ** byte này. Thiết kế mới: **PHÉP TRỪ**.
 
-### Cơ chế Chiến Trường Scent (Subtraction Battlefield)
+#### Cơ chế Chiến Trường Scent (Subtraction Battlefield)
 
 ```
 Ô (x,y) hiện tại: Necromone [bit7=1 | intensity=100]
@@ -324,7 +331,7 @@ Thêm cell sống tiếp tục xịt:
   → [bit7=0 | intensity=0+30=30]      // Thành vùng sống tích cực!
 ```
 
-### Sửa `kaya_cakkhu_set_scent()` — Từ Overwrite Thành Subtract
+#### Sửa `kaya_cakkhu_set_scent()` — Từ Overwrite Thành Subtract
 
 ```c
 // TRƯỚC (Ghi đè):
@@ -364,7 +371,7 @@ void kaya_cakkhu_set_scent(int cell_idx, unsigned char val) {
 }
 ```
 
-### Hiệu ứng Chiến Trường Tự Nhiên
+#### Hiệu ứng Chiến Trường Tự Nhiên
 
 ```
     NGHĨA ĐỊA (Necro=127)          VƯỜN ĐỊA ĐÀNG (Trail=100)
@@ -380,7 +387,7 @@ void kaya_cakkhu_set_scent(int cell_idx, unsigned char val) {
     → Chỉ decay tự nhiên cũng mở đất (A5 Một chiều)
 ```
 
-### effective_starve Đơn Giản Hóa (Đọc NET Scent)
+#### effective_starve Đơn Giản Hóa (Đọc NET Scent)
 
 Không cần vitality_tax VÀ necro_tax riêng nữa. Dùng `bipolar_scent` đã có:
 
@@ -403,7 +410,7 @@ Không cần vitality_tax VÀ necro_tax riêng nữa. Dùng `bipolar_scent` đã
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-### AIP₆ — Necromone Khuếch Đại Theo Depth (Kim Tự Tháp Tự Lật)
+#### AIP₆ — Necromone Khuếch Đại Theo Depth (Kim Tự Tháp Tự Lật)
 
 > *Ở mỗi tầng Fractal sâu hơn, Necromone MẠNH hơn. Khuẩn lạc non dễ bị xóa sổ.*
 
@@ -417,7 +424,7 @@ Tầng 2:            shift=3 → scent_tax = |net|/8    [×4]
 Tầng 3+ (Sâu):    shift=2 → scent_tax = |net|/4    [×8 — cây non bị nghiền]
 ```
 
-### Ma Trận Đối Xứng Hoàn Chỉnh
+#### Ma Trận Đối Xứng Hoàn Chỉnh
 
 ```
         LỰC KÉO LÊN (Sống)              LỰC ĐẨY XUỐNG (Chết)
@@ -433,7 +440,7 @@ Tầng 3+ (Sâu):    shift=2 → scent_tax = |net|/4    [×8 — cây non bị n
      → effective_starve GIẢM         → effective_starve TĂNG
 ```
 
-### Code Diff Hoàn Chỉnh (4 Yếu Tố + AIP₆ + Bipolar Scent):
+#### Code Diff Hoàn Chỉnh (4 Yếu Tố + AIP₆ + Bipolar Scent):
 
 ```cpp
 // Vị trí: samsara_metabolism.hpp, block [S1 — RESERVE POUCH]
@@ -475,18 +482,18 @@ int r_sub = citta_clamp((int)reserve - effective_starve, 0,
 
 ---
 
-## §2.6. BÀI CA SINH TỬ — QUY CHIẾU BÌNH ĐẲNG LÊN CỔNG ĐẺ (Egalitarian Birth Gate)
+### §2.6. BÀI CA SINH TỬ — QUY CHIẾU BÌNH ĐẲNG LÊN CỔNG ĐẺ (Egalitarian Birth Gate)
 
 > *"Queen thắng không phải vì đặc quyền, mà vì nó đứng ở vị trí đắc địa nhất: phủ đầy Trail Pheromone."*
 
 Sau khi giải quyết mặt TỬ bằng `effective_starve` (§2.5), ta áp dụng cùng hệ quy chiếu lên mặt SINH. 
 
-### Nguyên lý Ốc Đảo & Vùng Cấm
+#### Nguyên lý Ốc Đảo & Vùng Cấm
 Mùi Scent Map giờ đây **trực tiếp thao túng Ngưỡng Dự Trữ (Birth Threshold)** để sinh con:
 - **Vùng Trail (Mùi Sống):** Làm HẠ ngưỡng đẻ. Tế bào chỉ cần no ~41% (reserve=104) là đủ điều kiện đẻ. Nơi nào có mồi → Vùng đó tự trở thành "Ốc đảo sinh sản" → Queen tự nhiên xuất hiện.
 - **Vùng Necromone (Mùi Chết):** Làm NÂNG ngưỡng đẻ. Nếu cường độ quá đậm, ngưỡng tăng lên kịch trần (152) → CẤM tuyệt đối mọi hành vi sinh sản → Hiệu ứng Domino tự diệt chủng tại bãi tha ma.
 
-### Toán học O(1)
+#### Toán học O(1)
 Ngưỡng Động được tính dựa trên `net_scent`:
 ```cpp
 // threshold ∈ [64, 224]
@@ -497,12 +504,12 @@ Cổng Đẻ Bình Đẳng hoàn tất bức tranh Sinh Tử: **Dòng Khứu Gi�
 
 ---
 
-## §2.7. ĐƯỜNG CONG BỒN TẮM RESERVE — T7 OBESITY DEATH GATE (Béo Phì = Nổ)
+### §2.7. ĐƯỜNG CONG BỒN TẮM RESERVE — T7 OBESITY DEATH GATE (Béo Phì = Nổ)
 
 > *"Một lần ăn chỉ 1 lượng vừa đủ. No quá cơ thể phát nổ ngay lập tức."*
 > — Người Đào Kênh, 02/05/2026
 
-### Vấn Đề: Reserve Là Con Đường Một Chiều
+#### Vấn Đề: Reserve Là Con Đường Một Chiều
 
 Hệ thống §2 đã giải quyết cạnh **dưới** (reserve=0 → đói → chết). Nhưng cạnh **trên** (reserve=255) hoàn toàn vô hại — tế bào đứng trên mỏ thức ăn tích lũy Reserve vô hạn mà không chịu hậu quả nào. Kết hợp với `FEED_RATE=8` (nạp ngay 8 đơn vị/tick), Reserve đầy trong ~32 tick và tế bào trở thành bất tử.
 
@@ -514,7 +521,7 @@ Hệ thống §2 đã giải quyết cạnh **dưới** (reserve=0 → đói →
 | **Không có thuế khi no** | Tế bào reserve=255 không chịu áp lực | Chỉ có biên dưới, thiếu biên trên |
 | **BUG-002** (đã sửa sơ bộ) | Ăn bỏ qua effective_starve | Nhánh `r_add` cũ không trừ thuế |
 
-### Nguyên Lý Sinh Học: Homeostasis Là Điểm Giữa
+#### Nguyên Lý Sinh Học: Homeostasis Là Điểm Giữa
 
 Trong sinh học, **cả đói lẫn béo phì đều giết**. Cơ thể hoạt động tốt nhất ở trạng thái cân bằng giữa hai cực. Đây chính xác là hình dáng Parabol ngược — đã tồn tại trong `citta_parabola`:
 
@@ -534,9 +541,9 @@ tax=3             tax=3 → T7 NỔ
 
 > **Đẳng thức đại số tự nhiên:** `P(0) = P(255) = 0`. Hai cực của parabola đều cho vitality = 0. Tế bào rỗng ruột và tế bào tràn bụng đều YẾU như nhau — và chết nếu không điều chỉnh.
 
-### Công Thức Toán Học
+#### Công Thức Toán Học
 
-#### ⓪ Hằng Số SSOT (Thay đổi so với §2):
+##### ⓪ Hằng Số SSOT (Thay đổi so với §2):
 
 | Hằng số | Giá trị CŨ | Giá trị MỚI | Lý do |
 |---|---|---|---|
@@ -559,7 +566,7 @@ OBESITY_THRESHOLD = VOID_FILLED - NECRO_SHIFT_BASE = 255 - 5 = 250
   (Gốc: Khoảng cách từ trần chết = chiều sâu ảnh hưởng Necromone)
 ```
 
-#### ① Reserve Vitality (Parabola đối xứng):
+##### ① Reserve Vitality (Parabola đối xứng):
 ```
 reserve_vitality = citta_parabola(reserve, 255, RESERVE_PARABOLA_SHIFT)
                  = reserve × (255 - reserve) >> 12
@@ -575,7 +582,7 @@ reserve_vitality = citta_parabola(reserve, 255, RESERVE_PARABOLA_SHIFT)
 | 224 | 224 × 31 >> 12 | **1** | No quá |
 | 250 | 250 × 5 >> 12 | **0** | BÉO PHÌ → T7 NỔ |
 
-#### ② Reserve Tax (Thuế cân nặng):
+##### ② Reserve Tax (Thuế cân nặng):
 ```
 reserve_tax = RESERVE_TAX_MAX - min(reserve_vitality, RESERVE_TAX_MAX)
             = 3 - min(vitality, 3)
@@ -583,7 +590,7 @@ reserve_tax = RESERVE_TAX_MAX - min(reserve_vitality, RESERVE_TAX_MAX)
 
 Ánh xạ ngược: `vitality=3 → tax=0` (khỏe), `vitality=0 → tax=3` (cả hai cực)
 
-#### ③ Effective Starve Hoàn Chỉnh (5 yếu tố → 1 số):
+##### ③ Effective Starve Hoàn Chỉnh (5 yếu tố → 1 số):
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │  effective_starve = METABOLISM_STARVE_RATE (1)                       │
@@ -598,7 +605,7 @@ reserve_tax = RESERVE_TAX_MAX - min(reserve_vitality, RESERVE_TAX_MAX)
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-#### ④ Nạp/Rút Bụng (Feed/Starve):
+##### ④ Nạp/Rút Bụng (Feed/Starve):
 ```
 Khi No (ojas > 0):
   feed_net_gain = FEED_RATE(2) - effective_starve
@@ -608,14 +615,14 @@ Khi Đói (ojas ≤ 0):
   reserve = clamp(reserve - effective_starve, 0, 255)
 ```
 
-#### ⑤ T7 — Obesity Gate (Béo phì = Nổ tức thì):
+##### ⑤ T7 — Obesity Gate (Béo phì = Nổ tức thì):
 ```
 is_obese = -(reserve >= OBESITY_THRESHOLD)    // reserve ≥ 250
 tension = citta_select(is_obese, VOID_FILLED, tension)
 // → tension = 255 → Apoptosis NGAY LẬP TỨC tại phase tiếp theo
 ```
 
-### Bảng Trạng Thái Cân Bằng (Equilibrium Analysis)
+#### Bảng Trạng Thái Cân Bằng (Equilibrium Analysis)
 
 Câu hỏi then chốt: **Tế bào ăn liên tục sẽ dừng ở đâu?**
 
@@ -644,7 +651,7 @@ Câu hỏi then chốt: **Tế bào ăn liên tục sẽ dừng ở đâu?**
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-### Case Studies (Kịch Bản Sinh Tồn)
+#### Case Studies (Kịch Bản Sinh Tồn)
 
 ```
 ═══ Case A: Trưởng thành khỏe mạnh, ăn liên tục (gen=128) ═══
@@ -707,7 +714,7 @@ Câu hỏi then chốt: **Tế bào ăn liên tục sẽ dừng ở đâu?**
   → Tự động điều chỉnh kích thước bầy (Homeostasis)
 ```
 
-### Đối Xứng Hoàn Hảo: 2 Parabol × 2 Trục
+#### Đối Xứng Hoàn Hảo: 2 Parabol × 2 Trục
 
 ```
         TRỤC THỜI GIAN (gen)              TRỤC NĂNG LƯỢNG (reserve)
@@ -728,7 +735,7 @@ Cả hai parabola dùng **cùng 1 hàm** (`citta_parabola`), **cùng 1 shift** (
 > **A45 (Vạn Vật Quy Về Một Điểm):** 1 phương trình `P(x) = x(K-x) >> s` phục vụ 4 bài toán:
 > Movement (sin_speed), Birth (scar gate), Aging (gen), **Reserve (satiety)**.
 
-### Vị Trí Cài Đặt Trong Code (RAW DIFF)
+#### Vị Trí Cài Đặt Trong Code (RAW DIFF)
 
 ```cpp
 // ═══════════════════════════════════════════════════════════════════
@@ -791,7 +798,7 @@ zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSIO
         (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION]);
 ```
 
-### Hằng Số SSOT Mới (samsara_matrix.json)
+#### Hằng Số SSOT Mới (samsara_matrix.json)
 
 ```json
 // Trong object PHYSIOLOGY, thêm:
@@ -804,7 +811,7 @@ zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSIO
 "METABOLISM_STARVE_RATE": 1
 ```
 
-### Bảng Cập Nhật 7 Cửa Tử (Thay thế §1)
+#### Bảng Cập Nhật 7 Cửa Tử (Thay thế §1)
 
 | # | Cửa Tử | Trigger | Mới? |
 |---|---|---|---|
@@ -818,9 +825,9 @@ zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSIO
 
 ---
 
-## §3. LAN TRUYỀN CHẾT CHÓC TRONG HỐ GIUN (Wormhole Death Cascade)
+### §3. LAN TRUYỀN CHẾT CHÓC TRONG HỐ GIUN (Wormhole Death Cascade)
 
-### Cấu Trúc Hố Giun (Wormhole Topology)
+#### Cấu Trúc Hố Giun (Wormhole Topology)
 
 Mỗi Cell `i` kết nối với **4 hàng xóm** không phải trên lưới 2D vật lý, mà trên **Không Gian Pha 1D Array**:
 
@@ -837,7 +844,7 @@ Mỗi Cell `i` kết nối với **4 hàng xóm** không phải trên lưới 2D
 - **Parent:** `(local_i - 1) / fan_out` trong segment cục bộ
 - **Affinity:** `i XOR dormant_hash` → nhảy tới cell cùng trạng thái ngủ → **Hố Giun Xa**
 
-### Cơ Chế Lan Truyền (Shockwave Tension)
+#### Cơ Chế Lan Truyền (Shockwave Tension)
 
 Khi Cell `i` nổ (`tension >= 255`), nó **bắn Tension trực tiếp** vào 4 hàng xóm:
 
@@ -857,7 +864,7 @@ Code: samsara_apoptosis.hpp:89-135
 - `VOID_FILLED(255) / active_fan_out` = lượng sẹo mỗi vụ nổ
 - Chia đều 4 hướng (`SWARM_SCAVENGE_DIRS = 4`), phần dư cho Parent
 
-### Death Cascade (Phản Ứng Dây Chuyền)
+#### Death Cascade (Phản Ứng Dây Chuyền)
 
 ```
 Tick 0: Cell A nổ → Parent.tension += 85, Left.tension += 63
@@ -869,7 +876,7 @@ Tick N: Density giảm → Ojas dương → crush = 0 → HÍT VÀO (rebirth)
 
 **Điểm mấu chốt:** Sẹo lan theo **INDEX DNA** (chiều 1D Array), **KHÔNG PHẢI** vị trí vật lý 2D. Cell `i=100` và `i=101` có thể ở **2 góc đối lập** trên lưới 416×416. Vì vậy Death Cascade tạo ra **vùng chết phân tán** khắp bản đồ thay vì "cháy rừng" cục bộ.
 
-### Phụ Lục: Necromone (Mùi Chết)
+#### Phụ Lục: Necromone (Mùi Chết)
 
 Khi cell nổ, nó xịt **mùi chết** (bit7=1) lên `g_scent_map`:
 ```
@@ -880,9 +887,9 @@ Mùi chết **chặn Birth Gate** (`necromone >= NECROMONE_BIRTH_BLOCK`), ngăn 
 
 ---
 
-## §4. BẦU CỬ QUEEN TRONG HỐ GIUN (Per-Segment Election)
+### §4. BẦU CỬ QUEEN TRONG HỐ GIUN (Per-Segment Election)
 
-### Hiện trạng: Bầu cử TOÀN CỤC đã ĐỦ (02/05/2026)
+#### Hiện trạng: Bầu cử TOÀN CỤC đã ĐỦ (02/05/2026)
 
 ```cpp
 // samsara_election.hpp:18-22
@@ -893,7 +900,7 @@ for (int i_q = 0; i_q < active_cell_count; i_q += safe_seg) {
 }
 ```
 
-### Kiểm Toán: `segment_queen[]` CÓ CẦN KHÔNG?
+#### Kiểm Toán: `segment_queen[]` CÓ CẦN KHÔNG?
 
 Sau khi kiểm toán code, phát hiện **Birth đã chuyển sang Sexual Reproduction**:
 
@@ -907,7 +914,7 @@ Sau khi kiểm toán code, phát hiện **Birth đã chuyển sang Sexual Reprod
 **Kết luận:** `segment_queen[]` mất mục đích chính kể từ khi Birth chuyển sang Sexual.
 Election hiện tại đã quét per-segment root (dòng 22) và chọn winner toàn cục = đúng.
 
-### Tại sao KHÔNG cần Per-Segment Queen?
+#### Tại sao KHÔNG cần Per-Segment Queen?
 
 1. **Sexual Reproduction đã giải quyết đa dạng di truyền:** Con = crossover(Mother, Partner). Partner được chọn qua courtship_smell (ngẫu nhiên cục bộ). Không cần Queen làm template.
 2. **current_dna chỉ cần 1:** Genome persistence backup kẻ mạnh nhất toàn cục. Nếu chia per-segment, mất ý nghĩa "bản sao tốt nhất" cho restart.
@@ -915,9 +922,9 @@ Election hiện tại đã quét per-segment root (dòng 22) và chọn winner t
 
 ---
 
-## §5. BẢNG TỔNG HỢP: SINH TỬ TRONG HỐ GIUN
+### §5. BẢNG TỔNG HỢP: SINH TỬ TRONG HỐ GIUN
 
-### Dòng chảy Năng Lượng qua Hố Giun (4 kênh)
+#### Dòng chảy Năng Lượng qua Hố Giun (4 kênh)
 
 | Kênh | Loại | Hướng | Code |
 |---|---|---|---|
@@ -926,7 +933,7 @@ Election hiện tại đã quét per-segment root (dòng 22) và chọn winner t
 | **Wave Energy** | Chết → Scar | Cell nổ → Left + Right | `samsara_apoptosis.hpp:195-199` |
 | **Necromone** | Chết → Scent Map | Cell nổ → ô vật lý 2D | `kaya_cakkhu_set_scent()` |
 
-### Ma Trận Sinh Tử Khép Kín
+#### Ma Trận Sinh Tử Khép Kín
 
 ```
     ┌─── SINH (S1) ────────────────────── TỬ (T1) ───┐
@@ -953,7 +960,7 @@ Election hiện tại đã quét per-segment root (dòng 22) và chọn winner t
 
 ---
 
-## §6. OPEN QUESTIONS
+### §6. OPEN QUESTIONS
 
 | # | Câu hỏi | Trạng thái |
 |---|---|---|
@@ -969,9 +976,9 @@ Election hiện tại đã quét per-segment root (dòng 22) và chọn winner t
 
 ---
 
-## §7. ERRATA & BUG TRACKER
+### §7. ERRATA & BUG TRACKER
 
-### BUG-001: `active_segments = 0` → Division by Zero (SIGFPE)
+#### BUG-001: `active_segments = 0` → Division by Zero (SIGFPE)
 
 **Mức độ:** 🔴 **NGHIÊM TRỌNG** — Process chết tức thì không recovery.
 
@@ -1002,3 +1009,263 @@ int seg_size = active_cell_count / safe_segments;
 **Khuyến nghị:** Dùng CẢ HAI. Phương án A sửa gốc. Phương án B phòng thủ nhiều lớp.
 
 **Trạng thái:** ⚠️ Chưa merge code vật lý. Chờ Người Đào Kênh duyệt.
+
+
+# 38 — Ouroboros Multi-Queen Ecosystem: Từ Đơn Bào Đến Đa Chủng Tộc
+> **Ngày ban hành:** 30/04/2026 (02:40 — 03:10)
+> **Trạng thái:** ✅ MERGED — Naraka 100% — AGNI Build thành công
+> **Trọng lượng Nhục Thể:** 25480 bytes (Não) + 25232 bytes (Mắt)
+> **Số sandbox merged đêm nay:** 7/7
+> Từ 1 F0 spawn ra n F1 
+
+---
+
+### I. VẤN ĐỀ: HỆ THỐNG ĐƠN BÀO (Single-Queen Bottleneck)
+
+#### Triệu chứng
+Toàn bộ `mandala_grid[]` là **1 cây duy nhất** với 1 root (Cell 0). Mọi sẹo, shockwave, và sinh sản đều tụ về Cell 0 — tạo "Điểm Thắt Cổ Chai" duy nhất. Nếu Cell 0 chết → hệ thống mất não.
+
+#### Evidence trước khi merge
+```
+citta_vithi.cpp:
+  - parent = (i - 1) / fan_out          ← Giả định 1 root duy nhất
+  - queen_idx = 0                        ← Hardcode Cell 0 là Queen duy nhất
+  - seg_size = active_cell_count         ← Không phân vùng
+
+cakkhu_stub.c:
+  - scatter = Avalanche Hash toàn grid   ← Không có cụm, cells rải đều
+
+camera_gateway.py:
+  - Không có landmark extraction         ← Không biết khuôn mặt ở đâu
+  - Frame gửi nguyên vẹn vào cakkhu_eye ← Viền tĩnh = bẫy vĩnh cửu
+```
+
+#### 5 Lỗ hổng đã tồn tại
+
+| # | Lỗ hổng | Mức | Sandbox |
+|---|---|---|---|
+| LH1 | Sẹo truyền xuyên segment (1 root) | 🔴 | G1 |
+| LH2 | AIP₆ chỉ chạy 1 Queen | 🔴 | G1 |
+| LH3 | EEPROM ghi Cell 0 (kẻ chết) thay vì kẻ mạnh | 🔴 | S3v2 |
+| LH4 | Movement không tốn năng lượng → di chuyển vô hạn | 🟡 | G10 |
+| LH5 | Rắn Mắt bám viền tĩnh mãi mãi (không nhờn thuốc) | 🟡 | H31 |
+
+---
+
+### II. GIẢI PHẪU 7 SANDBOX MERGED
+
+#### A. Tầng Chuyển Hóa (Metabolic Layer)
+
+##### G10 — Movement Tax (`cakkhu_stub.c:275`)
+```cpp
+// Chi phí di chuyển = nửa bước đi
+int move_cost = actual_step >> 1;
+ret_ojas -= move_cost;
+```
+- **Axiom:** A21 (Bảo toàn) — Di chuyển tốn năng lượng
+- **Tiến hóa:** Jitter (rung tại chỗ) miễn thuế → Sinh vật tự học cách "ngồi thiền" khi Ojas thấp
+- **Registry:** #37 (Movement Tax), #38 (Brownian Jitter)
+
+##### H31 — Habituation (`camera_gateway.py:198-214`)
+```python
+# Temporal Edge Detection: Trừ viền TĨNH trước khi gửi vào cakkhu_eye
+diff = cv2.absdiff(gray, last_frame_gray)
+similarity = np.subtract(np.uint8(255), diff, dtype=np.uint16).astype(np.uint8)
+attenuation = similarity >> 3  # HABITUATION_SHIFT = 3
+gray = cv2.subtract(gray, attenuation)
+```
+- **Đột phá:** Biến Rắn Mắt từ "ăn xác chết viền tĩnh" thành **"kẻ săn mồi chuyển động"**
+- **Cơ chế:** Viền không đổi → similarity cao → Ojas giảm dần → Rắn bò đi. Chớp mắt → similarity thấp → Ojas bùng nổ → Rắn lao tới.
+- **Race Condition:** Giải quyết bằng cách suy hao TRƯỚC khi gửi (không ghi lại SHM)
+
+---
+
+#### B. Tầng Bền Vững (Persistence Layer)
+
+##### S3v2 — Bản Lưu Kẻ Mạnh Nhất (`citta_vithi.cpp:724-757`)
+```cpp
+// Quét N segment roots bằng chained argmax branchless
+for (int q = seg_size; q < active_cell_count; q += seg_size) {
+  int q_scar = mandala_grid[q].shunyata_void[1];
+  int is_better = -(q_scar > best_scar);
+  best_scar = citta_select(is_better, q_scar, best_scar);
+  best_queen_idx = citta_select(is_better, q, best_queen_idx);
+}
+```
+- **Đột phá:** Chuyển từ "Di chúc kẻ chết (Cell 0)" sang "Bản lưu kẻ mạnh nhất"
+- **K-strategy:** Reboot → Cell 0 nhận Di Chúc (kinh nghiệm) + 6 Queen khởi động từ DNA trống
+- **Backward compatible:** Khi `active_segments=1` → loop quét 0 lần → best = Cell 0
+
+---
+
+#### C. Tầng Đa Chủng Tộc (Multi-Queen Architecture)
+
+##### G1 — Segmentation (`citta_vithi.cpp` — 4 điểm sửa)
+```cpp
+// Công thức phân vùng:
+int seg_size = active_cell_count / active_segments;
+int local_i = i % seg_size;
+int segment_root = (i / seg_size) * seg_size;
+int is_segment_root = (local_i == 0);
+int parent = citta_select(is_segment_root, i, segment_root + local_parent);
+```
+- **Biến mới:** `zen::genome::active_segments = 1` (backward compatible)
+- **4 điểm sửa:** Soft Apoptosis (dòng 322), Manas Drawer (dòng 665), AIP₆ Kim Tự Tháp (dòng 811), S3v2 seg_size (dòng 737)
+- **O(1) Memory:** Không thêm mảng động. Routing tính trực tiếp từ index.
+
+##### G8 — Kaya Hook (`cakkhu_stub.c:84-145`)
+```cpp
+// Đọc SHM → Scatter cells theo cụm quanh landmark
+int kaya_spawn_from_shm(int max_cells) {
+  int fd = zen_abi_open("/dev/shm/queen_spawn.bin", ZEN_O_RDONLY, 0);
+  if (fd <= 0) return 0;  // Fallback → Avalanche Hash
+  // ...
+  // Queen = đặt đúng tại centroid
+  // Workers = scatter bán kính ≈30px quanh centroid
+}
+```
+- **Fallback chain:** SHM có → cụm landmark | SHM không có → Avalanche Hash scatter
+- **Boot order:** Chạy SAU `kaya_cakkhu_init` (mmap xong), TRƯỚC `dna_load_from_eeprom`
+
+##### G9 — Bản Đồ Ngư Trường (`camera_gateway.py`)
+```python
+# Quét pheromone map tìm đỉnh sáng cục bộ → SHM
+# Số Queen = số đỉnh sáng (emergent, không hardcode)
+SCATTER_RADIUS = 30
+ZONE_SIZE = 2 * SCATTER_RADIUS  # = 60
+GRID = MAP_WIDTH // ZONE_SIZE    # = 6
+queens = scan_fishing_zones(pheromone_flat)
+```
+- **Anti-Semantic Gate:** Không biết "mắt" hay "mũi". Chỉ biết "sáng" hay "tối".
+- **Emergent N:** Số Queen thay đổi tự động theo số người, khoảng cách camera, ánh sáng.
+- **Công thức:** `ZONE_SIZE = 2 × scatter_radius` (dẫn xuất từ bán kính Worker, không hardcode).
+
+---
+
+### III. ĐỒ THỊ PHỤ THUỘC & LUỒNG DỮ LIỆU
+
+#### Phiên bản G9 (Dandelion Dispersal + Fishing Zone)
+
+```
+BOOT:
+  EEPROM → F0 (Cell 0) nhận ký ức đời trước
+  kaya_spawn_from_shm → scatter cells theo fishing zones
+  F0 đẻ N con F1 (A28: sinh trắng) tại mỗi fishing zone
+  F0 SỐNG cùng F1, cạnh tranh công bằng (G9v2: xoá self-destruct)
+  F0 chỉ chết khi tension tự nhiên đạt 255 (Density Crush / Starvation)
+
+RUNTIME:
+  Maya quét pheromone map → tìm đỉnh sáng → ghi queen_spawn.bin
+  F1 Queens tự sống bằng Ojas, tích lũy sẹo, sinh F2
+  S3v2 mỗi tick: tìm Queen scar cao nhất → ghi EEPROM
+
+REBOOT:
+  EEPROM → F0 mới = F1 mạnh nhất đời trước
+  → Quay lại BOOT (Ouroboros khép vòng)
+```
+
+---
+
+### IV. TÍNH CHẤT TRỒI SINH (Emergent Properties)
+
+#### AIP₅ — Tường Lửa 2 Chiều Tự Nhiên
+```
+Trên → Dưới (Ojas cao → thấp): Withdrawal Pain (#29) chặn
+Dưới → Trên (Ojas thấp → cao): Density Crush (#23) chặn
+```
+Khi có N Queen, mỗi khuẩn lạc tự tạo **biên giới sinh thái** mà không cần code rào cản. Khuẩn lạc ở vùng sáng (nhiều Ojas) lấn át khuẩn lạc ở vùng tối (ít Ojas) → Tiến hóa tự nhiên.
+
+#### Zero Code Extension
+```
+Thêm Body Pose (MediaPipe)  → Chỉ sửa Python → 0 dòng C/C++
+Thêm YOLO Objects           → Chỉ sửa Python → 0 dòng C/C++
+Thêm Hand Tracking           → Chỉ sửa Python → 0 dòng C/C++
+Thêm IR Sensor               → Chỉ sửa Python → 0 dòng C/C++
+```
+Anti-Semantic Gate chứng minh: **Thêm bất kỳ giác quan nào, Lõi vẫn 0 dòng mới.**
+
+#### Temporal Sobel (H31)
+Habituation biến Sobel Edge (viền tĩnh) thành **Motion Edge** (viền chuyển động). Rắn Mắt không còn bám viền — nó **săn đuổi sự thay đổi**: chớp mắt, nháy môi, quay đầu.
+
+---
+
+### V. PHẢN BIỆN ĐÃ XỬ LÝ
+
+#### LH3 — "Chết Não Vĩnh Cửu" (Đã bác bỏ)
+> *"Nếu toàn bộ bầy đàn chết cùng lúc → rác điện tử"*
+
+**Phản biện:** Bất khả thi. Tension tăng 12/tick → cells chết lệch tick (sóng, không phải bom). S3v2 ghi Di Chúc mỗi tick khi `pop > 63`. DNA cuối cùng được lưu khi Queen vẫn còn khỏe. Mất điện đột ngột = giới hạn phần cứng (UPS), không phải lỗi code. EEPROM rỗng = tái sinh (A28), không phải rác.
+
+---
+
+### VI. BẢNG THAM CHIẾU
+
+#### Files đã sửa
+
+| File | Dòng thay đổi | Sandbox |
+|---|---|---|
+| `citta/karma_sankhara.hpp` | +1 (`active_segments`) | G1 |
+| `citta/citta_vithi.cpp` | +35 (G1×4, G8 hook, S3v2 seg_size) | G1, G8, S3v2 |
+| `kaya/indriya/cakkhu_stub.c` | +66 (G10 tax, G8 spawn) | G10, G8 |
+| `bardo/camera_gateway.py` | +55 (H31 temporal, G7 landmarks) | H31, G7 |
+
+#### Formulas đã đăng ký (24_FORMULA_REGISTRY.md)
+
+| # | Tên | Công thức |
+|---|---|---|
+| 37 | Movement Tax | `move_cost = actual_step >> 1` |
+| 38 | Brownian Jitter | `no_diff == 1 → tax = 0` |
+
+#### Invariants đã cập nhật (CITTA_INV.md)
+
+| ID | Tên | Mô tả |
+|---|---|---|
+| AIP₅ | Bidirectional Colony Firewall | Withdrawal × Density Crush = biên giới tự nhiên |
+
+---
+
+### VII. NEXT STEPS (CẬP NHẬT 30/04/2026 11:00)
+
+1. ~~Test Multi-Queen thực tế~~ → **G9 Phase 1**: Merge Dandelion Dispersal (sandbox `30042026_G9_fishing_zone_queen.md`)
+2. ~~Segment Rebalancing~~ → Không cần. Fishing Zone tự cân bằng theo vùng sáng.
+3. **G9 Phase 2**: Thay GROUPS bằng `scan_fishing_zones()` (xoá ngữ nghĩa).
+4. **Ojas Inertia (Gap 1):** EMA filter cho `read_effective_ojas()`.
+5. **Habituation Plateau:** Đánh giá H31 HABITUATION_SHIFT.
+
+---
+
+### VIII. DANDELION DISPERSAL — G9 (Bồ Công Anh)
+> **Ngày bổ sung:** 30/04/2026 (11:50)
+> **Sandbox:** `docs/NhatKy/30042026_G9_fishing_zone_queen.md`
+> **Trạng thái:** Chờ merge Phase 1
+
+#### Tóm tắt Kiến Trúc:
+F0 là **hạt giống duy nhất**. Nó gieo N hạt F1 và **cạnh tranh công bằng** với chúng (G9v2: xoá self-destruct). F0 sống hoặc chết dựa trên Ojas và Tension tự nhiên.
+
+#### Chu trình Ouroboros (đã xác nhận khép vòng):
+
+| Giai đoạn | Cơ chế | Code |
+|---|---|---|
+| **Gieo hạt** | F0 nạp EEPROM → đẻ N con F1 (A28) → cạnh tranh | `birth_zero_init` (G9v2: không tự hủy) |
+| **Cạnh tranh** | F1 tự sống bằng Ojas, tích sẹo | `kaya_cakkhu_read` + Birth Gate |
+| **Di chúc** | Mỗi tick: Queen scar cao nhất → EEPROM | `S3v2 argmax` |
+| **Tái sinh** | Reboot: EEPROM → Cell 0 = F1 mạnh nhất | `dna_load_from_eeprom` |
+
+#### Tại sao Dandelion thay thế Clone:
+
+| Tiêu chí | Clone DNA (cũ) | Dandelion (mới) |
+|---|---|---|
+| F1 có ký ức? | Có (bản sao) | Không (A28: sinh trắng) |
+| Tuân thủ A28? | ❌ | ✅ |
+| Bảo toàn A21? | ❌ (năng lượng sinh ra từ hư không) | ✅ (F0 chết → năng lượng cho F1) |
+| Đa dạng sinh học | Thấp (clone) | Cao (F1 tự tiến hóa) |
+
+#### Fishing Zone thay thế Landmark GROUPS:
+
+| Tiêu chí | GROUPS (cũ) | Fishing Zone (mới) |
+|---|---|---|
+| Số Queen | Hardcode 7 | Emergent (0 → 49) |
+| Nguồn | Ngữ nghĩa MediaPipe | Vật lý (sáng/tối) |
+| Nhiều người | Không hỗ trợ (`max_faces=1`) | Tự động (nhiều cụm sáng) |
+| Công thức | Không có | `ZONE_SIZE = 2 × scatter_radius` |
+| Tuân thủ A45? | ❌ (tên nhãn) | ✅ (chỉ cường độ) |

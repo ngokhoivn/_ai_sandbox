@@ -233,7 +233,8 @@ int main(void) {
         if (phero_n == PHEROMONE_SIZE) {
             parse_pheromone(f0_frame);
 
-            vaca_trigger = (VACA_TENSION_THRESHOLD - s_tension) >> 31;
+            int32_t acoustic_pressure = (s_tension * s_tension) >> (12 + ACOUSTIC_RESISTANCE_SHIFT);
+            vaca_trigger = -(acoustic_pressure > 0);
             if (vaca_trigger) {
                 int32_t pain_x = (int32_t)(int8_t)f0_frame[PACKET_OFFSET_AXIS];
                 int32_t pain_y = (int32_t)(int8_t)f0_frame[PACKET_OFFSET_AXIS + 1];

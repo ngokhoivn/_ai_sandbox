@@ -138,7 +138,7 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
         zen::genome::mandala_grid[i] = zen::genome::current_dna;
 
         // [G1] Segmentation: parent CỤC BỘ trong segment
-        // [EVO-39 BUG-001] A47 Void Padding
+        // [EVO-14 §FOSSIL] A47 Void Padding
         int safe_segments_b = zen::genome::active_segments + (zen::genome::active_segments == 0);
         int g1_seg_size_b = zen::genome::active_cell_count / safe_segments_b;
         int g1_local_i_b = i % g1_seg_size_b;

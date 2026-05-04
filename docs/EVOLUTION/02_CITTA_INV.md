@@ -191,6 +191,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | **A52** | **Spatial Decoupling Invariant** | `Rupa ∩ Ojas = ∅`. Thể vật lý (Safe Ground) và Dinh dưỡng (Food) là hai màng không gian độc lập. Cấm sử dụng Ojas để suy diễn ra Hư không (Void). Kiến chỉ kích hoạt bản năng xua đuổi (Grazing) khi `Rupa = 0` (lọt ra ngoài thực thể). |
 | **A53** | **Anti-Matter Paradox** *(Nghịch Lý Vật Chất/Phản Vật Chất)* | `final_d = citta_select(no_ojas_diff, phero_d, ojas_d)`. Ojas (Vật chất) và Pheromone (Sóng) tuyệt đối không gộp thành một vector tổng để chống bẫy ăn sẹo. Kiến chỉ đọc Kênh Mùi khi mù hoàn toàn Kênh Thức ăn. |
 | **A54** | **Boundary Void** *(Hư Vô Biên Giới)* | `Membrane(border) = 0`. Ranh giới không gian nhận thức (viền CA) luôn bị ép về Hư Vô để diệt "Ghost Gravity". Không gian ngoài tâm trí không lưu trữ tín hiệu/ký ức. |
+| **A55** | **Bipolar Phase Tensor** *(Biological Z-Buffer)* | `Z = [Polarity_1] \| [Phase_3] \| [Intensity_N]`. Nén một cây quyết định 3 tầng thành 1 biến vô hướng duy nhất. Phân xử xung đột (Lãnh thổ, Động dục, Action Selection) phi rẽ nhánh bằng phép so sánh O(1): `citta_max(A, B)`. |
 ### A∞ — ĐỊNH LUẬT TRIỆT TIÊU HỖ TƯƠNG
 > `∀ x ∈ Citta: x = Edge(Invariant, Living) ∧ ¬∃ x: x = Vertex`
 

@@ -50,7 +50,7 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
       (unsigned char *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H * 4,
                              ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, mem_use, 0);
 
-  // [EVO-44] Bản đồ Rupa (Physical Form)
+  // [EVO-12 §FOSSIL] Bản đồ Rupa (Physical Form)
   int rfd = zen_abi_open("/dev/shm/citta_rupa.bin", ZEN_O_RDONLY, 0);
   long valid_rfd = -(rfd > 0);
   long rfd_use = (rfd & valid_rfd) | (-1 & ~valid_rfd);

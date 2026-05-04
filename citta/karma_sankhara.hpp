@@ -85,9 +85,12 @@ inline Byte evaluate_nuance_state() {
     peakDrawer = (Byte)citta_select(is_greater, i, peakDrawer);
   }
 
-  int is_caksu = (peakVal > zen::matrix::physiology::EMOTION_PEAK_THRESHOLD) &
+  int action_potential = ((int)peakVal * (int)peakVal) >> zen::matrix::physiology::SYNAPSE_RESISTANCE_SHIFT;
+  int is_active = -(action_potential > 0);
+
+  int is_caksu = (is_active) &
                  (peakDrawer == zen::matrix::topology::CAKSU_DRAWER_ID);
-  int is_srotra = (peakVal > zen::matrix::physiology::EMOTION_PEAK_THRESHOLD) &
+  int is_srotra = (is_active) &
                   (peakDrawer == zen::matrix::topology::SROTRA_DRAWER_ID);
   int is_neutral = (!is_caksu) & (!is_srotra);
 
@@ -119,9 +122,10 @@ inline void dna_commit_to_eeprom() {
   kaya_alaya_save_matrix(mandala_eeprom_fd, active_cell_count, (long)dna_bytes);
 }
 
+// [EVO-57 §FOSSIL] Không còn VITAL_SAP_MIN (-95). Sử dụng đáy vật lý tuyệt đối TRAUMA_MIN (-127).
 inline bool dna_has_vital_sap() {
   return current_dna.tensor_axes[0] >
-         static_cast<Axis>(zen::matrix::physiology::VITAL_SAP_MIN);
+         static_cast<Axis>(zen::matrix::physiology::TRAUMA_MIN);
 }
 
 inline Weight dna_get_vital_sap() {

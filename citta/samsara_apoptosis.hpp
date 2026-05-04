@@ -28,7 +28,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
          zen::matrix::topology::VOID_FILLED);
     explode_count += explode; // [S4] Tích lũy số vụ nổ/tick
     // [G1] Segmentation: parent tính CỤC BỘ trong segment
-    // [EVO-39 BUG-001] A47 Void Padding
+    // [EVO-14 §FOSSIL] A47 Void Padding
     int safe_segments_a =
         zen::genome::active_segments + (zen::genome::active_segments == 0);
     int g1_seg_size_a = zen::genome::active_cell_count / safe_segments_a;
@@ -42,7 +42,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
         (zen::matrix::topology::VOID_FILLED / zen::genome::active_fan_out) *
         explode;
 
-    // [EVO-39 WORMHOLE] Loại bỏ logic Sacrifice cũ (tràn sẹo của cha).
+    // [EVO-14 §FOSSIL] Loại bỏ logic Sacrifice cũ (tràn sẹo của cha).
     // Cell nổ → chết ngay lập tức (apply_death) + bắn Tension cho hàng xóm (apply_scar).
     int apply_scar = explode;
     int apply_death = explode;
@@ -165,7 +165,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
       int death_scent = citta_formula_death_excretion(
           dying_tension,
           zen::matrix::physiology::VENOUS_TRAIL_COST_SHIFT - 1, // shift=1
-          zen::matrix::physiology::SCENT_DEATH_MASK,
+          zen::matrix::physiology::SCENT_PHASE_NECRO_MASK,
           zen::matrix::physiology::SCENT_INTEN_MASK);
       kaya_kamma_set_scent(i, (unsigned char)(death_scent & (-explode)));
     }

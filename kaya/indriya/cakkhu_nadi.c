@@ -125,7 +125,7 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, ui
             int32_t cur_dwell = (int32_t)s_dwell_time[out_idx];
             s_dwell_time[out_idx] = citta_formula_nadi_dwell(has_signal, cur_dwell, INVARIANT_PILLARS);
             
-            // [EVO-40] Áp dụng ngược Kỳ Quan 13 (Mặt Nạ Parabola AIP₆) từ lõi Citta ra vỏ Nhãn Căn
+            // [EVO-11 §FOSSIL] Áp dụng ngược Kỳ Quan 13 (Mặt Nạ Parabola AIP₆) từ lõi Citta ra vỏ Nhãn Căn
             // max ≈ 255 tại t=127 (~4s), giảm dần 2 bên
             // [EVO-50 PENDING] Thay thế bằng citta_half_sin để Ojas phát sáng mượt mà hơn ở đỉnh thời gian tĩnh
             int32_t dwell = (int32_t)s_dwell_time[out_idx];
@@ -134,7 +134,7 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, ui
             // Chỉ sinh Ojas nguyên bản nếu hiện tại đang có viền
             int32_t temporal_ojas = base_ojas & has_signal;
             
-            // [EVO-44] Rupa (Khuôn mặt vật lý) được ghi riêng biệt ra màng thứ 3
+            // [EVO-12 §FOSSIL] Rupa (Khuôn mặt vật lý) được ghi riêng biệt ra màng thứ 3
             out_rupa_map[out_idx] = (uint8_t)yolo_boost;
             
             // Pheromone thuần khiết (mùi đồng loại) từ kênh B
