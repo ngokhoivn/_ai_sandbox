@@ -133,7 +133,8 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         // [M-6: Phe×Ten] Mùi hóa học gây hoảng loạn (Cộng hưởng ngột ngạt)
         // scent_nav max ~510 → >>7 → max 3 Tension/tick
         int phero_panic_tax = citta_formula_phero_panic_resonance(
-            scent_nav, zen::matrix::physiology::PHERO_RESONANCE_SHIFT);
+            scent_nav, 510, // [BYPASS_MAGIC] max(positive_scent) + max(phero_val) = 255 + 255
+            zen::matrix::physiology::PHERO_RESONANCE_SHIFT);
         zen::genome::dna_punish_tension(phero_panic_tax);
 
         int hunger = (int)zen::matrix::topology::VOID_FILLED - (int)reserve;
@@ -171,9 +172,15 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
             zen::matrix::physiology::FEED_COMPRESS_SHIFT);
         
         // [M-11: Gen×Oja] Aging Metabolism (Chứng Chán Ăn Tuổi Già)
-        // Thế hệ càng cao, hấp thụ càng kém.
-        int aging_feed_penalty = gen >> zen::matrix::physiology::GEN_FEED_PENALTY_SHIFT;
-        ojas_feed = ojas_feed >> aging_feed_penalty;
+        // [EVO-55 P1] Hridaya Aging: Già → hấp thụ giảm theo đường cong lõm.
+        // Tỷ lệ hấp thụ = (max - hridaya(gen)) / max. 
+        // Gen trẻ: hridaya ≈ 0 → hấp thụ ≈ 100%.
+        // Gen già: hridaya → peak → hấp thụ giảm mạnh nhưng CÓ FLOOR > 0.
+        int aging_absorption_loss = citta_formula_hridaya_static(
+            gen, (int)zen::matrix::topology::VOID_FILLED,
+            zen::matrix::physiology::GEN_FEED_PENALTY_SHIFT);
+        ojas_feed = (ojas_feed * ((int)zen::matrix::topology::VOID_FILLED - aging_absorption_loss))
+                    >> zen::matrix::system::Q8_SHIFT;
         
         // [M-13: Oja×Ten] Quang Hợp An Thần (Photosynthesis Calming)
         // Đứng trong ánh sáng và ăn no → căng thẳng xoa dịu.
@@ -202,6 +209,15 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         int do_heal = is_feeding & is_well_fed;
         int healed_scar = citta_clamp(cur_scar + do_heal, 0, (int)zen::matrix::topology::VOID_FILLED);
         zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR] = (zen::Byte)healed_scar;
+
+        // [EVO-55 P1 NEW: Sca×Ten] Sẹo Hóa Thạch gây Stress Nền
+        // Sẹo càng nhiều → Tension nền càng cao, nhưng NÉN theo Hridaya.
+        // Floor > 0: dù 1 vết sẹo cũng tạo ra micro-stress.
+        // Ceiling bị nén: 255 sẹo KHÔNG gây 255 tension (diminishing returns).
+        int scar_stress = citta_formula_hridaya_static(
+            healed_scar, (int)zen::matrix::topology::VOID_FILLED,
+            zen::matrix::physiology::OJAS_CALM_SHIFT) & alive_mask;
+        zen::genome::dna_punish_tension(scar_stress);
 
         // [EVO-39] ⑦ T7 — Obesity Gate (Béo phì = Nổ tức thì)
         int is_obese = -(nxt_r >= (int)zen::matrix::physiology::OBESITY_THRESHOLD);
@@ -319,7 +335,8 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         // [M-5: Ten×Vel] Panic Flight (Chạy trốn tử thần)
         int flight_boost = citta_formula_panic_flight(1,
             (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION],
-            (int)zen::matrix::physiology::PANIC_FLIGHT_SHIFT);
+            (int)zen::matrix::topology::VOID_FILLED,
+            zen::matrix::physiology::PANIC_FLIGHT_SHIFT);
         int internal_force = flight_boost + (sin_speed << 1) + (mig_boost << 1);
 
         // [M-8: Vel×Ten] Kinetic Friction (Ma sát động năng)
@@ -348,8 +365,11 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
           // [M-10: Gen×Siz] Generational Dwarfism (Lùn hóa Đa Hệ)
           // Thế hệ càng cao, trần kích thước càng giảm.
           int my_gen = (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
+          // [EVO-57] Phá Chiếc Lồng: Trần kích thước không còn là hằng số cứng.
+          // Giới hạn tự nhiên = VOID_FILLED (255). Gen già hạn chế trần tự nhiên thông qua Hridaya nén.
+          int gen_dwarfism = citta_formula_hridaya_static(my_gen, (int)zen::matrix::topology::VOID_FILLED, zen::matrix::physiology::GEN_DWARFISM_SHIFT);
           int effective_max_sz = citta_max((int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, 
-                                           (int)zen::matrix::physiology::CELL_RADIUS_MAX - (my_gen >> zen::matrix::physiology::GEN_DWARFISM_SHIFT));
+                                           (int)zen::matrix::topology::VOID_FILLED - gen_dwarfism);
                                            
           int is_obese_grow = -(cur_reserve >= (int)zen::matrix::physiology::OBESITY_THRESHOLD);
           int is_starving_shrink = -(cur_reserve < (int)zen::matrix::physiology::HALF_RESERVE);

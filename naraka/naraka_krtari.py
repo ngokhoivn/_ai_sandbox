@@ -120,7 +120,7 @@ def main():
         sys.exit(1 if all_violations else 0)
         
     for v in all_violations:
-        icon = "💀" if v.reflection == "HOẠI TỬ" else "🩸" if v.reflection == "VẤY BẨN" else "🌫️"
+        icon = "💀" if v.reflection in ["HOẠI TỬ", "TỬ HÌNH"] else "🩸" if v.reflection == "VẤY BẨN" else "🌫️"
         print(f"  {icon} [{v.gate_id}|{v.reflection}] {v.file_path}:{v.line_num}")
         print(f"     -> {v.indictment}\n")
 
@@ -129,15 +129,11 @@ def main():
     print(f"📊 ĐỘ TỊNH KHIẾT: {purity}%")
     print("─" * 70)
     
-    has_fatal = any(v.reflection == "HOẠI TỬ" for v in all_violations)
-    if has_fatal:
-        print(f"🔥 NARAKA TRỖI DẬY! Phát hiện {len(all_violations)} tội trạng. MÁY CHÉM ĐÃ HẠ!")
+    if all_violations:
+        print(f"🔥 NARAKA TRỖI DẬY! Phát hiện {len(all_violations)} tội trạng (Bao gồm Ảo Giác/Vấy Bẩn). MÁY CHÉM ĐÃ HẠ! Yêu cầu Tịnh Khiết 100%.")
         sys.exit(1)
-    elif all_violations:
-        print(f"⚠️ NARAKA THỨC TỈNH: Có {len(all_violations)} CẢNH BÁO, nhưng không có HOẠI TỬ. Được phép đi qua.")
-        sys.exit(0)
     else:
-        print("🕯️ ÁNH SÁNG SUNYATA. Máy chém dừng bước trước sự tinh khiết.")
+        print("🕯️ ÁNH SÁNG SUNYATA. Máy chém dừng bước trước sự tinh khiết tuyệt đối.")
         sys.exit(0)
 
 if __name__ == "__main__":

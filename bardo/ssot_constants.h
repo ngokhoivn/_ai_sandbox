@@ -131,11 +131,10 @@
 #define LUNAR_TROPHALLAXIS_BONUS      1
 #define LUNAR_PHERO_BONUS             1
 #define CELL_RADIUS_DEFAULT           1
-#define CELL_RADIUS_MAX               4
+#define CELL_RADIUS_MAX               255
 #define SIZE_DRAG_SHIFT               3
 #define SIZE_METABOLIC_SHIFT          2
 #define CLAUSTROPHOBIA_WEIGHT         2
-#define PANIC_FLIGHT_SHIFT            5
 #define KINETIC_FRICTION_SHIFT        3
 #define STRESS_EXCRETION_SHIFT        3
 #define GEN_DWARFISM_SHIFT            6

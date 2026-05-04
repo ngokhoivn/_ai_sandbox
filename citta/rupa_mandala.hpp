@@ -198,11 +198,11 @@ namespace physiology {
     inline constexpr int LUNAR_TROPHALLAXIS_BONUS = 1;
     inline constexpr int LUNAR_PHERO_BONUS = 1;
     inline constexpr int CELL_RADIUS_DEFAULT = 1;
-    inline constexpr int CELL_RADIUS_MAX = 4;
+    inline constexpr int CELL_RADIUS_MAX = 255;
     inline constexpr int SIZE_DRAG_SHIFT = 3;
     inline constexpr int SIZE_METABOLIC_SHIFT = 2;
     inline constexpr int CLAUSTROPHOBIA_WEIGHT = 2;
-    inline constexpr int PANIC_FLIGHT_SHIFT = 5;
+    inline constexpr auto PANIC_FLIGHT_SHIFT = topology::DRAWER_COUNT - 1;
     inline constexpr int KINETIC_FRICTION_SHIFT = 3;
     inline constexpr int STRESS_EXCRETION_SHIFT = 3;
     inline constexpr int GEN_DWARFISM_SHIFT = 6;

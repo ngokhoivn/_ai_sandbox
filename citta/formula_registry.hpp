@@ -60,6 +60,9 @@ static inline int32_t citta_formula_tension_pump(int32_t old_tension,
 // THE BUTTERFLY MATRIX UNLOCKS (Mở khóa 4 trục EVO-51)
 // =========================================================================
 
+// [FORWARD DECLARATION] Spanda Hridaya (Monotonic Decay) dùng cho việc nén
+static inline int32_t citta_formula_hridaya_static(int32_t val, int32_t max_val, int32_t compress_shift);
+
 // M-1: [3.Sca × 9.Siz] Retraction Reflex (Rụt vòi khi đau)
 // CHỈ dùng cho HÌNH DÁNG VẬT LÝ (HUD display, va chạm).
 // KHÔNG dùng cho hành vi quét radar (đã xử lý bởi wing_amplitude).
@@ -83,18 +86,23 @@ static inline int32_t citta_formula_giant_phero(int32_t base_phero, int32_t size
 // M-5: [1.Ten × 6.Vel] Panic Flight (Chạy trốn tử thần)
 // Hoảng loạn làm tăng nội lực vận tốc di chuyển
 // tension=0 → +0, tension=255 → +7 (trên nền base=1)
+// [EVO-55 P2] Dùng Hridaya nén gia tốc. Càng hoảng loạn càng chạy nhanh nhưng sẽ hụt hơi ở đỉnh.
 static inline int32_t citta_formula_panic_flight(int32_t base_velocity,
-                                                  int32_t tension,
-                                                  int32_t shift) {
-  return base_velocity + (tension >> shift);
+                                                 int32_t tension,
+                                                 int32_t max_tension,
+                                                 int32_t shift) {
+  int32_t flight_boost = citta_formula_hridaya_static(tension, max_tension, shift);
+  return base_velocity + flight_boost;
 }
 
 // M-6: [8.Phe × 1.Ten] Pheromone Panic Resonance (Cộng hưởng hoảng loạn)
 // Mùi hóa học nồng nặc gây ngột ngạt và hoảng loạn
-// scent_nav max ~510 → >>7 → max 3 Tension/tick (áp lực nhẹ, không diệt chủng)
+// [EVO-55 P2] Nén mức hoảng loạn lây nhiễm bằng Hridaya. Ngửi quá nhiều máu cũng bị lờn mùi.
+// scent_nav ∈ [0..510], max_scent = 510. Dải đủ rộng cho half-sin.
 static inline int32_t citta_formula_phero_panic_resonance(int32_t scent,
-                                                           int32_t shift) {
-  return scent >> shift;
+                                                          int32_t max_scent,
+                                                          int32_t shift) {
+  return citta_formula_hridaya_static(scent, max_scent, shift);
 }
 
 // M-7: [9.Siz × 3.Sca] Surface Area Trauma (Diện tích chấn thương)
@@ -128,9 +136,10 @@ static inline int32_t citta_formula_kinetic_friction(int32_t internal_force, int
 
 // M-9: [1.Ten × 8.Phe] Stress Excretion (Rỉ máu hoảng loạn)
 // Căng thẳng tột độ khiến tế bào bài tiết ra mùi cảnh báo (Necromone)
+// [EVO-55 P2] Lượng máu rỉ ra nén qua Hridaya, tránh ô nhiễm bầu không khí đến mức tuyệt chủng.
 static inline int32_t citta_formula_stress_excretion(int32_t tension, int32_t threshold, int32_t shift, int32_t death_mask, int32_t inten_mask) {
     int32_t is_stressed = -(tension > threshold);
-    int32_t stress_scent = (tension >> shift) & inten_mask;
+    int32_t stress_scent = citta_formula_hridaya_static(tension, 255, shift) & inten_mask; // [BYPASS_MAGIC] 255 = VOID_FILLED
     return (death_mask | stress_scent) & is_stressed;
 }
 

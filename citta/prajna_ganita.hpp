@@ -154,7 +154,7 @@ static inline int32_t citta_clamp_left(int32_t idx, int32_t min_idx) {
 // Nếu x > 0:  trả về 0xFFFFFFFF (mọi tính toán chạy bình thường)
 // Dùng để đóng băng tế bào chết mà không cần lệnh rẽ nhánh.
 static inline int32_t citta_null_mask(int32_t x) {
-    return ((x | -x) >> 31);
+    return ((x | -x) >> 31); // [BYPASS_MAGIC] 31 = 32-bit - 1 (Kéo giãn Sign Bit)
 }
 
 // [Kỳ Quan 5c] Dịch Chuyển Trượt An Toàn (Lossy Advance)

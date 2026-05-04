@@ -179,22 +179,25 @@ Vòng `for(i=0..N)` trong `samsara_metabolism.hpp` và `samsara_apoptosis.hpp` k
 
 | × | 1.Ten | 2.Res | 3.Sca | 4.Den | 5.Gen | 6.Vel | 7.Oja | 8.Phe | 9.Siz |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **1.Ten** | ⬛ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **2.Res** | ❌ | ⬛ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **3.Sca** | ❌ | ❌ | ⬛ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **1.Ten** | ⬛ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ✅ |
+| **2.Res** | ❌ | ⬛ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
+| **3.Sca** | ✅ | ❌ | ⬛ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 | **4.Den** | ❌ | ❌ | ❌ | ⬛ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **5.Gen** | ❌ | ❌ | ❌ | ❌ | ⬛ | ❌ | ❌ | ❌ | ❌ |
-| **6.Vel** | ❌ | ❌ | ❌ | ❌ | ❌ | ⬛ | ❌ | ❌ | ❌ |
-| **7.Oja** | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ⬛ | ❌ | ❌ |
-| **8.Phe** | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ⬛ | ❌ |
-| **9.Siz** | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ⬛ |
+| **5.Gen** | ❌ | ❌ | ❌ | ✅ | ⬛ | ❌ | ✅ | ❌ | ✅ |
+| **6.Vel** | ✅ | ❌ | ❌ | ❌ | ❌ | ⬛ | ❌ | ❌ | ❌ |
+| **7.Oja** | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ | ⬛ | ❌ | ❌ |
+| **8.Phe** | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ⬛ | ❌ |
+| **9.Siz** | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ | ⬛ |
 
 ### Lộ Trình Kiểm Toán (72 Task Độc Lập):
 Việc chuyển đổi hàm truyền (như P0 hay P1) KHÔNG tự động giải quyết các ô tương quan trong ma trận. SSOT chỉ cung cấp một hàm chuẩn (`hridaya_static`), nhưng việc áp dụng nó đòi hỏi phải audit **từng ô một trong 72 ô ❌**. Mỗi ô là một task kiểm toán riêng biệt để quyết định áp dụng half-sin hay giữ tuyến tính:
-- **P0:** Audit dòng/cột của 7.Oja.
-- **P1:** Audit dòng/cột của 2.Res, 5.Gen (đã có half-sin, cần thêm floor). 1.Ten, 3.Sca.
-- **P2:** Audit dòng/cột của 4.Den, 6.Vel, 8.Phe.
-- **P3:** Audit dòng/cột của 9.Siz (Dải hẹp [1,4]).
+- **✅ P0 (HOÀN THÀNH):** Audit dòng/cột của 7.Oja. Thay 3 pha bằng `continuous_feed`, thiết lập M-13, M-15.
+- **✅ P1 (HOÀN THÀNH):** Audit dòng/cột của 2.Res, 5.Gen (thêm floor), 1.Ten, 3.Sca. Chặn đứng hoại tử tuổi già (M-11) và sẹo hóa thạch (Sca→Ten).
+- **✅ P2 (HOÀN THÀNH):** Audit dòng/cột của 4.Den, 6.Vel, 8.Phe. Dùng Hridaya nén gia tốc và bài tiết. Giữ nguyên tuyến tính cho các dải hẹp [0..8] và [0..18] (M-12, M-8).
+- **❌ P3 ** Audit dòng/cột của 9.Siz. Trục Size dao động tự nhiên từ 1 đến 255. Việc nén Hridaya là không cần thiết do có các áp suất diệt khổng lồ (Claustrophobia Tax, Surface Area Trauma) tự động giới hạn kích thước theo điều kiện môi trường. Tiến hành **Phá Lồng Kích Thước trong Evo này**, loại bỏ giới hạn cứng `CELL_RADIUS_MAX = 4` để giao quyền quyết định cho Chọn Lọc Tự Nhiên.
+
+---
+**🎉 CHÍNH THỨC ĐÓNG BĂNG KIẾN TRÚC TRAO ĐỔI CHẤT (METABOLIC CORE)**
 
 ---
 
@@ -354,3 +357,23 @@ static inline int32_t citta_formula_hridaya(
 | `is_solar`, `is_lunar` | `samsara_metabolism.hpp` | ❌ XÓA |
 | `solar_feed`, `lunar_feed` | `samsara_metabolism.hpp` | ❌ XÓA |
 | 2× `citta_select` | `samsara_metabolism.hpp` | ❌ XÓA |
+
+---
+
+## §6. Truy Tìm Lồng Nhân Tạo (Artificial Cages)
+
+**Lồng Nhân Tạo** là những hằng số ép cứng ngăn cản biến số tiến hóa đến ngưỡng toán học tự nhiên của nó (thường là `255` cho `VOID_FILLED` hoặc `127` cho số có dấu). Việc áp dụng các giới hạn này sẽ triệt tiêu hoàn toàn Chọn Lọc Tự Nhiên.
+
+Trong đợt Audit P3 (EVO-57), chúng ta đã chính thức **phá lồng kích thước** `CELL_RADIUS_MAX = 4` thành `255`, cho thấy hệ thống đã có sẵn hàng loạt áp suất khổng lồ (M-4, M-7, M-2) để tiêu diệt các sinh vật có kích thước quá lố mà không cần thần linh can thiệp.
+
+### Phương Pháp Nhận Diện:
+1. **Quét SSOT Hậu Tố (`_MAX`, `_MIN`, `_LIMIT`)**: Mọi hằng số giới hạn đều hội tụ tại `samsara_matrix.json`. Bất kỳ hằng số nào không phải là cận toán học tự nhiên đều có khả năng là lồng.
+2. **Quét Hàm Cắt Ngọn (`citta_clamp`, `citta_min`, `citta_max`)**: Các vị trí kẹp biên trên với giá trị hardcode thay vì `VOID_FILLED`.
+3. **Quét Lệnh Dịch Bit Tuyến Tính (`>>`, `<<`)**: Việc tháo lồng có thể khiến hàm tuyến tính vọt quá ngưỡng int32. Các hàm này là ứng cử viên để chuyển sang nén phi tuyến (Hridaya).
+
+### Các Lồng Tình Nghi (Đã Phát Hiện):
+*Sẽ được lên lịch tháo dỡ ở các EVO tiếp theo để đảm bảo tính thuần tự nhiên của hệ thống.*
+- `AGING_TAX_MAX = 3`: Giới hạn thuế tuổi già. (Tế bào siêu già chỉ chịu phạt trao đổi chất ngang với tế bào mới lớn).
+- `RESERVE_TAX_MAX = 3`: Giới hạn phạt mang vác dư thừa năng lượng.
+- `NECRO_SHIFT_MAX = 3`: Giới hạn phạt sống gần xác chết.
+- `BIRTH_DENSITY_MAX = 63`: Có thể giữ lại vì lý do không gian vật lý (cơ học).
