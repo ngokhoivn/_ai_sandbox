@@ -132,6 +132,10 @@ T(s) = tension_tick(feeding(scar_cascade(s)))
 
 9 nhịp Samsara = **chu kỳ 9** của phép biến đổi T.
 
+**[EVO-57] Nguyên Lý Nén Cực Trị Phi Tuyến (Non-linear Extremum Compression):**
+Sự khắc nghiệt của Samsara (Thuế tuổi già, Phạt chật chội, Cơn đói) TUYỆT ĐỐI không bao giờ bị cắt ngọn bằng các Lồng phẳng (Flat Cages / Static Ceilings). Thay vào đó, mọi thuế suất trao đổi chất phải được đưa qua hàm nén phi tuyến `hridaya_static`.
+- Khi Sinh Mệnh tiệm cận giới hạn (Cực trị vật lý `MAX = 255 >> shift`), Thuế (Tax) tiệm cận `MAX` theo một đường cong cực dốc, ép chết tế bào yếu kém một cách tự nhiên mà không cần thần linh can thiệp (Cấm `MAX_` thresholds).
+
 ### A7. Cây Fractal
 
 ```

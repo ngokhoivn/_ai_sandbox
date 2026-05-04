@@ -78,11 +78,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         // [EVO-41 §4] Kênh Thức Ăn thuần túy (CHỈ Face Mesh, không trộn scent)
         // Lấy thẳng tín hiệu quang học Ojas từ điểm (t6_sx, t6_sy). Ojas này là Tuyến tính.
         int food_only = kaya_cakkhu_get_ojas(t6_sx, t6_sy);
-        // [EVO-43 §8] Hệ Quy Chiếu Mặt Trời / Mặt Trăng
-        // ☀️ Trực xạ: Ojas > SOLAR_THRESHOLD → nạp tối đa, thuế tối đa
-        // 🌙 Ánh Trăng: 0 < Ojas <= SOLAR_THRESHOLD → nạp chậm (LUNAR_FEED_PENALTY)
-        // 🌑 Đêm Tối: Ojas <= 0 → không nạp, chỉ tiêu dự trữ
-        // [EVO-55 §5.2] Quang Hợp Liên Tục — Không còn 3 pha
+        // [EVO-55 §5.2] Quang Hợp Liên Tục — Không còn 3 pha (Solar/Lunar)
         int is_feeding = -(food_only > 0);
         int is_starving = ~is_feeding;
         
@@ -90,11 +86,10 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         // [EVO-50 §1.4] Thay citta_momentum -> citta_half_sin (Dampened)
         int gen = (int)zen::genome::current_dna
             .shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
-        int aging_momentum = citta_half_sin(gen, (int)zen::matrix::topology::VOID_FILLED, 0);
-        // Biên độ bị dìm 256 lần (>> 8). Ta bù trừ bằng cách trừ 8 vào shift.
+        // [EVO-57 Wave 1] Phá lồng AGING_TAX_MAX. Dùng Hridaya nén trực tiếp trên trục gen.
         enum { DAMPENING_COMP_SHIFT = 8 }; // [BYPASS_MAGIC]
-        int vitality = aging_momentum >> citta_max(0, zen::matrix::physiology::AGING_PARABOLA_SHIFT - DAMPENING_COMP_SHIFT);
-        int aging_tax = zen::matrix::physiology::AGING_TAX_MAX - citta_select(vitality > zen::matrix::physiology::AGING_TAX_MAX, zen::matrix::physiology::AGING_TAX_MAX, vitality);
+        int effective_aging_shift = citta_max(0, zen::matrix::physiology::AGING_PARABOLA_SHIFT - DAMPENING_COMP_SHIFT);
+        int aging_tax = citta_formula_hridaya_static(gen, (int)zen::matrix::topology::VOID_FILLED, effective_aging_shift);
 
         // [EVO-39] ② Stress (Density / 16)
         // [M-12: Gen×Den] Ngưỡng Chịu Đựng Mật Độ (Population Ceiling)
@@ -113,15 +108,16 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         int safe_segments = zen::genome::active_segments + (zen::genome::active_segments == 0);
         int seg_size_m = zen::genome::active_cell_count / safe_segments;
         int depth = i / citta_select(seg_size_m > 0, seg_size_m, 1);
-        int necro_shift = zen::matrix::physiology::NECRO_SHIFT_BASE - citta_select(depth > zen::matrix::physiology::NECRO_SHIFT_MAX, zen::matrix::physiology::NECRO_SHIFT_MAX, depth);
-        int scent_tax = -(net_scent >> necro_shift);
+        
+        // [EVO-57 Wave 1] Phá lồng NECRO_SHIFT_MAX
+        int depth_penalty = citta_half_sin(depth, (int)zen::matrix::topology::VOID_FILLED, 0);
+        int safe_necro_shift = citta_max(0, zen::matrix::physiology::NECRO_SHIFT_BASE - depth_penalty);
+        int scent_tax = -(net_scent >> safe_necro_shift);
 
         // [EVO-40 §4] ④ Lõi Năng Lượng (Reserve Momentum)
-        // [EVO-50 §1.4] Thay citta_momentum -> citta_half_sin để thuế dự trữ chuyển tiếp mượt hơn
-        int reserve_momentum = citta_half_sin((int)reserve, (int)zen::matrix::topology::VOID_FILLED, 0);
-        // Biên độ bị dìm 256 lần (>> 8). Ta bù trừ bằng cách trừ 8 vào shift.
-        int reserve_vitality = reserve_momentum >> citta_max(0, zen::matrix::physiology::RESERVE_PARABOLA_SHIFT - DAMPENING_COMP_SHIFT);
-        int reserve_tax = zen::matrix::physiology::RESERVE_TAX_MAX - citta_select(reserve_vitality > zen::matrix::physiology::RESERVE_TAX_MAX, zen::matrix::physiology::RESERVE_TAX_MAX, reserve_vitality);
+        // [EVO-57 Wave 1] Phá lồng RESERVE_TAX_MAX.
+        int effective_reserve_shift = citta_max(0, zen::matrix::physiology::RESERVE_PARABOLA_SHIFT - DAMPENING_COMP_SHIFT);
+        int reserve_tax = citta_formula_hridaya_static((int)reserve, (int)zen::matrix::topology::VOID_FILLED, effective_reserve_shift);
 
         // [EVO-41 §4.2b] ⑤b Cơn Thèm Khát (Frustration Parabola)
         // Đói + ngửi mùi trail = điên cuồng chen lấn → gia tốc cái chết
@@ -138,7 +134,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         zen::genome::dna_punish_tension(phero_panic_tax);
 
         int hunger = (int)zen::matrix::topology::VOID_FILLED - (int)reserve;
-        int frustration_tax = (scent_nav * hunger) >> (zen::matrix::physiology::COST_DERIV_SHIFT + zen::matrix::physiology::EXCRETION_SHIFT);
+        int frustration_tax = (scent_nav * hunger) >> (zen::matrix::physiology::COST_DERIV_SHIFT + zen::matrix::physiology::VENOUS_TRAIL_SHIFT);
 
         // =====================================================================
         // [EVO-40 §4 / EVO-41] TỔNG LUẬN THUẾ VÀ NẠP DẠ DÀY (Metabolism)
@@ -163,10 +159,9 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
                              + frustration_tax + size_tax;
         effective_starve = citta_select(effective_starve > 0, effective_starve, 1);
 
-        // [EVO-41 §4] BƯỚC 2: CỬA THU NHẬP (Ojas Feed)
-        // Chỉ thức ăn Face Mesh mới làm no bụng. Mùi Pheromone (scent) chỉ dắt đường, KHÔNG THỂ ĂN.
-        // [EVO-55] Nguồn Dương Độc Tôn qua Hridaya Static
-        int ojas_feed = citta_formula_continuous_feed(
+        // [EVO-41 §4 / EVO-57 §6] BƯỚC 2: MẠCH MÁU NGẦM (Aortic Feed)
+        // Máu (Ojas) đổ vào Động mạch chủ, nén qua Hridaya Static để đổ vào Dạ dày (Reserve).
+        int ojas_feed = citta_formula_aortic_feed(
             food_only,
             (int)zen::matrix::topology::VOID_FILLED,
             zen::matrix::physiology::FEED_COMPRESS_SHIFT);
@@ -219,11 +214,11 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
             zen::matrix::physiology::OJAS_CALM_SHIFT) & alive_mask;
         zen::genome::dna_punish_tension(scar_stress);
 
-        // [EVO-39] ⑦ T7 — Obesity Gate (Béo phì = Nổ tức thì)
-        int is_obese = -(nxt_r >= (int)zen::matrix::physiology::OBESITY_THRESHOLD);
-        zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] =
-            (zen::Byte)citta_select(is_obese, (int)zen::matrix::topology::VOID_FILLED,
-                (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION]);
+        // [EVO-57 §6] ⑦ T7 — Obesity Hypertension (Huyết Áp Béo Phì)
+        // Bụng càng no (Reserve tiến về 255), Lực ép càng mạnh. Định luật Laplace.
+        // Thay vì 1 cái van (if obese), chúng ta dùng mạch máu ngầm.
+        int hypertension_stress = citta_formula_hridaya_static(nxt_r, (int)zen::matrix::topology::VOID_FILLED, zen::matrix::physiology::HYPERTENSION_SHIFT) & alive_mask;
+        zen::genome::dna_punish_tension(hypertension_stress);
 
         // [S1.b] TENSION INCREASE ON STARVATION
         // Bụng rỗng (nxt_r == 0), chịu sát thương TENSION (bơm 4 điểm = PILLARS)
@@ -246,22 +241,22 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
       // Axiom: A21 (bảo toàn — bài tiết tốn năng lượng), A33 (branchless)
       // ════════════════════════════════════════════════════════════
       {
+        // [EVO-57 §6] TĨNH MẠCH (Venous Trail) - Thải Reserve thừa
         int cur_res = (int)zen::genome::current_dna
             .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
-        int excretion = citta_formula_excretion_pheromone(
-            cur_res, zen::matrix::physiology::EXCRETION_SHIFT,
+        int venous_trail = citta_formula_venous_trail(
+            cur_res, zen::matrix::physiology::VENOUS_TRAIL_SHIFT,
             zen::matrix::physiology::SCENT_INTEN_MASK);
 
-        // [M-9: Ten×Phe] Stress Excretion (Rỉ máu hoảng loạn)
+        // [EVO-57 §6] MAO MẠCH (Capillary Leak) - Rỉ máu hoảng loạn
         int cur_tension = (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
-        int stress_scent = citta_formula_stress_excretion(
-            cur_tension, zen::matrix::physiology::STRESS_EXCRETION_THRESHOLD,
-            zen::matrix::physiology::STRESS_EXCRETION_SHIFT,
+        int capillary_leak = citta_formula_capillary_leak(
+            cur_tension, zen::matrix::physiology::CAPILLARY_PERMEABILITY_SHIFT,
             zen::matrix::physiology::SCENT_DEATH_MASK,
             zen::matrix::physiology::SCENT_INTEN_MASK);
 
-        // Mix: Mùi máu (stress_scent) ghi đè mùi thức ăn (excretion)
-        int mixed_scent = citta_select(stress_scent > 0, stress_scent, excretion);
+        // Mix: Máu hoảng loạn (capillary_leak) ghi đè mùi thức ăn (venous_trail)
+        int mixed_scent = citta_select(capillary_leak > 0, capillary_leak, venous_trail);
 
         // [M-2: Siz×Phe] Kích thước khuếch đại mùi bài tiết
         int cur_radius = (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE];
@@ -270,9 +265,9 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
         int amplified = citta_formula_giant_phero(intensity, cur_radius, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT);
         int final_scent = polarity | (amplified & zen::matrix::physiology::SCENT_INTEN_MASK);
 
-        // Chi phí bài tiết: tốn reserve (nhưng rỉ máu do stress thì không tốn reserve)
-        int is_trail = -(stress_scent == 0);
-        int exc_cost = (excretion >> zen::matrix::physiology::EXCRETION_COST_SHIFT) & is_trail;
+        // Chi phí bài tiết tĩnh mạch: tốn reserve (nhưng rỉ máu mao mạch thì không tốn reserve)
+        int is_trail = -(capillary_leak == 0);
+        int exc_cost = (venous_trail >> zen::matrix::physiology::VENOUS_TRAIL_COST_SHIFT) & is_trail;
         int res_after = citta_clamp(cur_res - exc_cost, 0,
             (int)zen::matrix::topology::VOID_FILLED);
         zen::genome::current_dna
@@ -371,7 +366,8 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks, int dbg_t
           int effective_max_sz = citta_max((int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, 
                                            (int)zen::matrix::topology::VOID_FILLED - gen_dwarfism);
                                            
-          int is_obese_grow = -(cur_reserve >= (int)zen::matrix::physiology::OBESITY_THRESHOLD);
+          // [EVO-57 §6] Thay thế Threshold Béo Phì bằng phân số nguyên thủy (3/4 VOID_FILLED = 191)
+          int is_obese_grow = -(cur_reserve >= ((int)zen::matrix::topology::VOID_FILLED - ((int)zen::matrix::topology::VOID_FILLED >> 2)));
           int is_starving_shrink = -(cur_reserve < (int)zen::matrix::physiology::HALF_RESERVE);
           int grown = citta_clamp(cur_sz + 1, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, effective_max_sz);
           int shrunk = citta_clamp(cur_sz - 1, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, effective_max_sz);

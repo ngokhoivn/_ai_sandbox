@@ -155,14 +155,10 @@ inline void trophallaxis_share(int my_idx, int neighbor_idx, int apply) {
   int is_alive = ~is_corpse;
 
   // ═══ NHÁNH 1: Trophallaxis (Hàng xóm SỐNG) ═══
-  // [EVO-43 §8.2] Nocturnal shift giữ nguyên
   unsigned short mx = 0, my_y = 0;
   kaya_alaya_get_coords(my_idx, &mx, &my_y);
   int local_ojas = kaya_cakkhu_get_ojas(mx, my_y);
-  int is_local_lunar = -(local_ojas > 0)
-                     & ~(-(local_ojas > (int)zen::matrix::physiology::SOLAR_THRESHOLD));
-  int effective_shift = zen::matrix::physiology::TROPHALLAXIS_SHIFT
-                      - (is_local_lunar & zen::matrix::physiology::LUNAR_TROPHALLAXIS_BONUS);
+  int effective_shift = zen::matrix::physiology::TROPHALLAXIS_SHIFT;
 
   int transfer = citta_formula_trophallaxis(my_res, nb_res, effective_shift);
   transfer = transfer & apply & is_alive;  // CẤM chia sẻ nếu xác chết

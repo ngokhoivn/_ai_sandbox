@@ -164,7 +164,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
               .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
       int death_scent = citta_formula_death_excretion(
           dying_tension,
-          zen::matrix::physiology::EXCRETION_COST_SHIFT - 1, // shift=1
+          zen::matrix::physiology::VENOUS_TRAIL_COST_SHIFT - 1, // shift=1
           zen::matrix::physiology::SCENT_DEATH_MASK,
           zen::matrix::physiology::SCENT_INTEN_MASK);
       kaya_kamma_set_scent(i, (unsigned char)(death_scent & (-explode)));

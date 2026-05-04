@@ -114,14 +114,10 @@ int kaya_cakkhu_read(int cell_idx) {
   // [EVO-49 #45] Gradient Force (SSOT)
   int f_gradient = citta_formula_gradient_force(diff, OJAS_FORCE_SHIFT);
   
-  // [EVO-49 #48] Lunar Sensitivity Shift (SSOT)
-  int eff_phero_shift = citta_formula_lunar_shift(
-      o_c, PHERO_FORCE_SHIFT, LUNAR_PHERO_BONUS, SOLAR_THRESHOLD);
-
   // Ngoại Lực 2: Kích thích mùi Pheromone đồng loại
   int phero_val = p_c;
   // [EVO-49 #46] Scent Thrust (SSOT)
-  int f_scent = citta_formula_scent_thrust(phero_val, eff_phero_shift);
+  int f_scent = citta_formula_scent_thrust(phero_val, PHERO_FORCE_SHIFT);
 
   // Ngoại Lực 3: Hưng phấn / Ngộ Độc do Ojas tại chỗ đứng
   // [EVO-49 #47] Ojas Excitement (SSOT)

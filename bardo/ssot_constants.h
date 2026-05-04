@@ -110,9 +110,9 @@
 #define COST_DERIV_SHIFT              7
 #define INSTINCT_COUNT                3  // Convention Gốc C: 3 trục bản năng (0,5,6)
 #define TROPHALLAXIS_SHIFT            3
-#define EXCRETION_SHIFT               3
+#define VENOUS_TRAIL_SHIFT            3
 #define FEED_COMPRESS_SHIFT           1
-#define EXCRETION_COST_SHIFT          4
+#define VENOUS_TRAIL_COST_SHIFT       4
 #define EMOTION_DELTA_COUNT           35
 #define MANAS_STATES_COUNT            4
 #define MATRIX_ACTS                   4
@@ -122,25 +122,21 @@
 #define EMOTION_MIN                   0
 #define METABOLISM_FEED_RATE          2
 #define METABOLISM_STARVE_RATE        1
+#define HYPERTENSION_SHIFT            4
 #define OJAS_FORCE_SHIFT              4
 #define PHERO_FORCE_SHIFT             4
 #define OJAS_SCENT_SHIFT              4
 #define MAX_STEP_Q4                   240
-#define SOLAR_THRESHOLD               128
-#define LUNAR_FEED_PENALTY            2
-#define LUNAR_TROPHALLAXIS_BONUS      1
-#define LUNAR_PHERO_BONUS             1
 #define CELL_RADIUS_DEFAULT           1
 #define CELL_RADIUS_MAX               255
 #define SIZE_DRAG_SHIFT               3
 #define SIZE_METABOLIC_SHIFT          2
 #define CLAUSTROPHOBIA_WEIGHT         2
 #define KINETIC_FRICTION_SHIFT        3
-#define STRESS_EXCRETION_SHIFT        3
+#define CAPILLARY_PERMEABILITY_SHIFT  3
 #define GEN_DWARFISM_SHIFT            6
 #define GEN_FEED_PENALTY_SHIFT        7
 #define GEN_DENSITY_SHIFT             7
-#define STRESS_EXCRETION_THRESHOLD    128
 #define PHERO_RESONANCE_SHIFT         7
 #define OJAS_CALM_SHIFT               4
 

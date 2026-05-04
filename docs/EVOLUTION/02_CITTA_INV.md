@@ -141,6 +141,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | A24 | Zero-OS Autonomy | `cell_lifecycle ⊄ OS_Kernel`. Cấm fork, pthread |
 | A26 | Dimensional Collapse | `IPC_Pipes = ∅`. Mọi thông điệp qua RAM tĩnh |
 | A33 | Nhất Niệm Vô Phân | `Jump(op) → Reject ∧ Bitwise(op) → Accept`. Cấm if/while. CÓ NGOẠI LỆ (Xem Phụ lục INV-A33) |
+| **INV-CORE-UNCAGED** | **Uncaged Natural Selection** | Cấm tĩnh hóa các biến số sinh học bằng hằng số `MAX_`. Áp suất môi trường (Thuế, Ma sát) phải nén biến số bằng `hridaya_static`. Ngoại lệ được phép là Hardware Limits (Gates). |
 | **INV-CORE-110** | **Anti-Dormancy Doctrine** | `∀ cell ∈ Mandala: state(cell) ∈ {Alive, Apoptosis} ∧ ¬∃ Dormant`. Chậm trễ → hoại tử tức thì + Sóng A21. Cell nhân 0 trong vòng lặp nóng = ký sinh A49. Xem [INV_ANTI_DORMANCY.md](./docs/INVARIANTS/citta/INV_ANTI_DORMANCY.md). |
 
 ### Nhóm 3 — Bản Năng Sinh Tồn (A21 → A27)

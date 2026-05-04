@@ -162,9 +162,9 @@ namespace physiology {
     inline constexpr int INSTINCT_COUNT = 3;
     inline constexpr auto MIGRATION_BOOST = physiology::INSTINCT_COUNT;
     inline constexpr int TROPHALLAXIS_SHIFT = 3;
-    inline constexpr int EXCRETION_SHIFT = 3;
+    inline constexpr int VENOUS_TRAIL_SHIFT = 3;
     inline constexpr int FEED_COMPRESS_SHIFT = 1;
-    inline constexpr int EXCRETION_COST_SHIFT = 4;
+    inline constexpr int VENOUS_TRAIL_COST_SHIFT = 4;
     inline constexpr auto BOOT_GRACE_TICKS = physiology::RESONANCE_MAX - physiology::TRAUMA_DELTA;
     inline constexpr auto HEALING_BIRTH_THRESHOLD = (1024 + physiology::ZENO_SCAR_FLOOR - 1) / physiology::ZENO_SCAR_FLOOR;
     inline constexpr auto SIGNED_BYTE_PIVOT = (topology::VOID_FILLED >> 1);
@@ -182,21 +182,14 @@ namespace physiology {
     inline constexpr int METABOLISM_FEED_RATE = 2;
     inline constexpr int METABOLISM_STARVE_RATE = 1;
     inline constexpr auto AGING_PARABOLA_SHIFT = 2 * topology::DRAWER_COUNT;
-    inline constexpr auto AGING_TAX_MAX = physiology::INSTINCT_COUNT;
     inline constexpr auto DENSITY_STRESS_SHIFT = topology::INVARIANT_PILLARS;
     inline constexpr auto NECRO_SHIFT_BASE = topology::DRAWER_COUNT - 1;
-    inline constexpr auto NECRO_SHIFT_MAX = physiology::INSTINCT_COUNT;
     inline constexpr auto RESERVE_PARABOLA_SHIFT = 2 * topology::DRAWER_COUNT;
-    inline constexpr auto RESERVE_TAX_MAX = physiology::INSTINCT_COUNT;
-    inline constexpr auto OBESITY_THRESHOLD = topology::VOID_FILLED - physiology::NECRO_SHIFT_BASE;
+    inline constexpr int HYPERTENSION_SHIFT = 4;
     inline constexpr int OJAS_FORCE_SHIFT = 4;
     inline constexpr int PHERO_FORCE_SHIFT = 4;
     inline constexpr int OJAS_SCENT_SHIFT = 4;
     inline constexpr int MAX_STEP_Q4 = 240;
-    inline constexpr int SOLAR_THRESHOLD = 128;
-    inline constexpr int LUNAR_FEED_PENALTY = 2;
-    inline constexpr int LUNAR_TROPHALLAXIS_BONUS = 1;
-    inline constexpr int LUNAR_PHERO_BONUS = 1;
     inline constexpr int CELL_RADIUS_DEFAULT = 1;
     inline constexpr int CELL_RADIUS_MAX = 255;
     inline constexpr int SIZE_DRAG_SHIFT = 3;
@@ -204,11 +197,10 @@ namespace physiology {
     inline constexpr int CLAUSTROPHOBIA_WEIGHT = 2;
     inline constexpr auto PANIC_FLIGHT_SHIFT = topology::DRAWER_COUNT - 1;
     inline constexpr int KINETIC_FRICTION_SHIFT = 3;
-    inline constexpr int STRESS_EXCRETION_SHIFT = 3;
+    inline constexpr int CAPILLARY_PERMEABILITY_SHIFT = 3;
     inline constexpr int GEN_DWARFISM_SHIFT = 6;
     inline constexpr int GEN_FEED_PENALTY_SHIFT = 7;
     inline constexpr int GEN_DENSITY_SHIFT = 7;
-    inline constexpr int STRESS_EXCRETION_THRESHOLD = 128;
     inline constexpr int PHERO_RESONANCE_SHIFT = 7;
     inline constexpr int OJAS_CALM_SHIFT = 4;
 }

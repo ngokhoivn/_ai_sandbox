@@ -134,13 +134,13 @@ static inline int32_t citta_formula_kinetic_friction(int32_t internal_force, int
     return internal_force >> shift;
 }
 
-// M-9: [1.Ten × 8.Phe] Stress Excretion (Rỉ máu hoảng loạn)
-// Căng thẳng tột độ khiến tế bào bài tiết ra mùi cảnh báo (Necromone)
-// [EVO-55 P2] Lượng máu rỉ ra nén qua Hridaya, tránh ô nhiễm bầu không khí đến mức tuyệt chủng.
-static inline int32_t citta_formula_stress_excretion(int32_t tension, int32_t threshold, int32_t shift, int32_t death_mask, int32_t inten_mask) {
-    int32_t is_stressed = -(tension > threshold);
-    int32_t stress_scent = citta_formula_hridaya_static(tension, 255, shift) & inten_mask; // [BYPASS_MAGIC] 255 = VOID_FILLED
-    return (death_mask | stress_scent) & is_stressed;
+// M-9: [1.Ten × 8.Phe] Capillary Leak (Rỉ Máu Mao Mạch)
+// [EVO-57 Wave 3] Áp suất tĩnh mạch (Tension) đẩy hoóc-môn hoảng loạn rỉ qua lỗ chân lông liên tục.
+static inline int32_t citta_formula_capillary_leak(int32_t tension, int32_t shift, int32_t death_mask, int32_t inten_mask) {
+    // Tension [0..255] ánh xạ qua half_sin(K=510) để đạt đỉnh tại 255.
+    int32_t capillary_leak_scent = citta_half_sin(tension, 510, shift) & inten_mask; // [BYPASS_MAGIC]
+    int32_t is_leaking = -(capillary_leak_scent > 0);
+    return (death_mask | capillary_leak_scent) & is_leaking;
 }
 
 // =========================================================================
@@ -248,14 +248,14 @@ static inline int32_t citta_formula_trophallaxis(int32_t my_reserve,
   return (my_reserve - neighbor_reserve) >> shift;
 }
 
-// 14. PB-7: Excretion Pheromone — Cell no thải chất thải hấp dẫn
-// Cường độ ∝ reserve (càng no → thải càng nhiều → hút cell đói đến)
+// 14. PB-7: Venous Trail Pheromone (Bài tiết Tĩnh Mạch)
+// Cường độ ∝ reserve (càng no → bài tiết qua tĩnh mạch càng nhiều → hút cell đói đến)
 // Trả về: cường độ mùi trail [0, 31] với shift=3
 // Chi phí bài tiết tính riêng bởi caller
-static inline int32_t citta_formula_excretion_pheromone(int32_t reserve,
-                                                        int32_t excretion_shift,
+static inline int32_t citta_formula_venous_trail(int32_t reserve,
+                                                        int32_t venous_shift,
                                                         int32_t inten_mask) {
-  return (reserve >> excretion_shift) & inten_mask;
+  return (reserve >> venous_shift) & inten_mask;
 }
 
 // 15. PB-8: Death Excretion — Xác chết xịt mùi chết (Cặp 8→3→7)
@@ -410,12 +410,7 @@ static inline int citta_formula_ojas_excitement(int o_c, int shift) {
     return o_c >> shift;
 }
 
-// #48: Lunar Sensitivity Shift (A33)
-static inline int citta_formula_lunar_shift(
-    int o_c, int base_shift, int lunar_bonus, int solar_threshold) {
-    int is_lunar_local = -(o_c > 0) & ~(-(o_c > solar_threshold));
-    return base_shift - (is_lunar_local & lunar_bonus);
-}
+
 
 // #49: Coordinate Clamp (A33, A54)
 static inline int citta_formula_coord_clamp(int val, int max_val) {
@@ -667,10 +662,10 @@ static inline int32_t citta_formula_hridaya_static(
     return floor_val + (sin_val >> compress_shift);
 }
 
-// #70: Quang Hợp Liên Tục (thay thế 3 pha Solar/Lunar/Dark)
-// Ojas vào → hridaya_static nén → Reserve ra. Liên tục, không rẽ nhánh.
+// #70: Động Mạch Chủ (Aortic Feed)
+// Máu (Ojas) đổ vào → hridaya_static nén → Reserve. Liên tục, không rẽ nhánh.
 // Axiom: A33 (Zero Branching)
-static inline int32_t citta_formula_continuous_feed(
+static inline int32_t citta_formula_aortic_feed(
     int32_t food_only, int32_t max_ojas, int32_t compress_shift) {
     return citta_formula_hridaya_static(food_only, max_ojas, compress_shift);
 }

@@ -194,7 +194,7 @@ Việc chuyển đổi hàm truyền (như P0 hay P1) KHÔNG tự động giải
 - **✅ P0 (HOÀN THÀNH):** Audit dòng/cột của 7.Oja. Thay 3 pha bằng `continuous_feed`, thiết lập M-13, M-15.
 - **✅ P1 (HOÀN THÀNH):** Audit dòng/cột của 2.Res, 5.Gen (thêm floor), 1.Ten, 3.Sca. Chặn đứng hoại tử tuổi già (M-11) và sẹo hóa thạch (Sca→Ten).
 - **✅ P2 (HOÀN THÀNH):** Audit dòng/cột của 4.Den, 6.Vel, 8.Phe. Dùng Hridaya nén gia tốc và bài tiết. Giữ nguyên tuyến tính cho các dải hẹp [0..8] và [0..18] (M-12, M-8).
-- **❌ P3 ** Audit dòng/cột của 9.Siz. Trục Size dao động tự nhiên từ 1 đến 255. Việc nén Hridaya là không cần thiết do có các áp suất diệt khổng lồ (Claustrophobia Tax, Surface Area Trauma) tự động giới hạn kích thước theo điều kiện môi trường. Tiến hành **Phá Lồng Kích Thước trong Evo này**, loại bỏ giới hạn cứng `CELL_RADIUS_MAX = 4` để giao quyền quyết định cho Chọn Lọc Tự Nhiên.
+- **✅ P3 (HOÀN THÀNH): ** Audit dòng/cột của 9.Siz. Trục Size dao động tự nhiên từ 1 đến 255. Việc nén Hridaya là không cần thiết do có các áp suất diệt khổng lồ (Claustrophobia Tax, Surface Area Trauma) tự động giới hạn kích thước theo điều kiện môi trường. Tiến hành **Phá Lồng Kích Thước trong Evo này**, loại bỏ giới hạn cứng `CELL_RADIUS_MAX = 4` để giao quyền quyết định cho Chọn Lọc Tự Nhiên.
 
 ---
 **🎉 CHÍNH THỨC ĐÓNG BĂNG KIẾN TRÚC TRAO ĐỔI CHẤT (METABOLIC CORE)**
