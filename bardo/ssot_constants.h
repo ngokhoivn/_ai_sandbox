@@ -37,6 +37,7 @@
 #define OPCODE_PL_DURATION            4
 
 // ===== TOPOLOGY (samsara_matrix.json:TOPOLOGY) =====
+#define TELEMETRY_SHM_SIZE            32
 #define PHEROMONE_SIZE                32
 #define EEPROM_CELL_SIZE              40
 #define INVARIANT_PILLARS             4
@@ -96,6 +97,7 @@
 #define CELL_ALIGNMENT_SIZE           32
 
 // ===== PHYSIOLOGY (samsara_matrix.json:PHYSIOLOGY) =====
+#define HIBERNATE_INTERVAL            60000
 #define RESONANCE_MAX                 127
 #define TRAUMA_MIN                    -127
 #define TENSION_MAX                   255
@@ -109,6 +111,7 @@
 #define INSTINCT_COUNT                3  // Convention Gốc C: 3 trục bản năng (0,5,6)
 #define TROPHALLAXIS_SHIFT            3
 #define EXCRETION_SHIFT               3
+#define FEED_COMPRESS_SHIFT           1
 #define EXCRETION_COST_SHIFT          4
 #define EMOTION_DELTA_COUNT           35
 #define MANAS_STATES_COUNT            4
@@ -131,6 +134,16 @@
 #define CELL_RADIUS_MAX               4
 #define SIZE_DRAG_SHIFT               3
 #define SIZE_METABOLIC_SHIFT          2
+#define CLAUSTROPHOBIA_WEIGHT         2
+#define PANIC_FLIGHT_SHIFT            5
+#define KINETIC_FRICTION_SHIFT        3
+#define STRESS_EXCRETION_SHIFT        3
+#define GEN_DWARFISM_SHIFT            6
+#define GEN_FEED_PENALTY_SHIFT        7
+#define GEN_DENSITY_SHIFT             7
+#define STRESS_EXCRETION_THRESHOLD    128
+#define PHERO_RESONANCE_SHIFT         7
+#define OJAS_CALM_SHIFT               4
 
 // ===== BARDO (samsara_matrix.json:BARDO) =====
 #define CAKKHU_W                      416

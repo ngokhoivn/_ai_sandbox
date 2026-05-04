@@ -82,12 +82,29 @@ inline void phase_birth(int best_queen_idx) {
       int true_queen_flag = citta_select(i == best_queen_idx, 2, 0);
       kaya_alaya_set_queen(i, q_can_birth_bit | true_queen_flag);
 
-      // 4. [APPEND MODE] Sinh con vào cuối mảng, mở rộng quần thể
-      // Chỉ sinh 1 con/tick/mẹ. Giới hạn bởi max_cell_capacity (RAM).
+      // 4. [EVO-56 §4] Cổng Quản Lý Bộ Nhớ (Slot Recycling vs Append Mode)
+      // Quét tìm Slot Hư Không TRƯỚC vòng lặp Birth quyết định
       {
-        int ci = (int)zen::genome::active_cell_count;
-        int valid = -(ci < (int)zen::genome::max_cell_capacity);
+        int best_empty_slot = -1;
+        for (int scan = 1; scan < zen::genome::active_cell_count; ++scan) {
+            int e_gen = (int)zen::genome::mandala_grid[scan]
+                .shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
+            int e_size = (int)zen::genome::mandala_grid[scan]
+                .shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE];
+            // Hư Không = Gen==0 (đã chết) VÀ Size==0 (đã bị ăn hết xác)
+            int is_empty = -(e_gen == 0) & -(e_size == 0);
+            // Branchless: Liên tục ghi đè, giữ slot trống cuối cùng
+            best_empty_slot = citta_select(is_empty, scan, best_empty_slot);
+        }
+
+        int ci_append = (int)zen::genome::active_cell_count;
+        int valid = -(ci_append < (int)zen::genome::max_cell_capacity);
         int do_birth = valid & q_can_birth & -(global_birth_token > 0);
+
+        // Chọn Tái Chế hoặc Mở Rộng
+        int ci_reuse = best_empty_slot;
+        int do_reuse = -(best_empty_slot != -1);
+        int ci = citta_select(do_reuse, ci_reuse, ci_append);
 
         // [SEXUAL INIT] Lai tạo DNA từ Mother (i) và Courtship Pheromone
         zen::intercellular::birth_sexual_init(ci, i, do_birth, courtship_smell);
@@ -116,9 +133,8 @@ inline void phase_birth(int best_queen_idx) {
         void (*reg[2])(int) = {kaya_cakkhu_noop, kaya_alaya_register};
         reg[do_birth != 0](ci);
 
-        // [APPEND] Mở rộng quần thể khi đẻ thành công
-        zen::genome::active_cell_count += (do_birth != 0);
-        // [PA4] Tiêu thụ token — chỉ 1 con/tick toàn hệ
+        // Mở rộng mảng CHỈ KHI append (không tái chế)
+        zen::genome::active_cell_count += (do_birth != 0) & (~do_reuse);
         global_birth_token -= (do_birth != 0);
 
         // [PB-7] Reset birth_timer của Mẹ khi đẻ

@@ -205,8 +205,22 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
     int dying_scar = zen::genome::mandala_grid[i].shunyata_void[1] * explode;
     int wave_energy = dying_scar >> 1;
 
-    zen::genome::mandala_grid[left_n].shunyata_void[1] += wave_energy;
-    zen::genome::mandala_grid[right_n].shunyata_void[1] += wave_energy;
+    // [M-7: Siz×Sca] Diện tích chấn thương — Điểm neo 2 (Sẹo lan truyền)
+    // Hàng xóm béo phì dính nhiều sẹo hơn khi bị sóng xung kích bắn vào
+    int left_size = (int)zen::genome::mandala_grid[left_n].shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE];
+    left_size = citta_select(left_size < (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
+                              (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, left_size);
+    int left_trauma = citta_formula_surface_area_trauma(
+        wave_energy, left_size, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT);
+
+    int right_size = (int)zen::genome::mandala_grid[right_n].shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE];
+    right_size = citta_select(right_size < (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
+                               (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, right_size);
+    int right_trauma = citta_formula_surface_area_trauma(
+        wave_energy, right_size, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT);
+
+    zen::genome::mandala_grid[left_n].shunyata_void[1] += left_trauma;
+    zen::genome::mandala_grid[right_n].shunyata_void[1] += right_trauma;
 
     // [CP-2 — SCREAM BUFFER MID-FLUSH] Với Hố Giun Tập Thể,
     // số lượng chết/tick có thể vượt 32 (buffer cũ). Flush giữa
@@ -248,14 +262,21 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
                         zen::matrix::debug::BEACON_LEN_B5D);
 
     // Gộp 4 vòng lặp rườm rà thành 1 khối Đại số Động lực O(1) (A51)
-    // 32 bytes = 4 * 8 bytes (unsigned long long)
-    unsigned long long *cell_blocks =
-        (unsigned long long *)&zen::genome::mandala_grid[i];
-    for (unsigned int k = 0; k < (zen::matrix::topology::CELL_ALIGNMENT_SIZE /
-                                  sizeof(unsigned long long));
-         ++k) {
-      cell_blocks[k] = citta_select_ull(explode, 0ULL, cell_blocks[k]);
-    }
+    // [EVO-56 Phase 1] Bẫy Hư Vô: Tước đoạt Tension, Reserve, Gen.
+    // GIỮ LẠI Size (Sinh Khối cho Cannibalism) và Scar (Nỗi Đau cho Grief).
+    // Các trục khác (Velocity, Indriya, Axes) tự đóng băng vì Gen=0 → Death Gate chặn tick.
+
+    zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] =
+        (zen::Byte)citta_select(apply_death, 0,
+            (int)zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION]);
+
+    zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
+        (zen::Byte)citta_select(apply_death, 0,
+            (int)zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]);
+
+    zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] =
+        (zen::Byte)citta_select(apply_death, 0,
+            (int)zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN]);
 
     // [SUB-BEACON] B5e: Zero DNA done
     int dbg_fd_b5e = citta_select(dbg_tick < DBG_TICK_LIMIT,
@@ -276,15 +297,8 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
   int alive_acc = 0;
   for (int i = 0; i < zen::genome::active_cell_count;
        ++i) { // [BYPASS_POPULATION]
-    unsigned long long *dna_raw =
-        (unsigned long long *)&zen::genome::mandala_grid[i];
-    unsigned long long dna_or = 0;
-    for (unsigned int k = 0; k < (zen::matrix::topology::CELL_ALIGNMENT_SIZE /
-                                  sizeof(unsigned long long));
-         ++k) {
-      dna_or |= dna_raw[k];
-    }
-    int is_alive = (dna_or != 0); // [BYPASS_MAGIC]
+    int is_alive = (zen::genome::mandala_grid[i]
+        .shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] > 0);
     alive_acc += is_alive;
   }
   zen::genome::alive_count = alive_acc;

@@ -56,6 +56,7 @@ namespace opcode {
     inline constexpr auto TELEMETRY_REBOUND = 0x58;
 }
 namespace topology {
+    inline constexpr int TELEMETRY_SHM_SIZE = 32;
     inline constexpr int PHEROMONE_SIZE = 32;
     inline constexpr int EEPROM_CELL_SIZE = 40;
     inline constexpr int INVARIANT_PILLARS = 4;
@@ -123,6 +124,7 @@ namespace topology {
     inline constexpr int CELL_ALIGNMENT_SIZE = 32;
 }
 namespace physiology {
+    inline constexpr int HIBERNATE_INTERVAL = 60000;
     inline constexpr int RESONANCE_MAX = 127;
     inline constexpr int TRAUMA_MIN = -127;
     inline constexpr int TENSION_MAX = 255;
@@ -161,6 +163,7 @@ namespace physiology {
     inline constexpr auto MIGRATION_BOOST = physiology::INSTINCT_COUNT;
     inline constexpr int TROPHALLAXIS_SHIFT = 3;
     inline constexpr int EXCRETION_SHIFT = 3;
+    inline constexpr int FEED_COMPRESS_SHIFT = 1;
     inline constexpr int EXCRETION_COST_SHIFT = 4;
     inline constexpr auto BOOT_GRACE_TICKS = physiology::RESONANCE_MAX - physiology::TRAUMA_DELTA;
     inline constexpr auto HEALING_BIRTH_THRESHOLD = (1024 + physiology::ZENO_SCAR_FLOOR - 1) / physiology::ZENO_SCAR_FLOOR;
@@ -198,6 +201,16 @@ namespace physiology {
     inline constexpr int CELL_RADIUS_MAX = 4;
     inline constexpr int SIZE_DRAG_SHIFT = 3;
     inline constexpr int SIZE_METABOLIC_SHIFT = 2;
+    inline constexpr int CLAUSTROPHOBIA_WEIGHT = 2;
+    inline constexpr int PANIC_FLIGHT_SHIFT = 5;
+    inline constexpr int KINETIC_FRICTION_SHIFT = 3;
+    inline constexpr int STRESS_EXCRETION_SHIFT = 3;
+    inline constexpr int GEN_DWARFISM_SHIFT = 6;
+    inline constexpr int GEN_FEED_PENALTY_SHIFT = 7;
+    inline constexpr int GEN_DENSITY_SHIFT = 7;
+    inline constexpr int STRESS_EXCRETION_THRESHOLD = 128;
+    inline constexpr int PHERO_RESONANCE_SHIFT = 7;
+    inline constexpr int OJAS_CALM_SHIFT = 4;
 }
 namespace bardo {
     inline constexpr int CAKKHU_W = 416;

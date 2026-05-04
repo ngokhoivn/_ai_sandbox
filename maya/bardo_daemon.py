@@ -56,23 +56,24 @@ def build_text_frame(text):
     frame[0, 24, 0] = checksum
     return frame.tobytes()
 
-def f0_stdout_reader():
-    global citta_tension, citta_active_cells, citta_logs
+def f0_shm_reader():
+    """Đọc Telemetry từ SHM thay vì STDOUT pipe."""
+    global citta_tension, citta_active_cells
+    try:
+        fd = os.open("/dev/shm/citta_telemetry.bin", os.O_RDONLY)
+        mm = mmap.mmap(fd, 32, access=mmap.ACCESS_READ)
+    except:
+        return
+    
     while f0_process and f0_process.poll() is None:
-        try:
-            packet = f0_process.stdout.read(32)
-            if not packet or len(packet) < 32:
-                break
-            if packet[0] == int(MATRIX['OPCODE']['GATEWAY_EMIT'], 16) and packet[1] == int(MATRIX['OPCODE']['TELEMETRY_TENSION'], 16):
-                # GATEWAY_EMIT and TELEMETRY_TENSION
-                citta_active_cells = (packet[16] << 16) | (packet[17] << 8) | packet[18]
-                citta_tension = packet[22]
-                print(f"[DEBUG] Parsed packet: Cells={citta_active_cells}, Tension={citta_tension}")
-            else:
-                print(f"[DEBUG] Unmatched packet start: {hex(packet[0])} {hex(packet[1])}")
-        except Exception as e:
-            print(f"Error reading F0 stdout: {e}")
-            break
+        mm.seek(0)
+        packet = mm.read(32)
+        if len(packet) >= 32 and packet[0] == int(MATRIX['OPCODE']['GATEWAY_EMIT'], 16) and packet[1] == int(MATRIX['OPCODE']['TELEMETRY_TENSION'], 16):
+            citta_active_cells = (packet[16] << 16) | (packet[17] << 8) | packet[18]
+            citta_tension = packet[22]
+        time.sleep(1/60)  # 60 FPS polling
+    mm.close()
+    os.close(fd)
 
 def eye_stdout_reader():
     global citta_logs
@@ -139,8 +140,8 @@ def main():
 
     f0_process = subprocess.Popen([f0_path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=False, preexec_fn=os.setpgrp)
     
-    # Thread đọc luồng STDOUT
-    threading.Thread(target=f0_stdout_reader, daemon=True).start()
+    # Thread đọc luồng SHM
+    threading.Thread(target=f0_shm_reader, daemon=True).start()
     threading.Thread(target=eye_stdout_reader, daemon=True).start()
 
     debug_sobel = False

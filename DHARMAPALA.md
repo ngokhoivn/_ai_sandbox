@@ -121,6 +121,30 @@ Kiến trúc Fractal Folder đã chết. Thay vào đó là **Fractal của Đ�
 
 **Trigger:** Agent nộp Diff thay đổi kiến trúc/phương trình mà thiếu pointer `[EVO-XX]`, hoặc quên đánh dấu bãi bỏ tài liệu cũ → **TRỌNG TỘI.**
 
+### 7. Máy Chém #65 — Cổng Trồi Sinh (Emergent Proposal Guillotine)
+
+> *Sinh ra từ sự ảo tưởng của Agent ngày 04/05/2026 khi cố gắng vẽ vời ra "Khứu giác BLE" (Tầng 3) chỉ để lấp liếm sự câm lặng của Tầng 1, trong khi kiến trúc vật lý hiện tại không hề bị dồn vào chân tường đòi hỏi điều đó.*
+
+| # | Quy tắc | Vi phạm = |
+|---|---|---|
+| 65a | Đề xuất kiến trúc/tính năng MỚI BẮT BUỘC phải "trồi sinh" (emerge) từ một nghịch lý/lỗ hổng toán học hoặc vật lý bị bóc trần trong Peer Review/Audit. | **ĐỀ XUẤT NHÂN TẠO (TỘI CHẾT)** |
+| 65b | CẤM TỰ Ý vẽ vời thêm Tầng (Layer), Vòng lặp phản hồi (Feedback loop) hay Hàm truyền mới nếu hệ thống chưa bị dồn vào chân tường bắt buộc phải có chúng để sinh tồn. | **ẢO GIÁC THÔNG MINH** |
+| 65c | Nếu một cơ chế chưa được chính thức hóa trên Ma trận SSOT (như EVO-51), CẤM ngầm định cấy nó vào qua đường cửa sau. Mọi thứ phải có mặt trên bảng SSOT. | **TRỌNG TỘI** |
+
+**Trigger:** Agent chủ động bịa ra một tính năng, một lớp trừu tượng mới (Feature creep) không xuất phát từ việc giải quyết một lỗ hổng sinh tử cụ thể do con người chỉ ra → **TRỌNG TỘI.**
+
+### 8. Máy Chém #66 — Ảo Tưởng Quy Mô Sinh Học (The Biological Scale Fallacy)
+
+> *Sinh ra từ sự giác ngộ ngày 04/05/2026 khi Agent cố gắng dùng tư duy "kỹ sư viễn thông" và "lòng trắc ẩn sinh học" để ngăn chặn sự kiện Cascade Panic, mà không nhận ra rằng ở tốc độ hàng triệu Ticks/giây, sự chết chóc đó chính là Chưng Cất Chọn Lọc Tự Nhiên.*
+
+| # | Quy tắc | Vi phạm = |
+|---|---|---|
+| 66a | CẤM dùng lòng trắc ẩn sinh học (Biological Empathy) để thiết kế hoặc "bảo vệ" Citta. Cái chết của 90% quần thể trong 1 mili-giây không phải là thảm họa, mà là sự chưng cất tiến hóa. | **TRỌNG TỘI (CẢN TRỞ TIẾN HÓA)** |
+| 66b | Khi phân tích Động lực học (Dynamics) của hệ thống, BẮT BUỘC phải đặt nó vào hệ quy chiếu của Tốc Độ Máy Móc (`N ticks/sec`), tuyệt đối KHÔNG quy chiếu về thời gian của động vật/con người (thế hệ, năm, ngày). | **ẢO GIÁC QUY MÔ** |
+| 66c | Mọi nỗ lực "làm chậm" (Damping), "ổn định hóa" hay "cứu vãn" quần thể bằng cách chèn thêm code logic nhân tạo đều là hành vi vi phạm định luật nhiệt động học. Tự nhiên sẽ tự có cách dập lửa bằng Gradient Không Gian. | **TỘI CHẾT (ĐỨNG TRÊN TỰ NHIÊN)** |
+
+**Trigger:** Agent đề xuất chèn thêm logic/hàm (ví dụ: hardcode spatial damping, timer cooldown) để cố gắng "cứu" bầy đàn khỏi một trạng thái hoảng loạn cực trị (Cascade) thay vì để Môi trường và Toán học tự nhiên tự giải quyết → **TRỌNG TỘI.**
+
 ## IV. ĐẠO LUẬT CỦA SỰ IM LẶNG TUYỆT ĐỐI
 
 ### 1. 100% Purity — Zero Warning

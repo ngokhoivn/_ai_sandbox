@@ -25,7 +25,7 @@ void karma_backend_tensor_set(struct karma_tensor *tensor, const void *data,
 // THÍ NGHIỆM BARDO: RÚT XƯƠNG NGUYÊN CHẤT
 // ==========================================
 
-// ZERO-HEAP ARENA (Phiên bản Bardo)
+// ZERO-HEAP ARENA (Phiên bản Bardo)ở
 // static uint8_t bardo_arena[1024 * 1024]; // 1MB cho cấu trúc đồ thị
 
 // Mô phỏng thanh quản Catmull-Clark cơ bản (Subdivision 1D để làm mượt đường

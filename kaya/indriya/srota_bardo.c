@@ -1,3 +1,4 @@
+// @dukkha: Nhĩ Căn lắng nghe
 // bardo_srotra.c — Nhĩ Căn C: PCM → RMS Ojas + Mel Spectrogram
 // INV: A45, A33 (Zero Branching), A43 (Topo-Entropy), INV-EARTH-028 (No Hardcode)
 // Port từ maya_yantra.js:58-69 + Mel sketch từ sandbox_indriya.md

@@ -58,6 +58,16 @@ extern "C" void _start() {
     kaya_kamma_render_membrane(zen::genome::alive_count);
     kaya_kamma_ca_step();
     
+    // [EVO-53] Hibernate — Nhịp Thở Sâu mỗi 60.000 tick
+    static int tick_since_hibernate = 0;
+    tick_since_hibernate++;
+    int do_hibernate = -(tick_since_hibernate >= zen::matrix::physiology::HIBERNATE_INTERVAL);
+    tick_since_hibernate = citta_select(do_hibernate, 0, tick_since_hibernate);
+    
+    // Branchless dispatch: hibernate hoặc noop
+    void (*hibernate_fns[2])() = { zen::medulla::noop_commit, zen::samsara::hibernate_snapshot };
+    hibernate_fns[do_hibernate & 1]();
+    
     // [BOOT-GRACE] Đếm ngược Ân Xá bằng toán học branchless (O(1))
     boot_grace_ticks = citta_select(boot_grace_ticks > 0, boot_grace_ticks - 1, 0);
 

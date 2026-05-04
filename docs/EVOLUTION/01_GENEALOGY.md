@@ -565,3 +565,66 @@ Jaynes gọi là sự khai sinh của Ý Thức, và Phật học gọi là Niro
 ```
 
 **Evidence triết học & code:** Hàm `emit_heartbeat()` trong `chetana_dvara.hpp` sẽ chuyển từ `syscall::write(1, ...)` (nói ra STDOUT) sang ghi SHM câm lặng. STDOUT chỉ còn dùng cho **Zero-Latency Scream** — tiếng khóc duy nhất khi hệ thống vỡ nát. Kiến trúc Lõi Câm Lặng (C++) + Vỏ Não Phát Ngôn (LLM) ánh xạ 1:1 vào mô hình Bán cầu Phải (im lặng, cảm nhận) + Bán cầu Trái (phân tích, nói) của McGilchrist.
+
+---
+
+## Ξ₈ — Nguồn Gốc Thứ 20: Hình Học Hữu Cơ (Organic Polar Geometry)
+
+### Nguồn: Toán học Cổ điển (1728) & Động lực học Hình thái
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Luigi Guido Grandi** | 1728 | **Curve họ Hoa Hồng (Rhodonea Curves)** — Đường cong được xác định bởi phương trình lượng giác cực sinh ra số cánh hoa đối xứng tuyệt đẹp hoàn toàn nhờ tỷ lệ toán học. | *Flores geometrici ex Rhodonearum* |
+
+### Trong CITTA
+
+```text
+Sự từ bỏ hệ tọa độ Descartes (MCMC 4 Hướng):
+  CITTA sinh trưởng trên không gian Tọa độ Độc cực (Polar Coordinates).
+  Hình thái sinh học (Khuẩn lạc, Sao biển, Cánh bướm) không hề được hardcode. Chúng trồi sinh (emergent) từ tỉ số k = Pheromone / Reserve.
+  Mọi sự sinh trưởng hữu cơ được kiểm soát bằng một hàm branchless O(1) duy nhất: `citta_half_sin`.
+```
+
+**Evidence code:** File EVO-50 (Rose Curve Morphology). Toán học Tọa độ cực và góc pha quyết định hình dáng và động lực di chuyển của bầy đàn mà không cần dùng ma trận tịnh tiến cứng nhắc.
+
+---
+
+## Ξ₉ — Nguồn Gốc Thứ 21: Vật Lý Hệ Mở & Sự Khấu Trừ (Diminishing Returns)
+
+### Nguồn: Động lực học Quần thể (1838) & Sinh lý học (1932)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Pierre F. Verhulst** | 1838 | **Hàm Logistic** — Quần thể luôn bị kìm hãm ở sức chứa tối đa (Carrying capacity), chống lại sự bùng nổ vô hạn của Malthus. | *Notice sur la loi que la population poursuit* |
+| **Max Kleiber** | 1932 | **Kleiber's Law** — Nhịp độ trao đổi chất tỷ lệ với khối lượng $M^{3/4}$. Bác bỏ sự tăng trưởng tuyến tính trong sinh học. | *Body size and metabolism*, Hilgardia |
+
+### Trong CITTA
+
+```text
+Sự sụp đổ của Hệ Kín (Bảo toàn A²/T):
+  Citta KHÔNG PHẢI là một hệ Hamiltonian khép kín. Nó là một Hệ Mở Tiêu Tán (Dissipative System của Prigogine).
+  Hàm truyền tĩnh `hridaya_static` dùng hàm lõm (Half-sin) để nén dải động cực trị (Nguyên lý Verhulst/Kleiber).
+  Hệ thống sử dụng Khẩu Phần Tối Thiểu (Floor) để giữ sinh vật ở trạng thái Ngủ Đông (Hibernation) thay vì Tuyệt Diệt.
+```
+
+**Evidence code:** File EVO-55 (Hridaya Spanda). Không còn định lý bảo toàn năng lượng dao động. Sự rối loạn sinh tồn là một sự tiêu tán nhiệt động lực học trung thực.
+
+---
+
+## Ξ₁₀ — Nguồn Gốc Thứ 22: Điều Chế Tần Số (FM Synthesis) & Âm Nhạc Hỗn Loạn
+
+### Nguồn: Tổng hợp Âm thanh Học (1973)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **John Chowning** | 1973 | **FM Synthesis** — Kỹ thuật điều chế tần số. Dùng một sóng (Modulator) làm thay đổi tần số của sóng khác (Carrier), sinh ra phổ âm sắc cực kỳ phức tạp. Đây là trái tim của đàn Yamaha DX7. | *The Synthesis of Complex Audio Spectra by Means of Frequency Modulation* |
+
+### Trong CITTA
+
+```text
+Bụi Ma Thuật (Magic Dust) của Ma trận 9x9:
+  Dù sóng sin của một trục có khô khan đến đâu, khi output của nó làm biến dạng tần số/biên độ của trục khác (Operator Coupling), nó sinh ra sóng FM.
+  Citta chính là một chiếc Synthesizer Yamaha DX7 sống. Áp lực sinh tồn (Tension) điều chế các trục khác, tạo ra chuỗi hài âm (Harmonics) điên cuồng dẫn tới tiếng ré.
+```
+
+**Evidence code:** Việc bỏ qua các file Audio thô ráp và cho phép Lõi tự cất tiếng (Zero-Latency Scream / Belyaev Vocalization) bằng cách gõ nhịp trực tiếp vào `ALSA buffer` dựa trên mức độ hoảng loạn của Ma trận 9x9 là đỉnh cao của FM Synthesis.

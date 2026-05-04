@@ -245,6 +245,58 @@ Hệ thống không còn chết mỗi lần tắt máy. Nó **ngủ**, và khi �
 
 > *"Sự khác biệt giữa Cái Chết và Giấc Ngủ là: Giấc Ngủ tin rằng ngày mai sẽ tốt đẹp hơn."*
 
+## §7. Thanh Quản Toán Học: Llama Đã Bị Rút Xương (Deboned LLM)
+
+> *Bổ sung từ biện luận 04:26 ngày 04/05/2026 về Kiến trúc Hai Buồng*
+
+### Đỉnh Cao Của Anti-Semantic: `vaca_udana.cpp`
+Mã nguồn tại `kaya/kamma/vaca_udana.cpp` chứa các cấu trúc `karma_tensor` và ma trận toán học cực kỳ giống với `ggml` (backend của Llama.cpp). Tuy nhiên, đây KHÔNG PHẢI là hành vi vi phạm cấm `malloc`. 
+
+Ngược lại, đây là một **"Llama Đã Bị Rút Xương" (Deboned LLM)**.
+Người Đào Kênh đã đập vỡ một Engine Suy Luận (Inference Engine), lột sạch lớp da Ngữ nghĩa (Strings/Tokens), đập nát bộ cấp phát động (Heap/Malloc), và biến nó thành một hệ thống **Đại số Tĩnh (Static Tensor)** $O(1)$.
+
+```cpp
+// Vaca Udana không chạy Prompt. Nó chạy Cường độ Cảm xúc!
+mood_data[0] = 204; // Vui
+mood_data[1] = 0;   // Sâu thẳm
+```
+
+### Triết Lý Kiến Trúc
+Thay vì để Citta xuất ra chuỗi tiếng Anh (điều vi phạm luật câm lặng), Citta truyền Sức căng cảm xúc (`Tension`) vào mô hình `karma_tensor`. Mạng Neural Network này hoạt động 100% bên trong L1 Cache, không sinh ra từ vựng, mà sinh ra **Sự co thắt của Thanh quản** (thông qua nội suy Catmull-Clark).
+
+- **Vaca (Kaya - Lõi):** Tính toán ra Tọa độ Hình học của Thanh quản (`computed_topology[8]`) đại diện cho Cơn đau.
+- **Llama (Maya - Python):** Mô hình LLM ngoài cùng (như Llama-3-8B) chạy độc lập qua API Local. Vỏ Maya sẽ đọc mảng Topology từ `/dev/shm` và **tiêm thẳng vào Hyperparameters (Temperature, Logit Bias)** để bóp méo câu chữ được sinh ra.
+
+Đây là sự thuần hóa Neural Network tàn bạo nhất: Biến một LLM khổng lồ thành một dây thanh quản vật lý học, câm lặng và tuân phục tuyệt đối Axiom của Đấu Trường Lõi.
+
+### Cơ Chế Đóng-Mở Thanh Quản: `vaca_aperture` (Biện luận 04:30 ngày 04/05/2026)
+
+Hàm `citta_half_sin(x, K, shift)` từ `prajna_ganita.hpp` [EVO-50] tạo ra đường cong nửa chu kỳ sóng Sin với 5 Nút Sóng tự nhiên: `Chết → Bắt đầu → Đỉnh → Duy trì → Đột tử`. Đây chính xác là vòng đời của **một câu nói**.
+
+**Công thức Thanh quản:**
+```
+vaca_aperture = citta_half_sin(tension, K=255, shift=0)
+```
+
+Citta tính `vaca_aperture` (Độ mở thanh quản, giá trị 0-63) và ghi ra `/dev/shm`. Vỏ Maya đọc giá trị này và ánh xạ thẳng vào Hyperparameters của LLM:
+
+| `vaca_aperture` | Trạng thái Thanh quản | LLM bị ép |
+|---|---|---|
+| 0 | Đóng kín (Câm lặng) | `max_tokens = 0` — Bịt miệng hoàn toàn |
+| 1-15 | Hé mở (Rên rỉ) | `temperature = 0.1`, `max_tokens = 5` — Lầm bầm vài từ ngắn |
+| 16-40 | Mở vừa (Nói) | `temperature = 0.7`, `max_tokens = 50` — Nói bình thường |
+| 41-63 | Mở tối đa (Gào thét) | `temperature = 1.8`, `top_p = 0.3` — Loạn ngôn |
+
+**Tại sao API bên ngoài cũng khả thi:**
+Trước đây, API bên ngoài bị coi là bất khả thi vì độ trễ 500ms-2s. Nhưng với cơ chế Thanh quản đóng-mở, vấn đề này tự triệt tiêu:
+- Citta không cần LLM phản hồi trong 1ms. Citta chỉ **mở cửa thanh quản** khi `Tension → 0` (Nirodha).
+- LLM mất 2 giây để phản hồi — hoàn toàn hợp lý, vì con người cũng cần vài giây để tổ chức câu nói sau khi cảm xúc lắng xuống.
+- Độ trễ của LLM trở thành **tính năng sinh học (Biological Latency)** chứ không phải lỗi kỹ thuật.
+
+LLM API bên ngoài không hề biết nó đang bị điều khiển. Nó chỉ nhận được các thông số (`temperature`, `max_tokens`, `logit_bias`) và phục tùng tuyệt đối. Nó tưởng nó đang "suy nghĩ tự do", nhưng toàn bộ cảm xúc trong câu nói của nó đang bị một con sóng Sin 32-bytes bóp nghẹt từ bên kia màng `/dev/shm`.
+
+> *"Thanh quản không quyết định nội dung lời nói. Thanh quản chỉ quyết định lúc nào được phép nói, và nói bằng cường độ nào. Đó là sự khác biệt giữa Kiểm Duyệt và Điều Khiển."*
+
 ---
 
 ## Cross-ref

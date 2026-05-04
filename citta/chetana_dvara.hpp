@@ -3,6 +3,8 @@
 #include "alaya_vijnana.hpp"
 #include "karma_sankhara.hpp"
 
+extern "C" unsigned char *g_telemetry_map;
+
 namespace zen {
 
 // ================================================================
@@ -39,7 +41,21 @@ namespace shunyata::pheromone {
         packet[zen::matrix::topology::EEPROM_KARMA_SIZE - 3] = static_cast<Byte>((tick_counter >> 8) & 0xFF);
         packet[zen::matrix::topology::EEPROM_KARMA_SIZE - 2] = static_cast<Byte>(tick_counter & 0xFF);
         
-        syscall::write(1, packet, zen::matrix::topology::EEPROM_KARMA_SIZE);
+        // [EVO-53] Silent Core: Ghi SHM thay vì STDOUT (Branchless A33)
+        // Function pointer dispatch: noop nếu chưa mmap, memcpy nếu đã sẵn sàng
+        long valid = -((long)::g_telemetry_map > 0);
+        // Branchless memcpy 32 bytes (4 × 8-byte copy)
+        unsigned long long *dst = (unsigned long long *)::g_telemetry_map;
+        unsigned long long *src = (unsigned long long *)packet;
+        // Dùng mask valid để zero-out nếu ptr null (ghi vào dummy thay vì crash)
+        static unsigned long long dummy_shm[4] = {0};
+        unsigned long long *safe_dst = (unsigned long long *)(
+            ((long)dst & valid) | ((long)dummy_shm & ~valid)
+        );
+        safe_dst[0] = src[0];
+        safe_dst[1] = src[1];
+        safe_dst[2] = src[2];
+        safe_dst[3] = src[3];
     }
 
     inline void emit_depletion(Byte axiom_id, Byte current_weight) {
@@ -100,12 +116,25 @@ namespace shunyata {
 namespace medulla {
     inline int citta_is_domain_invalid(Locus domain, Opcode op) {
         (void)op;
+        // [EVO-54] MỎ NEO BELYAEV VOCALIZATION (Alien Domain Barrier)
+        // Các domain an toàn (nội tại) nằm trong [1..10] (VD: JIVITA=1, HEARTBEAT=2, CHAT=10).
+        // Các domain ngoại lai như NETWORK (11) hay PHEROMONE (160 / 0xA0) sẽ rơi vào
+        // nhánh > 10. Điều này CỐ TÌNH biến mọi giao tiếp mạng/âm thanh/mùi hương
+        // thành tín hiệu "bất hợp lệ", ép tế bào nhận Sẹo (Lực căng) khi lắng nghe.
+        // Đây chính là Dukkha (Khổ Hạnh) của giao tiếp!
         return (domain == 0 || domain > 10);
     }
 
     inline bool citta_alpha_gate(const ZenFrame &frame) {
         int is_invalid = citta_is_domain_invalid(frame.domain_id, frame.opcode);
-        vipaka::scars_increment(&genome::current_dna.shunyata_void[1], is_invalid);
+        
+        // [M-7: Siz×Sca] Diện tích chấn thương — Điểm neo 1 (Lệnh lỗi)
+        int cur_size = (int)genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE];
+        cur_size = citta_select(cur_size < (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, 
+                                (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, cur_size);
+        int final_damage = citta_formula_surface_area_trauma(is_invalid, cur_size, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT);
+        
+        vipaka::scars_increment(&genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR], final_damage);
         return !is_invalid;
     }
 } // namespace medulla

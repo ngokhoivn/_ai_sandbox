@@ -74,9 +74,11 @@ inline long fcntl(int fd, int cmd, long arg) {
 } // namespace syscall
 
 // ── Tiện ích nhả Pheromone ──────────
-inline void pheromone_emit(Byte b) { syscall::write(1, &b, 1); }
+// [EVO-53] STDOUT đã bị tắt. Hai hàm này giữ lại signature để không break caller.
+// Nếu cần phát pheromone, dùng SHM hoặc STDERR.
+inline void pheromone_emit(Byte b) { (void)b; }
 inline void pheromone_emit_frame(const void *src, unsigned long size) {
-  syscall::write(1, src, size);
+  (void)src; (void)size;
 }
 inline void pheromone_ripple_down(int fd, const void *src, unsigned long size) {
   syscall::write(fd, src, size);
@@ -130,7 +132,9 @@ namespace apoptosis {
 
 namespace vipaka {
 inline void scars_increment(zen::Byte *slot, int mask) {
-  *slot += (zen::Byte)mask;
+  int nxt = (int)*slot + mask;
+  *slot = (zen::Byte)citta_select(nxt > (int)zen::matrix::topology::VOID_FILLED,
+                                   (int)zen::matrix::topology::VOID_FILLED, nxt);
 }
 inline void scars_reset(zen::Byte *slot) { *slot = 0; }
 } // namespace vipaka

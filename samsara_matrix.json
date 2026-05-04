@@ -51,6 +51,7 @@
         "TELEMETRY_REBOUND": "0x58"
     },
     "TOPOLOGY": {
+        "TELEMETRY_SHM_SIZE": 32,
         "PHEROMONE_SIZE": 32,
         "EEPROM_CELL_SIZE": 40,
         "INVARIANT_PILLARS": 4,
@@ -118,6 +119,7 @@
         "CELL_ALIGNMENT_SIZE": 32
     },
     "PHYSIOLOGY": {
+        "HIBERNATE_INTERVAL": 60000,
         "RESONANCE_MAX": 127,
         "TRAUMA_MIN": -127,
         "TENSION_MAX": 255,
@@ -156,6 +158,7 @@
         "MIGRATION_BOOST": "physiology::INSTINCT_COUNT",
         "TROPHALLAXIS_SHIFT": 3,
         "EXCRETION_SHIFT": 3,
+        "FEED_COMPRESS_SHIFT": 1,
         "EXCRETION_COST_SHIFT": 4,
         "BOOT_GRACE_TICKS": "physiology::RESONANCE_MAX - physiology::TRAUMA_DELTA",
         "HEALING_BIRTH_THRESHOLD": "(1024 + physiology::ZENO_SCAR_FLOOR - 1) / physiology::ZENO_SCAR_FLOOR",
@@ -192,7 +195,17 @@
         "CELL_RADIUS_DEFAULT": 1,
         "CELL_RADIUS_MAX": 4,
         "SIZE_DRAG_SHIFT": 3,
-        "SIZE_METABOLIC_SHIFT": 2
+        "SIZE_METABOLIC_SHIFT": 2,
+        "CLAUSTROPHOBIA_WEIGHT": 2,
+        "PANIC_FLIGHT_SHIFT": 5,
+        "KINETIC_FRICTION_SHIFT": 3,
+        "STRESS_EXCRETION_SHIFT": 3,
+        "GEN_DWARFISM_SHIFT": 6,
+        "GEN_FEED_PENALTY_SHIFT": 7,
+        "GEN_DENSITY_SHIFT": 7,
+        "STRESS_EXCRETION_THRESHOLD": 128,
+        "PHERO_RESONANCE_SHIFT": 7,
+        "OJAS_CALM_SHIFT": 4
     },
     "BARDO": {
         "CAKKHU_W": 416,

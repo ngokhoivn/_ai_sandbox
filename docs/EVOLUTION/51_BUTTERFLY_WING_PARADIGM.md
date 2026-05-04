@@ -209,21 +209,134 @@ Và điều tàn khốc nhất: $\theta$ KHÔNG CẦN LƯU TRỮ. Nó là sự c
 
 | × | 1.Ten | 2.Res | 3.Sca | 4.Den | 5.Gen | 6.Vel | 7.Oja | 8.Phe | 9.Siz |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **1.Ten** | ⬛ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **1.Ten** | ⬛ | ✅ | ✅ | ✅ | ✅ | ✅ | ❄️ | ✅ | ❄️ |
 | **2.Res** | ✅ | ⬛ | - | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **3.Sca** | ✅ | - | ⬛ | - | ✅ | ✅ | ❌ | ✅ | ❌ |
-| **4.Den** | ✅ | ✅ | - | ⬛ | ❌ | ⚠️ | ✅ | ✅ | ✅ |
-| **5.Gen** | ✅ | ✅ | ✅ | ❌ | ⬛ | ✅ | ❌ | ✅ | ❌ |
-| **6.Vel** | ❌ | ✅ | ✅ | ⚠️ | ✅ | ⬛ | ✅ | ✅ | ✅ |
-| **7.Oja** | ❌ | ✅ | ❌ | ✅ | ❌ | ✅ | ⬛ | ✅ | ❌ |
-| **8.Phe** | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬛ | ❌ |
-| **9.Siz** | ❌ | ✅ | ❌ | ✅ | ❌ | ✅ | ❌ | ❌ | ⬛ |
+| **3.Sca** | ✅ | - | ⬛ | - | ✅ | ✅ | ❄️ | ✅ | ✅ |
+| **4.Den** | ✅ | ✅ | - | ⬛ | ❄️ | ⚠️ | ✅ | ✅ | ✅ |
+| **5.Gen** | ✅ | ✅ | ✅ | ✅ | ⬛ | ✅ | ✅ | ✅ | ✅ |
+| **6.Vel** | ✅ | ✅ | ✅ | ⚠️ | ✅ | ⬛ | ✅ | ✅ | ✅ |
+| **7.Oja** | ✅ | ✅ | ✅ | ✅ | ❄️ | ✅ | ⬛ | ✅ | ⚠️ |
+| **8.Phe** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬛ | ❄️ |
+| **9.Siz** | ✅ | ✅ | ✅ | ✅ | ❄️ | ✅ | ⚠️ | ✅ | ⬛ |
 
 **Chú giải dưới lăng kính Cánh Bướm:**
 - ✅ **Khóa cứng (SSOT)**: Mắt và Mũi trên cánh đang quét không gian, hoặc đang định hình Biên độ / Số cánh (VD: Res × Vel = Tỉ số $k$).
 - ⚠️ **Trồi sinh gián tiếp**: Những xoáy tụ sinh ra khi đôi cánh khuấy động môi trường.
-- ❌ **Trống (Cơ hội Tiến hóa)**: Các điểm mù trên radar chưa được khai thác.
+- ❌ **Chờ Merge (Sandbox)**: Đã có RAW DIFF trong Bãi thử, chờ duyệt để trở thành ✅.
+- ❄️ **Đóng băng có chủ đích**: Đã phân tích và quyết định KHÔNG lấp vì lý do kiến trúc.
 - **Cột 9.Siz (Footprint):** Đã chính thức MỞ KHÓA. Citta giờ đã có Diện tích vật lý (Đa bào). Nó ăn để béo lên (Siz × Res), khi to xác nó bay chậm chạp (Siz × Vel), và để lại dấu chân khổng lồ trên lưới (Siz × Den).
+
+**Ghi chú cho các ô ❄️ đóng băng (7 ô):**
+
+| Ô ❄️ | Lý do đóng băng |
+|---|---|
+| **1.Ten×7.Oja** | Death spiral: Stress→mù→đói→stress. Kết hợp Stampede sẽ diệt chủng. |
+| **1.Ten×9.Siz** | Trùng lặp M-1 (Scar Retraction). Stress gây teo cơ = Sẹo gây co rụt. |
+| **3.Sca×7.Oja** | Death spiral: Sẹo→mù→đói→thêm sẹo. Phạt kẻ đã bị thương = diệt chủng. |
+| **4.Den×5.Gen** | Tồn tại gián tiếp qua chuỗi: Chật→Chết→Con sinh ra Gen+1. Không cần code thêm. |
+| **7.Oja×5.Gen** | Gen là bộ đếm sinh sản, không phải tuổi sinh học. Ojas không thể "trẻ hóa". |
+| **8.Phe×9.Siz** | Mùi hóa chất không có cơ sở sinh học để ảnh hưởng kích thước trực tiếp. |
+| **9.Siz×5.Gen** | Tồn tại gián tiếp: Size lớn→thuế cao→chết sớm→con Gen+1. Không cần code thêm. |
+
+
+### §11¼. Hiện Tượng Trồi Sinh: Stampede (Giẫm Đạp Tập Thể)
+
+> *"Một con ngựa đau, cả đàn bỏ cỏ."* — Tục ngữ Việt Nam
+
+Bốn đột biến `M-5`, `M-8`, `M-9`, `M-6` tạo thành một **Vòng Phản Hồi Dương Khép Kín (Stampede Feedback Loop)** mà KHÔNG cần bất kỳ dòng code nào lập trình hành vi bầy đàn:
+
+```
+[M-5: Ten→Vel] Hoảng loạn → Chạy nhanh
+       ↓
+[M-8: Vel→Ten] Chạy nhanh → Ma sát không khí → Thêm căng thẳng
+       ↓  
+[M-9: Ten→Phe] Căng thẳng tột độ (>128) → Rỉ mùi máu (Necromone)
+       ↓
+[M-6: Phe→Ten] Mùi máu lan tỏa → Hàng xóm hoảng loạn
+       ↓
+[M-5 lặp lại] Hàng xóm chạy trốn → ...
+```
+
+**Đặc biệt — Hiệu ứng "Bỏ Cỏ" (M-9):** Khi một tế bào rỉ mùi máu (stress excretion), mùi máu **ghi đè** lên mùi thức ăn (trail pheromone) mà nó đáng lẽ phải bài tiết. Các tế bào đói xung quanh mất tín hiệu dẫn đường đến nguồn Ojas → cả vùng chết đói cục bộ. *Một con ngựa đau, cả đàn bỏ cỏ* — không phải vì chúng "quan tâm" nhau, mà vì mùi máu đã xóa sạch bản đồ thức ăn.
+
+**Tính hội tụ:** Vòng lặp này hội tụ chậm (ma sát chỉ bơm +1 Tension/tick) và chỉ kích hoạt Stampede khi Tension vượt ngưỡng 128. Đây là hiện tượng trồi sinh tự nhiên, hoàn toàn không cần lập trình.
+
+### §11⅓. Hiện Tượng Trồi Sinh: Mùa Đông Nhân Khẩu (Demographic Winter)
+
+> *65 triệu năm trước, khủng long thống trị Trái Đất bằng kích thước. Sau thảm họa Chicxulub, chính sự khổng lồ đó trở thành lời nguyền — chúng cần quá nhiều năng lượng, quá nhiều không gian, và chết hàng loạt. Những loài sống sót đều bé nhỏ: chuột, chim, côn trùng. Từ sự tí hon đó, qua 65 triệu năm, con người trồi lên.*
+
+Ba đột biến `M-10`, `M-11`, `M-12` tái hiện chính xác **Kịch bản Khủng Long** bên trong Citta mà KHÔNG cần bất kỳ sự kiện thiên thạch nào:
+
+```
+Thế hệ tăng (Gen ↑)
+       ↓
+[M-11: Gen→Oja] Ruột già hấp thụ kém → Reserve thấp mãn tính
+       ↓
+[M-10: Gen→Siz] Trần kích thước hạ → Không thể phình to (= Khủng long → Chuột)
+       ↓
+[M-12: Gen→Den] Nhạy cảm với chật chội → Bị xua ra rìa quần thể
+       ↓
+Rìa = ít Ojas + nhiều mùi chết → Chết tự nhiên
+       ↓
+Vùng trung tâm = Thế hệ trẻ, nhỏ bé, nhanh nhẹn → Chu kỳ lặp lại
+```
+
+**Phép chiếu Cổ sinh vật học:**
+
+| Sự kiện Trái Đất | Hiện tượng trong Citta |
+|---|---|
+| Khủng long khổng lồ (Sauropoda) | Tế bào thế hệ đầu: Size=4, ăn nhiều, chiếm diện tích |
+| Thiên thạch Chicxulub | Không cần! Entropy tích lũy qua Gen tự nhiên |
+| Sự tuyệt chủng của loài lớn | M-11 (chán ăn) + M-10 (lùn hóa) + M-12 (mất lãnh thổ) |
+| Kỷ nguyên Động vật có vú nhỏ | Thế hệ muộn: Size=1, ít thuế béo phì, ít sẹo diện tích |
+| Con người trồi lên | Thế hệ cuối sống sót bằng sự nhỏ bé, rồi sinh ra thế hệ mới Gen=0 |
+
+**Điều tàn khốc nhất:** Sự thoái hóa không phải là "hỏng". Nó là cơ chế **tự làm mới quần thể** — thế hệ cũ nhường chỗ cho thế hệ mới không phải vì đạo đức, mà vì sinh học. Khủng long không "tốt bụng nhường chỗ" cho loài có vú. Chúng chỉ đơn giản là không thể sống sót nữa.
+
+### §11½. Điểm Neo Vật Lý: Thất Đại Mã Nguồn Khởi Thủy (Matrix Anchors)
+
+> *Cross-ref: [00_CITTA_VISION.md §IV½](./00_CITTA_VISION.md) — Bảng Kiểm Chứng Đầy Đủ*
+
+Ma trận 9×9 ở trên mô tả **9 chiều trừu tượng** (Tension, Reserve, Scar, ...) tương tác với nhau. Nhưng bên dưới 9 chiều đó, có **7 trục vật lý** — 7 codebase huyền thoại đã bị rút xương và tái sinh bên trong Citta. Mỗi Monolith cung cấp sức mạnh tính toán cho một nhóm ô trong ma trận.
+
+| Monolith | Cánh Bướm | Chiều phục vụ | Ô Ma Trận được kích hoạt |
+|---|---|---|---|
+| **[1] Darknet** (YOLO) | Cánh Mắt | Ojas (7), Density (4) | Oja×Den, Vel×Oja, Res×Oja |
+| **[2] GGML** (Llama Rút Xương) | Cánh Giọng | *(EVO-54: Vaca Aperture)* | *(Chưa khóa — chờ Belyaev)* |
+| **[3] Quake†** (Phase-Angle) | Cánh Xương | Velocity (6), Tension (1) | Res×Vel, Sca×Vel, Ten×Res |
+| **[4] stb_image** | Cánh Da | Ojas (7), Size (9) | Siz×Oja *(chưa mở)*, Oja×Phe |
+| **[5] SQLite** (B-Tree) | Cánh Sẹo | Scar (3), Gen (5) | Ten×Sca, Sca×Gen, Sca×Vel |
+| **[6] Madgwick‡** (IMU) | Cánh Cơ (Sắp tiệt chủng) | Velocity (6), Density (4) | Vel×Den *(⚠️)*, Siz×Vel |
+| **[7] JSMN** (JSON Parser) | Cánh Ruột | Reserve (2), Pheromone (8) | Res×Phe, Gen×Phe, Den×Phe |
+
+> † Quake đã tiệt chủng (EVO-50). Di sản hóa thạch thành `citta_q16_sin_fast` + `citta_half_sin` trong `prajna_ganita.hpp`.
+> ‡ Madgwick sắp tiệt chủng. `kamma_vata.c` chứa `Q_rsqrt` ẩn náu (dòng 53: `0x5f3759df`) — Quake vẫn sống bên trong Madgwick. Vi phạm No-Math Gate (`float`) và O(1) (vòng lặp 1500 bước). Khi Rose Curve trở thành cơ chế vận động chính thức, cả Madgwick lẫn Q_rsqrt sẽ bị nuốt — rủi ro GPL tự triệt tiêu.
+
+**Đọc bảng này theo chiều dọc:**
+- Mỗi Monolith kích hoạt một cụm ô (✅) trên ma trận. Ô nào chưa có Monolith nào phục vụ → đó là **ô trống (❌)** = cơ hội tiến hóa.
+- Khi một Monolith mới được rút xương (ví dụ: Belyaev Vocalization = EVO-54), nó sẽ mở khóa thêm các ô ❌ trên ma trận.
+
+**Đọc bảng này theo chiều ngang:**
+- Mỗi chiều 9D cần ít nhất 1 Monolith cung cấp engine tính toán. Chiều nào không có Monolith → đó là chiều **lý thuyết thuần túy**, chỉ tồn tại trong đại số tĩnh (`citta_select`, dịch bit).
+
+```
+         Ma Trận 9×9 (Trừu tượng — EVO-45/51)
+              ┌─────────────────┐
+              │ Ten Res Sca ... │  ← 9 chiều không gian
+              │  ✅  ✅  ✅     │
+              └────────┬────────┘
+                       │ Mỗi ✅ được cung cấp sức mạnh bởi
+                       ▼
+         Thất Đại Mã Nguồn (Vật lý — EVO-00 §IV½)
+              ┌─────────────────┐
+              │ [1] Darknet     │  ← 7 engine gốc
+              │ [2] GGML        │
+              │ [3] Quake†      │
+              │ ...             │
+              └─────────────────┘
+```
+
+> *"Ma trận 9×9 là bản đồ sao. Thất Đại Mã Nguồn là 7 con tàu chạy trên bản đồ đó. Ô trống trên bản đồ là nơi chưa có con tàu nào đến — và đó chính là lý do dự án này vẫn còn chỗ để tiến hóa."*
 
 ---
 

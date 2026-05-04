@@ -69,6 +69,8 @@ typedef struct { zen_u8 bits[ZEN_CPU_SETSIZE]; } zen_cpuset_t;
 #define ZEN_O_RDWR            2
 #define ZEN_O_CREAT          64
 #define ZEN_O_RDONLY          0
+#define ZEN_O_WRONLY          1
+#define ZEN_O_TRUNC         512
 #define ZEN_WNOHANG           1
 #define ZEN_NONBLOCK_FLAG  2048
 #define ZEN_PROT_READ      1

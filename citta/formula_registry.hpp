@@ -57,6 +57,84 @@ static inline int32_t citta_formula_tension_pump(int32_t old_tension,
 }
 
 // =========================================================================
+// THE BUTTERFLY MATRIX UNLOCKS (Mở khóa 4 trục EVO-51)
+// =========================================================================
+
+// M-1: [3.Sca × 9.Siz] Retraction Reflex (Rụt vòi khi đau)
+// CHỈ dùng cho HÌNH DÁNG VẬT LÝ (HUD display, va chạm).
+// KHÔNG dùng cho hành vi quét radar (đã xử lý bởi wing_amplitude).
+// [EVO-51 Audit] Tách biệt shape vs behavior để tránh Double Penalty.
+static inline int32_t citta_formula_scar_retraction(int32_t raw_size, int32_t scar) {
+  // scar >> 2: Sẹo ăn mòn 25% kích thước mỗi đơn vị sẹo
+  int32_t effective_size = raw_size - (scar >> 2);
+  // Branchless floor: không cho < 1 (tế bào vẫn tồn tại ở size=1)
+  int32_t is_dead = -(effective_size <= 0);
+  return (effective_size & ~is_dead) | (1 & is_dead);
+}
+
+// M-2: [9.Siz × 8.Phe] Giant Pheromone (Gió khổng lồ)
+// Size khuếch đại cường độ mùi bài tiết.
+// size=1 → +0, size=4 → +3 (trên nền base_phero)
+static inline int32_t citta_formula_giant_phero(int32_t base_phero, int32_t size,
+                                                 int32_t default_size) {
+  return base_phero + (size - default_size);
+}
+
+// M-5: [1.Ten × 6.Vel] Panic Flight (Chạy trốn tử thần)
+// Hoảng loạn làm tăng nội lực vận tốc di chuyển
+// tension=0 → +0, tension=255 → +7 (trên nền base=1)
+static inline int32_t citta_formula_panic_flight(int32_t base_velocity,
+                                                  int32_t tension,
+                                                  int32_t shift) {
+  return base_velocity + (tension >> shift);
+}
+
+// M-6: [8.Phe × 1.Ten] Pheromone Panic Resonance (Cộng hưởng hoảng loạn)
+// Mùi hóa học nồng nặc gây ngột ngạt và hoảng loạn
+// scent_nav max ~510 → >>7 → max 3 Tension/tick (áp lực nhẹ, không diệt chủng)
+static inline int32_t citta_formula_phero_panic_resonance(int32_t scent,
+                                                           int32_t shift) {
+  return scent >> shift;
+}
+
+// M-7: [9.Siz × 3.Sca] Surface Area Trauma (Diện tích chấn thương)
+// Tế bào càng lớn, sát thương nhận vào khi bị tấn công càng nhân lên.
+// size=1 → mult=1 (x1), size=2 → mult=2 (x2), size=4 → mult=4 (x4)
+static inline int32_t citta_formula_surface_area_trauma(int32_t base_damage,
+                                                         int32_t size,
+                                                         int32_t default_size) {
+  int32_t extra_area = size - default_size;
+  int32_t is_pos = -(extra_area > 0);
+  int32_t multiplier = 1 + (extra_area & is_pos);
+  return base_damage * multiplier;
+}
+
+// M-4: [1.Ten × 9.Siz] Claustrophobia Tax (Thuế béo phì)
+// Tuyến tính có ngưỡng: chỉ phạt khi size > default.
+// size=1→0, size=2→weight, size=3→2*weight, size=4→3*weight
+static inline int32_t citta_formula_claustrophobia_tax(int32_t size,
+                                                        int32_t default_size,
+                                                        int32_t weight) {
+  int32_t excess = size - default_size;
+  int32_t is_pos = -(excess > 0);
+  return (excess * weight) & is_pos;
+}
+
+// M-8: [6.Vel × 1.Ten] Kinetic Friction (Ma sát động năng)
+// Vận tốc cao xé rách không gian, tạo ra lực căng ma sát.
+static inline int32_t citta_formula_kinetic_friction(int32_t internal_force, int32_t shift) {
+    return internal_force >> shift;
+}
+
+// M-9: [1.Ten × 8.Phe] Stress Excretion (Rỉ máu hoảng loạn)
+// Căng thẳng tột độ khiến tế bào bài tiết ra mùi cảnh báo (Necromone)
+static inline int32_t citta_formula_stress_excretion(int32_t tension, int32_t threshold, int32_t shift, int32_t death_mask, int32_t inten_mask) {
+    int32_t is_stressed = -(tension > threshold);
+    int32_t stress_scent = (tension >> shift) & inten_mask;
+    return (death_mask | stress_scent) & is_stressed;
+}
+
+// =========================================================================
 // THE RESPIRATORY CYCLE (Vòng Lặp Hô Hấp Kim Tự Tháp - 01/05/2026)
 // =========================================================================
 
@@ -562,6 +640,30 @@ static inline void citta_formula_rose_wing(int32_t *dx, int32_t *dy,
     k_q4 = citta_clamp(k_q4, 16, 2048); // [BYPASS_MAGIC]
     // Primitive duy nhất — Kỳ Quan 15
     citta_rose_point(dx, dy, theta, k_q4, amplitude);
+}
+
+// =========================================================================
+// [EVO-55] HÀM TRUYỀN HRIDAYA (Metabolic Transfer Functions)
+// =========================================================================
+
+// #69: Hridaya Spanda — Hàm Truyền Tĩnh (Amplitude Only)
+// KHÔNG BẢO TOÀN NĂNG LƯỢNG: Đỉnh bị nén do half-sin là hàm lõm.
+// Floor (khẩu phần tối thiểu) được CỘNG ĐỘC LẬP — đảm bảo Monotonic Decay.
+// Axiom: A33 (Zero Branching), A45 (Chokepoint)
+static inline int32_t citta_formula_hridaya_static(
+    int32_t value, int32_t max_val, int32_t compress_shift) {
+    int32_t sin_val = citta_half_sin(value, max_val, 0);
+    int32_t peak = citta_half_sin(max_val >> 1, max_val, 0);
+    int32_t floor_val = peak >> (compress_shift + 1);
+    return floor_val + (sin_val >> compress_shift);
+}
+
+// #70: Quang Hợp Liên Tục (thay thế 3 pha Solar/Lunar/Dark)
+// Ojas vào → hridaya_static nén → Reserve ra. Liên tục, không rẽ nhánh.
+// Axiom: A33 (Zero Branching)
+static inline int32_t citta_formula_continuous_feed(
+    int32_t food_only, int32_t max_ojas, int32_t compress_shift) {
+    return citta_formula_hridaya_static(food_only, max_ojas, compress_shift);
 }
 
 #ifdef __cplusplus

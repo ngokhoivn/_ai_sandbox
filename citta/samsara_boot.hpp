@@ -82,6 +82,63 @@ inline void ignite_medulla() {
 } // namespace zen::medulla
 
 namespace zen::samsara {
+
+  // [EVO-53] Hibernate — C++ tự quản lý ghi đĩa
+  extern "C" void kaya_alaya_save_matrix(int fd, int max_cells, long offset);
+  extern "C" void kaya_alaya_load_matrix(int fd, int max_cells, long offset);
+
+  inline void hibernate_snapshot() {
+      // Layout: [8 bytes Cell Count] + [N × 32 bytes DNA] + [N × sizeof(AlayaState) Kaya]
+      int fd = zen::syscall::open("state/hibernate.bin",
+                                  ZEN_O_WRONLY |
+                                  ZEN_O_CREAT |
+                                  ZEN_O_TRUNC,
+                                  0644);
+      int cond_fd = -(fd > 0);
+      int safe_fd = citta_select(cond_fd, fd, -1);
+      
+      // Phần 1: Header (số lượng cell)
+      long capacity = zen::genome::max_cell_capacity;
+      zen::syscall::write(safe_fd, &capacity, sizeof(long));
+      
+      // Phần 2: DNA Arena (Citta)
+      long dna_bytes = capacity * sizeof(zen::genome::SoulboundDNA);
+      zen::syscall::write(safe_fd, zen::genome::mandala_grid, dna_bytes);
+      
+      // Phần 3: Kaya State (Cytoplasm — tọa độ, mass, radius, v.v.)
+      kaya_alaya_save_matrix(safe_fd, (int)capacity, sizeof(long) + dna_bytes);
+      
+      zen::syscall::close(safe_fd);
+      zen::syscall::write(zen::matrix::system::SYS_STDERR, "[H] HIBERNATE OK\n", sizeof("[H] HIBERNATE OK\n") - 1);
+  }
+
+  inline int hibernate_restore() {
+      int fd = zen::syscall::open("state/hibernate.bin", ZEN_O_RDONLY, 0);
+      int is_ok = -(fd > 0);
+      int safe_fd = citta_select(is_ok, fd, -1);
+      
+      // Đọc Header
+      long saved_capacity = 0;
+      zen::syscall::read(safe_fd, &saved_capacity, sizeof(long));
+      int match = -(saved_capacity == zen::genome::max_cell_capacity);
+      
+      // Phần 1: DNA Arena
+      long dna_bytes = saved_capacity * sizeof(zen::genome::SoulboundDNA);
+      // Chỉ đọc nếu match (safe_fd = -1 nếu không match, pread sẽ fail gracefully)
+      int read_fd = citta_select(match & is_ok, safe_fd, -1);
+      zen::syscall::read(read_fd, zen::genome::mandala_grid, dna_bytes);
+      
+      // Phần 2: Kaya Cytoplasm
+      kaya_alaya_load_matrix(read_fd, (int)saved_capacity, sizeof(long) + dna_bytes);
+      
+      zen::syscall::close(safe_fd);
+      
+      // Phần 3: Đăng ký lại density map từ tọa độ đã restore
+      // (Density map là Anonymous mmap, không persist → phải rebuild)
+      int awaken = (match & is_ok) != 0;
+      return awaken;
+  }
+
 inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte* stream_buffer) {
   // Đặt non-blocking I/O cho STDIN (0)
   long flags = zen::syscall::fcntl(0, zen::matrix::system::F_GETFL, 0);
@@ -118,8 +175,11 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
 
   // [CP-3 — QUEEN GENESIS] Nạp DNA + Retina từ EEPROM
   // Retina scatter trong kaya_cakkhu_init sẽ bị đè bởi data EEPROM cũ.
-  // Lần đầu (EEPROM trống): pread64 = 0 → scatter giữ nguyên.
-  zen::genome::dna_load_from_eeprom();
+  // [EVO-53] Ưu tiên Tỉnh Giấc từ Hibernate trước
+  int awaken = hibernate_restore();
+  // Nếu không tỉnh giấc → Nạp từ EEPROM (Big Bang)
+  void (*load_fns[2])() = { zen::genome::dna_load_from_eeprom, [](){} };
+  load_fns[awaken & 1]();
 
   // [CP-3.1] Kiểm tra EEPROM có data hợp lệ không
   // Quét TOÀN BỘ mandala: có bất kỳ cell nào sống → EEPROM hợp lệ.

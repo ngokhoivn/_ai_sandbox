@@ -1,14 +1,13 @@
 // bardo_shm.h — Giao thức Shared Memory Bardo
 // INV: A45, A33, INV-EARTH-028 (No Hardcode)
 // Hằng số từ ssot_constants.h (SSOT duy nhất)
-// Types từ <stdint.h> (POSIX hosted)
+// Types: Chỉ dùng macro nội bộ, không phụ thuộc C Stdlib
 #pragma once
 
 #ifndef BARDO_SHM_H
 #define BARDO_SHM_H
 
 // BARDO ngoại biên: POSIX types + SSOT constants
-#include <stdint.h>
 #include "ssot_constants.h"
 
 // ============================================================================
@@ -18,6 +17,7 @@
 #define SHM_SROTRA   "/dev/shm/bardo_srotra.bin"
 #define SHM_HUD      "/dev/shm/bardo_hud.bin"
 #define SHM_VACA     "/dev/shm/bardo_vaca.bin"
+#define SHM_TELEMETRY "/dev/shm/citta_telemetry.bin"
 #define SHM_SYNC     "/dev/shm/bardo_sync.bin"
 #define SHM_PHERO    "/dev/shm/citta_pheromone.bin"
 #define SHM_OJAS     "/dev/shm/citta_ojas.bin"

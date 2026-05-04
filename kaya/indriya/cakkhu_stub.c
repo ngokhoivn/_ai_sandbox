@@ -13,6 +13,7 @@ extern "C" {
 // Biến toàn cục MMAP dùng chung cho toàn bộ Lục Căn và Cơ Bắp
 unsigned char *g_membrane_map = (unsigned char *)-1;
 unsigned char *g_rupa_map = (unsigned char *)-1;
+unsigned char *g_telemetry_map = 0;
 int g_mmap_retry_counter = 0;
 
 #define MMAP_RETRY_INTERVAL 1000
@@ -26,6 +27,15 @@ void* memset(void* dest, int val, unsigned long len) {
         : "memory"
     );
     return dest;
+}
+
+static void init_telemetry_noop(int fd) {}
+static void init_telemetry_actual(int fd) {
+    zen_abi_ftruncate(fd, 32);
+    g_telemetry_map = (unsigned char *)zen_abi_mmap(0, 32,
+                        ZEN_PROT_READ | ZEN_PROT_WRITE,
+                        ZEN_MAP_SHARED, fd, 0);
+    zen_abi_close(fd);
 }
 
 void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
@@ -49,6 +59,11 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
 
   zen_abi_close((mem_fd & valid_mem) | (-1 & ~valid_mem));
   zen_abi_close((rfd & valid_rfd) | (-1 & ~valid_rfd));
+
+  // [EVO-53] Telemetry SHM
+  int tele_fd = zen_abi_open("/dev/shm/citta_telemetry.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
+  void (*fns[2])(int) = { init_telemetry_noop, init_telemetry_actual };
+  fns[(tele_fd > 0) & 1](tele_fd);
 }
 
 int kaya_cakkhu_get_mass(int cell_idx) {

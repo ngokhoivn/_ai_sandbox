@@ -149,6 +149,14 @@ static inline int32_t citta_clamp_left(int32_t idx, int32_t min_idx) {
     return citta_select(idx <= min_idx, min_idx, idx);
 }
 
+// [EVO-55 §3.5] Bẫy Hư Vô (Null Mask — Absorbing State)
+// Nếu x == 0: trả về 0x00000000 (mọi tính toán bị khóa: State + 0)
+// Nếu x > 0:  trả về 0xFFFFFFFF (mọi tính toán chạy bình thường)
+// Dùng để đóng băng tế bào chết mà không cần lệnh rẽ nhánh.
+static inline int32_t citta_null_mask(int32_t x) {
+    return ((x | -x) >> 31);
+}
+
 // [Kỳ Quan 5c] Dịch Chuyển Trượt An Toàn (Lossy Advance)
 static inline int32_t citta_safe_advance(int32_t current_idx, int32_t increment,
                                          int32_t limit) {
