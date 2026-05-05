@@ -915,27 +915,6 @@ class RelativisticMetabolismGate(AuditGate):
                     "[EVO-62] THIẾU SÓNG LƯỢNG TỬ! Quá trình tự hoại và chữa lành đang dùng Hằng số tuyệt đối (Cơ học Newton). Bắt buộc phải nhúng life_wave để bẻ cong hằng số (Thuyết Tương Đối)."))
         return v
 
-class EpigeneticClockGate(AuditGate):
-    """INV-CORE-127: Cấm thời gian tuyệt đối. Bắt buộc Mùi, Hoảng Loạn và Thức Ăn phải tác động tới Tuổi (Gen)."""
-    gate_id = "INV-CORE-127"
-    name = "Lưỡi Hái Thời Gian Ngoại Di Truyền (EVO-55)"
-    priority = 23
-
-    def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
-        v = []
-        if file_path == "samsara_matrix.json":
-            if "TENSION_AGING_SHIFT" not in content or "OJAS_YOUTH_SHIFT" not in content:
-                v.append(Violation(self.gate_id, "TỬ HÌNH", file_path, 0,
-                    "[EVO-55] CHƯA CHỈNH ĐỒNG HỒ! Thiếu các hệ số TENSION_AGING_SHIFT, OJAS_YOUTH_SHIFT."))
-        elif file_path == "citta/formula_registry.hpp":
-            if "citta_formula_epigenetic_clock" not in content:
-                v.append(Violation(self.gate_id, "TỬ HÌNH", file_path, 0,
-                    "[EVO-55] THIẾU CÔNG THỨC LÕI! Chưa định nghĩa O(1) primitives cho EPIGENETIC_CLOCK."))
-        elif file_path == "citta/samsara_metabolism.hpp":
-            if "epigenetic_delta" not in content or "nxt_gen" not in content:
-                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
-                    "[EVO-55] THỜI GIAN TUYỆT ĐỐI! Tuổi thọ (Gen) đang bị cố định. Tế bào phải bị Lão suy vì Hoảng loạn và Hồi xuân nhờ Tiên đan."))
-        return v
 
 class SomaticAtrophyGate(AuditGate):
     """INV-CORE-128: Nhục thể phải chịu hậu quả vật lý. Đói làm teo nhỏ, sẹo cản trở di chuyển, lết chậm thì bốc mùi nồng nặc, già thì chạy chậm bốc mùi, khí độc rách da."""

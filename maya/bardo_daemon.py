@@ -136,10 +136,11 @@ def main():
     # Khởi tạo màng bọc Membrane với Ojas dồi dào (255) TRƯỚC KHI spawn f0.
     # Ngăn chặn Race Condition: f0 chạy hàng triệu ticks trong lúc Mắt (cakkhu_eye) 
     # mất 50-100ms để khởi động, dẫn đến chết đói toàn bộ quần thể ngay khi vừa sinh ra.
-    membrane_path = '/dev/shm/citta_membrane.bin'
-    with open(membrane_path, 'wb') as f:
-        # [EVO-64] ĐỒNG CỎ RẢI RÁC: Nền = 0 (sa mạc), rải đốm cỏ nhỏ
-        m_data = np.zeros((MAP_H, MAP_W, 4), dtype=np.uint8)
+    # [EVO-64] ĐỒNG CỎ RẢI RÁC: Đưa vào Bin Rupa (Xác/Tĩnh) thay vì Membrane
+    # Membrane sẽ chỉ chứa Ojas Động (Khuôn mặt)
+    rupa_path = '/dev/shm/citta_rupa.bin'
+    with open(rupa_path, 'wb') as f:
+        r_data = np.zeros((MAP_H, MAP_W), dtype=np.uint8)
         PATCH_COUNT = MATRIX['GRAZING']['MEADOW_PATCH_COUNT']
         PATCH_SIZE = MATRIX['GRAZING']['MEADOW_PATCH_SIZE']
         OJAS_MIN = MATRIX['GRAZING']['MEADOW_OJAS_MIN']
@@ -149,8 +150,12 @@ def main():
             py = np.random.randint(PATCH_SIZE, MAP_H - PATCH_SIZE)
             ojas_val = np.random.randint(OJAS_MIN, OJAS_MAX + 1)
             half = PATCH_SIZE // 2
-            m_data[py-half:py+half, px-half:px+half, 0] = ojas_val
-        f.write(m_data.tobytes())
+            r_data[py-half:py+half, px-half:px+half] = ojas_val
+        f.write(r_data.tobytes())
+
+    membrane_path = '/dev/shm/citta_membrane.bin'
+    with open(membrane_path, 'wb') as f:
+        f.write(b'\x00' * (MAP_W * MAP_H * 4))
 
     # 4. Spawn CittaCore (F0)
     f0_path = os.path.join(ROOT_DIR, 'build', 'f0')
@@ -168,6 +173,9 @@ def main():
 
     membrane_mmap = None
     membrane_path = '/dev/shm/citta_membrane.bin'
+    
+    rupa_mmap = None
+    rupa_path = '/dev/shm/citta_rupa.bin'
 
     # 5. Vòng lặp luân hồi (Samsara Loop)
     while f0_process.poll() is None:
@@ -198,22 +206,30 @@ def main():
         if membrane_mmap is not None:
             membrane_rgba = np.frombuffer(membrane_mmap, dtype=np.uint8).reshape((MAP_H, MAP_W, 4)).copy()
             
-            # [EVO-63 Round 23] GRAZING REFILL: Giám sát tổng Ojas, spawn đốm mới khi cạn
-            ojas_channel = membrane_rgba[:, :, 0]
-            total_ojas = int(np.sum(ojas_channel))
-            REFILL_THRESHOLD = 50000  # Khi tổng Ojas < 50k (gần cạn)
+        # [EVO-63 Round 23] GRAZING REFILL: Giám sát tổng Ojas Tĩnh trong Rupa
+        # Đọc mmap rupa nếu chưa có
+        if rupa_mmap is None and os.path.exists(rupa_path):
+            try:
+                r_fd = os.open(rupa_path, os.O_RDWR)
+                rupa_mmap = mmap.mmap(r_fd, MAP_W * MAP_H, mmap.MAP_SHARED, mmap.PROT_READ | mmap.PROT_WRITE)
+                os.close(r_fd)
+            except: pass
+
+        if rupa_mmap is not None:
+            r_data = np.frombuffer(rupa_mmap, dtype=np.uint8).reshape((MAP_H, MAP_W))
+            total_ojas = int(np.sum(r_data))
+            REFILL_THRESHOLD = 50000 
             if total_ojas < REFILL_THRESHOLD:
                 PATCH_SIZE = MATRIX['GRAZING']['MEADOW_PATCH_SIZE']
                 OJAS_MIN = MATRIX['GRAZING']['MEADOW_OJAS_MIN']
                 OJAS_MAX = MATRIX['GRAZING']['MEADOW_OJAS_MAX']
-                for _ in range(5):  # Spawn 5 đốm mỗi lần refill
+                for _ in range(5):
                     rx = np.random.randint(PATCH_SIZE, MAP_W - PATCH_SIZE)
                     ry = np.random.randint(PATCH_SIZE, MAP_H - PATCH_SIZE)
                     ojas_val = np.random.randint(OJAS_MIN, OJAS_MAX + 1)
                     half = PATCH_SIZE // 2
-                    patch = np.frombuffer(membrane_mmap, dtype=np.uint8).reshape((MAP_H, MAP_W, 4))
-                    patch[ry-half:ry+half, rx-half:rx+half, 0] = np.clip(
-                        patch[ry-half:ry+half, rx-half:rx+half, 0].astype(np.int16) + ojas_val, 0, 255
+                    r_data[ry-half:ry+half, rx-half:rx+half] = np.clip(
+                        r_data[ry-half:ry+half, rx-half:rx+half].astype(np.int16) + ojas_val, 0, 255
                     ).astype(np.uint8)
                 citta_logs.append(f"SAO BANG ROT: Ojas = {total_ojas}")
         
@@ -258,6 +274,10 @@ def main():
             current_input += chr(key)
 
     vision.cleanup()
+    if membrane_mmap:
+        membrane_mmap.close()
+    if rupa_mmap:
+        rupa_mmap.close()
     cv2.destroyAllWindows()
 
 if __name__ == "__main__":

@@ -265,20 +265,22 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
     zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] = 
         static_cast<zen::Byte>(citta_select(do_boot, i + 1, curr_gen));
     
-    // Túi Noãn Hoàng (Bảo toàn sống sót tick 1)
-    zen::Byte curr_epi = zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
-    // [EVO-63 Round 18] NEO ĐẬU TỌA ĐỘ (Anchoring)
-    // Tránh tràn số (Underflow) khi peak_x/y quá nhỏ bằng cách dùng int trung gian
-    // Rải 100 con trong vùng 128x128 (10x10 grid) thông qua SSOT
-    unsigned short dx = (unsigned short)((i % (int)zen::matrix::physiology::BOOT_GRID_DIM) << (int)zen::matrix::physiology::BOOT_STEP_SHIFT); 
-    unsigned short dy = (unsigned short)((i / (int)zen::matrix::physiology::BOOT_GRID_DIM) << (int)zen::matrix::physiology::BOOT_STEP_SHIFT); 
+    // [EVO-64 Round 26] ROSE CURVE BOOT: Khai sinh dưới hình dạng Cánh Bướm Khổng Lồ thay vì Lưới
+    // Tịnh hóa Máy chém Naraka (Bypass số ma thuật bằng Đại số Kiến trúc)
+    // theta = i * 255 * 2 = i * 510 (Rải đều gần hết vòng tròn 0-65535)
+    uint16_t theta = (uint16_t)(i * zen::matrix::topology::VOID_FILLED * 2);
+    int32_t r_dx = 0, r_dy = 0;
+    // k_q4 = INVARIANT_PILLARS (4) << INVARIANT_PILLARS (4) = 64 (4 cánh bướm)
+    int32_t k_q4 = (int32_t)(zen::matrix::topology::INVARIANT_PILLARS << zen::matrix::topology::INVARIANT_PILLARS);
+    int32_t amplitude = (int32_t)(zen::matrix::physiology::BOOT_OFFSET_DISPERSION >> 1); // 160 / 2 = 80 pixels
+    citta_rose_point(&r_dx, &r_dy, theta, k_q4, amplitude);
 
     // Fallback về tâm nếu không tìm thấy đỉnh Ojas (peak_x/y == 0)
     int safe_peak_x = citta_select(peak_x > 0, (int)peak_x, (int)zen::matrix::bardo::CAKKHU_W >> 1);
     int safe_peak_y = citta_select(peak_y > 0, (int)peak_y, (int)zen::matrix::bardo::CAKKHU_H >> 1);
 
-    int isx = safe_peak_x + (int)dx - (int)zen::matrix::physiology::BOOT_OFFSET_DISPERSION;
-    int isy = safe_peak_y + (int)dy - (int)zen::matrix::physiology::BOOT_OFFSET_DISPERSION;
+    int isx = safe_peak_x + r_dx;
+    int isy = safe_peak_y + r_dy;
     
     unsigned short sx = (unsigned short)citta_clamp(isx, 0, (int)zen::matrix::bardo::CAKKHU_W - 1);
     unsigned short sy = (unsigned short)citta_clamp(isy, 0, (int)zen::matrix::bardo::CAKKHU_H - 1);

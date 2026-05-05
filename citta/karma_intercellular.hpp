@@ -20,22 +20,8 @@ extern "C" {
 namespace zen {
 namespace intercellular {
 
-// ─── Ψ_inter Type 1: SHOCKWAVE ────────────────────────────
-// Cell nổ, bắn Tension vào hàng xóm (Phase 2.5 Death Cascade)
-// A21: Σ energy_out ≈ energy_source (bảo toàn)
-// A34: target ∈ Neighborhood(source) — chỉ hàng xóm trực tiếp
-// INV-INTER-003: Một chiều — source quyết định dựa trên DNA của
-//                chính nó, không đọc DNA target trước khi ghi.
-inline void shockwave_tension(int target_idx, int energy, bool apply) {
-  Byte &t = genome::mandala_grid[target_idx]
-      .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
-  int nxt = static_cast<int>(t) + citta_mask(energy, apply);
-  // Clamp [0, DEATH_APOPTOSIS_MAX] — tràn = hoại tử tức thì tick sau
-  t = static_cast<Byte>(citta_select(
-      nxt > zen::matrix::physiology::DEATH_APOPTOSIS_MAX,
-      zen::matrix::physiology::DEATH_APOPTOSIS_MAX,
-      citta_select(nxt < 0, 0, nxt)));
-}
+// ─── Ψ_inter Type 1: SHOCKWAVE (ĐÃ BÃI BỎ TỪ EVO-64) ───────────
+// Việc bắn sát thương xuyên không gian gây hiệu ứng Ouroboros Cascade lỗi.
 
 // ─── Ψ_inter Type 2: BIRTH ZERO-INIT ────────────────────────────
 // Con sinh ra trong Tánh Không (A28 Sinh Trắng).
@@ -179,10 +165,10 @@ inline void trophallaxis_share(int my_idx, int neighbor_idx, int apply) {
   int res_my_can = citta_clamp(my_res + meat_bite, 0, (int)zen::matrix::topology::VOID_FILLED);
   int size_nb_can = citta_clamp(nb_size - meat_bite, 0, (int)zen::matrix::topology::VOID_FILLED);
 
-  // [EVO-63] Sinh thái học XOR: Ăn xác lật pha Nỗi đau (Catharsis/Shock)
-  constexpr int GRIEF_SHIFT = 2;  // [BYPASS_MAGIC] Mặt nạ XOR max 63
+  // [EVO-63] Sinh thái học ADD: Ăn xác cộng thêm nỗi đau
+  constexpr int GRIEF_SHIFT = 2;  // [BYPASS_MAGIC] Mặt nạ max 63
   int trauma_bite = (nb_scar >> GRIEF_SHIFT) & apply & is_corpse;
-  int scar_my_can = my_scar ^ trauma_bite; // O(1) Không cần clamp
+  int scar_my_can = citta_clamp(my_scar + trauma_bite, 0, (int)zen::matrix::topology::VOID_FILLED);
 
   // ═══ GHI KẾT QUẢ: citta_select O(1) chọn nhánh ═══
   // Reserve bản thân: Cannibalism hoặc Trophallaxis

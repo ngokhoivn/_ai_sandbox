@@ -141,7 +141,7 @@
 #define KINETIC_FRICTION_SHIFT        3
 #define KINETIC_METABOLIC_SHIFT       3
 #define CRASH_DAMAGE_SHIFT            4
-#define NATURAL_HEALING_BASE_SHIFT    7
+#define NATURAL_HEALING_BASE_SHIFT    5
 #define SELF_MUTILATION_BASE_SHIFT    7
 #define SCAR_CRIPPLE_SHIFT            3
 #define VELOCITY_WIND_SHIFT           4
@@ -153,9 +153,10 @@
 #define GEN_FEED_PENALTY_SHIFT        7
 #define GEN_DENSITY_SHIFT             7
 #define PHERO_RESONANCE_SHIFT         7
-#define OJAS_CALM_SHIFT               4
+#define OJAS_CALM_SHIFT               1
 #define TENSION_METABOLIC_SHIFT       4
-#define STARVATION_AGONY_SHIFT        4
+#define TRAUMA_METABOLIC_SHIFT        6
+#define STARVATION_AGONY_SHIFT        6
 
 // ===== BARDO (samsara_matrix.json:BARDO) =====
 #define CAKKHU_W                      416

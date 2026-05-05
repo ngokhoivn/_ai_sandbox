@@ -210,7 +210,7 @@ namespace physiology {
     inline constexpr int KINETIC_FRICTION_SHIFT = 3;
     inline constexpr int KINETIC_METABOLIC_SHIFT = 3;
     inline constexpr int CRASH_DAMAGE_SHIFT = 4;
-    inline constexpr int NATURAL_HEALING_BASE_SHIFT = 7;
+    inline constexpr int NATURAL_HEALING_BASE_SHIFT = 5;
     inline constexpr int SELF_MUTILATION_BASE_SHIFT = 7;
     inline constexpr auto TENSION_AGING_SHIFT = topology::DRAWER_COUNT - 1;
     inline constexpr auto OJAS_YOUTH_SHIFT = topology::INVARIANT_PILLARS;
@@ -225,10 +225,10 @@ namespace physiology {
     inline constexpr int GEN_FEED_PENALTY_SHIFT = 7;
     inline constexpr int GEN_DENSITY_SHIFT = 7;
     inline constexpr int PHERO_RESONANCE_SHIFT = 7;
-    inline constexpr int OJAS_CALM_SHIFT = 4;
+    inline constexpr int OJAS_CALM_SHIFT = 1;
     inline constexpr int TENSION_METABOLIC_SHIFT = 4;
-    inline constexpr auto TRAUMA_METABOLIC_SHIFT = topology::DRAWER_COUNT - 1;
-    inline constexpr int STARVATION_AGONY_SHIFT = 4;
+    inline constexpr int TRAUMA_METABOLIC_SHIFT = 6;
+    inline constexpr int STARVATION_AGONY_SHIFT = 6;
 }
 namespace bardo {
     inline constexpr int CAKKHU_W = 416;

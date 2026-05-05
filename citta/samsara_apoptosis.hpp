@@ -52,16 +52,11 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
     zen::syscall::write(dbg_fd_b5a, "[B5a] SCR\n",
                         zen::matrix::debug::BEACON_LEN_B5A);
 
-    // [BẦY KIẾN NHẶT XÁC] Phân phối sẹo cho 4 hướng: cha + left + right +
-    // affinity (A21+A34)
-    int scar_per_neighbor =
-        added_scar / zen::matrix::physiology::SWARM_SCAVENGE_DIRS;
-    int scar_remainder =
-        added_scar -
-        scar_per_neighbor * zen::matrix::physiology::SWARM_SCAVENGE_DIRS;
+    // [BẦY KIẾN NHẶT XÁC] (ĐÃ BÃI BỎ TỪ EVO-64)
+    // Việc bắn sát thương (shockwave) xuyên không gian (non-local) cho Parent, Left, Right, Affinity
+    // đã bị xóa sổ để ngăn chặn Ouroboros Cascade lỗi. Khi kiến nổ, nó chỉ để lại Necromass tại chỗ.
 
-    // [OUROBOROS RING] Bỏ qua 0 (Khả Hãn), vòng kiến thợ từ 1 đến N-1 khép
-    // vòng
+    // [OUROBOROS RING] Bỏ qua 0 (Khả Hãn), vòng kiến thợ từ 1 đến N-1 khép vòng
     int is_first_ant = (i == 1);
     int left_n = (i - 1) * (!is_first_ant) +
                  (zen::genome::active_cell_count - 1) * is_first_ant;
@@ -69,79 +64,14 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
     int is_last = (i == zen::genome::active_cell_count - 1);
     int right_n = (i + 1) * (!is_last) + 1 * is_last;
 
-    // [HỐ GIUN CỘNG HƯỞNG §9 - FIXED] Nhảy tới tế bào cùng trạng thái dormant
-    // 1. Ép kiểu unsigned char để triệt tiêu Sign Extension (Tránh nã đạn vào Cell 0)
+    // [HỐ GIUN CỘNG HƯỞNG §9] Nhảy tới tế bào cùng trạng thái dormant
     unsigned int h1 = (unsigned char)zen::genome::mandala_grid[i].tensor_axes[zen::matrix::topology::AXIS_ID_1];
     unsigned int h2 = (unsigned char)zen::genome::mandala_grid[i].tensor_axes[zen::matrix::topology::AXIS_ID_2];
     unsigned int h3 = (unsigned char)zen::genome::mandala_grid[i].tensor_axes[zen::matrix::topology::AXIS_ID_3];
     unsigned int h4 = (unsigned char)zen::genome::mandala_grid[i].tensor_axes[zen::matrix::topology::AXIS_ID_4];
-
-    // 2. Phân kỳ Hash 16-bit (0 -> 65535) để hố giun có thể nhảy xuyên không gian
-    
     unsigned int dormant_hash = (h1 << 8) ^ (h2 << 4) ^ (h3 << 2) ^ h4; // [BYPASS_MAGIC] Các hằng số 8, 4, 2 chỉ là offset dịch bit để dàn trải hash
-
-    // 3. Cuộn không gian (Modulo Wrap-around) thay vì Clamp kẹp phải, tránh nén sẹo vào phần tử cuối mảng
-    // [INV-CORE-120] +1 để cấm index 0 (Cell 0 = EEPROM Brain)
     unsigned int raw_target = (unsigned int)i ^ dormant_hash;
     int affinity_idx = 1 + (int)(raw_target % (unsigned int)(zen::genome::active_cell_count - 1));
-
-    // [SUB-BEACON] B5a1: Index calc OK — ghi parent
-    int dbg_fd_b5a1 = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                   zen::matrix::system::SYS_STDERR, -1);
-    zen::syscall::write(dbg_fd_b5a1, "[B5a1]IDX\n",
-                        zen::matrix::debug::BEACON_LEN_B5A);
-
-    // ════════════════════════════════════════════════════════════
-    // [CP-2 — HỐ GIUN TẬP THỂ (WORMHOLE GROUP TENSION)]
-    // Khi cell[i] nổ (explode=1), sẹo bắn thẳng vào void[0] (TENSION)
-    // của TOÀN BỘ 4 hàng xóm: Cha, Trái, Phải, Affinity.
-    //
-    // Hiệu ứng Physarum: Co rút cục bộ (Local Contraction)
-    //   Cell nổ → Cha.tension += ~85 → Cha nổ tick sau (Rắn Cắn Đuôi)
-    //           → Trái.tension += ~63 → lan NGANG
-    //           → Phải.tension += ~63 → lan NGANG
-    //           → Affinity.tension += ~63 → nhảy XA (Hố Giun)
-    //   → Tạo vùng chết cục bộ = THỞ RA
-    //   → Density giảm → ojas dương → crush=0 → HÍT VÀO
-    //
-    // Axiom: A21 (Bảo toàn năng lượng), A40 (Phase Transition)
-    // Evidence: breathing.md §IX, sandbox_wormhole.md
-    // ════════════════════════════════════════════════════════════
-    zen::intercellular::shockwave_tension(
-        parent, scar_per_neighbor + scar_remainder, apply_scar);
-
-    // [SUB-BEACON] B5a2: parent write OK — ghi left
-    int dbg_fd_b5a2 = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                   zen::matrix::system::SYS_STDERR, -1);
-    zen::syscall::write(dbg_fd_b5a2, "[B5a2]PAR\n",
-                        zen::matrix::debug::BEACON_LEN_B5A);
-
-    zen::intercellular::shockwave_tension(left_n, scar_per_neighbor,
-                                          apply_scar);
-
-    // [SUB-BEACON] B5a3: left write OK — ghi right
-    int dbg_fd_b5a3 = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                   zen::matrix::system::SYS_STDERR, -1);
-    zen::syscall::write(dbg_fd_b5a3, "[B5a3]LFT\n",
-                        zen::matrix::debug::BEACON_LEN_B5A);
-
-    zen::intercellular::shockwave_tension(right_n, scar_per_neighbor,
-                                          apply_scar);
-
-    // [SUB-BEACON] B5a4: right write OK — ghi affinity
-    int dbg_fd_b5a4 = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                   zen::matrix::system::SYS_STDERR, -1);
-    zen::syscall::write(dbg_fd_b5a4, "[B5a4]RGT\n",
-                        zen::matrix::debug::BEACON_LEN_B5A);
-
-    zen::intercellular::shockwave_tension(affinity_idx, scar_per_neighbor,
-                                          apply_scar);
-
-    // [SUB-BEACON] B5a5: affinity write OK — parent_tension
-    int dbg_fd_b5a5 = citta_select(dbg_tick < DBG_TICK_LIMIT,
-                                   zen::matrix::system::SYS_STDERR, -1);
-    zen::syscall::write(dbg_fd_b5a5, "[B5a5]AFF\n",
-                        zen::matrix::debug::BEACON_LEN_B5A);
 
     // ════════════════════════════════════════════════════════════
     // [PB-6 — NECROMONE] Xịt mùi chết lên ô vật lý khi cell nổ

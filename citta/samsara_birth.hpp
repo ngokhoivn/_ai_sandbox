@@ -116,13 +116,18 @@ inline void phase_birth(int best_queen_idx) {
                     [zen::matrix::topology::VOID_OFFSET_EPIGENETIC]);
 
         // Chi phí sinh: Mother nạp thêm Tension (Sẹo hóa thạch)
-        zen::intercellular::shockwave_tension(
-            i, zen::matrix::physiology::ZENO_SCAR_FLOOR, do_birth);
+        int cur_mother_t = zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
+        int nxt_mother_t = cur_mother_t + (zen::matrix::physiology::ZENO_SCAR_FLOOR * do_birth);
+        zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] =
+            (zen::Byte)citta_clamp(nxt_mother_t, 0, (int)zen::matrix::topology::VOID_FILLED);
 
         // [INV-CORE-053] Fractal Trauma: Đứa trẻ sinh ra gánh thêm sẹo (1 điểm)
         // vào Tế Bào Cha (Structural Parent) O(1)
         int structural_parent = (ci - 1) / zen::genome::active_fan_out;
-        zen::intercellular::shockwave_tension(structural_parent, 1, do_birth);
+        int cur_parent_t = zen::genome::mandala_grid[structural_parent].shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
+        int nxt_parent_t = cur_parent_t + (1 * do_birth);
+        zen::genome::mandala_grid[structural_parent].shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] =
+            (zen::Byte)citta_clamp(nxt_parent_t, 0, (int)zen::matrix::topology::VOID_FILLED);
 
         // Đăng ký Density Map
         void (*spawn[2])(int, int) = {kaya_cakkhu_noop_spawn,

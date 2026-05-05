@@ -624,14 +624,7 @@ static inline void citta_formula_rose_wing(int32_t *dx, int32_t *dy,
 // [EVO-55] SỰ HOẠI TỬ TOÀN DIỆN (Somatic Atrophy & Decay)
 // =========================================================================
 
-// [EVO-55] Đồng Hồ Ngoại Di Truyền (Epigenetic Clock)
-// [1.Ten × 5.Gen] & [7.Oja × 5.Gen]: Đồng Hồ Epigenetic.
-// Tension làm lão suy (cộng thêm tuổi). Ojas làm hồi xuân (trừ bớt tuổi).
-static inline int32_t citta_formula_epigenetic_clock(int32_t tension, int32_t ojas, int32_t tension_shift, int32_t ojas_shift) {
-    int32_t age_acceleration = tension >> tension_shift;
-    int32_t age_rejuvenation = ojas >> ojas_shift;
-    return age_acceleration - age_rejuvenation;
-}
+// [ĐÃ BÃI BỎ TỪ EVO-64] citta_formula_epigenetic_clock
 
 // [EVO-55] Sự Hoại Tử Toàn Diện (Somatic Atrophy & Decay)
 // [2.Res × 9.Siz] Teo Tóp Sinh Tồn: Đói khát cạn đáy ép kích thước nhỏ lại.
@@ -690,8 +683,9 @@ static inline int32_t citta_formula_acid_burn(int32_t abs_scent, int32_t shift) 
 // Axiom: A33 (Zero Branching), A45 (Chokepoint)
 static inline int32_t citta_formula_hridaya_static(
     int32_t value, int32_t max_val, int32_t compress_shift) {
-    int32_t sin_val = citta_half_sin(value, max_val, 0);
-    int32_t peak = citta_half_sin(max_val >> 1, max_val, 0);
+    // Dùng shift=2 trong half_sin để giảm xung lực đầu ra 4 lần (Pre-scaling hợp lệ)
+    int32_t sin_val = citta_half_sin(value, max_val, 2); 
+    int32_t peak = citta_half_sin(max_val >> 1, max_val, 2);
     int32_t floor_val = peak >> (compress_shift + 1);
     return floor_val + (sin_val >> compress_shift);
 }

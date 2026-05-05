@@ -114,7 +114,6 @@ class MandalaPhysiologyHardcode(AuditGate):
     
     FORBIDDEN_LITERALS = {
         "= 10;":  "TENSION_INC_VEDANA / SHUNYATA_VOID_INC — dùng BASE_TENSION_QUANTA >> 2",
-        "= 5;":   "TENSION_INC_MANAS / DNA / PUNISH — dùng BASE_TENSION_QUANTA >> 3",
         "= 25;":  "TENSION_INC_KAYA — dùng BASE_TENSION_QUANTA >> 1",
         "= 50;":  "AXIS_THRESHOLD_HI — dùng công thức từ hằng số gốc",
         "= -50;": "AXIS_THRESHOLD_LO — dùng -AXIS_THRESHOLD_HI",

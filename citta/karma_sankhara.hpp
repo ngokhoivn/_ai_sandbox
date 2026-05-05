@@ -166,14 +166,7 @@ inline void dna_punish_tension(int delta) {
       static_cast<Byte>(nxt);
 }
 
-// [EVO-63] Phase Inversion (Đảo pha lượng tử) bằng XOR
-inline void dna_xor_tension(int mask) {
-  int cur = static_cast<int>(
-      current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION]);
-  int nxt = cur ^ mask;
-  current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] =
-      static_cast<Byte>(nxt);
-}
+
 
 inline void dna_mask_tension(int keep_mask) {
   current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] =

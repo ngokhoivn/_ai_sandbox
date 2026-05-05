@@ -154,27 +154,19 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h,
       // Chỉ sinh Ojas nguyên bản nếu hiện tại đang có viền
       int32_t temporal_ojas = base_ojas & has_signal;
 
-      // [EVO-63 Round 19] SUỐI NGUỒN VĨNH CỬU (Eternal Spring)
-      // Tạo một vùng Ojas cứu sinh ở tâm bản đồ để nuôi kiến nếu màn hình đen
-      // đặc
-      int32_t cx = w / 2;
-      int32_t cy = h / 2;
-      int32_t is_center =
-          -((citta_abs(x - cx) < 30) & (citta_abs(y - cy) < 30));
-      int32_t ojas_fallback = 100 & is_center;
-
-      int32_t final_ojas = citta_max(temporal_ojas, ojas_fallback);
-
-      // [EVO-12 §FOSSIL] Rupa (Khuôn mặt vật lý) được ghi riêng biệt ra màng
-      // thứ 3
-      out_rupa_map[out_idx] = (uint8_t)yolo_boost;
+      // [EVO-12 §FOSSIL] Rupa (Bin Xác) ĐÃ BỊ TƯỚC QUYỀN. 
+      // Giờ đây Rupa Map chỉ chứa Ojas Tĩnh (Đồng cỏ) do Python quản lý.
+      // C++ Eye KHÔNG được phép ghi vào đây để tránh làm hỏng đồng cỏ.
+      // out_rupa_map[out_idx] = (uint8_t)yolo_boost; [REMOVED]
 
       // Pheromone thuần khiết (mùi đồng loại) từ kênh B
       int32_t pheromone_b = vision_buffer[idx + 2];
 
-      // Ojas ghi trực tiếp vào Kênh R (0) của Membrane
+      // Ojas ĐỘNG (Khuôn mặt) ghi trực tiếp vào Kênh R (0) của Membrane
+      // Dùng temporal_ojas (đã mask với has_signal) để ngắt Ojas ngay lập tức khi mất viền,
+      // triệt tiêu hoàn toàn vệt ma (ghost trail) theo ý kiến của Người Đào Kênh.
       out_membrane_rgba[out_idx * 4 + 0] =
-          (uint8_t)citta_clamp(final_ojas, 0, 255);
+          (uint8_t)citta_clamp(temporal_ojas, 0, 255);
 
       // [Tạm thời] Ghi Pheromone cũ vào Kênh B (2) của Membrane
       int32_t decayed_phero =
