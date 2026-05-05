@@ -129,12 +129,13 @@
 #define DENSITY_PANIC_SHIFT           1
 #define DENSITY_CRUSH_SHIFT           3
 #define HYPERTENSION_SHIFT            4
+#define BOOT_RADIUS_INIT              3
 #define OJAS_FORCE_SHIFT              4
 #define PHERO_FORCE_SHIFT             4
 #define OJAS_SCENT_SHIFT              4
 #define CELL_RADIUS_DEFAULT           1
 #define CELL_RADIUS_MAX               255
-#define SIZE_DRAG_SHIFT               3
+#define SIZE_DRAG_SHIFT               1
 #define SIZE_METABOLIC_SHIFT          2
 #define CLAUSTROPHOBIA_SHIFT          1
 #define KINETIC_FRICTION_SHIFT        3
@@ -226,6 +227,13 @@
 #define GRAZING_INC                   1
 #define GRAZING_REGEN_RATE            3
 #define GRAZING_MAX                   255
+#define TOXIC_THRESHOLD               40
+#define TOXIC_SHIFT                   2
+#define TOXIC_MAX_DOMAIN              215
+#define MEADOW_PATCH_COUNT            40
+#define MEADOW_PATCH_SIZE             8
+#define MEADOW_OJAS_MIN               30
+#define MEADOW_OJAS_MAX               100
 
 
 // ===== MATH (vật lý bất biến — Gốc A) =====

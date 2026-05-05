@@ -13,13 +13,10 @@ inline void phase_birth(int best_queen_idx) {
     // Phá vỡ chokepoint O(1) Top-Down cũ. Bây giờ quét O(N) mọi cell.
     // Nếu là Cái (Gen lẻ) + No + Đủ không gian + Ngửi mùi Đực → Đẻ!
     // ════════════════════════════════════════════════════════════════
-    // [§3 HALF-SIN] Birth Budget = sin(π * alive/K) * K >> (shift+2)
-    // Lên chậm, giữ đỉnh lâu (Bình Nguyên Ảo), xuống nhanh
-    // Shift = AXIS_COUNT + DRAWER_COUNT = 13 (dẫn xuất, không hardcode)
-    int global_birth_token = citta_formula_half_sin_birth_budget(
-        (int)zen::genome::active_cell_count,
-        (int)zen::genome::max_cell_capacity,
-        zen::matrix::topology::AXIS_COUNT + zen::matrix::topology::DRAWER_COUNT);
+    // [EVO-63 Round 23] XÓA SỔ THẦN QUAN SINH SẢN (Birth Commissar)
+    // Triết lý: Tự do sinh đẻ → Áp suất mật độ chọn lọc tự nhiên.
+    // Mỗi cá thể tự quyết định dựa trên điều kiện cục bộ (A55 Hemodynamic).
+    // crowding_panic + density_crush → Apoptosis tự nhiên khi quá đông.
 
     for (int i = 0; i < zen::genome::active_cell_count; ++i) {
       // 1. Kiểm tra Cell có đang sống không?
@@ -100,7 +97,7 @@ inline void phase_birth(int best_queen_idx) {
 
         int ci_append = (int)zen::genome::active_cell_count;
         int valid = -(ci_append < (int)zen::genome::max_cell_capacity);
-        int do_birth = valid & q_can_birth & -(global_birth_token > 0);
+        int do_birth = valid & q_can_birth;
 
         // Chọn Tái Chế hoặc Mở Rộng
         int ci_reuse = best_empty_slot;
@@ -136,7 +133,6 @@ inline void phase_birth(int best_queen_idx) {
 
         // Mở rộng mảng CHỈ KHI append (không tái chế)
         zen::genome::active_cell_count += (do_birth != 0) & (~do_reuse);
-        global_birth_token -= (do_birth != 0);
 
         // [PB-7] Reset birth_timer của Mẹ khi đẻ
         zen::genome::mandala_grid[i]

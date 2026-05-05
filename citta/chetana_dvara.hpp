@@ -194,7 +194,7 @@ namespace medulla::kriya {
         Byte safe_manas = citta_select(valid_manas, manas_in, zen::matrix::physiology::MANAS_STATES_COUNT);
         
         // [INV-H4-001] Phạt lực căng apoptosis khi frame không hợp lệ
-        genome::dna_punish_tension(!valid_manas);
+        genome::dna_xor_tension(!valid_manas);
         const Byte idx = static_cast<Byte>(safe_manas - 1u);
         const Weight weight = genome::dna_get_vital_sap();
         const Byte weight_sign = (weight > 0);

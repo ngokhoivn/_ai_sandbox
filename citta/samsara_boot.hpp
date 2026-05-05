@@ -13,6 +13,8 @@ extern "C" void kaya_cakkhu_refresh_io(void);
 extern "C" void kaya_kamma_set_ojas(int ojas);
 extern "C" void kaya_cakkhu_init(int max_cells, void *retina_ptr);
 extern "C" void kaya_alaya_register(int cell_idx);
+extern "C" void kaya_alaya_unregister(int cell_idx);
+extern "C" void kaya_alaya_update_position(int cell_idx, int nx, int ny, int v_q4);
 extern "C" void kaya_alaya_set_mass(int cell_idx, short mass);
 extern "C" void kaya_alaya_set_reserve(int cell_idx, unsigned char reserve);
 extern "C" void kaya_alaya_set_tension(int cell_idx, unsigned char tension);
@@ -41,7 +43,9 @@ extern "C" void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned 
 extern "C" void kaya_alaya_spawn_at(int cell_idx, unsigned short x, unsigned short y);
 extern "C" void kaya_alaya_noop_spawn_at(int cell_idx, unsigned short x, unsigned short y);
 extern "C" int kaya_cakkhu_get_courtship(unsigned short cx, unsigned short cy);
+extern "C" void kaya_kamma_set_scent(int cell_idx, unsigned char val);
 extern "C" void kaya_kamma_set_courtship(int cell_idx, unsigned char val);
+extern "C" void kaya_kamma_set_grazing(int cell_idx, unsigned char val);
 extern "C" void kaya_kamma_decay_courtship(int decay_rate);
 extern "C" void kaya_kamma_render(void *raw_grid);
 extern "C" void kaya_kamma_render_membrane(int active_cells);
@@ -229,16 +233,16 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
   int do_boot = -eeprom_empty; // Mask: -1 nếu empty, 0 nếu ko
   
   // Quét Ojas map tìm đỉnh thức ăn
-  unsigned short peak_x = 0, peak_y = 0;
-  // [R1-FIX] Lấy tọa độ Fallback (vd: Tâm bản đồ 208,208 do Python cấp) nếu không có Ojas
-  kaya_alaya_get_coords(0, &peak_x, &peak_y);
+  // [EVO-63 Round 10] Fallback = Tâm bản đồ (208,208) thay vì (0,0)
+  unsigned short peak_x = (unsigned short)(zen::matrix::bardo::CAKKHU_W / 2);
+  unsigned short peak_y = (unsigned short)(zen::matrix::bardo::CAKKHU_H / 2);
   
   int peak_ojas = 0;
-  unsigned short map_w = (unsigned short)(zen::matrix::topology::CELL_ALIGNMENT_SIZE * zen::matrix::topology::INVARIANT_PILLARS);
+  // [EVO-63 Round 10] Quét TOÀN BỘ bản đồ CAKKHU thay vì chỉ 128x128
   unsigned short map_step = (unsigned short)(sizeof(int) * (zen::matrix::topology::INVARIANT_PILLARS >> 1));
   
-  for (unsigned short y = 0; y < map_w; y += map_step) {
-    for (unsigned short x = 0; x < map_w; x += map_step) {
+  for (unsigned short y = 0; y < (unsigned short)zen::matrix::bardo::CAKKHU_H; y += map_step) {
+    for (unsigned short x = 0; x < (unsigned short)zen::matrix::bardo::CAKKHU_W; x += map_step) {
       int o = kaya_cakkhu_get_ojas(x, y);
       int better = -(o > peak_ojas);
       peak_x = (unsigned short)citta_select(better, x, peak_x);
@@ -263,18 +267,35 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
     
     // Túi Noãn Hoàng (Bảo toàn sống sót tick 1)
     zen::Byte curr_epi = zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
-    zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] = 
-        static_cast<zen::Byte>(citta_select(do_boot, zen::matrix::physiology::HALF_RESERVE, curr_epi));
-        
-    // Tính tọa độ tản mát xung quanh đỉnh
-    unsigned short dx = (unsigned short)(i % map_step);
-    unsigned short dy = (unsigned short)(i / map_step);
-    unsigned short sx = peak_x + dx;
-    unsigned short sy = peak_y + dy;
+    // [EVO-63 Round 18] NEO ĐẬU TỌA ĐỘ (Anchoring)
+    // Tránh tràn số (Underflow) khi peak_x/y quá nhỏ bằng cách dùng int trung gian
+    // Rải 100 con trong vùng 128x128 (10x10 grid) thông qua SSOT
+    unsigned short dx = (unsigned short)((i % (int)zen::matrix::physiology::BOOT_GRID_DIM) << (int)zen::matrix::physiology::BOOT_STEP_SHIFT); 
+    unsigned short dy = (unsigned short)((i / (int)zen::matrix::physiology::BOOT_GRID_DIM) << (int)zen::matrix::physiology::BOOT_STEP_SHIFT); 
+
+    // Fallback về tâm nếu không tìm thấy đỉnh Ojas (peak_x/y == 0)
+    int safe_peak_x = citta_select(peak_x > 0, (int)peak_x, (int)zen::matrix::bardo::CAKKHU_W >> 1);
+    int safe_peak_y = citta_select(peak_y > 0, (int)peak_y, (int)zen::matrix::bardo::CAKKHU_H >> 1);
+
+    int isx = safe_peak_x + (int)dx - (int)zen::matrix::physiology::BOOT_OFFSET_DISPERSION;
+    int isy = safe_peak_y + (int)dy - (int)zen::matrix::physiology::BOOT_OFFSET_DISPERSION;
     
-    // Đăng ký và spawn nếu do_boot
-    void (*reg[2])(int) = {kaya_cakkhu_noop, kaya_alaya_register};
-    reg[do_boot != 0](i);
+    unsigned short sx = (unsigned short)citta_clamp(isx, 0, (int)zen::matrix::bardo::CAKKHU_W - 1);
+    unsigned short sy = (unsigned short)citta_clamp(isy, 0, (int)zen::matrix::bardo::CAKKHU_H - 1);
+
+    // Ép Reserve về mức đói (HALF_RESERVE) để kích thích di chuyển
+    zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] = 
+        (zen::Byte)zen::matrix::physiology::BOOT_RESERVE;
+
+    // [EVO-63 Round 13/14] Đánh thức nhục thể
+    // Đồng bộ tọa độ cưỡng bức vào SHM để tránh bị dạt biên do scatter hash
+    kaya_alaya_set_mass(i, 1);
+    kaya_alaya_set_radius(i, (unsigned char)zen::matrix::physiology::BOOT_RADIUS_INIT); // Kích thước hạt để dễ quan sát
+    kaya_alaya_set_reserve(i, zen::matrix::physiology::HALF_RESERVE);
+    kaya_alaya_update_position(i, sx, sy, 0); 
+        
+    // Đăng ký Density Map một lần duy nhất
+    kaya_alaya_register(i);
     
     void (*spawn[2])(int, unsigned short, unsigned short) = {kaya_alaya_noop_spawn_at, kaya_alaya_spawn_at};
     spawn[do_boot != 0](i, sx, sy);
@@ -282,7 +303,6 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
   
   // Set quần thể khởi thủy
   zen::genome::active_cell_count = citta_select(do_boot, pop_size, zen::genome::active_cell_count);
-  // [APPEND MODE] max_cell_capacity đã được set từ viveka ở trên
 
   for (int i = 0; i < zen::genome::active_cell_count; ++i) {
 

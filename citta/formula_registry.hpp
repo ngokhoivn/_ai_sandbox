@@ -197,19 +197,7 @@ static inline int32_t citta_formula_bipolar_scent(int32_t raw_scent,
   return net_scent & is_not_void;
 }
 
-// 8. PB-2: T6 Cannibalism (Ngòi Nổ Hô Hấp)
-// Kiến đói ở vùng đông đúc → trả về ojas cực âm (-1000) để nổ Apoptosis
-static inline int32_t citta_formula_t6_cannibalism(int32_t best_ojas,
-                                                   int32_t local_density,
-                                                   int32_t zeno_scar_floor,
-                                                   int32_t t6_penalty) {
-  int cannibalism_threshold = zeno_scar_floor >> 2; // 1/4 chi phí sinh tử
-  int is_overcrowded = -(local_density > cannibalism_threshold);
-  int is_hungry = -(best_ojas <= 0);
-  int t6_death = is_overcrowded & is_hungry;
-  // PISTON_FACTOR=3 → -1000/3 = -333 → crush = 333 > 255 (Tension vọt MAX)
-  return citta_select(t6_death, -t6_penalty, best_ojas);
-}
+
 
 // 9. PB-7: Biological Birth Gate (Đơn bào G1 Checkpoint + Đa bào Quorum)
 // Tầng Đơn bào: birth_timer == 0 (Cell Cycle)
@@ -365,16 +353,7 @@ static inline int32_t citta_formula_chirality_birth_gate(
   return is_ready_and_safe & has_smell;
 }
 
-// 20. §3 Precessing Cone: Half-Sin Birth Budget
-// Sóng Sin tự phẳng, KHÔNG CẦN CAPPING logic (citta_select).
-// Lên chậm, giữ đỉnh lâu, xuống nhanh
-// alive=0 → 0 (trống), alive=K/2 → MAX (đỉnh), alive=K → 0 (quá đông)
-// Shift = AXIS_COUNT + DRAWER_COUNT = 13 (dẫn xuất, không hardcode)
-static inline int32_t citta_formula_half_sin_birth_budget(int32_t alive,
-                                                          int32_t max_cap,
-                                                          int32_t shift) {
-  return citta_half_sin(alive, max_cap, shift);
-}
+
 
 // =========================================================================
 // [EVO-49] TOÁN HỌC DI CHUYỂN VÀ ĐỊNH HƯỚNG CHO KAYA
@@ -516,9 +495,9 @@ static inline int32_t citta_formula_nadi_hue(int32_t diff, int32_t is_r_max, int
 }
 
 // #58: Nadi Dwell Time Calculation (A33)
-static inline uint8_t citta_formula_nadi_dwell(int32_t has_signal, int32_t cur_dwell, int32_t inv_pillars) {
-    int32_t inc_dwell = citta_min(cur_dwell + 1, 255); // [BYPASS_MAGIC]
-    int32_t dec_dwell = citta_max(cur_dwell - inv_pillars, 0);
+static inline uint8_t citta_formula_nadi_dwell(int32_t has_signal, int32_t cur_dwell, int32_t inc_step, int32_t dec_step) {
+    int32_t inc_dwell = citta_min(cur_dwell + inc_step, 255); // [BYPASS_MAGIC]
+    int32_t dec_dwell = citta_max(cur_dwell - dec_step, 0);
     return (uint8_t)citta_select(has_signal, inc_dwell, dec_dwell);
 }
 

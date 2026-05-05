@@ -6,8 +6,8 @@ extern "C" {
 #include "antara_setu.h"
 #include "bardo/ssot_constants.h"
 #include "bardo/zen_math_bridge.h"
-#include "kaya/kaya_mmap_bridge.h"
 #include "kaya/alaya/cytoplasm_dich_bao.h"
+#include "kaya/kaya_mmap_bridge.h"
 
 // §G.1 — MẮT (Cakkhu) — Đọc Ojas (Thức ăn / Mặt đất)
 static int read_effective_ojas(int x, int y, int salt) {
@@ -17,25 +17,32 @@ static int read_effective_ojas(int x, int y, int salt) {
 
   int map_idx = cy * CAKKHU_W + cx;
 
-  long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
-  static zen_u8 dummy = 0;
-  zen_u8 *ptr_mem = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)&dummy & ~valid_mem));
-  
+  long valid_mem =
+      -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
+  static zen_u8 dummy[4] = {0};
+  zen_u8 *ptr_mem =
+      (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) |
+                 ((long)dummy & ~valid_mem));
+
   int val_ojas = ptr_mem[MEMBRANE_R_OJAS];
   int density = kaya_alaya_get_density(cx, cy);
 
   int noise = ((cx * 13) ^ (cy * 17) ^ salt) & 3; // 0..3 noise
   int weighted_ojas = citta_formula_ojas_weighted(val_ojas);
-  int eff_ojas = citta_formula_density_crush(weighted_ojas, density, CROWDING_PENALTY_ALPHA, noise);
+  int eff_ojas = citta_formula_density_crush(weighted_ojas, density,
+                                             CROWDING_PENALTY_ALPHA, noise);
   return eff_ojas; // A33: Cho phép Ojas âm → Phễu bóng tối tự uốn cong
 }
 
 // [EVO-46] Đọc Ojas từ kênh R (0) của Membrane
 int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy) {
   int map_idx = cy * CAKKHU_W + cx;
-  long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
-  static zen_u8 dummy = 0;
-  zen_u8 *ptr_mem = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)&dummy & ~valid_mem));
+  long valid_mem =
+      -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
+  static zen_u8 dummy[4] = {0};
+  zen_u8 *ptr_mem =
+      (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) |
+                 ((long)dummy & ~valid_mem));
   return ptr_mem[MEMBRANE_R_OJAS];
 }
 

@@ -170,7 +170,7 @@ namespace physiology {
     inline constexpr int VENOUS_TRAIL_SHIFT = 3;
     inline constexpr int FEED_COMPRESS_SHIFT = 1;
     inline constexpr int VENOUS_TRAIL_COST_SHIFT = 4;
-    inline constexpr auto BOOT_GRACE_TICKS = physiology::RESONANCE_MAX - physiology::TRAUMA_DELTA;
+    inline constexpr auto BOOT_GRACE_TICKS = topology::VOID_FILLED - topology::PILLAR_OFFSET;
     inline constexpr auto HEALING_BIRTH_THRESHOLD = (1024 + physiology::ZENO_SCAR_FLOOR - 1) / physiology::ZENO_SCAR_FLOOR;
     inline constexpr auto SIGNED_BYTE_PIVOT = (topology::VOID_FILLED >> 1);
     inline constexpr auto SIGNED_BYTE_WRAP = (topology::VOID_FILLED + 1);
@@ -193,12 +193,17 @@ namespace physiology {
     inline constexpr auto NECRO_SHIFT_BASE = topology::DRAWER_COUNT - 1;
     inline constexpr auto RESERVE_PARABOLA_SHIFT = 2 * topology::DRAWER_COUNT;
     inline constexpr int HYPERTENSION_SHIFT = 4;
+    inline constexpr auto BOOT_GRID_DIM = topology::INVARIANT_PILLARS * 2 + 2;
+    inline constexpr auto BOOT_STEP_SHIFT = topology::INVARIANT_PILLARS + 1;
+    inline constexpr auto BOOT_OFFSET_DISPERSION = topology::PILLAR_OFFSET * 6 + 10;
+    inline constexpr auto BOOT_RESERVE = physiology::HALF_RESERVE;
+    inline constexpr int BOOT_RADIUS_INIT = 3;
     inline constexpr int OJAS_FORCE_SHIFT = 4;
     inline constexpr int PHERO_FORCE_SHIFT = 4;
     inline constexpr int OJAS_SCENT_SHIFT = 4;
     inline constexpr int CELL_RADIUS_DEFAULT = 1;
     inline constexpr int CELL_RADIUS_MAX = 255;
-    inline constexpr int SIZE_DRAG_SHIFT = 3;
+    inline constexpr int SIZE_DRAG_SHIFT = 1;
     inline constexpr int SIZE_METABOLIC_SHIFT = 2;
     inline constexpr int CLAUSTROPHOBIA_SHIFT = 1;
     inline constexpr auto PANIC_FLIGHT_SHIFT = topology::DRAWER_COUNT - 1;
@@ -300,6 +305,13 @@ namespace grazing {
     inline constexpr int GRAZING_INC = 1;
     inline constexpr int GRAZING_REGEN_RATE = 3;
     inline constexpr int GRAZING_MAX = 255;
+    inline constexpr int TOXIC_THRESHOLD = 40;
+    inline constexpr int TOXIC_SHIFT = 2;
+    inline constexpr int TOXIC_MAX_DOMAIN = 215;
+    inline constexpr int MEADOW_PATCH_COUNT = 40;
+    inline constexpr int MEADOW_PATCH_SIZE = 8;
+    inline constexpr int MEADOW_OJAS_MIN = 30;
+    inline constexpr int MEADOW_OJAS_MAX = 100;
 }
 } // namespace matrix
 

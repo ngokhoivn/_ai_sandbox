@@ -36,6 +36,8 @@ ls -l /dev/shm/*.bin
 
 pkill -f nirvana.sh; pkill -f bardo_daemon.py; pkill -f build/f0; pkill -f build/cakkhu_eye
 
+# Kiểm tra nhanh: nếu trả về HTTP 200 → camera còn sống
+curl -s --connect-timeout 2 http://127.0.0.1:8080/shot.jpg > /dev/null && echo "✅ Mắt đang mở" || echo "❌ Mắt đã đóng"
 
 ```
 

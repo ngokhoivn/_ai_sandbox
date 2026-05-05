@@ -52,6 +52,18 @@ pkill -f "bardo_daemon.py" > /dev/null 2>&1
 pkill -f "$DIR/build/cakkhu_eye" > /dev/null 2>&1
 pkill -f "$DIR/build/f0" > /dev/null 2>&1
 
-echo "[*] Tự động tắt IP Webcam trên Samsung..."
-adb shell am broadcast -a com.pas.webcam.control.STOP > /dev/null 2>&1 || true
-adb shell am force-stop com.pas.webcam > /dev/null 2>&1 || true
+# Canh gác trì hoãn: Đợi 5 phút, nếu không ai dùng lại thì mới tắt Mắt.
+# Nếu user mở lại nirvana.sh trong 5 phút → bardo_daemon sẽ chạy lại → watchdog tự hủy.
+WATCHDOG_DELAY=300  # 10 phút (giây)
+echo "[*] Mắt Kaya sẽ tự đóng sau 5 phút nếu không được triệu hồi lại..."
+(
+    sleep $WATCHDOG_DELAY
+    # Kiểm tra: thử lấy 1 frame từ camera. Nếu thất bại → không ai dùng → tắt Mắt
+    if ! curl -s --connect-timeout 2 http://127.0.0.1:8080/shot.jpg > /dev/null 2>&1; then
+        echo "[WATCHDOG] 5 phút đã qua. Camera không phản hồi. Đóng Mắt Kaya..."
+        "$DIR/closeeye.sh"
+    else
+        echo "[WATCHDOG] Camera vẫn đang hoạt động. Hủy lệnh đóng Mắt."
+    fi
+) &
+disown  # Tách watchdog khỏi shell cha để nó sống sót sau khi terminal đóng

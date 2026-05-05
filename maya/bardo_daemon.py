@@ -132,6 +132,26 @@ def main():
     vision.initialize_camera(camera_source)
     vision.pre_scan_queen()
 
+    # [EVO-63] (Round 6) TỬ CUNG MẸ (Mother's Womb Incubator)
+    # Khởi tạo màng bọc Membrane với Ojas dồi dào (255) TRƯỚC KHI spawn f0.
+    # Ngăn chặn Race Condition: f0 chạy hàng triệu ticks trong lúc Mắt (cakkhu_eye) 
+    # mất 50-100ms để khởi động, dẫn đến chết đói toàn bộ quần thể ngay khi vừa sinh ra.
+    membrane_path = '/dev/shm/citta_membrane.bin'
+    with open(membrane_path, 'wb') as f:
+        # [EVO-64] ĐỒNG CỎ RẢI RÁC: Nền = 0 (sa mạc), rải đốm cỏ nhỏ
+        m_data = np.zeros((MAP_H, MAP_W, 4), dtype=np.uint8)
+        PATCH_COUNT = MATRIX['GRAZING']['MEADOW_PATCH_COUNT']
+        PATCH_SIZE = MATRIX['GRAZING']['MEADOW_PATCH_SIZE']
+        OJAS_MIN = MATRIX['GRAZING']['MEADOW_OJAS_MIN']
+        OJAS_MAX = MATRIX['GRAZING']['MEADOW_OJAS_MAX']
+        for _ in range(PATCH_COUNT):
+            px = np.random.randint(PATCH_SIZE, MAP_W - PATCH_SIZE)
+            py = np.random.randint(PATCH_SIZE, MAP_H - PATCH_SIZE)
+            ojas_val = np.random.randint(OJAS_MIN, OJAS_MAX + 1)
+            half = PATCH_SIZE // 2
+            m_data[py-half:py+half, px-half:px+half, 0] = ojas_val
+        f.write(m_data.tobytes())
+
     # 4. Spawn CittaCore (F0)
     f0_path = os.path.join(ROOT_DIR, 'build', 'f0')
     if not os.path.exists(f0_path):
@@ -177,6 +197,25 @@ def main():
                 
         if membrane_mmap is not None:
             membrane_rgba = np.frombuffer(membrane_mmap, dtype=np.uint8).reshape((MAP_H, MAP_W, 4)).copy()
+            
+            # [EVO-63 Round 23] GRAZING REFILL: Giám sát tổng Ojas, spawn đốm mới khi cạn
+            ojas_channel = membrane_rgba[:, :, 0]
+            total_ojas = int(np.sum(ojas_channel))
+            REFILL_THRESHOLD = 50000  # Khi tổng Ojas < 50k (gần cạn)
+            if total_ojas < REFILL_THRESHOLD:
+                PATCH_SIZE = MATRIX['GRAZING']['MEADOW_PATCH_SIZE']
+                OJAS_MIN = MATRIX['GRAZING']['MEADOW_OJAS_MIN']
+                OJAS_MAX = MATRIX['GRAZING']['MEADOW_OJAS_MAX']
+                for _ in range(5):  # Spawn 5 đốm mỗi lần refill
+                    rx = np.random.randint(PATCH_SIZE, MAP_W - PATCH_SIZE)
+                    ry = np.random.randint(PATCH_SIZE, MAP_H - PATCH_SIZE)
+                    ojas_val = np.random.randint(OJAS_MIN, OJAS_MAX + 1)
+                    half = PATCH_SIZE // 2
+                    patch = np.frombuffer(membrane_mmap, dtype=np.uint8).reshape((MAP_H, MAP_W, 4))
+                    patch[ry-half:ry+half, rx-half:rx+half, 0] = np.clip(
+                        patch[ry-half:ry+half, rx-half:rx+half, 0].astype(np.int16) + ojas_val, 0, 255
+                    ).astype(np.uint8)
+                citta_logs.append(f"SAO BANG ROT: Ojas = {total_ojas}")
         
         # Gửi dữ liệu vào Mắt thần C++ (Chỉ gửi rupa_mask và grayscale)
         # B_channel (Mùi kiến) đã chuyển về C++, Python gửi mảng 0

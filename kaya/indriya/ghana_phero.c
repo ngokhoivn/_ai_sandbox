@@ -18,8 +18,8 @@ static int read_effective_phero(int x, int y, int salt) {
   int map_idx = cy * CAKKHU_W + cx;
 
   long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
-  static zen_u8 dummy = 0;
-  zen_u8 *ptr_mem = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)&dummy & ~valid_mem));
+  static zen_u8 dummy[4] = {0};
+  zen_u8 *ptr_mem = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)dummy & ~valid_mem));
   
   return ptr_mem[MEMBRANE_B_PHERO];
 }
@@ -28,8 +28,8 @@ static int read_effective_phero(int x, int y, int salt) {
 int kaya_cakkhu_get_phero(unsigned short cx, unsigned short cy) {
   int map_idx = cy * CAKKHU_W + cx;
   long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
-  static zen_u8 dummy = 0;
-  zen_u8 *ptr_mem = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)&dummy & ~valid_mem));
+  static zen_u8 dummy[4] = {0};
+  zen_u8 *ptr_mem = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)dummy & ~valid_mem));
   return ptr_mem[MEMBRANE_B_PHERO];
 }
 

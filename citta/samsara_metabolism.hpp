@@ -41,9 +41,6 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
     unsigned short t6_sx = 0, t6_sy = 0;
     kaya_alaya_get_coords(i, &t6_sx, &t6_sy);
     int t6_density = kaya_alaya_get_density((int)t6_sx, (int)t6_sy);
-    ojas = citta_formula_t6_cannibalism(
-        ojas, t6_density, zen::matrix::physiology::ZENO_SCAR_FLOOR,
-        zen::matrix::physiology::T6_PENALTY);
     zen::tension::feed_ojas(0, ojas); // Bơm Ojas vào Drawer 0
 
     // ════════════════════════════════════════════════════════
@@ -60,9 +57,8 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
     // Evidence: breathing.md §III, 00_ZEN_VISION.md §7
     // ════════════════════════════════════════════════════════
     int crush = citta_select(ojas < 0, -ojas, 0);
-    int grace_active = -(boot_grace_ticks > 0);
     int crush_pressure =
-        (crush / zen::matrix::topology::PISTON_FACTOR) & ~grace_active;
+        crush / zen::matrix::topology::PISTON_FACTOR;
     int cur_t = zen::genome::current_dna
                     .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
     int nxt_t = cur_t + crush_pressure;
@@ -89,6 +85,22 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // scent) Lấy thẳng tín hiệu quang học Ojas từ điểm (t6_sx, t6_sy). Ojas
       // này là Tuyến tính.
       int food_only = kaya_cakkhu_get_ojas(t6_sx, t6_sy);
+      // [EVO-63 Round 23] CẮN MẶT ĐẤT: Trừ Ojas pixel khi kiến ăn
+      kaya_kamma_set_grazing(i, (unsigned char)zen::matrix::grazing::GRAZING_INC);
+      // ════════════════════════════════════════════════════════
+      // [EVO-64] NGỘ ĐỘC CỎ (Toxic Overfeeding)
+      // Ojas > TOXIC_THRESHOLD → Phần dư qua Half-Sin → XOR Tension
+      // Half-Sin tạo đỉnh Bình Nguyên (plateau), XOR tạo rối loạn nhịp.
+      // Ăn ít = sống. Ăn nhiều = rối loạn nhịp tim → chết.
+      // ════════════════════════════════════════════════════════
+      int toxic_excess = food_only - (int)zen::matrix::grazing::TOXIC_THRESHOLD;
+      int toxic_dose = citta_half_sin(
+          citta_select(toxic_excess > 0, toxic_excess, 0),
+          (int)zen::matrix::grazing::TOXIC_MAX_DOMAIN,
+          (int)zen::matrix::grazing::TOXIC_SHIFT);
+      zen::genome::dna_xor_tension(toxic_dose);
+      // Kẹp dinh dưỡng: chỉ hấp thụ tối đa TOXIC_THRESHOLD
+      food_only = citta_min(food_only, (int)zen::matrix::grazing::TOXIC_THRESHOLD);
       // [EVO-55 §5.2] Quang Hợp Liên Tục — Không còn 3 pha (Solar/Lunar)
       int is_feeding = -(food_only > 0);
       int is_starving = ~is_feeding;
@@ -204,7 +216,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       int claustro_tax = citta_formula_claustrophobia_tax(
           cur_radius, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
           zen::matrix::physiology::CLAUSTROPHOBIA_SHIFT);
-      zen::genome::dna_punish_tension(claustro_tax);
+      zen::genome::dna_xor_tension(claustro_tax);
 
       // [EVO-55 P2: 1.Ten×2.Res & 3.Sca×2.Res]
       // Đọc Tension và Scar hiện tại để tính thuế Tâm lý học
@@ -228,7 +240,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // Mật độ láng giềng (0..8) tạo ra Lực Hoảng Loạn (Tension) và Sát thương Vật lý (Scar).
       // 1. Ngột Ngạt (Crowding Panic)
       int crowding_panic = t6_density << zen::matrix::physiology::DENSITY_PANIC_SHIFT;
-      zen::genome::dna_punish_tension(crowding_panic);
+      zen::genome::dna_xor_tension(crowding_panic);
       
       // [EVO-55] [8.Phe × 3.Sca] Bỏng Axit (Ăn mòn lớp vỏ)
       int acid_burn = citta_formula_acid_burn(abs_scent, zen::matrix::physiology::ACID_BURN_SHIFT);
@@ -312,7 +324,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
               cur_scar, (int)zen::matrix::topology::VOID_FILLED,
               zen::matrix::physiology::OJAS_CALM_SHIFT) &
           alive_mask;
-      zen::genome::dna_punish_tension(scar_stress);
+      zen::genome::dna_xor_tension(scar_stress);
 
       // [EVO-57 §6] ⑦ T7 — Obesity Hypertension (Huyết Áp Béo Phì)
       // Bụng càng no (Reserve tiến về 255), Lực ép càng mạnh. Định luật
@@ -322,14 +334,14 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
               nxt_r, (int)zen::matrix::topology::VOID_FILLED,
               zen::matrix::physiology::HYPERTENSION_SHIFT) &
           alive_mask;
-      zen::genome::dna_punish_tension(hypertension_stress);
+      zen::genome::dna_xor_tension(hypertension_stress);
 
       // [EVO-55 P2: 2.Res×1.Ten] STARVATION AGONY (Cơn Đau Chết Đói)
       // Càng đói (nxt_r thấp), lực ép căng thẳng (Tension) càng vọt lên.
       // Thay thế hàm nxt_r == 0 cứng nhắc cũ bằng một hàm tuyến tính dịch bit.
       int nxt_hunger = (int)zen::matrix::topology::VOID_FILLED - nxt_r;
       int agony_stress = nxt_hunger >> zen::matrix::physiology::STARVATION_AGONY_SHIFT;
-      zen::genome::dna_punish_tension(agony_stress);
+      zen::genome::dna_xor_tension(agony_stress);
     }
 
     // ════════════════════════════════════════════════════════════
@@ -397,11 +409,13 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
     }
 
     // ════════════════════════════════════════════════════════
-    // [S6 — PB-7: OVERFED → MIGRATION hoặc ÉP ĐẺ]
-    // Quá no + đông → chạy ra vùng trống (migration boost)
-    // Quá no + vắng + timer=0 → bơm tension ép đẻ
-    // Quá no + vắng + timer>0 → chờ hồi phục (không bơm)
-    // Axiom: A21 (năng lượng phải đi đâu đó), A33 (branchless)
+    // [S6 — EVO-63 Round 23: OVERFED → MIGRATION]
+    // > [!WARNING] [BỊ BÃI BỎ TỪ EVO-63 Round 23]
+    // > Force Birth (bơm +SHUNYATA_VOID_INC Tension vào kiến không đẻ)
+    // > vi phạm A55 Hemodynamic + INV-CORE-UNCAGED. Đã xóa sổ.
+    // > Năng lượng thừa xả qua Venous Trail + Migration Boost.
+    // > Áp suất mật độ (crowding_panic + density_crush) tự giải quyết.
+    // Axiom: A21 (năng lượng đi qua Di cư), A33 (branchless)
     // ════════════════════════════════════════════════════════
     {
       int cur_reserve =
@@ -416,20 +430,6 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // Wave 5: Diffusion Pressure replaces crowded threshold
       int diffusion_resistance =
           local_d << zen::matrix::physiology::DENSITY_RESISTANCE_SHIFT;
-      int overfed_pressure = cur_reserve - diffusion_resistance;
-      int can_birth_now = -(bt == 0);
-      int force_birth = -(overfed_pressure > 0) & can_birth_now;
-      int birth_tension_inc =
-          zen::matrix::physiology::SHUNYATA_VOID_INC & force_birth;
-      int cur_t_s6 =
-          (int)zen::genome::current_dna
-              .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
-      int nxt_t_s6 = cur_t_s6 + birth_tension_inc;
-      zen::genome::current_dna
-          .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] =
-          (zen::Byte)citta_select(
-              nxt_t_s6 > (int)zen::matrix::topology::VOID_FILLED,
-              (int)zen::matrix::topology::VOID_FILLED, nxt_t_s6);
 
       // [EVO-51] Wing Amplitude (Biên độ cánh suy giảm theo Tension và Scar)
       int cur_tension =
@@ -498,7 +498,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // [M-8: Vel×Ten] Kinetic Friction (Ma sát động năng)
       int kinetic_friction = citta_formula_kinetic_friction(
           internal_force, zen::matrix::physiology::KINETIC_FRICTION_SHIFT);
-      zen::genome::dna_punish_tension(kinetic_friction);
+      zen::genome::dna_xor_tension(kinetic_friction);
 
       // [BẢO TOÀN KHÔNG GIAN] Trả lại vật lý: Kích thước mới là thứ chiếm chỗ Mật Độ
       cur_size = citta_select(cur_size < (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, cur_size);
@@ -587,8 +587,6 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
 
       // [EVO-55] [1.Ten × 5.Gen] & [7.Oja × 5.Gen] Đồng Hồ Ngoại Di Truyền
       int final_tension = zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
-      int current_ojas_feed = (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] / 2; // Approximate ojas feed or ignore?
-      // Wait, ojas_feed is computed at line 250! I can't read it here.
       // Let's re-read Ojas from Cakkhu (food_only)
       int final_food = kaya_cakkhu_get_ojas(sx, sy);
       int epigenetic_delta = citta_formula_epigenetic_clock(
@@ -640,6 +638,13 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
     // chuyển ra cuối tick (dòng ~657). Trước đây nó chạy N lần/tick
     // (N = active_cell_count ≈ 335K), mỗi lần ghi EEPROM = syscall.
     // Gây nghẽn I/O: chỉ 4 ticks/s. Giờ chạy 1 lần/tick cho Cell 0.
+    // [EVO-63 Round 14] ĐỒNG BỘ NHỤC THỂ (SHM SYNC)
+    // f0 tính toán xong phải ghi ngược lại SHM để HUD và Kamma thấy được sự sống
+    // Sử dụng current_dna để tránh lỗi scope biến
+    kaya_alaya_set_reserve(i, zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]);
+    kaya_alaya_set_tension(i, zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION]);
+    kaya_alaya_set_scar(i, zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR]);
+
     zen::genome::mandala_grid[i] = zen::genome::current_dna;
   }
   // [DEBUG BEACON] B5: Qua cell loop 1

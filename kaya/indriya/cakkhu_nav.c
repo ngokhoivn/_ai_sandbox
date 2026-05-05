@@ -37,13 +37,15 @@ int kaya_cakkhu_read(int cell_idx) {
   int gen = (int)kaya_alaya_get_gen(cell_idx);
 
   // [EVO-51 §8.2] Phase Angle θ — nhịp đập cánh, tăng mỗi tick
-  // uint16_t overflow tự nhiên: 0→65535→0 = quay vòng
-  static unsigned short phase_counter = 0;
-  phase_counter += 4096; // [BYPASS_MAGIC] ~16 vòng đập cánh mỗi 65536 ticks
-  unsigned short theta = (unsigned short)(phase_counter + (unsigned short)(cell_idx * 7919)); // [BYPASS_MAGIC] mỗi cell lệch pha
+  // Thay vì static phase_counter bị ảnh hưởng bởi active_cells (gây lỗi Diode trôi dạt)
+  // Ta dùng tick_salt để đồng bộ vòng quay vũ trụ: 1 vòng = 16 ticks (4096 * 16 = 65536)
+  unsigned short theta = (unsigned short)((tick_salt * 4096) + (cell_idx * 7919));
 
   // Biên độ cánh suy giảm theo Tension và Scar (EVO-51 §8.2: bướm già/sẹo đập yếu)
   int amplitude = citta_formula_wing_amplitude(reserve, tension, scar, 255, 8, 22); // [BYPASS_MAGIC] base=8px, shift=22
+  // [EVO-63 Round 10] Minimum Radar: (4 * 32768) >> 16 = 2 → kiến luôn quét được ít nhất 2px
+  // Ngăn chặn Mù Tuyệt Đối khi reserve=0 (amplitude=1 → scan=0 → đứng im vĩnh viễn)
+  amplitude = citta_formula_cascade_select(-(amplitude < 4), 4, amplitude); // [BYPASS_MAGIC]
 
   // Tính số cánh k_q4 với Genetic Drag
   int v_q4 = (int)kaya_alaya_get_last_step(cell_idx);
@@ -67,7 +69,8 @@ int kaya_cakkhu_read(int cell_idx) {
   uint16_t scan_theta = theta;
 
   #define ROSE_SCAN_ONE do { \
-    citta_rose_point(&scan_dx, &scan_dy, scan_theta, k_q4, amplitude); \
+    scan_dx = (int32_t)((((int64_t)amplitude * (int64_t)citta_q16_sin_fast(scan_theta + 16384)) + 32768) >> 16); \
+    scan_dy = (int32_t)((((int64_t)amplitude * (int64_t)citta_q16_sin_fast(scan_theta)) + 32768) >> 16); \
     int sx = (int)cx + scan_dx; \
     int sy = (int)cy + scan_dy; \
     sx = citta_formula_coord_clamp(sx, CAKKHU_W); \
@@ -97,10 +100,11 @@ int kaya_cakkhu_read(int cell_idx) {
   int final_dx = citta_formula_cascade_select(no_ojas_diff, best_phero_dx, best_ojas_dx);
   int final_dy = citta_formula_cascade_select(no_ojas_diff, best_phero_dy, best_ojas_dy);
 
-  // [EVO-51] THETA FALLBACK (Thay thế Jitter)
-  // Khi mù hoàn toàn, đi theo hướng của cánh hiện tại (xoắn ốc tự nhiên)
-  int default_dx, default_dy;
-  citta_rose_point(&default_dx, &default_dy, theta, k_q4, amplitude);
+  // [EVO-63 Round 11] THETA FALLBACK (Thay thế Jitter)
+  // Khi mù hoàn toàn, đi theo hướng của cánh hiện tại (Quỹ đạo tròn đều)
+  // Phải cộng 32768 để Rounding Đối Xứng (chống bias trôi dạt vô cực về góc Trái-Trên)
+  int default_dx = (int32_t)((((int64_t)amplitude * (int64_t)citta_q16_sin_fast(theta + 16384)) + 32768) >> 16);
+  int default_dy = (int32_t)((((int64_t)amplitude * (int64_t)citta_q16_sin_fast(theta)) + 32768) >> 16);
   final_dx = citta_formula_cascade_select(completely_lost, default_dx, final_dx);
   final_dy = citta_formula_cascade_select(completely_lost, default_dy, final_dy);
 
@@ -147,9 +151,8 @@ int kaya_cakkhu_read(int cell_idx) {
 
   kaya_alaya_update_position(cell_idx, nx, ny, v_q4);
 
-  // [PB-2] T6 Cannibalism: Gọi hàm Toán SSOT kiểm tra chết đói
-  int new_density = kaya_alaya_get_density(nx, ny);
-  ret_ojas = citta_formula_t6_cannibalism(best_ojas, new_density, 63, T6_PENALTY); // 63 is KAYA_ZENO_SCAR_FLOOR
+  // [PB-2] T6 Cannibalism: Đã bị xóa bỏ bởi EVO-63 Round 22. Ojas truyền thẳng về Lõi.
+  ret_ojas = best_ojas;
 
   // [PB-7] Chi phí di chuyển hình sin: thấp ở 2 cực (đói/no), cao ở giữa
   int actual_step = citta_formula_cascade_select(completely_lost, 1, step); // Jitter fallback thay bằng select

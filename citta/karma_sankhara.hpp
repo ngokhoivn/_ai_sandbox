@@ -397,7 +397,8 @@ inline int manas_decay_healing(int cell_idx, int external_mass) {
   int decay_delta = (external_mass >> 2) + (healing_force >> 3);
   Axis &manas = genome::current_dna.indriya_drawers[5];
   manas = axis_clamp(static_cast<int>(manas) + decay_delta);
-  return external_mass - decay_delta;
+  int nxt_mass = external_mass - decay_delta;
+  return citta_select(nxt_mass < 1, 1, nxt_mass);
 }
 
 inline void tension_tick(bool frame_valid, bool handler_exists,

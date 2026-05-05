@@ -29,8 +29,11 @@ class HudRenderer:
             # 1. Thức ăn (Membrane R - 0) -> Biến thành Xanh Lục (Frame 1)
             frame[:, :, 1] = np.clip(frame[:, :, 1].astype(np.int16) + membrane_resized[:, :, 0], 0, 255).astype(np.uint8)
             
-            # 2. Kiến thợ / Pheromone (Membrane A - 3) -> Biến thành màu Đỏ máu (Frame 2)
-            frame[:, :, 2] = np.clip(frame[:, :, 2].astype(np.int16) + membrane_resized[:, :, 3], 0, 255).astype(np.uint8)
+            # 2. Kiến thợ / Pheromone (Membrane A - 3) -> Biến thành màu Đỏ máu (Frame 2) (Opaque)
+            ant_mask = membrane_resized[:, :, 3] > 0
+            frame[ant_mask, 0] = 0
+            frame[ant_mask, 1] = 0
+            frame[ant_mask, 2] = 255
             
             # 3. Hoại tử / Xác chết (Membrane G - 1) -> Biến thành màu Trắng tro xương (Cộng vào cả 3 kênh)
             necromone = membrane_resized[:, :, 1]

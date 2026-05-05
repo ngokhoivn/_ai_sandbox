@@ -4,7 +4,6 @@
 
 #include "samsara_boot.hpp"
 #include "samsara_metabolism.hpp"
-#include "samsara_piston.hpp"
 #include "samsara_apoptosis.hpp"
 #include "samsara_io.hpp"
 #include "samsara_election.hpp"
@@ -32,7 +31,6 @@ extern "C" void _start() {
     int explode_count = 0;
 
     zen::samsara::phase_metabolism(explode_count, boot_grace_ticks, dbg_tick);
-    zen::samsara::phase_piston();
     zen::samsara::phase_apoptosis(explode_count, dbg_tick);
     
     // [BOUNDARY IO] Cập nhật con trỏ Mmap (Thử lại nếu Python daemon sụp)

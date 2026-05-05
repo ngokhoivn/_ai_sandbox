@@ -165,7 +165,7 @@
         "VENOUS_TRAIL_SHIFT": 3,
         "FEED_COMPRESS_SHIFT": 1,
         "VENOUS_TRAIL_COST_SHIFT": 4,
-        "BOOT_GRACE_TICKS": "physiology::RESONANCE_MAX - physiology::TRAUMA_DELTA",
+        "BOOT_GRACE_TICKS": "topology::VOID_FILLED - topology::PILLAR_OFFSET",
         "HEALING_BIRTH_THRESHOLD": "(1024 + physiology::ZENO_SCAR_FLOOR - 1) / physiology::ZENO_SCAR_FLOOR",
         "SIGNED_BYTE_PIVOT": "(topology::VOID_FILLED >> 1)",
         "SIGNED_BYTE_WRAP": "(topology::VOID_FILLED + 1)",
@@ -188,12 +188,17 @@
         "NECRO_SHIFT_BASE": "topology::DRAWER_COUNT - 1",
         "RESERVE_PARABOLA_SHIFT": "2 * topology::DRAWER_COUNT",
         "HYPERTENSION_SHIFT": 4,
+        "BOOT_GRID_DIM": "topology::INVARIANT_PILLARS * 2 + 2",
+        "BOOT_STEP_SHIFT": "topology::INVARIANT_PILLARS + 1",
+        "BOOT_OFFSET_DISPERSION": "topology::PILLAR_OFFSET * 6 + 10",
+        "BOOT_RESERVE": "physiology::HALF_RESERVE",
+        "BOOT_RADIUS_INIT": 3,
         "OJAS_FORCE_SHIFT": 4,
         "PHERO_FORCE_SHIFT": 4,
         "OJAS_SCENT_SHIFT": 4,
         "CELL_RADIUS_DEFAULT": 1,
         "CELL_RADIUS_MAX": 255,
-        "SIZE_DRAG_SHIFT": 3,
+        "SIZE_DRAG_SHIFT": 1,
         "SIZE_METABOLIC_SHIFT": 2,
         "CLAUSTROPHOBIA_SHIFT": 1,
         "PANIC_FLIGHT_SHIFT": "topology::DRAWER_COUNT - 1",
@@ -294,6 +299,13 @@
     "GRAZING": {
         "GRAZING_INC": 1,
         "GRAZING_REGEN_RATE": 3,
-        "GRAZING_MAX": 255
+        "GRAZING_MAX": 255,
+        "TOXIC_THRESHOLD": 40,
+        "TOXIC_SHIFT": 2,
+        "TOXIC_MAX_DOMAIN": 215,
+        "MEADOW_PATCH_COUNT": 40,
+        "MEADOW_PATCH_SIZE": 8,
+        "MEADOW_OJAS_MIN": 30,
+        "MEADOW_OJAS_MAX": 100
     }
 }

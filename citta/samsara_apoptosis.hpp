@@ -1,6 +1,5 @@
 // @dukkha: Máy chém Naraka bắt buộc khai báo nỗi đau.
 #pragma once
-#include "samsara_piston.hpp"
 
 namespace zen::samsara {
 inline void phase_apoptosis(int &explode_count, int dbg_tick) {
@@ -94,9 +93,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
 
     // ════════════════════════════════════════════════════════════
     // [CP-2 — HỐ GIUN TẬP THỂ (WORMHOLE GROUP TENSION)]
-    // Khi cell[i] nổ (explode=1), sẹo KHÔNG ghi vào void[1] (Scar)
-    // vì Phase 0.5 Piston sẽ ghim nó tại 63 → không bao giờ đủ
-    // để giết ai. Thay vào đó, bắn thẳng vào void[0] (TENSION)
+    // Khi cell[i] nổ (explode=1), sẹo bắn thẳng vào void[0] (TENSION)
     // của TOÀN BỘ 4 hàng xóm: Cha, Trái, Phải, Affinity.
     //
     // Hiệu ứng Physarum: Co rút cục bộ (Local Contraction)
@@ -145,12 +142,6 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
                                    zen::matrix::system::SYS_STDERR, -1);
     zen::syscall::write(dbg_fd_b5a5, "[B5a5]AFF\n",
                         zen::matrix::debug::BEACON_LEN_B5A);
-
-    zen::Byte &parent_tension =
-        zen::genome::mandala_grid[parent]
-            .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
-    parent_tension = citta_select(
-        apply_death, zen::matrix::topology::VOID_FILLED, parent_tension);
 
     // ════════════════════════════════════════════════════════════
     // [PB-6 — NECROMONE] Xịt mùi chết lên ô vật lý khi cell nổ
