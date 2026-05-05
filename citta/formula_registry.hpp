@@ -680,6 +680,17 @@ static inline int32_t citta_formula_senility_drag(int32_t gen, int32_t velocity,
     return citta_select(velocity > drag, velocity - drag, 0);
 }
 
+// [M-16: Siz×Vel] Viscous Size Drag (Lực cản Lượng tử từ Không gian)
+// Định luật Stokes Lượng tử: Lực cản không tăng dần, mà vả đòn nặng nề mỗi khi vượt ngưỡng lượng tử.
+static inline int32_t citta_formula_viscous_size_drag(int32_t cur_size, int32_t velocity, int32_t quantum_shift, int32_t drag_shift) {
+    int32_t quantum_size = cur_size >> quantum_shift; 
+    // [INV-CORE-123] Cấm nhân 2 biến trạng thái (velocity * quantum_size).
+    // Phải dùng Lượng Tử Hóa Bậc Thang (2^n) thông qua dịch bit.
+    int32_t base_drag = velocity >> drag_shift;
+    int32_t drag = citta_select(quantum_size > 0, base_drag << (quantum_size - 1), 0);
+    return citta_select(velocity > drag, velocity - drag, 0);
+}
+
 // [5.Gen × 8.Phe] Mùi Tuổi Tác: Tế bào già nua bốc ra mùi hương đặc trưng.
 static inline int32_t citta_formula_old_age_scent(int32_t gen, int32_t shift) {
     return gen >> shift;

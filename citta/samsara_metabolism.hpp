@@ -172,7 +172,8 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
           scent_nav, 510, // [BYPASS_MAGIC] max(positive_scent) + max(phero_val)
                           // = 255 + 255
           zen::matrix::physiology::PHERO_RESONANCE_SHIFT);
-      zen::genome::dna_punish_tension(phero_panic_tax);
+      // [EVO-63] Khứu giác Đám đông XOR: Quá hoảng loạn gây ra hiệu ứng Đóng Băng (Freeze)
+      zen::genome::dna_xor_tension(phero_panic_tax);
 
       int hunger = (int)zen::matrix::topology::VOID_FILLED - (int)reserve;
       // [EVO-59] Chirality Trail Modulation (Đảo Chirality!)
@@ -268,7 +269,8 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // Đứng trong ánh sáng và ăn no → căng thẳng xoa dịu.
       int calm_amount =
           (ojas_feed >> zen::matrix::physiology::OJAS_CALM_SHIFT) & is_feeding;
-      zen::genome::dna_punish_tension(-calm_amount);
+      // [EVO-63] Ojas XOR: Sốc năng lượng hoặc Xoa dịu
+      zen::genome::dna_xor_tension(calm_amount);
 
       // [EVO-13 §FOSSIL] BƯỚC 3: GHI SỔ NỢ/CÓ VÀO DẠ DÀY (Reserve Record)
       // [EVO-55] Ghi Sổ Nợ/Có
@@ -461,14 +463,17 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
 
       // [EVO-55] [5.Gen × 6.Vel] Lão Suy (Senility Drag)
       int gen_val = (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
-      int senility_drag = citta_formula_senility_drag(
+      internal_force = citta_formula_senility_drag(
           gen_val, internal_force, zen::matrix::physiology::SENILITY_DRAG_SHIFT);
-      internal_force = citta_select(internal_force > senility_drag, internal_force - senility_drag, 0);
 
       // [EVO-55] [3.Sca × 6.Vel] Què Quặt (Cripple)
-      int cripple_effect = citta_formula_scar_cripple(
+      internal_force = citta_formula_scar_cripple(
           cur_scar, internal_force, zen::matrix::physiology::SCAR_CRIPPLE_SHIFT);
-      internal_force = citta_select(internal_force > cripple_effect, internal_force - cripple_effect, 0);
+
+      // [9.Siz × 6.Vel] Viscous Size Drag (Đại lượng vô hướng lượng tử)
+      int cur_size = (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE];
+      internal_force = citta_formula_viscous_size_drag(
+          cur_size, internal_force, zen::matrix::topology::DRAWER_COUNT, 1);
 
       // [EVO-55] [6.Vel × 8.Phe] Gió Động Năng (Wind Dilution)
       int p_intensity = pending_scent_emission & zen::matrix::physiology::SCENT_INTEN_MASK;
@@ -495,7 +500,9 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
           internal_force, zen::matrix::physiology::KINETIC_FRICTION_SHIFT);
       zen::genome::dna_punish_tension(kinetic_friction);
 
-      kaya_alaya_set_mass(i, (short)internal_force);
+      // [BẢO TOÀN KHÔNG GIAN] Trả lại vật lý: Kích thước mới là thứ chiếm chỗ Mật Độ
+      cur_size = citta_select(cur_size < (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, cur_size);
+      kaya_alaya_set_mass(i, (short)cur_size);
       kaya_alaya_set_reserve(
           i, zen::genome::current_dna
                  .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]);

@@ -1,6 +1,7 @@
 # Nhật Ký: EVO-64 - SOMATIC ATROPHY (Sự Teo Tóp & Què Quặt)
 **Ngày:** 05/05/2026
 **Trạng thái:** 🟡 WAITING FOR AUDIT (Đã có chứng cứ vật lý)
+> Con agent ngu ngốc tự tiện tạo evo mới
 
 ## 1. Chứng Cứ Hộc Máu (AGNI Output)
 Luật `SomaticAtrophyGate (INV-CORE-128)` đã được đặt vào Naraka để ép buộc Tensegrity của Cụm 2. AGNI đã phán quyết tử hình:

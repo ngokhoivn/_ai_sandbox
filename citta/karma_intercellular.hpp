@@ -179,10 +179,10 @@ inline void trophallaxis_share(int my_idx, int neighbor_idx, int apply) {
   int res_my_can = citta_clamp(my_res + meat_bite, 0, (int)zen::matrix::topology::VOID_FILLED);
   int size_nb_can = citta_clamp(nb_size - meat_bite, 0, (int)zen::matrix::topology::VOID_FILLED);
 
-  // [EVO-56 §3.3] Vòng Xoáy Tang Tóc: 3.Sca(xác) → 3.Sca(bản thân)
-  constexpr int GRIEF_SHIFT = 3;  // [BYPASS_MAGIC] Nhận 1/8 Sẹo của xác
+  // [EVO-63] Sinh thái học XOR: Ăn xác lật pha Nỗi đau (Catharsis/Shock)
+  constexpr int GRIEF_SHIFT = 2;  // [BYPASS_MAGIC] Mặt nạ XOR max 63
   int trauma_bite = (nb_scar >> GRIEF_SHIFT) & apply & is_corpse;
-  int scar_my_can = citta_clamp(my_scar + trauma_bite, 0, (int)zen::matrix::topology::VOID_FILLED);
+  int scar_my_can = my_scar ^ trauma_bite; // O(1) Không cần clamp
 
   // ═══ GHI KẾT QUẢ: citta_select O(1) chọn nhánh ═══
   // Reserve bản thân: Cannibalism hoặc Trophallaxis

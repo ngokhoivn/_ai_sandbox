@@ -175,19 +175,22 @@ Vòng `for(i=0..N)` trong `samsara_metabolism.hpp` và `samsara_apoptosis.hpp` k
 
 ## §4. Ma Trận Tuân Thủ Hridaya (Hridaya Compliance Matrix)
 
-*Mỗi ô hỏi: "Hàm truyền từ Hàng → Cột có tuân theo `citta_formula_hridaya_static` (half-sin + floor) chưa?"*
+*Mỗi ô giải đáp bản chất lực truyền từ Hàng ──▶ Cột đang sử dụng công cụ Toán học nào.*
+- **✅ Phi Tuyến (Hridaya / Sinh học):** Bị bẻ cong bởi cảm xúc (Half-sin, Parabola).
+- **🔒 Tuyến Tính (Vật lý / Đóng băng):** Lực vật lý tuyệt đối, cấm bẻ cong (Toán tử Dịch Bit `>>`, Cộng trừ).
+- **➖ Gián Tiếp (Cách ly / Null):** Không có tương tác trong 1 tick. Chuỗi nhân quả bị đứt gãy có chủ đích.
 
 | × | 1.Ten | 2.Res | 3.Sca | 4.Den | 5.Gen | 6.Vel | 7.Oja | 8.Phe | 9.Siz |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **1.Ten** | ⬛ | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | ✅ | ✅ |
-| **2.Res** | ✅ | ⬛ | ✅ | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
-| **3.Sca** | ✅ | ✅ | ⬛ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| **4.Den** | ✅ | ✅ | ✅ | ⬛ | ❌ | ✅ | ❌ | ❌ | ❌ |
-| **5.Gen** | ✅ | ❌ | ✅ | ✅ | ⬛ | ❌ | ✅ | ❌ | ✅ |
-| **6.Vel** | ✅ | ✅ | ✅ | ❌ | ❌ | ⬛ | ❌ | ❌ | ❌ |
-| **7.Oja** | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ | ⬛ | ❌ | ❌ |
-| **8.Phe** | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ⬛ | ❌ |
-| **9.Siz** | ❌ | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ | ✅ | ⬛ |
+| **1.Ten** | ⬛ | 🔒 | ✅ | ➖ | ✅ | ✅ | ➖ | ✅ | ➖ |
+| **2.Res** | 🔒 | ⬛ | ✅ | ➖ | ✅ | ✅ | ➖ | ✅ | ✅ |
+| **3.Sca** | ➖ | 🔒 | ⬛ | ➖ | ➖ | 🔒 | ➖ | ✅ | ✅ |
+| **4.Den** | 🔒 | 🔒 | 🔒 | ⬛ | ➖ | ✅ | ✅ | ➖ | ➖ |
+| **5.Gen** | ✅ | ✅ | ✅ | ➖ | ⬛ | 🔒 | ✅ | 🔒 | ✅ |
+| **6.Vel** | 🔒 | 🔒 | 🔒 | ➖ | ➖ | ⬛ | ➖ | 🔒 | ➖ |
+| **7.Oja** | ➖ | ✅ | ➖ | ➖ | ✅ | ➖ | ⬛ | ➖ | ➖ |
+| **8.Phe** | ➖ | 🔒 | ➖ | ➖ | ➖ | ➖ | ➖ | ⬛ | ➖ |
+| **9.Siz** | ➖ | ➖ | ➖ | 🔒 | ➖ | 🔒 | ➖ | ✅ | ⬛ |
 
 ### Lộ Trình Kiểm Toán (72 Task Độc Lập):
 Việc chuyển đổi hàm truyền (như P0 hay P1) KHÔNG tự động giải quyết các ô tương quan trong ma trận. SSOT chỉ cung cấp một hàm chuẩn (`hridaya_static`), nhưng việc áp dụng nó đòi hỏi phải audit **từng ô một trong 72 ô ❌**. Mỗi ô là một task kiểm toán riêng biệt để quyết định áp dụng half-sin hay giữ tuyến tính:
@@ -201,7 +204,7 @@ Việc chuyển đổi hàm truyền (như P0 hay P1) KHÔNG tự động giải
 
 ### §4.1. Ghi nhận Tích hợp EVO-57 (Wave 4 & 5 - Uncaged Selection)
 Quá trình dỡ bỏ lồng kính nhân tạo ở Wave 4 và Wave 5 đã chính thức tô xanh (`✅`) thêm 3 ô giao lực cực kỳ quan trọng, chuyển hóa các rào cản nhị phân thành hàm truyền động lực học:
-- **Ô [9.Siz × 6.Vel] (Viscous Size Drag):** Triệt tiêu lồng `MAX_STEP_Q4`. Khối lượng của hạt bụi (Size) giờ đây trực tiếp sinh ra ma sát nhớt, kéo lùi gia tốc (Velocity) của hệ thống.
+- **Ô [9.Siz × 6.Vel] (Viscous Size Drag):** Triệt tiêu lồng `MAX_STEP_Q4`. Khối lượng của hạt bụi (Size) trực tiếp sinh ra ma sát nhớt kéo lùi gia tốc (Velocity). Đã được kiểm toán và **BẮT BUỘC giữ nguyên Tuyến tính ❌** thông qua Bước Nhảy Lượng Tử (`quantum_size = cur_size >> DRAWER_COUNT`), tuân thủ định lý `INV-CORE-123` (Cấm nhân hai biến trạng thái) bằng cách dùng phép dịch bit (`base_drag << (quantum_size - 1)`). Quần thể chính thức phân ly thành 4 Loài (Kiến, Sói, Gấu, Voi).
 - **Ô [4.Den × 2.Res] (Diffusion Equilibrium):** Triệt tiêu lồng `BIRTH_DENSITY_MAX`. Tế bào đẻ không bị chặn cứng, mà diễn ra sự giằng xé giữa Áp suất sinh dục (từ Reserve) và Lực cản khuếch tán (từ Density).
 - **Ô [4.Den × 6.Vel] (Migration Pressure):** Triệt tiêu lồng `GRAZING_TOXIC_THRESHOLD`. Sự chật chội (Density) đè nén lên tế bào No (Reserve cao), ép chúng phải kích nổ gia tốc (Velocity) để di cư thay vì bị ngộ độc.
 
@@ -232,6 +235,12 @@ Sự trồi sinh của Tầng 2 (Belyaev Layer) thông qua Sóng Lượng Tử. 
 - **✅ Ô [2.Res × 3.Sca] (Tự Chữa Lành):** Sóng tĩnh (Nữ) đẩy Shift xuống, tăng cường hồi phục Sẹo.
 - **✅ Ô [1.Ten × 3.Sca] (Rối Loạn Tự Hoại):** Sóng đỉnh (Nam) đẩy Shift xuống, gia tăng tốc độ tự xé màng tế bào khi hoảng loạn.
 - **✅ Ô [5.Gen × 1.Ten] & [5.Gen × 3.Sca] (Lão suy & Mỏng manh):** Đã được TỰ ĐỘNG LẤP KÍN nhờ việc nhúng biến số Lão hóa (`Gen`) vào `life_wave` để tính toán Sẹo và Hoảng loạn ở 2 ô trên.
+
+### §4.7. Ghi nhận Tích hợp Tường Lửa Không Gian & Lão Suy (Spatial & Senility Audit)
+Rà soát đợt phẫu thuật tịnh hóa Nhóm Không Gian, đóng băng hoàn toàn các ma sát tuyến tính (giữ nguyên ❌):
+- **❌ Ô [5.Gen × 6.Vel] (Senility Drag):** Tuổi già kéo lùi động năng. Đã được khắc phục lỗi "trừ kép" (Double Subtraction), trở thành ma sát tuyến tính O(1).
+- **❌ Ô [3.Sca × 6.Vel] (Cripple Effect):** Thương tích kéo lùi động năng. Tương tự Senility Drag, trừ thẳng 1 lần vào gia tốc cuối cùng.
+- **❌ Ô [9.Siz ──▶ 4.Den] (Bảo Toàn Khối Lượng):** Triệt tiêu Sóng xung kích động năng. Mật độ không gian (Den) giờ đây phản ánh chính xác 100% Kích thước (Siz), chấm dứt nghịch lý "hạt bụi chạy nhanh thì to bằng con voi". Đóng băng vĩnh viễn cột `4.Den` dưới dạng Tường Lửa Vật Lý.
 
 ---
 
