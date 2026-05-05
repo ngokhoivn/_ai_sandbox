@@ -178,18 +178,19 @@ Vòng `for(i=0..N)` trong `samsara_metabolism.hpp` và `samsara_apoptosis.hpp` k
 *Mỗi ô giải đáp bản chất lực truyền từ Hàng ──▶ Cột đang sử dụng công cụ Toán học nào.*
 - **✅ Phi Tuyến (Hridaya / Sinh học):** Bị bẻ cong bởi cảm xúc (Half-sin, Parabola).
 - **🔒 Tuyến Tính (Vật lý / Đóng băng):** Lực vật lý tuyệt đối, cấm bẻ cong (Toán tử Dịch Bit `>>`, Cộng trừ).
+- **☯️ Đảo Pha (XOR / Dao Động):** Toán học Boolean biến xung lực thành dao động thư giãn (Phase Inversion).
 - **➖ Gián Tiếp (Cách ly / Null):** Không có tương tác trong 1 tick. Chuỗi nhân quả bị đứt gãy có chủ đích.
 
 | × | 1.Ten | 2.Res | 3.Sca | 4.Den | 5.Gen | 6.Vel | 7.Oja | 8.Phe | 9.Siz |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **1.Ten** | ⬛ | 🔒 | ✅ | ➖ | ✅ | ✅ | ➖ | ✅ | ➖ |
-| **2.Res** | 🔒 | ⬛ | ✅ | ➖ | ✅ | ✅ | ➖ | ✅ | ✅ |
-| **3.Sca** | ➖ | 🔒 | ⬛ | ➖ | ➖ | 🔒 | ➖ | ✅ | ✅ |
+| **2.Res** | 🔒 | ⬛ | ✅ | ➖ | ✅ | ✅ | ➖ | 🔒 | ✅ |
+| **3.Sca** | ➖ | 🔒 | ☯️ | ➖ | ➖ | 🔒 | ➖ | ✅ | ✅ |
 | **4.Den** | 🔒 | 🔒 | 🔒 | ⬛ | ➖ | ✅ | ✅ | ➖ | ➖ |
 | **5.Gen** | ✅ | ✅ | ✅ | ➖ | ⬛ | 🔒 | ✅ | 🔒 | ✅ |
 | **6.Vel** | 🔒 | 🔒 | 🔒 | ➖ | ➖ | ⬛ | ➖ | 🔒 | ➖ |
-| **7.Oja** | ➖ | ✅ | ➖ | ➖ | ✅ | ➖ | ⬛ | ➖ | ➖ |
-| **8.Phe** | ➖ | 🔒 | ➖ | ➖ | ➖ | ➖ | ➖ | ⬛ | ➖ |
+| **7.Oja** | ☯️ | ✅ | ➖ | ➖ | ✅ | ➖ | ⬛ | ➖ | ➖ |
+| **8.Phe** | ☯️ | 🔒 | ➖ | ➖ | ➖ | ➖ | ➖ | ⬛ | ➖ |
 | **9.Siz** | ➖ | ➖ | ➖ | 🔒 | ➖ | 🔒 | ➖ | ✅ | ⬛ |
 
 ### Lộ Trình Kiểm Toán (72 Task Độc Lập):

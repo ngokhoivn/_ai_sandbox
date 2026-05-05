@@ -52,6 +52,10 @@ Kẻ sống sẽ cắn vào Sinh khối (`Size`) của cái xác.
 **Kết quả:** Cái xác bị phân hủy dần. Khi `Size = 0`, slot bộ nhớ đó chính thức trở thành "Hư Không Tinh Khiết", có thể bị tái sử dụng (Reuse) bởi `samsara_birth`.
 
 ### Cặp 3: Độc Tính Của Tử Thi (Vòng Xoáy Tang Tóc) — `3.Sca(Hàng xóm) → 3.Sca(Bản thân)`
+
+> [!WARNING]
+> [BỊ BÃI BỎ TỪ EVO-63] Cơ chế cộng tuyến tính Sẹo (`my_scar + trauma_bite`) đã bị thay thế bằng XOR Đảo Pha (`my_scar ^ trauma_bite`). Tế bào trầm cảm ăn xác chết giờ được chữa lành (Catharsis) thay vì chết chùm (Cascading Death). `GRIEF_SHIFT` đổi từ 3 xuống 2. Xem [63_PHASE_INVERSION.md §3.3](./63_PHASE_INVERSION.md).
+
 Xác chết không phải là thức ăn sạch. Nó mang theo Nỗi đau tột cùng (`Scar`) từ khoảnh khắc nó nổ tung.
 - Kẻ sống khi nuốt Sinh khối (`Size`) cũng đồng thời nuốt phải Nỗi đau (`Scar`) của cái xác.
 - **Tính người trong Toán học:** Như anh nói, đây chính xác là cách con người đối diện với cái chết của người thân. Kẻ sống "ôm" cái chết đó vào lòng (hấp thụ `Scar`). Lượng Sẹo này một mặt làm tăng sức chịu đựng, trở thành **Động lực sinh tồn** (Đẩy Reserve lên cao nhờ ăn Size). Mặt khác, nếu nỗi đau quá lớn (Fractal Trauma), nó sẽ đẩy `Tension` của kẻ sống vượt ngưỡng 255, khiến kẻ sống **tự giết chính mình** (Apoptosis theo gót người thân). Việc ăn xác vừa là phép cộng sinh tồn, vừa là án tử hình.

@@ -728,6 +728,7 @@ affinity_idx = clamp_right(target, N)                     (1 phép kẹp, O(1))
 | **AIP₄** | **A44 ∩ A21 ∩ A33** | **Bất Biến Topo 63: 3 công thức độc lập hội tụ về `2^DRAWER_COUNT - 1`** | **✅ EVIDENCE (27/04)** |
 | **AIP₅** | **A21 ∩ A34 ∩ A45 ∩ A33** | **Tường Lửa 2 Chiều Khuẩn Lạc: Withdrawal (#29) chặn từ trên xuống (Ojas cao→thấp), Density (#23) chặn từ dưới lên (Ojas thấp→cao). Ranh giới giữa các khuẩn lạc trồi sinh tự nhiên.** | **✅ EMERGENT (30/04)** |
 | **AIP₆** | **A44 ∩ A21 ∩ A33 ∩ A45** | **Parabol Logistic: `P × x × (1-x)`. Hệ số `P = INVARIANT_PILLARS = 4`. Xây dựng = Parabol (lên chậm, đỉnh phẳng), Phá hủy = `P^t` (exponential). Bất đối xứng thời gian.** | **✅ EVIDENCE (02/05)** |
+| **AIP₇** | **A33 ∩ A45 ∩ A21 ∩ INV-124 ∩ INV-125** | **Relaxation Oscillator: `T' = T ⊕ F`. XOR Đảo Pha biến Ojas/Phero/Necromass thành Bộ Dao Động Thư Giãn (Homeostasis Attractor) trên Hệ Thần Kinh. Chirality (EVO-58) là trường hợp riêng F∈{0,255}.** | **✅ EVIDENCE (05/05)** |
 
 ### AIP₆: Parabol Logistic — Bất Đối Xứng Thời Gian (Khắc 02/05/2026)
 

@@ -106,6 +106,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | `citta` | **[60_CONSTRAINT_IDENTITY.md](./docs/EVOLUTION/60_CONSTRAINT_IDENTITY.md)** | **EVO-60: Constraint Identity Map. Bản đồ bản sắc sinh vật Citta — catalogue toàn bộ Vùng Cấm, Emergence Thay Thế, Trần Nhà, và La Bàn Thiết Kế. Citta = Đàn Vi Khuẩn + Cellular Automata + Ant Colony + Immune Scar + Dissipative System.** |
 | `kaya` | **[61_EMERGENT_QUANTUM_DITHER.md](./docs/EVOLUTION/61_EMERGENT_QUANTUM_DITHER.md)** | **INV-DITHER-001: Lệch Pha Bắt Buộc. `∀ sensor_quantize(s): s' = (s + (x ⊕ y ⊕ (tension >> 2)) & MASK) >> shift`. Mọi lượng tử hóa cảm biến PHẢI tiền xử lý bằng dither lệch pha. Vi phạm = Quần thể mù đồng loạt. Tầng reconstruction = trường pheromone (Stigmergy).** |
 | `citta` | **[61_EMERGENT_QUANTUM_DITHER.md](./docs/EVOLUTION/61_EMERGENT_QUANTUM_DITHER.md)** | **INV-DITHER-002: Cấm Dither Lõi. Lõi Citta (Karma, Apoptosis, Election) TUYỆT ĐỐI CẤM dither. Quyết định nội tại phải là Deterministic. Dither chỉ áp dụng cho tín hiệu ngoại lai (Indriya input).** |
+| `citta` | **[63_PHASE_INVERSION.md](./docs/EVOLUTION/63_PHASE_INVERSION.md)** | **INV-CORE-125: Phase Inversion Boundary. Coupling XOR chỉ hợp lệ khi `target ∈ {Tension, Scar}` (Hệ Thần Kinh) VÀ `range(force) ⊇ [0, 63]`. Vật lý (Size, Velocity) và Lực yếu (<16) CẤM XOR. Ngưỡng 63 = Đơn Vị Tự Nhiên (A44 Đ.L.12.3).** |
 
 
 ---
