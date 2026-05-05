@@ -25,7 +25,8 @@ static int read_effective_ojas(int x, int y, int salt) {
   int density = kaya_alaya_get_density(cx, cy);
 
   int noise = ((cx * 13) ^ (cy * 17) ^ salt) & 3; // 0..3 noise
-  int eff_ojas = citta_formula_density_crush(val_ojas * CITTA_FORMULA_OJAS_WEIGHT, density, CROWDING_PENALTY_ALPHA, noise);
+  int weighted_ojas = citta_formula_ojas_weighted(val_ojas);
+  int eff_ojas = citta_formula_density_crush(weighted_ojas, density, CROWDING_PENALTY_ALPHA, noise);
   return eff_ojas; // A33: Cho phép Ojas âm → Phễu bóng tối tự uốn cong
 }
 

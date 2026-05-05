@@ -142,6 +142,11 @@
 #define CRASH_DAMAGE_SHIFT            4
 #define NATURAL_HEALING_BASE_SHIFT    7
 #define SELF_MUTILATION_BASE_SHIFT    7
+#define SCAR_CRIPPLE_SHIFT            3
+#define VELOCITY_WIND_SHIFT           4
+#define SENILITY_DRAG_SHIFT           4
+#define OLD_AGE_SCENT_SHIFT           3
+#define ACID_BURN_SHIFT               4
 #define CAPILLARY_PERMEABILITY_SHIFT  3
 #define GEN_DWARFISM_SHIFT            6
 #define GEN_FEED_PENALTY_SHIFT        7

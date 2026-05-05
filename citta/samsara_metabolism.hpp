@@ -29,6 +29,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       continue; // [BYPASS_LIFE_DEATH]
 
     zen::genome::current_dna = zen::genome::mandala_grid[i];
+    int pending_scent_emission = 0;
 
     // Khối lượng sẹo đã bị tước bỏ vì nó phá vỡ định luật bảo toàn khối lượng
     // trên g_density_map và vô hiệu hóa hoàn toàn cơ chế Sin Speed di chuyển.
@@ -228,9 +229,12 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       int crowding_panic = t6_density << zen::matrix::physiology::DENSITY_PANIC_SHIFT;
       zen::genome::dna_punish_tension(crowding_panic);
       
-      // 2. Cân bằng động lực học Sẹo (Scar Dynamics): +Crush +Mutilation -Healing
+      // [EVO-55] [8.Phe × 3.Sca] Bỏng Axit (Ăn mòn lớp vỏ)
+      int acid_burn = citta_formula_acid_burn(abs_scent, zen::matrix::physiology::ACID_BURN_SHIFT);
+
+      // 2. Cân bằng động lực học Sẹo: +Crush +Mutilation +Acid -Healing
       int crush_damage = t6_density >> zen::matrix::physiology::DENSITY_CRUSH_SHIFT;
-      int net_scar_delta = crush_damage + self_mutilation - natural_healing;
+      int net_scar_delta = crush_damage + acid_burn + self_mutilation - natural_healing;
       cur_scar = citta_clamp(cur_scar + net_scar_delta, 0, (int)zen::matrix::topology::VOID_FILLED);
       zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR] = (zen::Byte)cur_scar;
 
@@ -352,6 +356,12 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
           zen::matrix::physiology::SCENT_PHASE_PANIC_MASK,
           zen::matrix::physiology::SCENT_INTEN_MASK);
 
+      // [EVO-55] [5.Gen × 8.Phe] Mùi Tuổi Tác
+      int cur_gen = (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
+      int old_age_scent = citta_formula_old_age_scent(
+          cur_gen, zen::matrix::physiology::OLD_AGE_SCENT_SHIFT);
+      capillary_leak = capillary_leak + old_age_scent;
+
       // Mix: [EVO-58 Advaita Tensor] Lực đẩy của Màng Tensegrity tự nhiên loại
       // bỏ giá trị yếu.
       int mixed_scent = citta_max(capillary_leak, venous_trail);
@@ -379,8 +389,9 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       zen::genome::current_dna
           .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
           (zen::Byte)res_after;
-      // Xịt mùi (máu hoặc trail) lên scent_map
-      kaya_kamma_set_scent(i, (unsigned char)final_scent);
+      
+      // Lưu lại để xịt sau khi tính Gió Động Năng
+      pending_scent_emission = final_scent;
     }
 
     // ════════════════════════════════════════════════════════
@@ -447,6 +458,25 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
           (int)zen::matrix::topology::VOID_FILLED,
           zen::matrix::physiology::PANIC_FLIGHT_SHIFT);
       int internal_force = flight_boost + (sin_speed << 1) + (mig_boost << 1);
+
+      // [EVO-55] [5.Gen × 6.Vel] Lão Suy (Senility Drag)
+      int gen_val = (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
+      int senility_drag = citta_formula_senility_drag(
+          gen_val, internal_force, zen::matrix::physiology::SENILITY_DRAG_SHIFT);
+      internal_force = citta_select(internal_force > senility_drag, internal_force - senility_drag, 0);
+
+      // [EVO-55] [3.Sca × 6.Vel] Què Quặt (Cripple)
+      int cripple_effect = citta_formula_scar_cripple(
+          cur_scar, internal_force, zen::matrix::physiology::SCAR_CRIPPLE_SHIFT);
+      internal_force = citta_select(internal_force > cripple_effect, internal_force - cripple_effect, 0);
+
+      // [EVO-55] [6.Vel × 8.Phe] Gió Động Năng (Wind Dilution)
+      int p_intensity = pending_scent_emission & zen::matrix::physiology::SCENT_INTEN_MASK;
+      int p_phase = pending_scent_emission & zen::matrix::physiology::SCENT_PHASE_MASK;
+      int wind_diluted_intensity = citta_formula_velocity_wind(
+          internal_force, p_intensity, zen::matrix::physiology::VELOCITY_WIND_SHIFT);
+      int final_wind_scent = p_phase | (wind_diluted_intensity & zen::matrix::physiology::SCENT_INTEN_MASK);
+      kaya_kamma_set_scent(i, (unsigned char)final_wind_scent);
 
       // [6.Vel × 2.Res] Kinetic Metabolic Tax (Thuế Động Năng)
       int kinetic_tax = citta_formula_kinetic_metabolism(
@@ -520,14 +550,20 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
         int is_obese_grow =
             -(cur_reserve >= ((int)zen::matrix::topology::VOID_FILLED -
                               ((int)zen::matrix::topology::VOID_FILLED >> 2)));
-        int is_starving_shrink =
-            -(cur_reserve < (int)zen::matrix::physiology::HALF_RESERVE);
+        
+        // [EVO-55] [2.Res × 9.Siz] Teo Tóp Sinh Tồn
+        int starved_size = citta_formula_somatic_atrophy(
+            cur_reserve, cur_sz, zen::matrix::physiology::RESERVE_ATROPHY_SHIFT, (int)zen::matrix::topology::VOID_FILLED);
+
         int grown = citta_clamp(
             cur_sz + 1, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
             effective_max_sz);
         int shrunk = citta_clamp(
-            cur_sz - 1, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
+            starved_size, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
             effective_max_sz);
+        int is_starving_shrink =
+            -(cur_reserve < (int)zen::matrix::physiology::HALF_RESERVE);
+
         int nxt_sz =
             citta_select(is_obese_grow, grown,
                          citta_select(is_starving_shrink, shrunk, cur_sz));
@@ -541,6 +577,21 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
             (zen::Byte)nxt_sz;
         kaya_alaya_set_radius(i, (unsigned char)nxt_sz);
       }
+
+      // [EVO-55] [1.Ten × 5.Gen] & [7.Oja × 5.Gen] Đồng Hồ Ngoại Di Truyền
+      int final_tension = zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
+      int current_ojas_feed = (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] / 2; // Approximate ojas feed or ignore?
+      // Wait, ojas_feed is computed at line 250! I can't read it here.
+      // Let's re-read Ojas from Cakkhu (food_only)
+      int final_food = kaya_cakkhu_get_ojas(sx, sy);
+      int epigenetic_delta = citta_formula_epigenetic_clock(
+          final_tension, final_food,
+          zen::matrix::physiology::TENSION_AGING_SHIFT,
+          zen::matrix::physiology::OJAS_YOUTH_SHIFT);
+      int current_gen = zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
+      int nxt_gen = current_gen + epigenetic_delta;
+      nxt_gen = citta_clamp(nxt_gen, 0, (int)zen::matrix::topology::VOID_FILLED);
+      zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] = (zen::Byte)nxt_gen;
     }
 
     // ════════════════════════════════════════════════════════

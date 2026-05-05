@@ -207,6 +207,14 @@ namespace physiology {
     inline constexpr int CRASH_DAMAGE_SHIFT = 4;
     inline constexpr int NATURAL_HEALING_BASE_SHIFT = 7;
     inline constexpr int SELF_MUTILATION_BASE_SHIFT = 7;
+    inline constexpr auto TENSION_AGING_SHIFT = topology::DRAWER_COUNT - 1;
+    inline constexpr auto OJAS_YOUTH_SHIFT = topology::INVARIANT_PILLARS;
+    inline constexpr auto RESERVE_ATROPHY_SHIFT = topology::DRAWER_COUNT - 1;
+    inline constexpr int SCAR_CRIPPLE_SHIFT = 3;
+    inline constexpr int VELOCITY_WIND_SHIFT = 4;
+    inline constexpr int SENILITY_DRAG_SHIFT = 4;
+    inline constexpr int OLD_AGE_SCENT_SHIFT = 3;
+    inline constexpr int ACID_BURN_SHIFT = 4;
     inline constexpr int CAPILLARY_PERMEABILITY_SHIFT = 3;
     inline constexpr int GEN_DWARFISM_SHIFT = 6;
     inline constexpr int GEN_FEED_PENALTY_SHIFT = 7;

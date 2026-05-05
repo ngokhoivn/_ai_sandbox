@@ -13,16 +13,16 @@ extern "C" {
 // Mọi định luật vật lý (Kéo, Đẩy, Tiêu Hao) phải được quy tụ về đây.
 // =========================================================================
 
-#define CITTA_FORMULA_OJAS_WEIGHT 3
+// 1. Ojas Attraction (Chỉ nhận Ojas, Cấm trộn Phero)
 #define CITTA_FORMULA_DENSITY_WEIGHT 4
 #define CITTA_FORMULA_EMA_ALPHA 128
 #define CITTA_FORMULA_EMA_SHIFT 8
 #define CITTA_FORMULA_ELECTION_DENSITY_WEIGHT 10
 #define CITTA_FORMULA_MOVEMENT_TAX_SHIFT 1
 
-// 1. Ojas Attraction (Chỉ nhận Ojas, Cấm trộn Phero)
+// Bitwise multiply by 5 (CAKKHU_OJAS_GAIN) = (ojas << 2) + ojas
 static inline int32_t citta_formula_ojas_weighted(int32_t ojas) {
-  return (ojas * CITTA_FORMULA_OJAS_WEIGHT);
+  return (ojas << 2) + ojas;
 }
 
 // 2. Density Crush (eff_ojas)
@@ -230,16 +230,7 @@ citta_formula_birth_gate_v2(int32_t birth_timer, int32_t reserve, int32_t ojas,
   return timer_ok & fed & safe_pop & low_death;
 }
 
-// =========================================================================
-// #10: Movement Speed (A33) — [DEPRECATED by EVO-51]
-// Được thay thế bằng citta_formula_wing_amplitude.
-// =========================================================================
-static inline int32_t citta_formula_movement_speed(int32_t reserve,
-                                                    int32_t tension_max,
-                                                    int32_t shift) {
-  int32_t DAMPENING_COMP_SHIFT = 8; // [BYPASS_MAGIC]
-  return citta_half_sin(reserve, tension_max, citta_max(0, shift - DAMPENING_COMP_SHIFT)); // [Kỳ Quan 14]
-}
+
 
 // =========================================================================
 // [EVO-51] Tái định nghĩa: Biên Độ Cánh Bướm (Wing Amplitude)
@@ -394,32 +385,7 @@ static inline int32_t citta_formula_half_sin_birth_budget(int32_t alive,
 // Struct trả về cho Chained Max (an toàn vì AGNI biên dịch .c bằng g++ C++2b)
 struct CittaNavDir { int best; int dx; int dy; };
 
-// #44: Chained Max 4-Direction (A33, A53) - [DEPRECATED by EVO-51 Rose Radar]
-static inline struct CittaNavDir citta_formula_chained_max_4dir(
-    int o_c, int o_l, int o_r, int o_u, int o_d) {
-    struct CittaNavDir res = {o_c, 0, 0};
-    int go_l = (o_l > res.best);
-    res.best = citta_select(go_l, o_l, res.best);
-    res.dx = citta_select(go_l, -1, res.dx);
-    res.dy = citta_select(go_l, 0, res.dy);
-    
-    int go_r = (o_r > res.best);
-    res.best = citta_select(go_r, o_r, res.best);
-    res.dx = citta_select(go_r, 1, res.dx);
-    res.dy = citta_select(go_r, 0, res.dy);
-    
-    int go_u = (o_u > res.best);
-    res.best = citta_select(go_u, o_u, res.best);
-    res.dx = citta_select(go_u, 0, res.dx);
-    res.dy = citta_select(go_u, -1, res.dy);
-    
-    int go_d = (o_d > res.best);
-    res.best = citta_select(go_d, o_d, res.best);
-    res.dx = citta_select(go_d, 0, res.dx);
-    res.dy = citta_select(go_d, 1, res.dy);
-    
-    return res;
-}
+
 
 // #45: Gradient Force (A33, A45)
 static inline int citta_formula_gradient_force(int diff, int shift) {
@@ -449,11 +415,7 @@ static inline int citta_formula_coord_clamp(int val, int max_val) {
     return citta_clamp(val, 0, max_val - 1);
 }
 
-// #50: Jitter Fallback — Random walk mù lòa (A33) - [DEPRECATED by EVO-51 Theta Fallback]
-static inline int citta_formula_jitter_fallback(
-    int completely_lost, int jitter_val, int planned_step) {
-    return citta_select(completely_lost, jitter_val, planned_step);
-}
+
 
 // #51: Movement Thrust — Dồn kênh I/O Nội Lực + Ngoại Lực (A45, A51)
 static inline int citta_formula_movement_thrust(
@@ -679,6 +641,56 @@ static inline void citta_formula_rose_wing(int32_t *dx, int32_t *dy,
 }
 
 // =========================================================================
+// [EVO-55] ĐỒNG HỒ NGOẠI DI TRUYỀN (Epigenetic Clock)
+// [EVO-55] SỰ HOẠI TỬ TOÀN DIỆN (Somatic Atrophy & Decay)
+// =========================================================================
+
+// [EVO-55] Đồng Hồ Ngoại Di Truyền (Epigenetic Clock)
+// [1.Ten × 5.Gen] & [7.Oja × 5.Gen]: Đồng Hồ Epigenetic.
+// Tension làm lão suy (cộng thêm tuổi). Ojas làm hồi xuân (trừ bớt tuổi).
+static inline int32_t citta_formula_epigenetic_clock(int32_t tension, int32_t ojas, int32_t tension_shift, int32_t ojas_shift) {
+    int32_t age_acceleration = tension >> tension_shift;
+    int32_t age_rejuvenation = ojas >> ojas_shift;
+    return age_acceleration - age_rejuvenation;
+}
+
+// [EVO-55] Sự Hoại Tử Toàn Diện (Somatic Atrophy & Decay)
+// [2.Res × 9.Siz] Teo Tóp Sinh Tồn: Đói khát cạn đáy ép kích thước nhỏ lại.
+static inline int32_t citta_formula_somatic_atrophy(int32_t reserve, int32_t base_size, int32_t shift, int32_t void_filled) {
+    int32_t hunger = void_filled - reserve;
+    int32_t atrophy = hunger >> shift;
+    return citta_select(base_size > atrophy, base_size - atrophy, 1);
+}
+
+// [3.Sca × 6.Vel] Què Quặt: Sẹo nhiều làm giảm vận tốc tối đa.
+static inline int32_t citta_formula_scar_cripple(int32_t scar, int32_t velocity, int32_t shift) {
+    int32_t cripple = scar >> shift;
+    return citta_select(velocity > cripple, velocity - cripple, 0);
+}
+
+// [6.Vel × 8.Phe] Gió Động Năng: Chạy nhanh làm pha loãng lượng Pheromone tiết ra.
+static inline int32_t citta_formula_velocity_wind(int32_t velocity, int32_t pheromone_emission, int32_t shift) {
+    int32_t wind_dilution = velocity >> shift;
+    return citta_select(pheromone_emission > wind_dilution, pheromone_emission - wind_dilution, 0);
+}
+
+// [5.Gen × 6.Vel] Lão Suy (Senility Drag): Tuổi già làm sức yếu, trừ bớt động năng.
+static inline int32_t citta_formula_senility_drag(int32_t gen, int32_t velocity, int32_t shift) {
+    int32_t drag = gen >> shift;
+    return citta_select(velocity > drag, velocity - drag, 0);
+}
+
+// [5.Gen × 8.Phe] Mùi Tuổi Tác: Tế bào già nua bốc ra mùi hương đặc trưng.
+static inline int32_t citta_formula_old_age_scent(int32_t gen, int32_t shift) {
+    return gen >> shift;
+}
+
+// [8.Phe × 3.Sca] Bỏng Axit (Acid Burn): Mùi hóa học quá đặc sẽ ăn mòn lớp vỏ.
+static inline int32_t citta_formula_acid_burn(int32_t abs_scent, int32_t shift) {
+    return abs_scent >> shift;
+}
+
+// =========================================================================
 // [EVO-55] HÀM TRUYỀN HRIDAYA (Metabolic Transfer Functions)
 // =========================================================================
 
@@ -707,3 +719,4 @@ static inline int32_t citta_formula_aortic_feed(
 #endif
 
 #endif // CITTA_FORMULA_REGISTRY_HPP
+

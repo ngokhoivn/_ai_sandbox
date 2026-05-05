@@ -914,3 +914,98 @@ class RelativisticMetabolismGate(AuditGate):
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
                     "[EVO-62] THIẾU SÓNG LƯỢNG TỬ! Quá trình tự hoại và chữa lành đang dùng Hằng số tuyệt đối (Cơ học Newton). Bắt buộc phải nhúng life_wave để bẻ cong hằng số (Thuyết Tương Đối)."))
         return v
+
+class EpigeneticClockGate(AuditGate):
+    """INV-CORE-127: Cấm thời gian tuyệt đối. Bắt buộc Mùi, Hoảng Loạn và Thức Ăn phải tác động tới Tuổi (Gen)."""
+    gate_id = "INV-CORE-127"
+    name = "Lưỡi Hái Thời Gian Ngoại Di Truyền (EVO-55)"
+    priority = 23
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
+        v = []
+        if file_path == "samsara_matrix.json":
+            if "TENSION_AGING_SHIFT" not in content or "OJAS_YOUTH_SHIFT" not in content:
+                v.append(Violation(self.gate_id, "TỬ HÌNH", file_path, 0,
+                    "[EVO-55] CHƯA CHỈNH ĐỒNG HỒ! Thiếu các hệ số TENSION_AGING_SHIFT, OJAS_YOUTH_SHIFT."))
+        elif file_path == "citta/formula_registry.hpp":
+            if "citta_formula_epigenetic_clock" not in content:
+                v.append(Violation(self.gate_id, "TỬ HÌNH", file_path, 0,
+                    "[EVO-55] THIẾU CÔNG THỨC LÕI! Chưa định nghĩa O(1) primitives cho EPIGENETIC_CLOCK."))
+        elif file_path == "citta/samsara_metabolism.hpp":
+            if "epigenetic_delta" not in content or "nxt_gen" not in content:
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
+                    "[EVO-55] THỜI GIAN TUYỆT ĐỐI! Tuổi thọ (Gen) đang bị cố định. Tế bào phải bị Lão suy vì Hoảng loạn và Hồi xuân nhờ Tiên đan."))
+        return v
+
+class SomaticAtrophyGate(AuditGate):
+    """INV-CORE-128: Nhục thể phải chịu hậu quả vật lý. Đói làm teo nhỏ, sẹo cản trở di chuyển, lết chậm thì bốc mùi nồng nặc, già thì chạy chậm bốc mùi, khí độc rách da."""
+    gate_id = "INV-CORE-128"
+    name = "Lưỡi Hái Hoại Tử Toàn Diện (EVO-55)"
+    priority = 24
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
+        v = []
+        if file_path == "samsara_matrix.json":
+            required_shifts = ["RESERVE_ATROPHY_SHIFT", "SCAR_CRIPPLE_SHIFT", "VELOCITY_WIND_SHIFT", "SENILITY_DRAG_SHIFT", "OLD_AGE_SCENT_SHIFT", "ACID_BURN_SHIFT"]
+            if not all(shift in content for shift in required_shifts):
+                v.append(Violation(self.gate_id, "TỬ HÌNH", file_path, 0,
+                    "[EVO-55] THIẾU HỆ SỐ HOẠI TỬ! Cần 6 Shift mỏ neo cho Teo Tóp, Què Quặt, Gió, Lão Suy, Mùi Già, và Bỏng Axit."))
+        elif file_path == "citta/formula_registry.hpp":
+            required_formulas = ["citta_formula_somatic_atrophy", "citta_formula_scar_cripple", "citta_formula_velocity_wind", "citta_formula_senility_drag", "citta_formula_old_age_scent", "citta_formula_acid_burn"]
+            if not all(f in content for f in required_formulas):
+                v.append(Violation(self.gate_id, "TỬ HÌNH", file_path, 0,
+                    "[EVO-55] THIẾU PHẪU THUẬT! Chưa định nghĩa đủ 6 O(1) primitives cho Combo Hoại Tử Toàn Diện."))
+        elif file_path == "citta/samsara_metabolism.hpp":
+            if "citta_formula_somatic_atrophy" not in content or "citta_formula_senility_drag" not in content or "citta_formula_acid_burn" not in content:
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
+                    "[EVO-55] CHƯA NHÚNG CÁP TENSEGRITY! Vòng lặp chuyển hóa phải chứa đầy đủ sự Hoại Tử vật lý."))
+        return v
+
+class DeadFormulaSweeperGate(AuditGate):
+    gate_id = "INV-CORE-129"
+    name = "Lưới Quét Cổ Thư Chết (Dead Formula Sweeper)"
+    priority = 55
+    
+    _pattern = re.compile(r'static inline (?:struct [A-Za-z0-9_]+|int32_t|int|void) (citta_formula_[A-Za-z0-9_]+)\s*\(')
+
+    def check_global(self, file_index: dict[str, str]) -> List[Violation]:
+        violations = []
+        formulas = []
+        
+        registry_path = "citta/formula_registry.hpp"
+        if registry_path in file_index:
+            formulas = self._pattern.findall(file_index[registry_path])
+            
+        for formula in formulas:
+            is_used = False
+            for file_path, content in file_index.items():
+                if file_path == registry_path:
+                    if content.count(formula) > 1:
+                        is_used = True
+                        break
+                elif file_path.startswith("citta/") or file_path.startswith("kaya/") or file_path.startswith("bardo/"):
+                    if formula in content:
+                        is_used = True
+                        break
+            if not is_used:
+                # Find the formula in the file and check preceding lines for deprecation markers
+                lines = file_index[registry_path].split('\n')
+                is_garbage = False
+                for i, line in enumerate(lines):
+                    if formula in line and "static inline" in line:
+                        # Check up to 5 preceding lines
+                        for j in range(max(0, i-5), i):
+                            comment_line = lines[j].lower()
+                            if "thay thế" in comment_line or "deprecated" in comment_line or "bãi bỏ" in comment_line:
+                                is_garbage = True
+                                break
+                        break
+                
+                if is_garbage:
+                    violations.append(Violation(self.gate_id, "HOẠI TỬ", registry_path, 0,
+                        f"PHÁT HIỆN RÁC TOÁN HỌC: Công thức '{formula}' đã bị đào thải hoặc thay thế. Vui lòng xóa bỏ để giữ tịnh khiết Tàng Kinh Các!"))
+                else:
+                    # Just an unused formula waiting to be hooked up
+                    pass
+                
+        return violations
