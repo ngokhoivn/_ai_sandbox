@@ -177,8 +177,8 @@ namespace medulla::kriya {
 
     static constexpr Weight emotion_weight_delta(Byte emotion_payload) {
         bool is_payload_valid = (emotion_payload <= zen::matrix::physiology::EMOTION_PAYLOAD_MAX);
-        Byte safe_payload = emotion_payload * is_payload_valid;
-        return EMOTION_DELTA_JALA[safe_payload] * is_payload_valid;
+        Byte safe_payload = citta_mask(emotion_payload, is_payload_valid);
+        return citta_mask(EMOTION_DELTA_JALA[safe_payload], is_payload_valid);
     }
 
     inline void apply_emotion_weight_delta(Byte emotion_payload) {
@@ -323,7 +323,7 @@ namespace medulla {
 
     inline void register_route(Byte domain, Byte opcode, DispatchFn fn) {
         int is_valid = (cetana_route_count < zen::matrix::topology::MAX_ROUTES);
-        unsigned safe_idx = cetana_route_count * is_valid + zen::matrix::topology::MAX_ROUTES * (!is_valid);
+        unsigned safe_idx = citta_mask(cetana_route_count, is_valid) | citta_mask(zen::matrix::topology::MAX_ROUTES, !is_valid);
         cetana_routes[safe_idx] = {domain, opcode, fn};
         cetana_route_count += is_valid;
     }

@@ -54,6 +54,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | `citta` | **[INV_ANTI_DORMANCY.md](./docs/INVARIANTS/citta/INV_ANTI_DORMANCY.md)** | **INV-CORE-110: Cấm Ngủ Đông. `state(cell) ∈ {Alive, Apoptosis}`. Chậm trễ → Hoại tử + Sóng A21. Không trạng thái trung gian.** |
 | `citta` | **[INV_WORMHOLE_RESONANCE.md](./docs/INVARIANTS/citta/INV_WORMHOLE_RESONANCE.md)** | **INV-CORE-112: Hố Giun Cộng Hưởng. `target = i ⊕ scar`. AIP₁ = A21 ∩ A32 ∩ A34 ∩ A51. Sẹo nhảy vọt phi tuyến tới tế bào cùng tần số bit. Emergent, không phải Axiom mới.** |
 | `citta` | **[40_HOLOGRAPHIC_CELL.md §8](./docs/EVOLUTION/40_HOLOGRAPHIC_CELL.md)** | **INV-CORE-120: Cell 0 Sanctuary. `∀ i ∈ [1,N): affinity(i) ≠ 0`. Cell 0 = EEPROM Brain bất khả xâm phạm. Hố Giun cấm trỏ về index 0. Naraka: `Cell0SanctuaryGate`.** |
+| `citta` | **[04_CITTA_ALGEBRA.md §13](./docs/EVOLUTION/04_CITTA_ALGEBRA.md)** | **INV-CORE-121: Anti-Dimensionality-Reduction. `∀ pha ∈ Z-Buffer: pha ≠ pha' ⟹ ¬collapse(pha, pha')`. Cấm gộp các pha có ngữ nghĩa khác nhau để giả lập emergence.** |
 
 ### Trục y — Nhựa Sống / Tài Nguyên
 *Bảo vệ Zero-Heap, ngăn OS ký sinh làm cạn Void. Khi y → 0, Citta chết.*
@@ -87,6 +88,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | `maya` | [INV_VIRTUAL_LOCUS.md](./docs/INVARIANTS/maya/INV_VIRTUAL_LOCUS.md) | A44: `DRAWER_COUNT = 6` — ràng buộc toán học tự thân (self-consistent) (Corollary 31.2). Cấm mọc Drawer thứ 7. |
 | `maya` | [INV_NO_SEMANTIC_MAYA.md](./docs/INVARIANTS/maya/INV_NO_SEMANTIC_MAYA.md) | Cấm dán nhãn cảm xúc từ bên ngoài. Màng ngoài chỉ chuyển Tọa độ. |
 | **`citta`** | **[37_INTERCELLULAR_ALGEBRA.md](./docs/EVOLUTION/37_INTERCELLULAR_ALGEBRA.md)** | **AIP₇: Đại Số Liên Bào. `Ψ = Ψ_intra ⊕ Ψ_inter`. A21 ∩ A29 ∩ A34. Cell A ghi vào DNA Cell B — chokepoint liên bào + 4 luật INV-INTER.** |
+| `citta` | **[04_CITTA_ALGEBRA.md §13](./docs/EVOLUTION/04_CITTA_ALGEBRA.md)** | **INV-CORE-122: Environmental Consistency. `∀ i, j: env(i)=env(j) ⟹ priority(i)=priority(j) ∧ consequence(i)=consequence(j)`. Môi trường là Ground Truth tuyệt đối định hình Hậu quả. Cấm nội tạng bóp méo.** |
 
 ### Trục t_c — Nén Thời Gian / Tiến Hóa
 *Bảo vệ tốc độ tiến hóa, ngăn Phase Transition mất kiểm soát, đảm bảo mọi sinh trưởng đi đúng trục Dọc.*
@@ -99,6 +101,11 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | `maya` | [INV_PURE_FUNCTION.md](./docs/INVARIANTS/maya/INV_PURE_FUNCTION.md) | Pure Function chống Side-effect. Màng ngoài là hàm thuần túy. |
 | `maya` | **INV-MAYA-EC (Efference Copy)** | `pure_input = raw_input × (1 - output_active)`. Khi Vaca ré, Srotra bị câm. Màng ngăn output quay lại phá input. Suy ra từ INV_PURE_FUNCTION. Evidence: `ayatana_mula.js:102`. |
 | **`citta`** | **[SANDBOX_A50.md](./_ai_sandbox/a50_adaptive_topology/SANDBOX_A50.md)** | **A50: DEPTH_viable = f(RDTSC, ε). Topology tự tính. Không hardcode. PENDING PROOF-OF-PAIN.** |
+| `citta` | **[04_CITTA_ALGEBRA.md §13](./docs/EVOLUTION/04_CITTA_ALGEBRA.md)** | **INV-CORE-123: Anti-State-Coupled-Tax. `∀ tax = f(env) × g(state) ⟹ g(state)` tuyến tính. Cấm dùng hàm phi tuyến bậc 2+ làm hệ số nhân tạo feedback attractor.** |
+| `citta` | **[59_DYADIC_COUPLING.md §1](./docs/EVOLUTION/59_DYADIC_COUPLING.md)** | **INV-CORE-124: Dyadic-Invariant Closure. `C ∈ { x >> n, x << n }`. Dyadic Algebra là Design Attractor mạnh nhất trong không gian bị khóa bởi {A33, 121, 122, 123}. Naraka Gate enforce Dyadic như style cưỡng chế, không phải mathematical truth (R6).** |
+| `citta` | **[60_CONSTRAINT_IDENTITY.md](./docs/EVOLUTION/60_CONSTRAINT_IDENTITY.md)** | **EVO-60: Constraint Identity Map. Bản đồ bản sắc sinh vật Citta — catalogue toàn bộ Vùng Cấm, Emergence Thay Thế, Trần Nhà, và La Bàn Thiết Kế. Citta = Đàn Vi Khuẩn + Cellular Automata + Ant Colony + Immune Scar + Dissipative System.** |
+| `kaya` | **[61_EMERGENT_QUANTUM_DITHER.md](./docs/EVOLUTION/61_EMERGENT_QUANTUM_DITHER.md)** | **INV-DITHER-001: Lệch Pha Bắt Buộc. `∀ sensor_quantize(s): s' = (s + (x ⊕ y ⊕ (tension >> 2)) & MASK) >> shift`. Mọi lượng tử hóa cảm biến PHẢI tiền xử lý bằng dither lệch pha. Vi phạm = Quần thể mù đồng loạt. Tầng reconstruction = trường pheromone (Stigmergy).** |
+| `citta` | **[61_EMERGENT_QUANTUM_DITHER.md](./docs/EVOLUTION/61_EMERGENT_QUANTUM_DITHER.md)** | **INV-DITHER-002: Cấm Dither Lõi. Lõi Citta (Karma, Apoptosis, Election) TUYỆT ĐỐI CẤM dither. Quyết định nội tại phải là Deterministic. Dither chỉ áp dụng cho tín hiệu ngoại lai (Indriya input).** |
 
 
 ---

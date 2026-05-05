@@ -156,7 +156,7 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
 
         int valid_drawer = (static_cast<unsigned>(mapped_drawer) <
                             zen::matrix::topology::INVARIANT_PILLARS);
-        unsigned safe_drawer = mapped_drawer * valid_drawer;
+        unsigned safe_drawer = citta_mask(mapped_drawer, valid_drawer);
 
         zen::Byte child_vitality =
             zen::genome::mandala_grid[i].shunyata_void[0];

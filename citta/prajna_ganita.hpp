@@ -31,6 +31,15 @@ static inline int32_t citta_select(int32_t condition, int32_t true_val,
   return (true_val & mask) | (false_val & ~mask);
 }
 
+// [Kỳ Quan 1b] Masking Dyadic (Thay thế val * boolean)
+static inline int32_t citta_mask(int32_t val, int32_t condition) {
+    return val & -(condition != 0);
+}
+
+static inline unsigned long long citta_mask_ull(unsigned long long val, int32_t condition) {
+    return val & -(unsigned long long)(condition != 0);
+}
+
 static inline unsigned long long
 citta_select_ull(int32_t condition, unsigned long long true_val,
                  unsigned long long false_val) {
@@ -55,15 +64,22 @@ static inline int32_t citta_sign(int32_t x) {
 // theta ∈ [0..255], chirality ∈ {0, 1}
 // Khi chirality=0: phase = theta (xuôi)
 // Khi chirality=1: phase = theta ^ 0xFF = 255 - theta (ngược)
-static inline int32_t citta_relaxation_wave(int32_t theta, int32_t chirality) {
-    // [L3 FIX] -chirality tạo mask 0x00000000 hoặc 0xFFFFFFFF
-    // Nhưng ta chỉ lật 8 bit thấp, không lật 32 bit toàn phần
+// [EVO-59 §CHIRALITY] Trả về bậc thang Chirality [0..4]
+// Dùng cho điều chế cường độ phản ứng theo giới tính.
+static inline int32_t citta_relaxation_wave_shift(int32_t theta, int32_t chirality) {
     int32_t phase = (theta ^ (-chirality)) & 0xFF; // [BYPASS_MAGIC]
-    
-    // Parabola x^2/255 tạo hình giọt nước (tăng chậm, dốc đứng ở cuối)
-    // phase ∈ [0..255] → phase*phase ∈ [0..65025] → >>8 → [0..254]
-    int32_t val = (phase * phase) >> 8; // [BYPASS_MAGIC]
-    return val;
+    constexpr int32_t ZONE_SHIFT = 5; // [BYPASS_MAGIC]
+    constexpr int32_t PEAK_ZONE = 4; // [BYPASS_MAGIC]
+    constexpr int32_t MAX_ZONES = 8; // [BYPASS_MAGIC]
+    int32_t zone = phase >> ZONE_SHIFT; // Chia 256 thành 8 vùng [0..7]
+    return citta_select(zone <= PEAK_ZONE, zone, MAX_ZONES - zone); // 0,1,2,3,4,3,2,1
+}
+
+// [EVO-59] Viết lại citta_relaxation_wave gọi hàm trên (backward compat)
+static inline int32_t citta_relaxation_wave(int32_t theta, int32_t chirality) {
+    constexpr int32_t BASE_SHIFT = 4; // [BYPASS_MAGIC]
+    int32_t shift = citta_relaxation_wave_shift(theta, chirality);
+    return 1 << (BASE_SHIFT + shift);
 }
 
 // Hàm đo lường không gian pha (Axiom 40, A49, A50)
@@ -184,7 +200,7 @@ static inline int32_t citta_null_mask(int32_t x) {
 static inline int32_t citta_safe_advance(int32_t current_idx, int32_t increment,
                                          int32_t limit) {
   int32_t is_safe = (current_idx < limit);
-  return current_idx + (increment * is_safe);
+  return current_idx + citta_mask(increment, is_safe);
 }
 
 // [Kỳ Quan 6] Trị Tuyệt Đối & Kẹp Biên
@@ -313,8 +329,11 @@ static inline int32_t citta_q16_sin_fast(uint16_t phase) {
   int32_t mask = p >> CITTA_Q16_PHASE_SHIFT;
   int32_t sign = 1 - (mask << CITTA_Q16_SIGN_SHIFT);
   int32_t x = p - (mask << CITTA_Q16_PHASE_SHIFT);
-  int32_t y = (x * (CITTA_Q16_PHASE_PI - x)) >> CITTA_Q16_SINE_NORM;
-  return sign * y;
+  int32_t y = (x * (CITTA_Q16_PHASE_PI - x)) >> CITTA_Q16_SINE_NORM; // [BYPASS_SINE] Parabola ẩn
+  
+  // Đảo dấu bằng Two's Complement XOR
+  int32_t neg = mask; // 0 = dương, 1 = âm
+  return (y ^ -neg) + neg;
 }
 
 // 4. Kỳ Quan Lượng Giác: Cosine O(1)

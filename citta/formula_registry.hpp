@@ -28,10 +28,11 @@ static inline int32_t citta_formula_ojas_weighted(int32_t ojas) {
 // 2. Density Crush (eff_ojas)
 static inline int32_t citta_formula_density_crush(int32_t raw_ojas,
                                                   int32_t density,
-                                                  int32_t penalty_alpha,
+                                                  int32_t penalty_shift,
                                                   int32_t noise) {
+  int32_t eff_density = density << penalty_shift;
   return (raw_ojas * CITTA_FORMULA_DENSITY_WEIGHT) -
-         (density * penalty_alpha * CITTA_FORMULA_DENSITY_WEIGHT) + noise;
+         (eff_density * CITTA_FORMULA_DENSITY_WEIGHT) + noise;
 }
 
 // 3. Movement Inertia EMA
@@ -113,8 +114,9 @@ static inline int32_t citta_formula_surface_area_trauma(int32_t base_damage,
                                                          int32_t default_size) {
   int32_t extra_area = size - default_size;
   int32_t is_pos = -(extra_area > 0);
-  int32_t multiplier = 1 + (extra_area & is_pos);
-  return base_damage * multiplier;
+  constexpr int32_t MAX_TRAUMA_SHIFT = 3; // [BYPASS_MAGIC]
+  int32_t safe_shift = citta_select(extra_area > MAX_TRAUMA_SHIFT, MAX_TRAUMA_SHIFT, extra_area);
+  return base_damage << citta_mask(safe_shift, is_pos);
 }
 
 // M-4: [1.Ten × 9.Siz] Claustrophobia Tax (Thuế béo phì)
@@ -122,16 +124,44 @@ static inline int32_t citta_formula_surface_area_trauma(int32_t base_damage,
 // size=1→0, size=2→weight, size=3→2*weight, size=4→3*weight
 static inline int32_t citta_formula_claustrophobia_tax(int32_t size,
                                                         int32_t default_size,
-                                                        int32_t weight) {
+                                                        int32_t weight_shift) {
   int32_t excess = size - default_size;
   int32_t is_pos = -(excess > 0);
-  return (excess * weight) & is_pos;
+  return (excess << weight_shift) & is_pos;
 }
 
 // M-8: [6.Vel × 1.Ten] Kinetic Friction (Ma sát động năng)
 // Vận tốc cao xé rách không gian, tạo ra lực căng ma sát.
 static inline int32_t citta_formula_kinetic_friction(int32_t internal_force, int32_t shift) {
     return internal_force >> shift;
+}
+
+// [6.Vel × 2.Res] Kinetic Metabolic Tax (Thuế Động Năng)
+static inline int32_t citta_formula_kinetic_metabolism(int32_t internal_force, int32_t shift) {
+    return internal_force >> shift;
+}
+
+// [6.Vel × 3.Sca] Crash Damage (Va Đập Vật Lý)
+static inline int32_t citta_formula_crash_damage(int32_t internal_force, int32_t shift) {
+    return internal_force >> shift;
+}
+
+// [EVO-62] Thuyết Tương Đối Sinh Học (Relativistic Metabolism)
+// [2.Res × 3.Sca] Tự Chữa Lành (Natural Healing)
+// (4 - life_wave): Sóng thấp (life_wave=0) -> Shift nhỏ -> Lành siêu tốc (Wolverine).
+static inline int32_t citta_formula_natural_healing(int32_t reserve, int32_t life_wave, int32_t base_shift) {
+    int32_t shift = base_shift - (4 /* [BYPASS_MAGIC] peak_wave */ - life_wave);
+    shift = citta_clamp(shift, 0, 31 /* [BYPASS_MAGIC] max_shift */);
+    return reserve >> shift;
+}
+
+// [EVO-62] Thuyết Tương Đối Sinh Học (Relativistic Metabolism)
+// [1.Ten × 3.Sca] Rối Loạn Tự Hoại (Self Mutilation)
+// life_wave cao (life_wave=4) -> Shift nhỏ -> Hoảng loạn xé rách màng siêu tốc.
+static inline int32_t citta_formula_self_mutilation(int32_t tension, int32_t life_wave, int32_t base_shift) {
+    int32_t shift = base_shift - life_wave;
+    shift = citta_clamp(shift, 0, 31 /* [BYPASS_MAGIC] max_shift */);
+    return tension >> shift;
 }
 
 // M-9: [1.Ten × 8.Phe] Capillary Leak (Rỉ Máu Mao Mạch - Pha 3)
@@ -157,7 +187,12 @@ static inline int32_t citta_formula_bipolar_scent(int32_t raw_scent,
   int32_t phase_idx = (raw_scent & phase_mask) >> shift_val; // [0..4]
   int32_t gradient = base_gradient - (phase_idx << 1);
   int32_t intensity = raw_scent & inten_mask;
-  int32_t net_scent = intensity * gradient; // [-93 .. +93]
+  
+  // Lượng tử hóa Gradient thành Shift 2^n
+  int32_t abs_grad = citta_abs(gradient);
+  int32_t shifted = intensity >> citta_select(abs_grad > 0, abs_grad - 1, 0);
+  int32_t grad_sign = citta_sign(gradient);
+  int32_t net_scent = citta_mask(shifted, grad_sign > 0) - citta_mask(shifted, grad_sign < 0);
   int32_t is_not_void = -(phase_idx > 0);
   return net_scent & is_not_void;
 }
@@ -461,7 +496,7 @@ static inline struct CittaNadiBlobState citta_formula_nadi_blob_scan(
     int32_t is_first = (st.currentMin == -1) & is_valid;
     
     st.currentMin = citta_select(is_first, i, st.currentMin);
-    st.currentMass = citta_select(is_first, val, st.currentMass + (val * is_valid));
+    st.currentMass = citta_select(is_first, val, st.currentMass + citta_mask(val, is_valid));
     st.lastSolidIndex = citta_select(is_first, -1, st.lastSolidIndex);
 
     st.lastValidIndex = citta_select(is_valid, i, st.lastValidIndex);

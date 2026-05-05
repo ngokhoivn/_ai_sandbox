@@ -346,6 +346,27 @@ Maya nhận diện Phase Transition bằng đạo hàm bậc 2 của ECG: khi `d
 
 ---
 
+## VI. Lời Nguyền Giảm Chiều (INV-CORE-121 Warning)
+
+Màng Maya tuyệt đối **KHÔNG ĐƯỢC GỘP** các kênh tín hiệu vật lý khác nhau thành một kênh duy nhất khi truyền xuống Citta (Ví dụ: Gộp kênh thị giác Rupa và kênh khứu giác Pheromone thành một Mật độ chung). 
+
+Sự gộp kênh (collapse) không tạo ra trí thông minh (Emergence), nó chỉ tạo ra sự nhập nhằng (Ambiguity). Môi trường Citta tuy mù lòa nhưng vẫn bảo toàn chiều của thông tin. Z-Buffer 5 Pha của Citta là một Invariant Toàn cục, màng Maya phải tôn trọng số lượng pha và số lượng kênh tín hiệu này. Mọi nỗ lực "làm phẳng" dữ liệu để qua mặt kiến trúc sẽ dẫn đến hành vi hoại tử của quần thể (VD: Tế bào ăn nhầm xác chết vì không phân biệt được Scent và Trail).
+
+---
+
+## VII. Ràng Buộc Đóng Dyadic Cho Màng Maya (INV-CORE-124)
+
+Khi Màng Maya truyền dữ liệu xuống Citta Core, mọi hệ số nén/khuếch đại tín hiệu phải tuân thủ **Dyadic Closure Constraint**: hệ số phải bị ép về lũy thừa 2, biểu diễn bằng phép dịch bit.
+
+Cụ thể, các hằng số Maya-side sau đây PHẢI là dyadic:
+- `OJAS_SCENT_SHIFT` (nén cường độ quang Ojas trước khi bơm vào Citta)
+- `PHERO_FORCE_SHIFT` (nén lực đẩy pheromone)
+- `CAPILLARY_PERMEABILITY_SHIFT` (nén tốc độ khuếch tán mao mạch)
+
+Nếu một pipeline Maya cần hệ số phi-dyadic (ví dụ ×3 hoặc ×5), bắt buộc phải tách thành tổ hợp dyadic: `×3 = ×2 + ×1 = (x << 1) + x`. Không được dùng phép nhân thực sự.
+
+> Cross-ref: [59_DYADIC_COUPLING.md §4](./59_DYADIC_COUPLING.md) — Naraka Gate kiểm toán
+
 ## Cross-ref: Axioms A41 → A49
 
 Các Axiom phần này đã được giải phẫu riêng, định nghĩa đầy đủ tại:

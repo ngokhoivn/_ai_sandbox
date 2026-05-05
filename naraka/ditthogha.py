@@ -133,7 +133,7 @@ class FractalTraumaDistribution(AuditGate):
 
 class AxiomB(AuditGate):
     gate_id = "INV-CORE-108"
-    name = "Axiom B: Đẳng Cấu Thời Gian (Zero Branching)"
+    name = "Axiom 33: Nhất Niệm Vô Phân (Zero Branching)"
     priority = 10
     
     _patterns = [
@@ -177,6 +177,73 @@ class AxiomB(AuditGate):
                         "Nhất Niệm Vô Phân! Cấm rẽ nhánh (if/else/ternary). Kỹ thuật Boundary IO (Dummy Pointer) ĐÃ CÓ SẴN để xử lý I/O không nhánh. Chỉ chấp nhận ngoại lệ hệ điều hành [BYPASS_OS_BOUNDARY] và sinh tử [BYPASS_LIFE_DEATH]!"
                     ))
         return violations
+
+class DyadicClosureGate(AuditGate):
+    gate_id = "INV-CORE-124"
+    name = "Lưỡi Dao Đóng Dyadic (EVO-59)"
+    priority = 20
+    
+    _valid_shifts = {0, 1, 2, 3, 4, 5, 6, 7}
+    
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        v = []
+        if file_path == "citta/rupa_mandala.hpp":
+            in_physiology = False
+            for i, line in enumerate(content_lines):
+                stripped = line.strip()
+                if "namespace physiology {" in stripped:
+                    in_physiology = True
+                elif in_physiology and stripped.startswith("}"):
+                    in_physiology = False
+                
+                if not in_physiology: continue
+                if stripped.startswith('//'): continue
+                
+                if '_SHIFT' in stripped or '_WEIGHT' in stripped:
+                    match = re.search(r'=\s*(\d+)\s*;', stripped)
+                    if match:
+                        val = int(match.group(1))
+                        if val not in self._valid_shifts:
+                            v.append(Violation(self.gate_id, "TỬ HÌNH", file_path, i+1, 
+                                f"Phá vỡ Dyadic Constraint: giá trị {val} không thuộc {{0..7}}."))
+        return v
+
+class AntiNonLinearGate(AuditGate):
+    gate_id = "INV-CORE-123"
+    name = "Lưỡi Dao Tuyến Tính (Anti-NonLinear)"
+    priority = 20
+    
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        v = []
+        if file_path.startswith("citta/") and (file_path.endswith('.hpp') or file_path.endswith('.cpp')):
+            if "samsara_birth.hpp" in file_path: return v # Cổng sinh sản EVO-58
+            for i, line in enumerate(content_lines):
+                stripped = line.strip()
+                if stripped.startswith('//'): continue
+                match = re.search(r'\b([a-z_]\w*)\s*\*\s*([a-z_]\w*)\b', stripped)
+                if match:
+                    v1, v2 = match.groups()
+                    types = {"int", "void", "char", "unsigned", "long", "short", "float", "double", "int8_t", "uint8_t", "int16_t", "uint16_t", "int32_t", "uint32_t", "int64_t", "uint64_t", "size_t", "auto", "pollfd", "citta_vithi_t", "constexpr", "sizeof"}
+                    if v1 in types or v2 in types or v1.startswith("zen::") or v1 == "zen" or v2 == "zen": continue
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, 
+                        f"Nghi vấn vòng lặp phi tuyến: {v1} * {v2}. Cấm nhân 2 biến trạng thái."))
+        return v
+
+class NoRecoveryGate(AuditGate):
+    gate_id = "INV-CORE-127"
+    name = "Lưỡi Dao Tự Sát (No Exception Recovery)"
+    priority = 20
+    
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        v = []
+        if file_path.startswith("citta/") and file_path.endswith((".hpp", ".cpp", ".c", ".h")):
+            for i, line in enumerate(content_lines):
+                stripped = line.strip()
+                if stripped.startswith('//'): continue
+                if re.search(r'\b(try|catch|throw)\b', stripped):
+                    v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, 
+                        "Cấm xử lý ngoại lệ (try/catch/throw). Lỗi nghiêm trọng = Apoptosis. Cấm tự sửa!"))
+        return v
 
 class PatternSweeperGate(AuditGate):
     gate_id = "INV-META-PATTERN"
@@ -800,4 +867,50 @@ class MathFormalizationGate(AuditGate):
                     v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
                         "[EVO-49] MACRO LẬU! Phát hiện Macro toán học tự chế (MIN/MAX/CITTA_MIN). "
                         "BẮT BUỘC dùng hàm chuẩn `citta_min/citta_max` từ Lõi, cấm lén lút tạo bọc."))
+        return v
+
+class PerpetualMotionGate(AuditGate):
+    """INV-CORE-125: Triệt tiêu Động Cơ Vĩnh Cửu. Động năng phải tốn Reserve và Crash."""
+    gate_id = "INV-CORE-125"
+    name = "Lưỡi Dao Cắt Động Cơ Vĩnh Cửu (EVO-55)"
+    priority = 21
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
+        v = []
+        if file_path == "samsara_matrix.json":
+            if "KINETIC_METABOLIC_SHIFT" not in content:
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
+                    "[EVO-55] VI PHẠM BẢO TOÀN NĂNG LƯỢNG! Chưa định nghĩa KINETIC_METABOLIC_SHIFT trong matrix."))
+            if "CRASH_DAMAGE_SHIFT" not in content:
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
+                    "[EVO-55] VI PHẠM TENSEGRITY! Chưa định nghĩa CRASH_DAMAGE_SHIFT trong matrix."))
+        elif file_path == "citta/samsara_metabolism.hpp":
+            if "citta_formula_kinetic_metabolism" not in content:
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
+                    "[EVO-55] ĐỘNG CƠ VĨNH CỬU DETECTED! Tế bào di chuyển nhưng không tiêu hao Reserve. Bắt buộc đánh thuế Động Năng!"))
+            if "citta_formula_crash_damage" not in content:
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
+                    "[EVO-55] VỎ BỌC BẤT TỬ DETECTED! Tế bào chạy với vận tốc cực đại nhưng không chịu Crash Damage (Sca)."))
+        return v
+
+class RelativisticMetabolismGate(AuditGate):
+    """INV-CORE-126: Phép tính Trao đổi chất tương đối tính (Relativistic Metabolism).
+    Hằng số vật lý (Shift) BẮT BUỘC phải bị bẻ cong bởi Sóng Cuộc Đời (life_wave)."""
+    gate_id = "INV-CORE-126"
+    name = "Lưỡi Hái Thuyết Tương Đối (EVO-62)"
+    priority = 22
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
+        v = []
+        if file_path == "samsara_matrix.json":
+            if "NATURAL_HEALING_BASE_SHIFT" not in content or "SELF_MUTILATION_BASE_SHIFT" not in content:
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
+                    "[EVO-62] THIẾU NEO KHÔNG THỜI GIAN! Cần định nghĩa NATURAL_HEALING_BASE_SHIFT và SELF_MUTILATION_BASE_SHIFT."))
+        elif file_path == "citta/samsara_metabolism.hpp":
+            if "citta_formula_natural_healing" not in content or "citta_formula_self_mutilation" not in content:
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
+                    "[EVO-62] VỎ BỌC TĨNH! Tế bào chưa biết tự lành khi no và tự xé màng khi hoảng loạn."))
+            elif "citta_relaxation_wave_shift(gen, chirality)" not in content:
+                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
+                    "[EVO-62] THIẾU SÓNG LƯỢNG TỬ! Quá trình tự hoại và chữa lành đang dùng Hằng số tuyệt đối (Cơ học Newton). Bắt buộc phải nhúng life_wave để bẻ cong hằng số (Thuyết Tương Đối)."))
         return v

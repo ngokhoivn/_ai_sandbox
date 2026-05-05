@@ -126,6 +126,8 @@
 #define EMOTION_MIN                   0
 #define METABOLISM_FEED_RATE          2
 #define METABOLISM_STARVE_RATE        1
+#define DENSITY_PANIC_SHIFT           1
+#define DENSITY_CRUSH_SHIFT           3
 #define HYPERTENSION_SHIFT            4
 #define OJAS_FORCE_SHIFT              4
 #define PHERO_FORCE_SHIFT             4
@@ -134,14 +136,20 @@
 #define CELL_RADIUS_MAX               255
 #define SIZE_DRAG_SHIFT               3
 #define SIZE_METABOLIC_SHIFT          2
-#define CLAUSTROPHOBIA_WEIGHT         2
+#define CLAUSTROPHOBIA_SHIFT          1
 #define KINETIC_FRICTION_SHIFT        3
+#define KINETIC_METABOLIC_SHIFT       3
+#define CRASH_DAMAGE_SHIFT            4
+#define NATURAL_HEALING_BASE_SHIFT    7
+#define SELF_MUTILATION_BASE_SHIFT    7
 #define CAPILLARY_PERMEABILITY_SHIFT  3
 #define GEN_DWARFISM_SHIFT            6
 #define GEN_FEED_PENALTY_SHIFT        7
 #define GEN_DENSITY_SHIFT             7
 #define PHERO_RESONANCE_SHIFT         7
 #define OJAS_CALM_SHIFT               4
+#define TENSION_METABOLIC_SHIFT       4
+#define STARVATION_AGONY_SHIFT        4
 
 // ===== BARDO (samsara_matrix.json:BARDO) =====
 #define CAKKHU_W                      416

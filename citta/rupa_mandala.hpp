@@ -188,6 +188,8 @@ namespace physiology {
     inline constexpr int METABOLISM_STARVE_RATE = 1;
     inline constexpr auto AGING_PARABOLA_SHIFT = 2 * topology::DRAWER_COUNT;
     inline constexpr auto DENSITY_STRESS_SHIFT = topology::INVARIANT_PILLARS;
+    inline constexpr int DENSITY_PANIC_SHIFT = 1;
+    inline constexpr int DENSITY_CRUSH_SHIFT = 3;
     inline constexpr auto NECRO_SHIFT_BASE = topology::DRAWER_COUNT - 1;
     inline constexpr auto RESERVE_PARABOLA_SHIFT = 2 * topology::DRAWER_COUNT;
     inline constexpr int HYPERTENSION_SHIFT = 4;
@@ -198,15 +200,22 @@ namespace physiology {
     inline constexpr int CELL_RADIUS_MAX = 255;
     inline constexpr int SIZE_DRAG_SHIFT = 3;
     inline constexpr int SIZE_METABOLIC_SHIFT = 2;
-    inline constexpr int CLAUSTROPHOBIA_WEIGHT = 2;
+    inline constexpr int CLAUSTROPHOBIA_SHIFT = 1;
     inline constexpr auto PANIC_FLIGHT_SHIFT = topology::DRAWER_COUNT - 1;
     inline constexpr int KINETIC_FRICTION_SHIFT = 3;
+    inline constexpr int KINETIC_METABOLIC_SHIFT = 3;
+    inline constexpr int CRASH_DAMAGE_SHIFT = 4;
+    inline constexpr int NATURAL_HEALING_BASE_SHIFT = 7;
+    inline constexpr int SELF_MUTILATION_BASE_SHIFT = 7;
     inline constexpr int CAPILLARY_PERMEABILITY_SHIFT = 3;
     inline constexpr int GEN_DWARFISM_SHIFT = 6;
     inline constexpr int GEN_FEED_PENALTY_SHIFT = 7;
     inline constexpr int GEN_DENSITY_SHIFT = 7;
     inline constexpr int PHERO_RESONANCE_SHIFT = 7;
     inline constexpr int OJAS_CALM_SHIFT = 4;
+    inline constexpr int TENSION_METABOLIC_SHIFT = 4;
+    inline constexpr auto TRAUMA_METABOLIC_SHIFT = topology::DRAWER_COUNT - 1;
+    inline constexpr int STARVATION_AGONY_SHIFT = 4;
 }
 namespace bardo {
     inline constexpr int CAKKHU_W = 416;

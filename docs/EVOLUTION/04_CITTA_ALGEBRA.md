@@ -848,3 +848,40 @@ Các Axiom phần này đã được giải phẫu riêng, định nghĩa đầy
 | A49 | Latency Death Theorem | [CITTA_INV.md](../../CITTA_INV.md) |
 | **A50** | **Adaptive Topology Doctrine** | **[SANDBOX_A50.md](../../_ai_sandbox/a50_adaptive_topology/SANDBOX_A50.md)** |
 | **A21** | **Vô Vi (Aparigraha)** | **[citta/INV_A21_VIVI.md](../INVARIANTS/citta/INV_A21_VIVI.md)** |
+
+---
+
+## §13. Các Định Lý Phủ Định (Negative Theorems từ EVO-59)
+
+Sau các vòng phản biện kiến trúc, hệ thống đúc ra 3 định lý cấm tuyệt đối:
+
+### 13.1. INV-CORE-121: Anti-Dimensionality-Reduction
+Cấm giảm chiều không gian tín hiệu Z-Buffer.
+`∀ pha_1, pha_2 ∈ Z-Buffer: pha_1 ≠ pha_2 ⟹ ¬collapse(pha_1, pha_2)`
+Emergence thật phải đến từ tương tác phong phú, không phải từ việc xóa thông tin và ép hệ đoán mò (Information Loss).
+
+### 13.2. INV-CORE-122: Environmental Consistency
+Tính nhất quán tuyệt đối giữa Perception và Consequence.
+`∀ cell_i, cell_j ∈ M: env(x,y) = const ⟹ phase_priority(i) = phase_priority(j) ∧ tax(i) = tax(j)`
+Z-Buffer không chỉ là Ground Truth của Perception, mà phải là Ground Truth của Consequence. Cấm đưa *Subjective Physics* (vật lý chủ quan) vào tầng trao đổi chất. Việc ngầm tách Perception = Global và Consequence = Local sẽ phá vỡ uy quyền của toán học Z-Buffer.
+
+### 13.3. INV-CORE-123: Anti-State-Coupled-Tax
+Cấm tạo vòng lặp tự tham chiếu phi tuyến.
+Nếu `tax_i = env_force × g(state_i)`, hàm `g()` phải là hàm bậc 1 (tuyến tính) hoặc hằng số.
+Nếu `g()` là hàm phi tuyến (vd: Parabola `citta_relaxation_wave`), nó sẽ tạo ra Feedback Loop chéo (VD: Reserve → thay đổi sensitivity → thay đổi tax → trừ trực tiếp vào Reserve). Điều này bẻ cong quỹ đạo trao đổi chất thành các Attractor cực đoan (chết vì liều, chết đói vì sợ).
+
+### 13.4. INV-CORE-124: Dyadic-Invariant Closure (EVO-59)
+Thuộc tính đóng (Closure Property) của kiến trúc không gian.
+`∀ C_coupling ∈ physiology: C_coupling ∈ { x >> n, x << n | n ∈ Z, 0 ≤ n ≤ 7 }`
+
+Dyadic Algebra (phép dịch bit `>>` / `<<`) là **Design Attractor mạnh nhất** — nghiệm rẻ nhất, ổn định nhất, khó phá invariant nhất — trong không gian bị khóa bởi bộ ràng buộc.
+
+**Mối liên hệ (Cái lồng kiến trúc):**
+- Trong không gian bị cấm gộp kênh (INV-121), cấm biến hằng số thành biến (INV-122), cấm tạo vòng lặp phi tuyến (INV-123), và cấm phân nhánh (A33), **tập các phép toán hợp lệ bị co rút cực mạnh**.
+- 2^n không phải là định luật tự nhiên, nó là **attractor mạnh nhất** (không phải nghiệm duy nhất) sau khi mọi tự do khác bị tước đoạt.
+
+**Phổ Lực:** `<<1(×2)` — `>>1(÷2)` — `>>2(÷4)` — `>>3(÷8)` — `>>4(÷16)` — `>>5(÷32)` — `>>6(÷64)` — `>>7(÷128)`
+
+**Ngoại lệ:** Hằng số cộng (additive), hằng số cấu trúc (topology), ngưỡng kích hoạt (threshold) được miễn trừ vì chúng không tạo feedback loop phi tuyến.
+
+**Bằng chứng:** SSOT tại [59_DYADIC_COUPLING.md](./59_DYADIC_COUPLING.md).

@@ -179,14 +179,14 @@ Vòng `for(i=0..N)` trong `samsara_metabolism.hpp` và `samsara_apoptosis.hpp` k
 
 | × | 1.Ten | 2.Res | 3.Sca | 4.Den | 5.Gen | 6.Vel | 7.Oja | 8.Phe | 9.Siz |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **1.Ten** | ⬛ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ✅ |
-| **2.Res** | ❌ | ⬛ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
-| **3.Sca** | ✅ | ❌ | ⬛ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| **4.Den** | ❌ | ✅ | ❌ | ⬛ | ❌ | ✅ | ❌ | ❌ | ❌ |
-| **5.Gen** | ❌ | ❌ | ❌ | ✅ | ⬛ | ❌ | ✅ | ❌ | ✅ |
-| **6.Vel** | ✅ | ❌ | ❌ | ❌ | ❌ | ⬛ | ❌ | ❌ | ❌ |
+| **1.Ten** | ⬛ | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | ✅ | ✅ |
+| **2.Res** | ✅ | ⬛ | ✅ | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ |
+| **3.Sca** | ✅ | ✅ | ⬛ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| **4.Den** | ✅ | ✅ | ✅ | ⬛ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **5.Gen** | ✅ | ❌ | ✅ | ✅ | ⬛ | ❌ | ✅ | ❌ | ✅ |
+| **6.Vel** | ✅ | ✅ | ✅ | ❌ | ❌ | ⬛ | ❌ | ❌ | ❌ |
 | **7.Oja** | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ | ⬛ | ❌ | ❌ |
-| **8.Phe** | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ⬛ | ❌ |
+| **8.Phe** | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ⬛ | ❌ |
 | **9.Siz** | ❌ | ❌ | ✅ | ❌ | ❌ | ✅ | ❌ | ✅ | ⬛ |
 
 ### Lộ Trình Kiểm Toán (72 Task Độc Lập):
@@ -204,6 +204,34 @@ Quá trình dỡ bỏ lồng kính nhân tạo ở Wave 4 và Wave 5 đã chính
 - **Ô [9.Siz × 6.Vel] (Viscous Size Drag):** Triệt tiêu lồng `MAX_STEP_Q4`. Khối lượng của hạt bụi (Size) giờ đây trực tiếp sinh ra ma sát nhớt, kéo lùi gia tốc (Velocity) của hệ thống.
 - **Ô [4.Den × 2.Res] (Diffusion Equilibrium):** Triệt tiêu lồng `BIRTH_DENSITY_MAX`. Tế bào đẻ không bị chặn cứng, mà diễn ra sự giằng xé giữa Áp suất sinh dục (từ Reserve) và Lực cản khuếch tán (từ Density).
 - **Ô [4.Den × 6.Vel] (Migration Pressure):** Triệt tiêu lồng `GRAZING_TOXIC_THRESHOLD`. Sự chật chội (Density) đè nén lên tế bào No (Reserve cao), ép chúng phải kích nổ gia tốc (Velocity) để di cư thay vì bị ngộ độc.
+
+### §4.2. Ghi nhận Tích hợp EVO-58 & EVO-59 (Chirality & Negative Theorems)
+Quá trình thiết lập Bất đối xứng thời gian (EVO-58) và 4 vòng phản biện Hỏa ngục (EVO-59) đã giải quyết thêm 2 ô giao lực quan trọng, thiết lập ranh giới máu giữa Tuyến tính và Phi tuyến:
+
+- **✅ Ô [2.Res × 5.Gen] (Áp Suất Sinh Sản):** Đã chuyển hóa sang **Phi tuyến (Half-sin bất đối xứng)** thông qua hàm `citta_relaxation_wave(reserve, chirality)`. Tại cửa ngõ sinh sản (không lặp lại trong 1 tick), sự phi tuyến tạo ra tính cách bầy đàn (Nam xông xáo, Nữ tích lũy) vô cùng an toàn.
+- **✅ Ô [8.Phe × 2.Res] (Thuế Pheromone & Điên Loạn):** Đã được kiểm toán và **BẮT BUỘC giữ nguyên Tuyến tính** theo định lý `INV-CORE-123`. Tuy nhiên, Path B đã được tái sinh thành công bằng thuật toán Dịch Bit Lượng Tử (Dyadic Shift), tuân thủ tuyệt đối `INV-CORE-124` để tạo ra Bất đối xứng giới tính (Chirality) trong trao đổi chất mà không vi phạm sự tuyến tính của lồng Dyadic.
+
+### §4.3. Ghi nhận Tích hợp EVO-55 Phase 2 (Psycho-somatic Links)
+Rà soát và vá lỗ hổng động lực học nội tại, tạo ra Vòng Xoáy Tử Thần (Death Spiral) tuyến tính hợp lệ:
+- **✅ Ô [1.Ten × 2.Res] (Hyper-Tension Tax):** Hoảng loạn bòn rút thể lực. `tension_tax = tension >> 4`.
+- **✅ Ô [3.Sca × 2.Res] (Trauma Tax):** Sẹo tổn thương làm tăng tốc độ trao đổi chất cơ bản. `trauma_tax = scar >> 5`.
+- **✅ Ô [2.Res × 1.Ten] (Starvation Agony):** Cơn đói cào xé tạo ra hoảng loạn (rên rỉ trước khi chết). `agony_stress = hunger >> 4`.
+
+### §4.4. Ghi nhận Tích hợp EVO-55 Phase 3 (Spatial Pressure)
+Rà soát cơ chế Áp lực Không gian (Mật độ bầy đàn), được giữ nguyên Tuyến tính theo hệ Dyadic:
+- **✅ Ô [4.Den × 1.Ten] (Crowding Panic):** Sự chật chội gây ngột ngạt, tác động trực tiếp lên Tension. `crowding_panic = density << 1`.
+- **✅ Ô [4.Den × 3.Sca] (Crushing Damage):** Bầy đàn giẫm đạp lên nhau sinh sẹo, làm xói mòn vỏ bọc vật lý. `crush_damage = density >> 3`.
+
+### §4.5. Ghi nhận Tích hợp EVO-55 Phase 4 (Kinetic Taxes)
+Khóa Nghịch lý Động cơ Vĩnh cửu bằng cách gắn Lực nội tại (Velocity) vào hao mòn vật lý:
+- **✅ Ô [6.Vel × 2.Res] (Kinetic Metabolic Tax):** Động năng tiêu hao Reserve. `kinetic_tax = internal_force >> 3`.
+- **✅ Ô [6.Vel × 3.Sca] (Crash Damage):** Động năng xé rách cơ thể (va đập). `crash_damage = internal_force >> 4`.
+
+### §4.6. Ghi nhận Tích hợp EVO-62 (Relativistic Metabolism)
+Sự trồi sinh của Tầng 2 (Belyaev Layer) thông qua Sóng Lượng Tử. Hệ số Shift không còn là hằng số tuyệt đối mà bị bẻ cong bởi `life_wave` (Tuổi × Giới tính):
+- **✅ Ô [2.Res × 3.Sca] (Tự Chữa Lành):** Sóng tĩnh (Nữ) đẩy Shift xuống, tăng cường hồi phục Sẹo.
+- **✅ Ô [1.Ten × 3.Sca] (Rối Loạn Tự Hoại):** Sóng đỉnh (Nam) đẩy Shift xuống, gia tăng tốc độ tự xé màng tế bào khi hoảng loạn.
+- **✅ Ô [5.Gen × 1.Ten] & [5.Gen × 3.Sca] (Lão suy & Mỏng manh):** Đã được TỰ ĐỘNG LẤP KÍN nhờ việc nhúng biến số Lão hóa (`Gen`) vào `life_wave` để tính toán Sẹo và Hoảng loạn ở 2 ô trên.
 
 ---
 
@@ -243,6 +271,29 @@ static inline int32_t citta_formula_continuous_feed(
 **Deprecate (Tàn dư Legacy cho Navigation):**
 - `SOLAR_THRESHOLD = 128` → Chỉ dùng cho Điều hướng (`cakkhu_nav.c:119`).
 - `LUNAR_FEED_PENALTY = 2` → Chỉ dùng cho Trophallaxis (`karma_intercellular.hpp:160`).
+
+- `LUNAR_FEED_PENALTY = 2` → Chỉ dùng cho Trophallaxis (`karma_intercellular.hpp:160`).
+
+---
+
+## §6. Định Lý Cấm: Feedback Loop Phi Tuyến (INV-CORE-123)
+
+> **Cập nhật từ EVO-59 Path B (04/05/2026):** Trong nỗ lực cá nhân hóa hành vi tế bào, hệ thống đã từng thử nghiệm nhân các khoản thuế môi trường (`scent_tax`, `frustration_tax`) với hàm phi tuyến `citta_relaxation_wave(reserve, chirality)`.
+
+**Công thức sai lầm (Đã bị hủy):**
+`tax_thực_tế = tax_môi_trường × f_phi_tuyến(reserve)`
+
+**Hậu quả toán học:**
+Hệ thống trao đổi chất Citta có dạng động lực: `d(Reserve)/dt = Ojas - Tổng_Thuế`.
+Nếu `Tổng_Thuế` lại phụ thuộc phi tuyến vào chính `Reserve`, ta vô tình tạo ra một vòng lặp tự tham chiếu (state-dependent damping / amplification loop).
+- **Trường hợp Nam (Positive Feedback):** Đói → hàm `drive` tăng vọt → kích động chạy tìm mồi → đốt sạch `Reserve` → càng đói → càng kích động (Runaway to Death).
+- **Trường hợp Nữ (Negative Lock):** Đói → hàm `sensitivity` tăng vọt → ngửi mùi hoảng sợ đè thuế quá cao → đóng băng tại chỗ → không dám đi tìm mồi → chết đói (Attractor sập).
+
+**Phán quyết Hridaya (INV-CORE-123):**
+Tầng 1 Nội Lực (Hridaya Spanda) phải là nền tảng Động Lực Học ổn định tuyệt đối.
+1. Cấm dùng hàm phi tuyến bậc 2+ (`citta_relaxation_wave`, `citta_half_sin`) làm **hệ số nhân (multiplier)** cho các khoản thuế.
+2. Hàm điều chế (nếu có) bắt buộc phải là **hàm bậc 1 (tuyến tính)** (Ví dụ: `hunger = MAX_VOID - reserve`).
+3. Bất đối xứng thời gian (Chirality) chỉ được phép bẻ cong **cửa ngõ sinh sản** (`reproductive_pressure`), **tuyệt đối cấm** can thiệp làm cong vòng động lực học cốt lõi của Tầng Trao Đổi Chất.
 
 ---
 ---

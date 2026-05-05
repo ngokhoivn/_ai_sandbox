@@ -26,10 +26,10 @@ namespace intercellular {
 // A34: target ∈ Neighborhood(source) — chỉ hàng xóm trực tiếp
 // INV-INTER-003: Một chiều — source quyết định dựa trên DNA của
 //                chính nó, không đọc DNA target trước khi ghi.
-inline void shockwave_tension(int target_idx, int energy, int apply) {
+inline void shockwave_tension(int target_idx, int energy, bool apply) {
   Byte &t = genome::mandala_grid[target_idx]
       .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
-  int nxt = static_cast<int>(t) + (energy * apply);
+  int nxt = static_cast<int>(t) + citta_mask(energy, apply);
   // Clamp [0, DEATH_APOPTOSIS_MAX] — tràn = hoại tử tức thì tick sau
   t = static_cast<Byte>(citta_select(
       nxt > zen::matrix::physiology::DEATH_APOPTOSIS_MAX,
