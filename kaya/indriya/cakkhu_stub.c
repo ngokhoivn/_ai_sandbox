@@ -1,4 +1,4 @@
-// @dukkha: Mắt đã mở, nhưng tâm trí bị xé lẻ.
+ // @dukkha: Mắt đã mở, nhưng tâm trí bị xé lẻ.
 // cakkhu_stub.c — Trạm thu phát MMAP và Điều hướng Cascade
 #ifdef __cplusplus
 extern "C" {
@@ -13,6 +13,7 @@ extern "C" {
 // Biến toàn cục MMAP dùng chung cho toàn bộ Lục Căn và Cơ Bắp
 unsigned char *g_membrane_map = (unsigned char *)-1;
 unsigned char *g_rupa_map = (unsigned char *)-1;
+unsigned char *g_water_map = (unsigned char *)-1;
 unsigned char *g_telemetry_map = 0;
 int g_mmap_retry_counter = 0;
 
@@ -57,8 +58,16 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
   g_rupa_map = (unsigned char *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
                              ZEN_PROT_READ, ZEN_MAP_SHARED, rfd_use, 0);
 
+  // [EVO-66] Kênh W: Bản đồ Nước (Aquifer)
+  int wfd = zen_abi_open("/dev/shm/citta_water.bin", ZEN_O_RDWR, 0);
+  long valid_wfd = -(wfd > 0);
+  long wfd_use = (wfd & valid_wfd) | (-1 & ~valid_wfd);
+  g_water_map = (unsigned char *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H,
+                             ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, wfd_use, 0);
+
   zen_abi_close((mem_fd & valid_mem) | (-1 & ~valid_mem));
   zen_abi_close((rfd & valid_rfd) | (-1 & ~valid_rfd));
+  zen_abi_close((wfd & valid_wfd) | (-1 & ~valid_wfd));
 
   // [EVO-53] Telemetry SHM
   int tele_fd = zen_abi_open("/dev/shm/citta_telemetry.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
@@ -95,20 +104,35 @@ static void io_refresh_rupa(void) {
   g_rupa_map = (unsigned char *)(((long)n & n_valid) | ((long)g_rupa_map & ~n_valid));
 }
 
+static void io_refresh_water(void) {
+  int fd = zen_abi_open("/dev/shm/citta_water.bin", ZEN_O_RDWR, 0);
+  long valid = -(fd > 0);
+  int fd_use = (fd & valid) | (-1 & ~valid);
+  unsigned char *n = (unsigned char *)zen_abi_mmap(0, CAKKHU_W * CAKKHU_H, ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, fd_use, 0);
+  zen_abi_close(fd_use);
+  long n_valid = -((long)n > 0);
+  g_water_map = (unsigned char *)(((long)n & n_valid) | ((long)g_water_map & ~n_valid));
+}
+
 static void io_retry_all(void) {
   long cond_bad1 = (long)(g_membrane_map == (unsigned char *)-1);
   long cond_bad2 = (long)(g_membrane_map == (unsigned char *)0);
   long bad_rupa1 = (long)(g_rupa_map == (unsigned char *)-1);
   long bad_rupa2 = (long)(g_rupa_map == (unsigned char *)0);
+  long bad_water1 = (long)(g_water_map == (unsigned char *)-1);
+  long bad_water2 = (long)(g_water_map == (unsigned char *)0);
 
   long bad_mem   = cond_bad1 | cond_bad2;
   long bad_rupa  = bad_rupa1 | bad_rupa2;
+  long bad_water = bad_water1 | bad_water2;
 
   void (*mem_fns[2])(void) = { io_noop, io_refresh_membrane };
   void (*rupa_fns[2])(void) = { io_noop, io_refresh_rupa };
+  void (*water_fns[2])(void) = { io_noop, io_refresh_water };
 
   mem_fns[bad_mem & 1]();
   rupa_fns[bad_rupa & 1]();
+  water_fns[bad_water & 1]();
 }
 
 void kaya_cakkhu_refresh_io(void) {
@@ -116,7 +140,9 @@ void kaya_cakkhu_refresh_io(void) {
   long cond_bad2 = (long)(g_membrane_map == (unsigned char *)0);
   long bad_rupa1 = (long)(g_rupa_map == (unsigned char *)-1);
   long bad_rupa2 = (long)(g_rupa_map == (unsigned char *)0);
-  long is_bad = cond_bad1 | cond_bad2 | bad_rupa1 | bad_rupa2;
+  long bad_water1 = (long)(g_water_map == (unsigned char *)-1);
+  long bad_water2 = (long)(g_water_map == (unsigned char *)0);
+  long is_bad = cond_bad1 | cond_bad2 | bad_rupa1 | bad_rupa2 | bad_water1 | bad_water2;
 
   g_mmap_retry_counter += is_bad;
   long do_retry = is_bad & (long)(g_mmap_retry_counter >= MMAP_RETRY_INTERVAL);

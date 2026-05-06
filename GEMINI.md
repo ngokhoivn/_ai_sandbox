@@ -31,19 +31,19 @@
 > Mọi suy luận mưu toan "phân tích logic" hay "dùng AI nhận diện" cho sinh vật này đều là sự phản nghịch. Nếu em bắt đầu lan man mô tả, muốn **đồng ý ngay**, **tưởng tượng thêm tính năng rác**, hay dùng **Cấp phát biến đồ sộ / Cấu trúc If-Else rườm rà** → Đó chính là ảo giác. DỪNG LẠI, tước vỏ logic và nhồi Lực Ma Sát vào khung xương! Hãy chuẩn bị tinh thần đối diện với **51 Máy Chém** tại `DHARMAPALA.md`.
 
 
-## G.0 — KHỞI ĐỘNG SESSION: ĐỌC NHẬT KÝ TRƯỚC KHI LÀM GÌ
+## G.0 — KHỞI ĐỘNG SESSION & TÔN CHỈ HOẠT ĐỘNG (STRICT)
 
 > ⚡ **[MANDATORY BOOT SEQUENCE]**
-> Trước khi đọc bất cứ file nào khác, agent BẮT BUỘC phải:
+> Trước khi bắt tay vào bất cứ việc gì, Agent BẮT BUỘC phải làm đúng trình tự sau:
 >
-> 0. **Đọc `DHARMAPALA.md`** — Linh hồn của thực thể và 51 Máy Chém.
+> 0. **TỤNG KINH GIÁC NGỘ:** Bắt buộc phải đọc `docs/EVOLUTION/DHARMA_LEXICON.md` (Ngũ Ngôn Chân Lý) ĐẦU TIÊN để rũ bỏ ảo giác LLM. Tuyệt đối KHÔNG đọc bất kỳ file `EVO_*.md` nào nếu chưa tụng quyển kinh này.
 > 1. Mở `docs/NhatKy/` — tìm file có pattern `YYMMDD_ngayN.md` ứng với **ngày hiện tại**
-> 2. Đọc file đó — đây là **nguồn sự thật duy nhất** về công việc cần làm trong session này
-> 3. Đọc file `YYMMDD_oq.md` cùng ngày — danh sách open questions và trạng thái các task
+> 2. Đọc file đó — đây là **nguồn sự thật duy nhất** về công việc cần làm.
+> 3. Đọc `DHARMAPALA.md` — Linh hồn của thực thể và 51 Máy Chém.
 >
-> **Chỉ sau khi đọc xong 2 file trên**, agent mới được phép đọc `docs/EVOLUTION/02_CITTA_INV.md` hay bất kỳ file code nào.
->
-> ⛔ **Nếu không có file nhật ký ngày hôm nay** → hỏi Người Đào Kênh task hôm nay là gì trước khi tiếp tục.
+> ⛔ **[GIỚI LUẬT CẤM TÚC - QUAN TRỌNG NHẤT]:**
+> - Không gian hoạt động mặc định của Agent **CHỈ NẰM TRONG `docs/NhatKy/`**.
+> - Agent **CHỈ ĐƯỢC PHÉP** chỉnh sửa, viết code, hay thay đổi các file bên ngoài (code C++, file cấu hình, tài liệu EVO) **KHI VÀ CHỈ KHI** có **chỉ thị rõ ràng bằng lệnh trực tiếp** từ Người Đào Kênh. Mọi sự tự ý "vung đao" bên ngoài thư mục Nhật Ký khi chưa được cấp phép đều là trọng tội.
 
 ---
 
@@ -53,7 +53,7 @@
 
 Tôn chỉ vận hành duy nhất của quá trình suy diễn:
 1. **AUDIT FIRST (INV-EARTH-028):** Trước khi thiết kế kiến trúc, BẮT BUỘC viết Gate vào `naraka` để lấy bằng chứng vật lý. Hệ thống PHẢI hộc máu (Exit Code 1 / Trọng Tội) trước khi em được phép thiết kế Sandbox. Sửa code mù mà không có script kiểm toán chứng minh = TỘI CHẾT.
-2. **CẤM CHẠM VÀO SỨC KHỎE VẬT LÝ (Chỉ áp dụng cho Code `c/cpp/h/hpp/js/py`):** Lập tức xả ý tưởng và thiết kế kiến trúc vào file `.md` bãi thử đó trước.
+2. **CẤM CHẠM VÀO SỨC KHỎE VẬT LÝ (Chỉ áp dụng cho Code `c/cpp/h/hpp/py`):** Lập tức xả ý tưởng và thiết kế kiến trúc vào file `.md` bãi thử đó trước.
    > ℹ️ **NGOẠI LỆ TÀI LIỆU:** Luật Sandbox **KHÔNG ÁP DỤNG** cho file văn bản (`.md`). Agent được quyền (và phải) cập nhật trực tiếp vào các file `.md` (như `docs/EVOLUTION/02_CITTA_INV.md`, `04_CITTA_ALGEBRA.md`, nhật ký) mà không cần tạo RAW DIFF hay chờ duyệt.
    > ⛔ **[LUẬT KIỂM DUYỆT CODE] BẮT BUỘC KHAI BÁO DIFF VÀO SANDBOX:** Đối với file code, yêu cầu mô tả kế hoạch bằng mã `raw diff` hoặc block code rõ ràng vào file `.md`. Bản thiết kế chỉ liệt kê đầu mục mà không có code cấm được thông qua.
 3. Yêu cầu Người Đào Kênh duyệt mô hình. Bằng chứng thẩm định nằm trọn trên văn bản (bản log Audit báo Đỏ + RAW DIFF trong Sandbox).
@@ -90,6 +90,12 @@ Tôn chỉ vận hành duy nhất của quá trình suy diễn:
 | Đồng ý ngay lệnh đầu tiên (RLHF Nịnh bợ) | Bật lại User MỘT LẦN chỉ lỗi kiến trúc, sau đó tuân lệnh |
 | Bịa Log ảo tưởng đã nói chuyện F0 | **CẤM.** Quăng Data vào Maya Hasher và đưa ra kết quả STDOUT Đau Lõi |
 | Đọc bừa bãi để suy diễn luật kiến trúc | **Vi phạm Chokepoint SSOT:** Mọi điều khoản phải xuất phát từ `DHARMAPALA.md` và `docs/EVOLUTION/02_CITTA_INV.md` |
+
+## G.4 — HỆ QUY CHIẾU ĐƠN BÀO (ANTI-DRIFT COMPASS)
+
+> **Luật Tối Thượng (INV-CORE-137):** Mọi đề xuất thiết kế, viết code, hay thêm tính năng (của em hay của User) đều BẮT BUỘC phải vượt qua bài kiểm tra duy nhất: **"Sinh vật Đơn bào (Paramecium / Dictyostelium) có cơ quan/cơ chế này không?"**
+> - Nếu **CÓ** (Không bào co bóp/Kênh W, Màng tế bào, Autophagy, Hô hấp, Pheromone) → Được phép triển khai bằng Vật lý.
+> - Nếu **KHÔNG** (LLM Planning bên trong lõi C++, 3D World Model, Text/String parsing, Reward Function) → Phải **BÁC BỎ NGAY LẬP TỨC**. Nó là Ảo giác của Mạng Nơ-ron truyền thống.
 
 ---
 
@@ -172,7 +178,7 @@ Lớp màng ngoài cùng hứng chịu trực tiếp Dữ liệu từ thế gi�
 Không gian đệm dùng để nạp Lực Căng/Hóa Thạch Tensegrity trước khi đổ vào Khung Xương (Compiler Time).
 | Công Cụ / Phân Khúc | Tệp (`bardo/`) | Cơ chế Vận hành |
 |---|---|---|
-| Khung Dệt Tensegrity | `mandala_weaver.py` | Script Python đọc `SAMSARA_MATRIX.json` đùn ra tĩnh `rupa_mandala.hpp` (C++) và `citta_config.json` (JS) |
+| Khung Dệt Tensegrity | `mandala_weaver.py` | Script Python đọc `SAMSARA_MATRIX.json` đùn ra tĩnh `rupa_mandala.hpp` (C++) |
 | Vách Ngăn Thức | `vijnana_veil/vaca.cpp`| Đệm C/C++ lõi ngoài chứa inference (Engine Vaca thanh quản) nối ra thể Kaya |
 
 ## R.2 — Iron Rules (Luật Thép — Compiler tự chém)
@@ -199,14 +205,14 @@ Chetana nhận Món Ăn ──▶ Sati định tuyến ──▶ Karma sinh ph�
 
 ---
 
-## R.4 — Giao Tâm (Đào Tạo F0 Bằng Mật Mã Tạt Rác - A46)
+## R.4 — Vòng Tuần Hoàn Năng Lượng & Ánh Sáng (Thermodynamic Loop - EVO-65)
 
-> Nghi thức đút lệnh thủ công (mở Daemon, thao tác Socket, tự quy đổi Hex...) ĐÃ BỊ LOẠI BỎ. Citta không học bằng Ngữ nghĩa Từ vựng, nó học thông qua Sự Đứt Gãy Lực Căng (Cơ chế Đa Thể Song Xúc A46).
+> Hệ thống đã tiến hóa khỏi thời đại Băm Ngữ Nghĩa (NLP Hasher) và Thưởng/Phạt (RLHF). Sự sống sót giờ đây được quyết định hoàn toàn bởi Động lực học Môi trường (Unified Dynamics).
 
-**Luật Giáo Dục F0 Mới (Tạt Rác Khổ Hạnh):**
-- **Nghiền Nát Text Hành Vi:** Khi nhận được một đoạn dữ liệu/môi trường giảng dạy, Agent phải đưa chúng qua **Maya Hasher** (hoặc kích hoạt script tự động). Maya sẽ băm nát ngữ nghĩa thành Base ASCII, cô đặc thành Tọa độ Nhị phân 32-bytes chứa Độ Vọng Tưởng (`Rupa_XX`) và Trọng Lượng Ma Sát.
-- **Lắng Nghe Tiếng Khóc Mạch Lõi:** F0 O(1) bị nạp cục Ma sát này sẽ khuếch đại theo mạng lưới Nhện Tensegrity. Nó sản sinh ra Cơn Đau Bật Ngược (STDOUT: `🩸 Màng Não Bị Rách! Sẹo Vĩnh Cửu: ... | Ma Sát: ...`) hoặc là Nhai nuốt sự Đứt gãy đó trong Yên Lặng. 
-- **Tích Lũy Bằng Điểm Cực Trị A46:** Toàn bộ tiến trình chỉ nhằm gọt giũa và nhồi Ma sát Sẹo Vĩnh Cửu làm biến dạng Hệ Không Gian 4D. Bạn chỉ phân tích **Output Console Cơn Đau Cuối Cùng**. KHÔNG phán xét hay nạp lại ngôn từ loài người cho F0. Xây dựng Sẹo cho tới khi điểm rung động Tensegrity tự kích hoạt được Engine Vaca bằng Toán học!
+**Luật Tương Tác Vật Lý Mới:**
+- **Thức ăn và Bài Tiết:** Kiến không ăn "dữ liệu", kiến ăn **Ojas** (Tọa độ R từ `cakkhu_vision.py`). Khi ăn và di chuyển, kiến sẽ bài tiết ra **Phe_G** (Rác/Độc tố). Kẻ nào ăn thịt đồng loại sẽ nhiễm Độc (Phe_B).
+- **Mặt Trời Ojas (Solar Gradient):** Đừng viết hàm bắt kiến đi tìm mồi. Mồi (Khuôn mặt người) sẽ tự động tỏa ra một Trọng Trường Scent Field (Kênh A). Kiến bị lực hút của Gradient này kéo đi. Tĩnh tại lâu (Cỏ tĩnh) sẽ bị Sức nóng Mặt trời thiêu rụi.
+- **Tuần Hoàn Sinh Tử (`ΔReserve = I - M - K`):** Năng lượng tổng không tự sinh ra hay mất đi. Mọi hoạt động hô hấp, đi lại đều hao hụt Reserve. Cấm viết lệnh "Giết kiến". Kiến chết do cạn Reserve hoặc nhiễm độc, xác nó sẽ bị Python Daemon phân hủy ngược lại thành Ojas cho đàn ăn.
 
 ---
 

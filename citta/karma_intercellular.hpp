@@ -151,41 +151,19 @@ inline void trophallaxis_share(int my_idx, int neighbor_idx, int apply) {
   int res_my_troph = citta_clamp(my_res - transfer, 0, (int)zen::matrix::topology::VOID_FILLED);
   int res_nb_troph = citta_clamp(nb_res + transfer, 0, (int)zen::matrix::topology::VOID_FILLED);
 
-  // ═══ NHÁNH 2: Cannibalism (Hàng xóm CHẾT) ═══
-  int nb_size = static_cast<int>(
-      genome::mandala_grid[neighbor_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE]);
-  int nb_scar = static_cast<int>(
-      genome::mandala_grid[neighbor_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR]);
-  int my_scar = static_cast<int>(
-      genome::mandala_grid[my_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR]);
-
-  // [EVO-56 §3.2] Gặm sinh khối: 9.Siz(xác) → 2.Res(bản thân)
-  constexpr int BITE_SIZE = 2;  // [BYPASS_MAGIC] Gặm 2 pixel/tick
-  int meat_bite = citta_clamp(nb_size, 0, BITE_SIZE) & apply & is_corpse;
-  int res_my_can = citta_clamp(my_res + meat_bite, 0, (int)zen::matrix::topology::VOID_FILLED);
-  int size_nb_can = citta_clamp(nb_size - meat_bite, 0, (int)zen::matrix::topology::VOID_FILLED);
-
-  // [EVO-63] Sinh thái học ADD: Ăn xác cộng thêm nỗi đau
-  constexpr int GRIEF_SHIFT = 2;  // [BYPASS_MAGIC] Mặt nạ max 63
-  int trauma_bite = (nb_scar >> GRIEF_SHIFT) & apply & is_corpse;
-  int scar_my_can = citta_clamp(my_scar + trauma_bite, 0, (int)zen::matrix::topology::VOID_FILLED);
+  // ═══ NHÁNH 2: Cannibalism (Hàng xóm CHẾT) - ĐÃ BÃI BỎ ═══
+  // [EVO-64] Việc gặm xác (Cannibalism) đã bị xóa để tránh Quantum Cannibalism Trauma.
+  // Xác chỉ để lại Necromass tại chỗ (xử lý ở apoptosis), không còn tương tác liên bào.
 
   // ═══ GHI KẾT QUẢ: citta_select O(1) chọn nhánh ═══
-  // Reserve bản thân: Cannibalism hoặc Trophallaxis
+  // Reserve bản thân: Nếu hàng xóm là xác chết, giữ nguyên my_res (không làm gì).
+  // Nếu sống, nhận kết quả Trophallaxis.
   genome::mandala_grid[my_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
-      static_cast<Byte>(citta_select(is_corpse, res_my_can, res_my_troph));
+      static_cast<Byte>(citta_select(is_corpse, my_res, res_my_troph));
 
-  // Reserve hàng xóm: Xác không đổi, Sống nhận transfer
+  // Reserve hàng xóm: Nếu là xác, giữ nguyên nb_res. Sống thì nhận transfer.
   genome::mandala_grid[neighbor_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
       static_cast<Byte>(citta_select(is_corpse, nb_res, res_nb_troph));
-
-  // Size hàng xóm: Xác bị gặm, Sống không đổi
-  genome::mandala_grid[neighbor_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE] =
-      static_cast<Byte>(citta_select(is_corpse, size_nb_can, nb_size));
-
-  // Scar bản thân: Cannibalism hấp thụ Grief, Trophallaxis không đổi
-  genome::mandala_grid[my_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR] =
-      static_cast<Byte>(citta_select(is_corpse, scar_my_can, my_scar));
 }
 
 } // namespace intercellular

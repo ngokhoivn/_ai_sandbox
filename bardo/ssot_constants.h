@@ -157,6 +157,10 @@
 #define TENSION_METABOLIC_SHIFT       4
 #define TRAUMA_METABOLIC_SHIFT        6
 #define STARVATION_AGONY_SHIFT        6
+#define WATER_CATALYST_SHIFT          2
+#define WATER_DETOX_SHIFT             3
+#define WATER_DETOX_THRESHOLD         48
+#define NECRO_DECAY_SHIFT             4
 
 // ===== BARDO (samsara_matrix.json:BARDO) =====
 #define CAKKHU_W                      416
@@ -228,7 +232,7 @@
 #define GRAZING_INC                   1
 #define GRAZING_REGEN_RATE            3
 #define GRAZING_MAX                   255
-#define TOXIC_THRESHOLD               40
+#define TOXIC_THRESHOLD               100
 #define TOXIC_SHIFT                   2
 #define TOXIC_MAX_DOMAIN              215
 #define MEADOW_PATCH_COUNT            40

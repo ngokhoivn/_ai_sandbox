@@ -112,8 +112,28 @@ int kaya_cakkhu_read(int cell_idx) {
   int dx = citta_sign(final_dx);
   int dy = citta_sign(final_dy);
 
+  int local_d = kaya_alaya_get_density((int)cx, (int)cy);
+  
+  // [EVO-63] Tính Lực Trốn Chạy & Di Cư
+  int flight_boost = citta_formula_panic_flight(1, tension, 255, 5 /*PANIC_FLIGHT_SHIFT*/);
+  // [EVO-64 Round 32] Phanh Gấp (Brake): Nếu đang ăn (o_c > 0), triệt tiêu sự hoảng loạn bỏ chạy
+  int is_feeding = -(o_c > 0);
+  flight_boost = citta_formula_cascade_select(is_feeding, 1, flight_boost);
+  int mig_boost = citta_formula_migration_pressure(reserve, local_d, 3 /*DENSITY_RESISTANCE_SHIFT*/, 3 /*MIGRATION_BOOST*/);
+  int sin_speed = amplitude >> 2;
+
+  // [EVO-49 #51] Dồn Nội Lực
+  int internal_force = flight_boost + (sin_speed << 1) + (mig_boost << 1);
+
+  // Áp dụng cản trở sinh học
+  internal_force = citta_formula_senility_drag(gen, internal_force, SENILITY_DRAG_SHIFT);
+  internal_force = citta_formula_scar_cripple(scar, internal_force, SCAR_CRIPPLE_SHIFT);
+  
+  // Kích thước cản trở vật lý
+  int radius = (int)kaya_alaya_get_radius(cell_idx);
+  internal_force = citta_formula_viscous_size_drag(radius, internal_force, 6 /*DRAWER_COUNT*/, 1);
+
   int diff = best_ojas - o_c;
-  int internal_force = kaya_alaya_get_mass(cell_idx);
   
   // [EVO-49 #45] Gradient Force (SSOT)
   int f_gradient = citta_formula_gradient_force(diff, OJAS_FORCE_SHIFT);
@@ -128,7 +148,7 @@ int kaya_cakkhu_read(int cell_idx) {
   int f_ojas_scent = citta_formula_ojas_excitement(o_c, OJAS_SCENT_SHIFT);
   
   // [EVO-57 §FOSSIL] Động Lực Học Hạt Bụi: Xóa lồng MAX_STEP_Q4. Size Drag is now applied directly as viscous friction, no speed cap
-  int radius = (int)kaya_alaya_get_radius(cell_idx);
+  radius = (int)kaya_alaya_get_radius(cell_idx);
   int size_drag = radius << SIZE_DRAG_SHIFT;
 
   // [EVO-49 #51] Movement Thrust (SSOT — Dồn kênh Nội + Ngoại Lực)

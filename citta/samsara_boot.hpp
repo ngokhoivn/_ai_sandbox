@@ -295,9 +295,6 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
     kaya_alaya_set_radius(i, (unsigned char)zen::matrix::physiology::BOOT_RADIUS_INIT); // Kích thước hạt để dễ quan sát
     kaya_alaya_set_reserve(i, zen::matrix::physiology::HALF_RESERVE);
     kaya_alaya_update_position(i, sx, sy, 0); 
-        
-    // Đăng ký Density Map một lần duy nhất
-    kaya_alaya_register(i);
     
     void (*spawn[2])(int, unsigned short, unsigned short) = {kaya_alaya_noop_spawn_at, kaya_alaya_spawn_at};
     spawn[do_boot != 0](i, sx, sy);

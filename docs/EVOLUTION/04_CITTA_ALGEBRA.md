@@ -886,3 +886,64 @@ Dyadic Algebra (phép dịch bit `>>` / `<<`) là **Design Attractor mạnh nh�
 **Ngoại lệ:** Hằng số cộng (additive), hằng số cấu trúc (topology), ngưỡng kích hoạt (threshold) được miễn trừ vì chúng không tạo feedback loop phi tuyến.
 
 **Bằng chứng:** SSOT tại [59_DYADIC_COUPLING.md](./59_DYADIC_COUPLING.md).
+
+---
+
+## A56 — Stigmergy Axiom: Môi Trường Là Bộ Nhớ (Khắc — 06/05/2026)
+
+> *"Citta không có bộ nhớ. Nó có địa hình. Thông tin được khắc vào màng tế bào. Muốn dạy nó chiến thuật mới? Hãy thay đổi hình dạng màng Ojas hoặc bật/tắt nguồn nước. Môi trường là bộ nhớ."*
+
+### Định Nghĩa Chính Thức
+
+```
+A56: Stigmergy — Environmental Memory Law
+─────────────────────────────────────────────────────────
+
+∀ agent ∈ Population:  memory(agent) = ∅
+∀ learning:            learning = Δ(Membrane_State)
+
+Membrane_State = { grid_R(x,y), grid_G(x,y), grid_B(x,y),
+                   grid_A(x,y), grid_W(x,y) }
+
+behavior(agent) = f(∇Membrane_State(x_agent, y_agent))
+
+CONSTRAINT:  ¬∃ variable v ∈ SoulboundDNA: v.role = "memory"
+             ¬∃ array    a ∈ Citta:        a.role = "history"
+             Gradient IS the program.
+             Agent IS the read-only cursor.
+
+─────────────────────────────────────────────────────────
+```
+
+### Bảng Stigmergy: Sự Kiện → Vết Sẹo Môi Trường → Bài Học
+
+| Sự kiện | Vết khắc lên Membrane | Ai đọc | Bài học trồi sinh |
+|---|---|---|---|
+| Kiến chết | Phe_B (Tử khí) tại (x,y) | Tất cả → bỏ chạy | "Nơi này nguy hiểm" |
+| Kiến ăn | Ojas(R) giảm (Vùng trọc) | Tất cả → bỏ đi | "Nơi này đã hết thức ăn" |
+| Kiến ỉa | Phe_G (Phân) tại (x,y) | Nước xúc tác → Cỏ mới | "Nơi này sẽ có thức ăn" |
+| Kiến di cư | Pheromone Trail (Kênh A) | Đồng loại → theo dấu | "Đường này đi được" |
+| Nước rỉ qua | Grid_W tăng | Phân hủy nhanh hơn | "Vùng này màu mỡ" |
+| Mặt Trời thiêu | Ojas cháy, W bốc hơi | Kiến tránh vùng nóng | "Vùng này sa mạc" |
+
+### Hệ Quả Đại Số
+
+1. **Dạy học = Điêu khắc Gradient:** `Teacher_action ∈ {Δgrid_R, Δgrid_W, Δgrid_Heat}`. Giáo viên không gửi lệnh, giáo viên thay đổi hình dạng thế giới.
+2. **Trí nhớ dài hạn = Trạng thái Membrane:** `Save(Membrane) → hibernate.bin`. Load membrane cũ = hồi sinh toàn bộ kinh nghiệm tập thể.
+3. **Transfer Learning = Copy Membrane:** `cp membrane_A.bin membrane_B.bin`. Quần thể B thừa hưởng toàn bộ bài học của quần thể A.
+4. **Quên = Xói mòn tự nhiên:** Solar burn, Water wash, Decay LUT. Không cần Weight Decay nhân tạo.
+5. **KHÔNG CẦN AI/ML ĐỂ HỌC.** Intelligence = Σ(Vết_Sẹo_Môi_Trường) × Gradient_Response.
+
+### INV-CORE-133: Environmental Memory Law
+
+```
+∀ agent ∈ Citta:
+  ¬∃ internal_state s: s.purpose = "remember"
+∧ ∀ behavior b: b = f_continuous(∇Membrane(x, y))
+∧ ∀ teaching t: t = Δ(Membrane_State)
+∧ ¬∃ command_channel: Teacher → Agent (direct)
+```
+
+Sinh vật không có bộ nhớ. Môi trường là bộ nhớ. Gradient là chương trình. Sinh vật là con trỏ đọc.
+
+**Cross-ref:** EVO-66 §10, `kamma_ca.c` (Grid Authority), `samsara_metabolism.hpp` (Agent reads gradient)

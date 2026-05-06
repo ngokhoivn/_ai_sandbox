@@ -9,17 +9,9 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
 
   // [2] SOFT APOPTOSIS & FRACTAL TRAUMA (A50: chỉ cascade trong active cells)
   for (int i = 1; i < zen::genome::active_cell_count; ++i) {
-    // Death Gate Branch: Skip dead cells (Branch Predictor hit 99%)
-    unsigned long long *dna_raw =
-        (unsigned long long *)&zen::genome::mandala_grid[i];
-    unsigned long long dna_or = 0;
-    for (unsigned int k = 0; k < (zen::matrix::topology::CELL_ALIGNMENT_SIZE /
-                                  sizeof(unsigned long long));
-         ++k) {
-      dna_or |= dna_raw[k];
-    }
-    if (dna_or == 0)
-      continue; // [BYPASS_LIFE_DEATH]
+    int is_alive = -(zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] > 0);
+    if (!is_alive)
+      continue; // [BYPASS_LIFE_DEATH] Bỏ qua xác chết
 
     int explode =
         (zen::genome::mandala_grid[i]
@@ -56,13 +48,9 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
     // Việc bắn sát thương (shockwave) xuyên không gian (non-local) cho Parent, Left, Right, Affinity
     // đã bị xóa sổ để ngăn chặn Ouroboros Cascade lỗi. Khi kiến nổ, nó chỉ để lại Necromass tại chỗ.
 
-    // [OUROBOROS RING] Bỏ qua 0 (Khả Hãn), vòng kiến thợ từ 1 đến N-1 khép vòng
-    int is_first_ant = (i == 1);
-    int left_n = (i - 1) * (!is_first_ant) +
-                 (zen::genome::active_cell_count - 1) * is_first_ant;
-
-    int is_last = (i == zen::genome::active_cell_count - 1);
-    int right_n = (i + 1) * (!is_last) + 1 * is_last;
+    // [OUROBOROS RING] (ĐÃ BÃI BỎ TỪ EVO-64)
+    // Các vòng left_n, right_n đã bị xóa sổ để ngăn chặn Ouroboros Cascade lỗi
+    // (Bắn sát thương và truyền thức ăn lượng tử xuyên không gian).
 
     // [HỐ GIUN CỘNG HƯỞNG §9] Nhảy tới tế bào cùng trạng thái dormant
     unsigned int h1 = (unsigned char)zen::genome::mandala_grid[i].tensor_axes[zen::matrix::topology::AXIS_ID_1];
@@ -103,8 +91,6 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
           -(zen::genome::mandala_grid[i]
                 .shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] > 0);
       zen::intercellular::trophallaxis_share(i, parent, alive);
-      zen::intercellular::trophallaxis_share(i, left_n, alive);
-      zen::intercellular::trophallaxis_share(i, right_n, alive);
       zen::intercellular::trophallaxis_share(i, affinity_idx, alive);
     }
 
@@ -124,24 +110,8 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
     // → "Sẹo lan truyền theo Pheromone" + "vẫn có thể reset".
     // ─────────────────────────────────────────────────────────
     int dying_scar = zen::genome::mandala_grid[i].shunyata_void[1] * explode;
-    int wave_energy = dying_scar >> 1;
-
-    // [M-7: Siz×Sca] Diện tích chấn thương — Điểm neo 2 (Sẹo lan truyền)
-    // Hàng xóm béo phì dính nhiều sẹo hơn khi bị sóng xung kích bắn vào
-    int left_size = (int)zen::genome::mandala_grid[left_n].shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE];
-    left_size = citta_select(left_size < (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
-                              (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, left_size);
-    int left_trauma = citta_formula_surface_area_trauma(
-        wave_energy, left_size, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT);
-
-    int right_size = (int)zen::genome::mandala_grid[right_n].shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE];
-    right_size = citta_select(right_size < (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
-                               (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, right_size);
-    int right_trauma = citta_formula_surface_area_trauma(
-        wave_energy, right_size, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT);
-
-    zen::genome::mandala_grid[left_n].shunyata_void[1] += left_trauma;
-    zen::genome::mandala_grid[right_n].shunyata_void[1] += right_trauma;
+    // [M-7] Diện tích chấn thương lượng tử (Ouroboros Cascade) đã bị xóa.
+    // Việc bắn sát thương (shockwave) qua left_n, right_n đã loại bỏ.
 
     // [CP-2 — SCREAM BUFFER MID-FLUSH] Với Hố Giun Tập Thể,
     // số lượng chết/tick có thể vượt 32 (buffer cũ). Flush giữa

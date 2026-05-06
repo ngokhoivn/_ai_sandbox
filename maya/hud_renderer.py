@@ -11,7 +11,7 @@ class HudRenderer:
         self.HUD_H = HUD_H
         self.STRUCT_SIZE = STRUCT_SIZE
         
-    def render(self, frame, membrane_rgba, citta_active_cells, citta_tension, citta_logs, current_input, debug_sobel):
+    def render(self, frame, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_logs, current_input, debug_sobel):
         
         # [A21] Tối ưu: Chỉ resize nếu kích thước thực tế khác HUD_W/H
         if frame.shape[1] != self.HUD_W or frame.shape[0] != self.HUD_H:
@@ -41,8 +41,18 @@ class HudRenderer:
             frame[:, :, 1] = np.clip(frame[:, :, 1].astype(np.int16) + necromone, 0, 255).astype(np.uint8)
             frame[:, :, 2] = np.clip(frame[:, :, 2].astype(np.int16) + necromone, 0, 255).astype(np.uint8)
             
-            # 4. Nữ Hoàng (Membrane B - 2) -> Biến thành màu Xanh Lam (Frame 0)
-            frame[:, :, 0] = np.clip(frame[:, :, 0].astype(np.int16) + membrane_resized[:, :, 2], 0, 255).astype(np.uint8)
+            # 4. Nữ Hoàng / Độc Tố (Membrane B - 2) -> Biến thành màu Vàng (Frame 1, 2) (Để nhường Xanh Dương cho Nước)
+            b_toxin = membrane_resized[:, :, 2]
+            frame[:, :, 1] = np.clip(frame[:, :, 1].astype(np.int16) + b_toxin, 0, 255).astype(np.uint8)
+            frame[:, :, 2] = np.clip(frame[:, :, 2].astype(np.int16) + b_toxin, 0, 255).astype(np.uint8)
+
+        # 5. Kênh W (Water) -> Biến thành màu Xanh Dương (Frame 0)
+        if water_data is not None:
+            if water_data.shape[1] != self.HUD_W:
+                water_resized = cv2.resize(water_data, (self.HUD_W, self.HUD_H), interpolation=cv2.INTER_NEAREST)
+            else:
+                water_resized = water_data
+            frame[:, :, 0] = np.clip(frame[:, :, 0].astype(np.int16) + water_resized, 0, 255).astype(np.uint8)
             
         alive_count = citta_active_cells # Python không được quyền đọc Struct để đếm. Lấy từ F0.
 

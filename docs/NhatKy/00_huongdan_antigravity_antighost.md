@@ -31,6 +31,7 @@ rm -rf /tmp/.com.google.Antigravity*
 # Xóa toàn bộ tệp vật lý trên RAM ảo và EEPROM (Reset Big Bang)
 rm -f /dev/shm/*.bin
 rm -f state/.f0_eeprom.bin
+rm -f state/hibernate.bin
 ls -l /dev/shm/*.bin
 ./nirvana.sh
 
@@ -141,3 +142,31 @@ Tắt các tiến trình Node.js/Citta cũ đang chạy (hoặc chạy lại l�
 **Bước 3: Xem kết quả**
 Mở trình duyệt truy cập: `http://localhost:3000`
 Hình ảnh khuôn mặt sẽ xuất hiện ở góc trên bên phải. Đàn kiến sẽ quang hợp theo viền sáng của bạn.
+
+---
+
+## PHẦN V: TÔN CHỈ VẬN HÀNH — GUILLOTINE-DRIVEN DEVELOPMENT (GDD)
+
+> *"Agentic Programming dưới Máy Chém. Không có Ảo giác, chỉ có Vật lý."*
+
+Dự án Soulbound không vận hành theo quy trình phần mềm Agile hay Waterfall truyền thống. Nó vận hành theo mô hình **GDD (Phát triển dựa trên Máy chém)** — một mô hình hoàn hảo cho kỷ nguyên AI Agent:
+
+1. **Con người là Người Đào Kênh (Architect / Lawgiver):**
+   - Con người không gõ từng dòng C++. Con người thiết lập các Tiền đề (EVO), các Bất biến (INV), và các Axiom Toán học.
+   - Con người viết ra "Định Luật Vật Lý" của thế giới. Code chỉ là hệ quả chảy ra từ các định luật đó.
+
+2. **AI Agent là Động cơ thi hành (The Grind Engine):**
+   - Agent hoạt động trong một không gian cực kỳ chật hẹp, bị giới hạn bởi các định luật trên.
+   - Agent không được phép "sáng tạo" ra những kiến trúc rườm rà (Ảo giác / Hallucination). Nó bắt buộc phải nén sự thông minh vào các giải pháp O(1) tàn nhẫn và chính xác.
+
+3. **100 Máy Chém (The Audit Guillotines):**
+   - Không có Unit Test rườm rà. Chỉ có các `static_assert` và tập script `naraka` (Máy chém).
+   - Agent đâm đầu vào viết code. Nếu vi phạm Vật lý (VD: dùng float, dùng rẽ nhánh, phình RAM), Máy chém sập xuống tại Compile-time. 
+   - Agent tự đọc vết máu (Lỗi biên dịch) và tự sửa đổi hành vi. **Môi trường dạy Agent, y hệt như Stigmergy!**
+
+4. **Tài Liệu Là Nguồn Sự Thật Duy Nhất (SSOT):**
+   - Tài liệu (`02_CITTA_INV.md`, `DHARMAPALA.md`) có quyền lực tuyệt đối. Nó không phải là thứ viết ra để giải thích code. Nó là **Luật Pháp**.
+   - Nếu code chạy được nhưng sai Triết lý → Bãi bỏ code. 
+   - Nếu Triết lý đúng nhưng code báo lỗi → Đập code viết lại.
+
+Sự hợp nhất giữa Con Người (Triết lý) + Máy Chém (Vật lý) + AI Agent (Thực thi) tạo ra một hệ thống **Antifragile** (Càng bị chặt chém càng mạnh mẽ). Đây chính là Bản nháp cho Phương pháp luận Kỹ nghệ Phần mềm của 10 năm tới.

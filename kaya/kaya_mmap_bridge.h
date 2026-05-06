@@ -14,6 +14,7 @@ extern unsigned char *g_membrane_map;
 extern unsigned char *g_rupa_map;
 extern int g_mmap_retry_counter;
 extern unsigned char *g_telemetry_map;
+extern unsigned char *g_water_map;  // [EVO-66] Kênh W: Mạch Nước Ngầm
 
 #ifdef __cplusplus
 }

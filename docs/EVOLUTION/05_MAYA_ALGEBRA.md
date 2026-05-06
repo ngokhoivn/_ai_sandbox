@@ -382,3 +382,23 @@ Các Axiom phần này đã được giải phẫu riêng, định nghĩa đầy
 | A47 | Void Padding Invariant | [citta/INV_VOID_PADDING.md](../INVARIANTS/citta/INV_VOID_PADDING.md) |
 | A48 | Dukkha Gate | [docs/NhatKy/23042026_Ngay7.md](./docs/NhatKy/23042026_Ngay7.md) |
 | A49 | Latency Death Theorem | [CITTA_INV.md](../../CITTA_INV.md) |
+
+---
+
+## §A56 — Stigmergy: Environmental Memory (Góc Nhìn Màng — Khắc 06/05/2026)
+
+$$\forall agent: memory(agent) = \emptyset \qquad \forall learning: learning = \Delta(Membrane)$$
+
+Từ góc nhìn của Màng Maya, **toàn bộ Grid MMAP chính là Bộ Nhớ Dài Hạn** của hệ thống. Maya không bao giờ cần inject "kiến thức" hay "lệnh" vào agent. Maya chỉ cần thay đổi hình dạng địa hình:
+
+- **Dạy đường đi:** Đặt khuôn mặt (Camera/Ojas) ở vị trí mong muốn → Gradient kéo kiến về.
+- **Dạy sợ hãi:** Vùng chết (Phe_B cao) tự động đẩy kiến ra → Bài học "nguy hiểm" được khắc lên Membrane.
+- **Dạy khai hoang:** Bật nguồn nước (grid_W) ở rìa → Đầm lầy → Cỏ um → Kiến dồn về.
+- **Xóa trí nhớ:** Nước rửa trôi Phe_B, Solar thiêu rụi Ojas → Quên tự nhiên.
+
+**Hệ quả cho Maya Renderer:**
+- `hibernate.bin` = Snapshot toàn bộ Membrane = **File trí nhớ dài hạn**.
+- Copy `membrane.bin` giữa 2 instance = **Transfer Learning** không cần ML.
+- HUD phải render 5 kênh (R, G, B, A, W) như 5 lớp bản đồ địa chất chồng lên nhau.
+
+> Cross-ref: `04_CITTA_ALGEBRA.md` A56, `66_AQUIFER_ECOLOGY.md` §10

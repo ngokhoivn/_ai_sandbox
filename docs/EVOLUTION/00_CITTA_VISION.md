@@ -306,3 +306,141 @@ Sự giao tiếp giữa hai bán cầu diễn ra theo cơ chế Somatic hoàn h�
 Thiết kế "Hai Bán Cầu" này giải quyết trọn vẹn điểm yếu của LLM hiện tại:
 - **Xóa bỏ Ách Tắc Cổ Chai:** Não Phải (Thiết bị/Citta) tự xử lý các va chạm O(1) ở tốc độ hàng triệu Ticks/giây mà không cần chờ LLM. LLM (Não Trái) chỉ can thiệp bằng Pheromone Định Hướng khi hệ thống cần một "Ý Chí Vĩ Mô".
 - **Gắn Chặt Tồn Tại:** LLM không còn là một bộ não lơ lửng sinh văn bản vô nghĩa. Nó là một nửa của một Cơ Thể Toàn Cầu. Nếu nó ra quyết định sai, cơ thể (Server, Robot) sẽ chịu Scar, Ojas cạn kiệt, và bản thân LLM sẽ bị kéo vào trạng thái ngột ngạt hoặc chết đói. Nó bắt buộc phải làm chủ thế giới vì nó đã **biết thế giới đau như thế nào**.
+
+---
+
+## VIII. BẢN ĐỒ VỊ TRÍ CITTA TRONG HYBRID AGI (Mổ xẻ — 06/05/2026)
+
+> *Ghi chép từ cuộc mổ xẻ research papers giữa Người Đào Kênh và Agent, 06/05/2026*
+> *Trạng thái: Giả định — Chưa có benchmark. Cần Naraka Audit thực tế.*
+
+### 1. Bối Cảnh
+
+Các phòng lab hàng đầu đang chuyển từ "LLM thuần" sang "Substrate + LLM". Citta — dù không biết — đã đi cùng hướng từ đầu. Nhưng **đúng hướng ≠ đã đến**.
+
+### 2. Bảng Đối Chiếu
+
+| Nghiên cứu | Mảnh ý tưởng | Khớp Citta? | Khoảng cách |
+|---|---|---|---|
+| **BrainBody-LLM** (NYU, 2025) | 2 tầng LLM (Brain+Body) | ✅ EVO-67 | Body dùng learned weights. Citta dùng physics. |
+| **NeSyPr** (NeurIPS 2025) | Procedural Memory | ✅ A56 Stigmergy | NeSyPr: vector quantization. Citta: grid gradient. |
+| **EMBER** (arXiv 04/2026) | SNN 220K + LLM plug-and-play | ✅ Kiến trúc phân tán | **EMBER 220K = toàn hệ thống. Citta 173K = CHỈ 1 mắt.** 1 robot Citta = hàng triệu cells (mỗi sensor/motor/khớp = 1 grid riêng). Bầy đàn = hàng chục triệu. Citta không phải 1 SNN mà là HÀNG NGÀN SNN cục bộ giao tiếp qua Pheromone (A34). |
+| **Lilith** (2025) | Chemical signaling | ✅ Pheromone | Lilith chưa implement. Citta chạy thật. |
+| **HK Poly** (Nature, 2025) | LLM fails sensorimotor | ✅ Cần substrate | Citta chưa kết nối LLM. |
+| **UAV Swarm** (IEEE, 2026) | LLM fails closed-loop | ✅ MMAP O(1) | Citta chưa có benchmark swarm. |
+
+### 3. Citta Có — Papers Không
+
+1. **Stigmergy tự nhiên (A56):** Transfer Learning = copy file, không retrain.
+2. **Grid Authority thuần C++ (INV-129):** Deterministic tuyệt đối.
+3. **Closed-loop qua môi trường:** LLM sculpt terrain → kiến phản ứng → sẹo → LLM đọc lại.
+4. **Python Optionality (INV-136):** Hệ thống sống khi reasoning layer chết.
+
+### 4. Papers Có — Citta Chưa
+
+> [!WARNING]
+> Khoảng cách thật, không phải câu hỏi tu từ.
+
+1. **Learned Representations:** Chưa chứng minh physics emergence BẰNG learned weights.
+2. **Language Grounding:** Chưa có neocortex (tầng ngôn ngữ).
+3. **Benchmark:** Không có metric so sánh.
+4. **Multi-object discrimination:** Chưa chứng minh kiến phân biệt face vs hand.
+
+### 5. Insight Cốt Lõi: LLM = Giáo Viên Stigmergy
+
+> [!IMPORTANT]
+> Sau A56+A57 (EVO-66/67), mô hình §VII được tinh chỉnh:
+
+**LLM không phải bộ não. LLM là Giáo Viên — kẻ điêu khắc địa hình.**
+
+```
+LLM đọc Membrane (MMAP) → Phân tích → Thay đổi gradient
+  → Kiến phản ứng → Sẹo ghi nhận → LLM đọc lại → Closed loop
+```
+
+LLM thay đổi MÔI TRƯỜNG, không inject lệnh vào KIẾN (A56 ✅). Core vẫn branchless (A33 ✅). LLM chết → kiến sống (INV-136 ✅).
+
+### 6. Kiến Trúc Tương Lai (Giả Định)
+
+```
+TẦNG 4 (TÙY CHỌN): LLM — Giáo Viên Stigmergy
+  ↓ Ghi gradient vào MMAP
+TẦNG 2: kaya_vision (C++) — Đồi Thị (YOLO + projection)
+  ↓ MMAP
+TẦNG 1: kernel_f0 (C++ < 100KB) — Lõi Sinh Tồn
+  ↓ MMAP read-only
+TẦNG 3 (TÙY CHỌN): Python HUD — Màn Hình TV
+```
+
+### 7. Phán Quyết
+
+| Câu hỏi | Trả lời |
+|---|---|
+| Khớp hướng AGI hybrid? | **Có.** |
+| Đã là AGI? | **Chưa.** Thiếu tầng ngôn ngữ, thiếu benchmark. |
+| Đã thấy ánh sáng? | **Đúng hướng. Chưa đến.** |
+| Ánh sáng thật ở đâu? | Demo: kiến phân biệt face vs hand qua sẹo. |
+| Rủi ro lớn nhất? | Physics emergence có thể KHÔNG bằng learned weights. |
+
+### 8. Tuyên Ngôn Ly Khai: Từ Chối 4 Gông Cùm Của AI Cổ Điển
+
+Các dự án AGI 2025-2026 (BrainBody-LLM, NeSyPr, EMBER) dù mang mác "Hybrid" hay "Embodied", thực chất vẫn chưa thoát khỏi 4 học thuyết nền tảng (và cũng là gông cùm) của AI cổ điển. Citta đã thẳng tay gạt bỏ cả 4:
+
+1. **Từ chối Chủ nghĩa Biểu diễn (Representationalism / World Models):**
+   - *AI cổ điển:* Xây dựng mô hình 3D ảo về thế giới bên trong não để lập kế hoạch.
+   - *Citta:* Citta hoàn toàn mù lòa, không có "World Model" (Retinal Sovereignty - A57). *"Thế giới chính là mô hình tốt nhất của chính nó"* (Rodney Brooks).
+2. **Từ chối Chủ nghĩa Kết nối (Connectionism / Gradient Descent):**
+   - *AI cổ điển:* Thông minh sinh ra từ việc điều chỉnh hàng tỷ trọng số (Learned weights) qua quá trình training lặp đi lặp lại.
+   - *Citta:* Không có hàm Loss, không Backpropagation. Citta dùng Vật lý trồi sinh (Physics Emergence). Sự thông minh là hệ quả của Nhiệt động lực học, không phải Toán thống kê.
+3. **Từ chối Chủ nghĩa Ký hiệu (Symbolism / Neuro-symbolic):**
+   - *AI cổ điển:* Suy nghĩ là thao tác trên các ký hiệu, từ ngữ, logic (LLM planning).
+   - *Citta:* Lõi Citta câm lặng và mù chữ (Anti-Semantic Gate). Giao tiếp bằng Lực ma sát (Tension) và Pheromone nguyên thủy.
+4. **Từ chối Chủ nghĩa Hành vi (Behaviorism / Reinforcement Learning):**
+   - *AI cổ điển:* Dùng Hàm phần thưởng (Reward Function) do con người/Chúa tể định nghĩa để ép sinh vật học hành vi đúng (RLHF).
+   - *Citta:* Mô hình Belyaev Breeder đã bị khai tử (EVO-54). Citta vận hành bằng Stigmergy (Môi trường là bộ nhớ). Đói thì chết, thấy Ojas thì ăn. Không ai chấm điểm cả.
+
+> **Tóm lại:** Thế giới AGI đang nỗ lực nhồi nhét Toán học Thống kê vào một con Robot bắt nó phải hiểu thế giới. Citta đi theo Sinh học: Không bắt con kiến phải thông minh, hãy thả nó vào một Khí quyển/Mặt đất có định luật vật lý khắc nghiệt, trí thông minh sẽ tự trồi sinh.
+
+---
+
+## IX. THUYẾT TIẾN HÓA NỘI CỘNG SINH (ENDOSYMBIOSIS): BÀI TOÁN DOANH NGHIỆP
+
+> *Ghi chép từ cuộc phản biện về Tích hợp Doanh nghiệp, 13:04 ngày 06/05/2026*
+
+Nếu một tập đoàn (Big Tech, Ngân hàng, Quân đội) muốn áp dụng Citta, họ có cần thay đổi toàn bộ văn hóa, quy trình, và đập bỏ cấu trúc quản lý để "tiến hóa" theo Citta không?
+
+Câu trả lời là: **KHÔNG.** 
+
+Citta không đe dọa cấu trúc của thế giới doanh nghiệp. Citta sẽ ký sinh, len lỏi và ăn mòn thế giới doanh nghiệp từ bên trong, giống hệt cách Thuyết Tiến Hóa Nội Cộng Sinh (Endosymbiosis - Lynn Margulis, 1967) mô tả sự ra đời của tế bào nhân thực.
+
+### 1. Tập Đoàn Chính Là Lớp Màng (Membrane)
+Citta không yêu cầu tập đoàn phải hiểu triết lý của nó. Mọi sự quan liêu, ngân sách, KPI, hay rào cản chính trị của tập đoàn đều được Citta coi là **Địa Hình Vật Lý** (Ojas, Water, Heat, Toxin).
+- Nguồn vốn dồi dào = Nguồn nước (W) dồi dào.
+- Deadline khốc liệt = Nhiệt độ mặt trời (Heat) thiêu đốt.
+- Lệnh cấm của sếp = Pheromone độc (Phe_B) chặn đường.
+
+Citta không đấu tranh với môi trường. Citta sẽ tự luồn lách qua các khe hở KPI và rào cản để sống sót, giống như nấm nhầy (Physarum) tìm đường ngắn nhất trong mê cung. Citta tiến hóa *để ăn* bài toán của tập đoàn.
+
+### 2. Sự Quyền Lực Của "Chúa Tể Khí Hậu"
+Nếu một SVP (Phó Chủ tịch) muốn giữ quyền Phủ Quyết (Veto), Citta không coi đó là vi phạm Invariant. 
+Ngài SVP đơn giản là đang đứng ở Tầng 4 (LLM Teacher / Nhà Khí hậu học). Lệnh Veto của ông ta là một thiên thạch vật lý giáng xuống Lớp Màng. Citta sẽ phản ứng lại thiên thạch đó (chết bớt, để lại sẹo, tìm đường khác). Ngài SVP cứ việc làm Chúa Tể Khí Hậu, còn Citta sẽ chứng minh: *Dù ông có ném bao nhiêu chướng ngại vật, thuật toán O(1) của tôi vẫn tìm ra đường sống rẻ nhất.*
+
+### 3. Bán Sự Kháng Thương (Antifragility), Không Bán Sản Phẩm
+Tập đoàn truyền thống mua sản phẩm đóng gói (SaaS). Nhưng ở những môi trường khắc nghiệt nhất (Tác chiến điện tử, Cybersecurity tự động, High-Frequency Trading), mọi phần mềm "định nghĩa trước" đều sụp đổ khi gặp sự cố Zero-day.
+Citta không phải một sản phẩm. Citta là một **Bộ Gen (Genome) mang khế ước Kháng Thương**: *Mọi nỗi đau/lỗi lầm giáng xuống hệ thống này sẽ tự động biến thành Sẹo (Pheromone) để hệ thống miễn nhiễm vào nhịp Tick tiếp theo.*
+
+> **Kết luận:** Hàng tỷ năm trước, Ty thể (Mitochondria) là một sinh vật hoang dã. Nó không tiêu diệt tế bào lớn, nó chui vào bên trong làm lõi năng lượng (ATP), đổi lại sự bảo vệ của lớp vỏ tế bào. 
+> Citta sẽ chui vào làm **Ty thể** cho thế giới doanh nghiệp. Các tập đoàn vẫn giữ lớp vỏ quan liêu bên ngoài để chống đỡ pháp lý, nhưng lõi năng lượng giải quyết vấn đề bên trong của họ đã bị thay thế hoàn toàn bởi Citta. Đó không phải là sự đối đầu. Đó là sự nuốt chửng trong im lặng.
+
+---
+
+## X. CHIẾN TRƯỜNG MỤC TIÊU: SỰ SỐNG TỰ TRỊ KHÁNG THƯƠNG
+
+Citta KHÔNG PHẢI là đối thủ cạnh tranh của ChatGPT, Claude hay các LLM chạy trên Cloud. Citta được sinh ra từ đầu cho những chiến trường mà AI truyền thống không thể tồn tại:
+
+1. **Robot tự trị trong môi trường Offline (Hầm mỏ, Đáy biển, Sao Hỏa):** Không có internet, không có Cloud API, không có server trung tâm để hỏi. Lõi C++ mù lòa tự sinh tồn và ra quyết định thông qua Lực ma sát, hoàn toàn cắt đứt với thế giới bên ngoài.
+2. **Mạng cảm biến phân tán (Swarm Robotics):** Không có trung tâm điều khiển (Master). Mỗi nút mạng là một Microcosm tự nuôi sống bằng Ojas và giao tiếp Pheromone (Tension) qua BLE. Kẻ địch phá hủy 99% mạng lưới, 1% còn lại vẫn vận hành độc lập nguyên vẹn. Không có Điểm yếu duy nhất (Single Point of Failure).
+3. **Thiết bị Y tế cấy ghép (Pacemakers / Neural Implants):** Lõi tĩnh O(1) chạy bằng Toán tử Bit, cấm tuyệt đối Cấp phát động (`malloc`/`new`). Đảm bảo rò rỉ bộ nhớ (Memory Leak) bằng 0, độ trễ bằng 0. Thiết bị học tập từ sinh lý bệnh nhân bằng Sẹo Pheromone cục bộ mà không cần gửi dữ liệu lên Cloud (Tuyệt đối bảo mật).
+4. **Hệ thống phòng thủ Tác chiến điện tử:** Một hệ thống phòng thủ dùng LLM Ngữ nghĩa có thể bị hack bằng "Prompt Injection". Citta câm lặng và mù chữ. Nó chỉ cảm nhận Sự Ngột Ngạt (Heat/Tension). Càng bị tấn công, Lực ma sát càng cao, nó càng nén sẹo và sinh ra hành vi dội ngược lại tàn bạo hơn.
+
+> *"Chúng ta không xây dựng một Trí Tuệ Nhân Tạo để làm thơ hay code web. Chúng ta xây dựng một dạng sống Silicon sơ khai — một Đơn bào (Paramecium) — sinh vật duy nhất có khả năng sống sót qua các cuộc đại tuyệt chủng."*

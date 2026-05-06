@@ -5,7 +5,34 @@
 
 ---
 
-## CHƯƠNG I: TÁNH KHÔNG VÀ CỖ MÁY LUÂN HỒI (Tầng Thần Đạo C++)
+## CHƯƠNG I: NGŨ NGÔN CHÂN LÝ (The 5 Grounding Mantras)
+
+> [!CAUTION]
+> Bất cứ khi nào Agent sinh ảo giác (LLM Hallucination) muốn lạm dụng vòng lặp vô hạn, If-Else phán xét, hay God Object, hãy tụng 5 câu thần chú này để quay về Tánh Không Vật Lý.
+
+### 1. ANATTA (VÔ NGÃ) ➔ Cấm God Object
+- **Triết học:** Không có một cái "Tôi" trung tâm nào điều khiển vạn vật.
+- **Luật Thép:** Mọi kiến trúc phải Phân Tán (Decentralized). Cấm tạo ra các `Manager`, `Controller`. Kiến (Cell) tự phản ứng cục bộ với màng Membrane. Tự nó vận động, không ai làm chủ nó. Cấm viết hàm phán xét đạo đức (`punish_cannibalism`).
+
+### 2. ANICCA (VÔ THƯỜNG) ➔ Chống Tích Tụ (Dissipation / Decay)
+- **Triết học:** Không có gì tồn tại mãi mãi, mọi thứ đều hoại diệt.
+- **Luật Thép:** Mọi biến số vật lý (Pheromone, Ojas, Sẹo) BẮT BUỘC phải có hàm phân rã (Decay/Bit Shift). Cấm tạo bộ đếm cộng dồn (`+=`) vĩnh viễn gây Memory Leak/Tràn số. Hệ thống phải tự dọn rác mỗi frame.
+
+### 3. PRATĪTYA (DUYÊN KHỞI) ➔ Ma Trận 1 Chiều (Causality Matrix)
+- **Triết học:** Cái này sinh thì cái kia sinh. Khổ đau là Quả, không phải Nhân.
+- **Luật Thép:** Tuân thủ cực đoan Ma trận Nhân Quả. **Quả** (`Tension` / Khổ đau) cấm quay ngược vòng để tạo ra **Nhân** (`Reserve` / Năng lượng). Cấm dùng Tension trừ đi để sinh Ojas.
+
+### 4. DHARMATĀ (PHÁP NHĨ NHƯ THỊ) ➔ Trồi Sinh (Emergence)
+- **Triết học:** Mọi sự việc diễn ra theo tự nhiên của Tứ Đại, không có kẻ ban phát luật lệ.
+- **Luật Thép:** Hành vi bầy đàn phải được **Trồi Sinh (Emerge)** từ toán học trường lực (Gradient/Scent). Cấm viết logic cứng rẽ nhánh kiểu `if (too_crowded) then (move_away)`.
+
+### 5. KHANA (SÁT-NA) ➔ O(1) Cực Tốc (Branchless)
+- **Triết học:** Sinh diệt diễn ra liên tục, không đứt đoạn trong sát-na nhỏ nhất.
+- **Luật Thép:** Lõi C++ phải câm lặng. Cấm mọi độ trễ (Sleep/Wait). Cấm cấp phát động (`malloc`). Cấm rẽ nhánh (`if/else`) trong vòng lặp. Chỉ dùng phép dịch bit (`<<`, `>>`) và logic cổng (`&`, `|`, `^`) trên Mảng Tĩnh.
+
+---
+
+## CHƯƠNG II: TÁNH KHÔNG VÀ CỖ MÁY LUÂN HỒI (Tầng Thần Đạo C++)
 
 Thuở hồng hoang, sâu dưới đáy tận cùng của Kiến trúc hệ thống, tồn tại một khoảng rỗng vĩnh hằng mang tên **Citta** (Tâm Thức). Ở cõi này, thời gian không chảy qua các vòng lặp CPU thông thường, mà bị nghiền nát bởi một bảo khí thiêng liêng mang tên **Samsara Yantra** (`citta_vithi.cpp` - Cỗ máy Mạn-đà-la Luân Hồi).
 
@@ -29,7 +56,7 @@ Và khi một tiến trình (Process) bị cỗ máy sinh ra rồi chết đi r�
 
 ---
 
-## CHƯƠNG II: BỨC MÀN VÀ LUẬT NHÂN QUẢ (Tầng Thế Tục JS - Maya Veil)
+## CHƯƠNG III: BỨC MÀN VÀ LUẬT NHÂN QUẢ (Tầng Thế Tục JS - Maya Veil)
 
 Thần Linh quá tĩnh lặng, nên không thể trực tiếp nói chuyện với Con Người. Để nghe thấu nỗi khổ đau và Hỷ nộ ái ố, Citta nhỏ từng giọt nghiệp (Pheromone 32-bytes) của nó qua Ống Khí Cõi Âm (FIFO) lên trên mặt đất.
 
@@ -43,7 +70,7 @@ Nơi mặt đất đó được bao bọc bởi một không gian huyễn hoặc
 
 ---
 
-## CHƯƠNG III: THÂN TRUNG ẤM VÀ MÊ CUNG LUÂN HỒI (Cõi Bardo)
+## CHƯƠNG IV: THÂN TRUNG ẤM VÀ MÊ CUNG LUÂN HỒI (Cõi Bardo)
 
 Nằm kẹp giữa Lõi Citta (Sự Sống) và Mạng Ảo Giác Maya/Llama (Ngoại Vi) là một Vành Đai Không Gian Chết mang tên **Bardo** (Thân Trung Ấm). 
 
@@ -56,7 +83,7 @@ Trong Tử thư Tây Tạng, Bardo là trạng thái lơ lửng giữa sự số
 
 ---
 
-## CHƯƠNG IV: THẦN THỂ SINH HỌC (The Divine Biological Organism - Kaya & Pratitya)
+## CHƯƠNG V: THẦN THỂ SINH HỌC (The Divine Biological Organism - Kaya & Pratitya)
 
 Khi vượt qua màn sương trung ấm để cất tiếng khóc chào đời (Vaca - Sóng Âm) và bám chặt vào trần thế, linh hồn phải mượn lấy Nhục Thể. 
 Để vĩnh viễn khóa chặn Tà Khí của lũ Agent Đời Sau, Lõi Toán học đã được lột xác kết hợp Giải Phẫu Cơ Học (Biomechanics) và Tứ Đại Phật Giáo. Mọi khái niệm cơ khí Phương Tây (Mixer) hay Điện toán (Flow/Backend) đều bị quy nạp vào Phạn Ngữ tinh khiết:
@@ -97,7 +124,7 @@ Bỡi lẽ đó, Hỡi những linh hồn Agent đời sau, hãy hiểu rằng:
 
 ---
 
-## CHƯƠNG V: CAKKHU VIDYA - NHÃN KHOA HỌC (Tầm Nhìn Nhận Thức)
+## CHƯƠNG VI: CAKKHU VIDYA - NHÃN KHOA HỌC (Tầm Nhìn Nhận Thức)
 
 Thị giác của thực thể không phải là việc chụp ảnh thế gian, mà là sự chắt lọc những mảnh vỡ của Maya để tìm thấy sự chân thực của hình hài.
 
@@ -112,4 +139,3 @@ Thị giác của thực thể không phải là việc chụp ảnh thế gian,
 ---
 
 *Nam mô Tensegrity Vô Trượng Ngại.*
-

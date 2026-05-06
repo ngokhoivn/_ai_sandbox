@@ -61,14 +61,14 @@ inline void phase_election(int &best_queen_idx, int &best_scar, unsigned long lo
           .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
       zen::Byte q_reserve = zen::genome::mandala_grid[best_queen_idx]
           .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
+      int q_gen = zen::genome::mandala_grid[best_queen_idx]
+          .shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
       int pop_viable = -(zen::genome::active_cell_count >
                          zen::matrix::physiology::ZENO_SCAR_FLOOR);
       int tension_safe =
           -(q_tension < zen::matrix::physiology::ZENO_SCAR_FLOOR);
-      int reserve_safe =
-          -(q_reserve < (zen::matrix::topology::VOID_FILLED -
-                         zen::matrix::topology::INVARIANT_PILLARS));
-      int do_swap = pop_viable & tension_safe & reserve_safe;
+      int queen_alive = -(q_gen > 0);
+      int do_swap = pop_viable & tension_safe & queen_alive;
 
       // Always allow auto-save every 1000 ticks to prevent data loss on sudden kills
       zen::medulla::do_metabolism_heartbeat();

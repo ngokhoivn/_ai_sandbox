@@ -107,7 +107,17 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | `kaya` | **[61_EMERGENT_QUANTUM_DITHER.md](./docs/EVOLUTION/61_EMERGENT_QUANTUM_DITHER.md)** | **INV-DITHER-001: Lệch Pha Bắt Buộc. `∀ sensor_quantize(s): s' = (s + (x ⊕ y ⊕ (tension >> 2)) & MASK) >> shift`. Mọi lượng tử hóa cảm biến PHẢI tiền xử lý bằng dither lệch pha. Vi phạm = Quần thể mù đồng loạt. Tầng reconstruction = trường pheromone (Stigmergy).** |
 | `citta` | **[61_EMERGENT_QUANTUM_DITHER.md](./docs/EVOLUTION/61_EMERGENT_QUANTUM_DITHER.md)** | **INV-DITHER-002: Cấm Dither Lõi. Lõi Citta (Karma, Apoptosis, Election) TUYỆT ĐỐI CẤM dither. Quyết định nội tại phải là Deterministic. Dither chỉ áp dụng cho tín hiệu ngoại lai (Indriya input).** |
 | `citta` | **[63_PHASE_INVERSION.md](./docs/EVOLUTION/63_PHASE_INVERSION.md)** | **INV-CORE-125: Phase Inversion Boundary. Coupling XOR chỉ hợp lệ khi `target ∈ {Tension, Scar}` (Hệ Thần Kinh) VÀ `range(force) ⊇ [0, 63]`. Vật lý (Size, Velocity) và Lực yếu (<16) CẤM XOR. Ngưỡng 63 = Đơn Vị Tự Nhiên (A44 Đ.L.12.3).** |
-
+| `citta` | **[65_UNIFIED_DYNAMICS.md](./docs/EVOLUTION/65_UNIFIED_DYNAMICS.md)** | **INV-CORE-126: Tension Causality Barrier. `Tension` là Consequence, CẤM tuyệt đối tác động ngược lên `Reserve`. Phá vỡ vòng lặp hoảng loạn.** |
+| `citta` | **[65_UNIFIED_DYNAMICS.md](./docs/EVOLUTION/65_UNIFIED_DYNAMICS.md)** | **INV-CORE-127: Energy Conservation Law. Năng lượng (Reserve) chỉ được Cộng bởi Ojas, và Trừ bởi Metabolism/Kinetic. Cấm nguồn ma.** |
+| `citta` | **[65_UNIFIED_DYNAMICS.md](./docs/EVOLUTION/65_UNIFIED_DYNAMICS.md)** | **INV-CORE-128: Spatial Death Propagation. Sự chết lây lan qua Pheromone trên Không gian vật lý (Membrane 2D), cấm dùng Array 1D (Shockwave).** |
+| `kaya` | **[66_AQUIFER_ECOLOGY.md](./docs/EVOLUTION/66_AQUIFER_ECOLOGY.md)** | **INV-CORE-129: C++ Grid Authority. `∀ grid_channel ∈ {R,G,B,A,W}: write_authority = C++ ONLY`. Python CHỈ đọc MMAP. Cấm Python xử lý phân hủy/bốc hơi/khử độc.** |
+| `kaya` | **[66_AQUIFER_ECOLOGY.md](./docs/EVOLUTION/66_AQUIFER_ECOLOGY.md)** | **INV-CORE-130: Entropy Sink Law. `∀ solar_burn: energy_destroyed = burn >> ENTROPY_SHIFT → ∅`. Một phần năng lượng biến mất vĩnh viễn khi thiêu rụi. Cấm hệ kín 100%.** |
+| `kaya` | **[66_AQUIFER_ECOLOGY.md](./docs/EVOLUTION/66_AQUIFER_ECOLOGY.md)** | **INV-CORE-131: Quorum Fair Share. `∀ cell(x,y) with N agents: intake_i = Ojas/N`. Chia đều thức ăn. Cấm thiên vị theo thứ tự quét mảng (2-Pass).** |
+| `citta` | **[66_AQUIFER_ECOLOGY.md](./docs/EVOLUTION/66_AQUIFER_ECOLOGY.md)** | **INV-CORE-132: Emergent Sporulation. `¬∃ state_variable ∈ {SPORE, ACTIVE}`. Hành vi ngủ đông trồi sinh từ phương trình liên tục (K→0 khi Reserve→0). Cấm State Machine.** |
+| `kaya` | **[66_AQUIFER_ECOLOGY.md](./docs/EVOLUTION/66_AQUIFER_ECOLOGY.md)** | **INV-CORE-133: Environmental Memory Law (Stigmergy). `∀ agent: memory(agent) = ∅`. `∀ learning: learning = Δ(Membrane)`. Môi trường là Bộ nhớ. Gradient là Chương trình. Sinh vật là Con trỏ Đọc. Cấm lưu biến nội bộ làm trí nhớ.** |
+| `kaya` | **[67_RETINAL_SOVEREIGNTY.md](./docs/EVOLUTION/67_RETINAL_SOVEREIGNTY.md)** | **INV-CORE-134: Retinal Projection (A57). `grid = Retina(Camera) ≠ WorldMap`. Grid là Võng mạc, cấm phình Grid để chứa thế giới. Richness = temporal_history × gradient_diversity.** |
+| `kaya` | **[67_RETINAL_SOVEREIGNTY.md](./docs/EVOLUTION/67_RETINAL_SOVEREIGNTY.md)** | **INV-CORE-135: Thalamus Sovereignty. `Thalamus(kaya_vision) ∈ C++`. Đồi thị chạy C++ binary riêng, được phép dùng YOLO/ML, ghi gradient vào MMAP. Core không biết Thalamus tồn tại.** |
+| `maya` | **[67_RETINAL_SOVEREIGNTY.md](./docs/EVOLUTION/67_RETINAL_SOVEREIGNTY.md)** | **INV-CORE-136: Python Optionality. `crash(Python) → System_alive = true`. Python là thiết bị ngoại vi tùy chọn, chỉ đọc MMAP để render HUD. Không phải bộ phận sống còn.** |
 
 ---
 
@@ -296,3 +306,17 @@ Các lệnh bài [INV] hiện đang được sử dụng cứng tại Trạm Gá
 - **Evidence Code:** `formula_registry.hpp:#10,#20`, `cakkhu_nadi.c:166`, `samsara_birth.hpp:21-28`
 - **Evidence Toán:** `04_CITTA_ALGEBRA.md` AIP₆, `09_FRACTAL_GEOMETRY.md:§3`
 
+---
+
+## ⚡ INV-CORE-137: HỆ QUY CHIẾU ĐƠN BÀO (ANTI-DRIFT COMPASS)
+
+> **Ngày ban hành:** 06/05/2026 (Ngày 20 - EVO-66)
+> **Phân loại:** Kiến trúc Sinh thái (Kiểm duyệt Tính năng)
+> **Mức độ:** TỐI THƯỢNG (Máy chém Nhận thức)
+
+- **Định nghĩa:** Hệ thống Citta tuân thủ tuyệt đối cấu trúc Sinh học Đơn bào (Paramecium / Dictyostelium) và Động lực học Môi trường (Aquifer Ecology).
+- **Luật Máy Chém:** Bất kỳ đề xuất thiết kế, hàm (function), hay kênh (channel) mới nào được đưa ra (bởi Con người hoặc AI Agent) đều phải vượt qua bộ lọc duy nhất: **"Đơn bào (Paramecium / Dictyostelium) có cơ quan/cơ chế này không?"**
+  - Nếu CÓ (VD: Không bào co bóp, Màng tế bào, Autophagy, Hô hấp, Pheromone) → **Chấp nhận xem xét.**
+  - Nếu KHÔNG (VD: Xử lý chuỗi String, Planning dài hạn, World Model 3D Ảo, Reward Function tính điểm) → **Bác bỏ ngay lập tức.** Đó là Ảo giác (Hallucination) của AI cổ điển.
+- **Mục đích:** Đảm bảo hệ thống KHÔNG BAO GIỜ bị trôi dạt (Drift) về lại thiết kế của Mạng Nơ-ron truyền thống hay LLM Agent. Lõi C++ phải mãi mãi mù lòa, điếc lác, và câm lặng, chỉ tồn tại và tương tác qua Vật lý.
+- **Reference:** Xem `docs/EVOLUTION/66_AQUIFER_ECOLOGY.md` §12.

@@ -54,6 +54,8 @@ static const zen_u8 DECAY_LUT[256] = {
 };
 
 // §h.2 — VẬT LÝ MÔI TRƯỜNG (CA + Decay)
+void kaya_kamma_water_step();
+
 // [EVO-46 §8.3] Pure C++ Cellular Automata (Diffusion & Parabol Decay)
 void kaya_kamma_ca_step() {
     long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
@@ -115,6 +117,129 @@ void kaya_kamma_ca_step() {
     for (int y = 1; y < CAKKHU_H - 1; y++) {
         mem32[y * CAKKHU_W] = 0; // Cạnh trái
         mem32[y * CAKKHU_W + CAKKHU_W - 1] = 0; // Cạnh phải
+    }
+    
+    // Gọi Hệ Tuần Hoàn Nước (Aquifer)
+    kaya_kamma_water_step();
+}
+
+// [EVO-66 §Phase A] Fluid Advection: Nước chảy theo trọng lực, rửa độc
+void kaya_kamma_water_step() {
+    long valid_w = -(((long)g_water_map != -1) & ((long)g_water_map != 0));
+    long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
+
+    static zen_u8 w_buffer[CAKKHU_W * CAKKHU_H];
+    static zen_u8 dummy_w[CAKKHU_W * CAKKHU_H];
+    static zen_u32 dummy_rgba[CAKKHU_W * CAKKHU_H];
+
+    zen_u8* w_mem = (zen_u8*)(((long)g_water_map & valid_w) | ((long)dummy_w & ~valid_w));
+    zen_u32* rgba_mem = (zen_u32*)(((long)g_membrane_map & valid_mem) | ((long)dummy_rgba & ~valid_mem));
+
+    // Nguồn Nước (Source): Rỉ từ biên trên xuống
+    for(int x = 1; x < CAKKHU_W - 1; x++) {
+        w_mem[x] = 200;
+    }
+
+    memset(w_buffer, 0, CAKKHU_W * CAKKHU_H);
+
+    for (int y = 0; y < CAKKHU_H - 1; y++) {
+        for (int x = 1; x < CAKKHU_W - 1; x++) {
+            int idx = y * CAKKHU_W + x;
+            zen_u8 water = w_mem[idx];
+            
+            int has_water_mask = -(water > 0);
+
+            // Tọa độ 3 ô bên dưới
+            int d_idx = idx + CAKKHU_W;
+            int dl_idx = d_idx - 1;
+            int dr_idx = d_idx + 1;
+
+            zen_u8 d_ojas = rgba_mem[d_idx] & 0xFF; // Kênh R (Ojas/Thức ăn cản dòng)
+            zen_u8 dl_ojas = rgba_mem[dl_idx] & 0xFF;
+            zen_u8 dr_ojas = rgba_mem[dr_idx] & 0xFF;
+
+            // Vật cản tĩnh: Ojas > 100 thì nước không chảy qua được
+            int can_go_down = -(d_ojas < 100);
+            int can_go_dl = -(dl_ojas < 100);
+            int can_go_dr = -(dr_ojas < 100);
+
+            // Branchless Advection Logic (Down -> DownLeft -> DownRight -> Stay)
+            int flow_amt = water >> 1; // 50% nước chảy mỗi nhịp
+            int remain_amt = water - flow_amt;
+
+            int go_down = (flow_amt & can_go_down) & has_water_mask;
+            int go_dl = (flow_amt & ~can_go_down & can_go_dl) & has_water_mask;
+            int go_dr = (flow_amt & ~can_go_down & ~can_go_dl & can_go_dr) & has_water_mask;
+            int stay = (remain_amt + (flow_amt & ~can_go_down & ~can_go_dl & ~can_go_dr)) & has_water_mask;
+
+            // Cập nhật buffer (Kẹp Clamp 255 branchless)
+            int sum_d = w_buffer[d_idx] + go_down;
+            w_buffer[d_idx] = (zen_u8)((sum_d | -(sum_d > 255)) & 0xFF);
+
+            int sum_dl = w_buffer[dl_idx] + go_dl;
+            w_buffer[dl_idx] = (zen_u8)((sum_dl | -(sum_dl > 255)) & 0xFF);
+
+            int sum_dr = w_buffer[dr_idx] + go_dr;
+            w_buffer[dr_idx] = (zen_u8)((sum_dr | -(sum_dr > 255)) & 0xFF);
+
+            int sum_stay = w_buffer[idx] + stay;
+            w_buffer[idx] = (zen_u8)((sum_stay | -(sum_stay > 255)) & 0xFF);
+
+            // ════════════════════════════════════════════════════════════
+            // [EVO-66 Phase B] DÒNG SUỐI PHÂN HỦY (Aquifer Decomposition)
+            // G5: Rửa độc Kênh B. G3: Xúc tác W+G→R. G10: Xác→Ojas.
+            // Axiom: A33 (branchless), INV-CORE-127 (bảo toàn), INV-CORE-129
+            // ════════════════════════════════════════════════════════════
+
+            // [G5] Khử độc: Nước rửa Kênh B (Mùi hoảng loạn / Queen pheromone)
+            int b_phero = (rgba_mem[idx] >> 16) & 0xFF;
+            int wash_mask = -(water > WATER_DETOX_THRESHOLD);
+            int wash_amt = (water >> WATER_DETOX_SHIFT) & wash_mask;
+            int new_b = b_phero - wash_amt;
+            new_b = new_b & -(new_b > 0); // Clamp >= 0
+
+            // [G3 + G10] Phân hủy Kênh G (Rác + Xác kiến → Ojas)
+            // Kênh G chứa cả Phân (metabolism) lẫn Xác (death_scent)
+            int g_necro = (rgba_mem[idx] >> 8) & 0xFF;
+            int water_catalyst = (water >> WATER_CATALYST_SHIFT) & wash_mask;
+            int g_decomp = citta_min(water_catalyst, g_necro);
+            int new_g = g_necro - g_decomp;
+
+            // Phân hủy khô (không cần nước, nhưng cực chậm)
+            int dry_decomp = g_necro >> NECRO_DECAY_SHIFT;
+            int dry_actual = citta_min(dry_decomp, new_g);
+            new_g = new_g - dry_actual;
+
+            // Tuần hoàn Ojas: Rác/Xác phân hủy → Cỏ tươi mọc lại
+            int current_ojas = rgba_mem[idx] & 0xFF;
+            int ojas_gain = g_decomp + dry_actual;
+            int new_ojas = current_ojas + ojas_gain;
+            new_ojas = new_ojas | -(new_ojas > 255);
+            new_ojas = new_ojas & 0xFF;
+
+            // Tiêu hao Nước (INV-CORE-127: Bảo toàn — rửa độc tốn nước)
+            int water_cost = (wash_amt + g_decomp) >> 1;
+            int cur_w = w_buffer[idx];
+            int nxt_w = cur_w - water_cost;
+            w_buffer[idx] = (zen_u8)(nxt_w & -(nxt_w > 0));
+
+            // Ghi ngược 3 kênh R,G,B (giữ nguyên A)
+            rgba_mem[idx] = ((zen_u32)(rgba_mem[idx] & 0xFF000000))
+                          | ((zen_u32)new_b << 16)
+                          | ((zen_u32)new_g << 8)
+                          | (zen_u32)new_ojas;
+        }
+    }
+
+    // Diệt Ghost Gravity 2 viền
+    for(int y=0; y < CAKKHU_H; y++) {
+        w_buffer[y * CAKKHU_W] = 0;
+        w_buffer[y * CAKKHU_W + CAKKHU_W - 1] = 0;
+    }
+
+    // Copy lại vào MMAP
+    for (int i = 0; i < CAKKHU_W * CAKKHU_H; i++) {
+        w_mem[i] = w_buffer[i];
     }
 }
 

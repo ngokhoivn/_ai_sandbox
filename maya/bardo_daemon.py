@@ -153,6 +153,10 @@ def main():
             r_data[py-half:py+half, px-half:px+half] = ojas_val
         f.write(r_data.tobytes())
 
+    water_path = '/dev/shm/citta_water.bin'
+    with open(water_path, 'wb') as f:
+        f.write(b'\x00' * (MAP_W * MAP_H))
+
     membrane_path = '/dev/shm/citta_membrane.bin'
     with open(membrane_path, 'wb') as f:
         f.write(b'\x00' * (MAP_W * MAP_H * 4))
@@ -176,6 +180,9 @@ def main():
     
     rupa_mmap = None
     rupa_path = '/dev/shm/citta_rupa.bin'
+
+    water_mmap = None
+    water_path = '/dev/shm/citta_water.bin'
 
     # 5. Vòng lặp luân hồi (Samsara Loop)
     while f0_process.poll() is None:
@@ -205,6 +212,19 @@ def main():
                 
         if membrane_mmap is not None:
             membrane_rgba = np.frombuffer(membrane_mmap, dtype=np.uint8).reshape((MAP_H, MAP_W, 4)).copy()
+
+        # [EVO-66] Đọc màng Nước (Water - Kênh W)
+        water_data = None
+        if water_mmap is None and os.path.exists(water_path):
+            try:
+                w_fd = os.open(water_path, os.O_RDONLY)
+                water_mmap = mmap.mmap(w_fd, MAP_W * MAP_H, mmap.MAP_SHARED, mmap.PROT_READ)
+                os.close(w_fd)
+            except Exception:
+                pass
+
+        if water_mmap is not None:
+            water_data = np.frombuffer(water_mmap, dtype=np.uint8).reshape((MAP_H, MAP_W)).copy()
             
         # [EVO-63 Round 23] GRAZING REFILL: Giám sát tổng Ojas Tĩnh trong Rupa
         # Đọc mmap rupa nếu chưa có
@@ -243,8 +263,8 @@ def main():
         
         # [EVO-42] Tái sinh mặt đất: C++ sẽ tự làm
         
-        # Vẽ HUD và Logs - Chỉ truyền membrane_rgba
-        hud = renderer.render(resized, membrane_rgba, citta_active_cells, citta_tension, citta_logs, current_input, debug_sobel)
+        # Vẽ HUD và Logs - Chỉ truyền membrane_rgba và water_data
+        hud = renderer.render(resized, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_logs, current_input, debug_sobel)
         
         cv2.imshow('Citta HUD (Kho Hanh)', hud)
         

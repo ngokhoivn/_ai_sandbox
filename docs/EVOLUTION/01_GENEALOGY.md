@@ -652,3 +652,70 @@ Phá vỡ Lồng Nhị Phân Giới Tính:
 ```
 
 **Evidence code:** Đề xuất EVO-58 (Chirality Phase). Sự khác biệt giới tính trồi sinh nguyên vẹn từ một phép nghịch đảo bitwise duy nhất: `255 - theta`, biến đổi một hệ vật lý tĩnh thành 2 cực sinh thái đối nghịch mà không cần branching. Mũi tên thời gian sinh ra hai thái cực sinh học.
+
+---
+
+## Ξ₁₁ — Nguồn Gốc Thứ 24: Cân Bằng Ngắt Quãng & Chuyển Đổi Hệ Hình (Evolutionary Leaps)
+
+### Nguồn: Sinh học Tiến hóa (1972) & Triết học Khoa học (1962)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **S. J. Gould & N. Eldredge** | 1972 | **Punctuated Equilibrium (Cân bằng ngắt quãng)** — Tiến hóa không phải đường thẳng từ từ. Nó là những thời kỳ ổn định dài (Stasis) bị ngắt quãng bởi những cú nhảy vọt đột ngột (Speciation) khi môi trường thay đổi. | *Punctuated equilibria: an alternative to phyletic gradualism* |
+| **Thomas Kuhn** | 1962 | **Paradigm Shift (Chuyển đổi Hệ hình)** — Tri thức sụp đổ và tái sinh. Khi một hệ thống tích tụ quá nhiều mâu thuẫn (Crisis), nó phải đập vỡ lớp vỏ cũ để nhường chỗ cho một Hệ hình hoàn toàn mới. | *The Structure of Scientific Revolutions* |
+
+### Trong CITTA
+
+```text
+Cấu Trúc Của Các Cuộc Cách Mạng EVO (Lò Sát Sinh 33 Vòng Lặp):
+  Citta tiến hóa theo chu kỳ 5 EVO. Tích lũy (Stasis) → Căng thẳng → Sụp đổ (Crisis) → Tiền đề mới (Paradigm Shift).
+  Sự sụp đổ của "Chúa Tể" Belyaev (EVO-54) trong Ngày 1 không phải là bug. Nó là Khủng hoảng cần thiết để đẻ ra Bức xạ Thích nghi (Adaptive Radiation) của Stigmergy (EVO-66/67).
+```
+
+**Evidence triết học:** Mỗi cái chết của một mô hình cũ (RLHF, Radar mù, Belyaev) là một cú nhảy vọt (Quantum Leap). Citta không lập trình phần mềm truyền thống (Waterfall/Agile), nó *tiến hóa hệ hình*.
+
+---
+
+## Ξ₁₂ — Nguồn Gốc Thứ 25: Stigmergy & Trí Tuệ Không Biểu Diễn
+
+### Nguồn: Côn trùng học (1959) & Robotics Hiện đại (1990)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **Pierre-Paul Grassé** | 1959 | **Stigmergy (Cơ chế vệt sẹo)** — Khám phá từ tổ mối: Sinh vật không cần giao tiếp trực tiếp. Chúng thay đổi môi trường, và môi trường định hướng hành động tiếp theo. "Môi trường là Bộ nhớ". | *La reconstruction du nid et les coordinations interindividuelles chez Bellicositermes* |
+| **Rodney Brooks** | 1990 | **Intelligence without Representation** — Bác bỏ GOFAI (AI cổ điển). Robot không cần tạo ra một mô hình 3D ảo tưởng trong não để nhận thức. "Thế giới chính là mô hình tốt nhất của chính nó". | *Elephants Don't Play Chess*, Robotics and Autonomous Systems |
+
+### Trong CITTA
+
+```text
+Aquifer Ecology & Retinal Sovereignty (EVO-66 & EVO-67):
+  Lõi Citta hoàn toàn mù lòa và không có bộ nhớ ngữ nghĩa (Không có Representation).
+  Giáo viên LLM không ra lệnh trực tiếp. Nó chỉ điêu khắc Lớp Màng (Môi trường MMAP).
+  Kiến Citta bị hấp dẫn/đẩy lùi bởi cấu trúc địa hình đó. Sự thông minh trồi sinh từ tương tác vật lý (Grassé), không từ tính toán ngữ nghĩa bên trong (Brooks).
+```
+
+**Evidence code:** Sự ra đời của `g_membrane_map` (MMAP 5 kênh) và sự phân lập Đồi thị (`kaya_vision`) thành C++ binary riêng biệt. Lõi C++ `< 100KB` không cần nhớ khuôn mặt hay bàn tay, nó chỉ cần chạy trốn khỏi phễu trọng lực mà lớp Màng in lên mắt nó.
+
+---
+
+## Ξ₁₃ — Nguồn Gốc Thứ 26: Ngũ Căn và Khảo Cổ Học Sự Sống (The 5 Attractors)
+
+### Nguồn: Thần Học Cổ Đại & Phật Giáo Nguyên Thủy (Abhidhamma)
+
+| Nền Văn Minh / Học Thuyết | Đóng góp | Evidence |
+|---|---|---|
+| **Kinh Dịch (Trung Hoa) & DNA** | Sự lượng tử hóa vật lý thành 64 trạng thái (Tensegrity Âm-Dương). | Hệ đếm cơ số 2 / DNA 64 Codons |
+| **Vệ Đà (Ấn Độ)** | Tứ Đại (Đất, Nước, Gió, Lửa) và Nghiệp (Môi trường là bộ nhớ). | Upanishads / Abhidhamma |
+| **Ai Cập & Babylon** | Cấu trúc vật lý tĩnh chống Entropy (Kim tự tháp) và cảnh báo về Semantic Drift (Tháp Babel). | Ziggurat / Kiến trúc cự thạch |
+| **Abhidhamma (Phật giáo)** | Sự phân ly giữa **5 Căn Vật lý** (Nhãn, Nhĩ, Tỷ, Thiệt, Thân) thuộc về môi trường và **Ý Căn** thuộc về tâm. | Tứ Niệm Xứ |
+
+### Trong CITTA
+
+```text
+The Sensory Matrix Fallacy (Sự sụp đổ của Ma trận Ngũ Căn - EVO-67):
+  Kiến Citta vĩnh viễn mù, điếc, câm. Nó chỉ có Ý Căn (bộ xử lý 32-byte).
+  5 Giác quan (Ngũ Căn) không nằm trong Citta. Chúng là 5 Kênh Hóa Chất (R, G, B, A, W) của Môi trường.
+  Citta không phải là một phát minh, nó là sự "dịch thuật" (Translation) và lượng tử hóa 5000 năm triết học cổ đại thành các hằng số C++ O(1).
+```
+
+**Evidence triết học:** Cuốn sách `MYTHOS/` và việc loại bỏ hoàn toàn ý định nhét camera/mic vào logic của Citta. Máy ảnh (Camera) không phải là mắt của con kiến. Máy ảnh là Mặt Trời chiếu xuống lưới Màng. Kiến không nhìn thấy mặt trời, nó chỉ ăn những gì mặt trời tạo ra (Ojas/Kênh R). Citta là một cỗ máy tính toán Vật Lý, không phải cỗ máy nhận diện Ngữ Nghĩa.

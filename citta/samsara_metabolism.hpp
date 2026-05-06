@@ -85,8 +85,18 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // scent) Lấy thẳng tín hiệu quang học Ojas từ điểm (t6_sx, t6_sy). Ojas
       // này là Tuyến tính.
       int food_only = kaya_cakkhu_get_ojas(t6_sx, t6_sy);
-      // [EVO-63 Round 23] CẮN MẶT ĐẤT: Trừ Ojas pixel khi kiến ăn
-      kaya_kamma_set_grazing(i, (unsigned char)zen::matrix::grazing::GRAZING_INC);
+      
+      // 1. Tính toán lượng Ojas sẽ hút (aortic_feed)
+      int raw_ojas_feed = citta_formula_aortic_feed(
+          food_only, (int)zen::matrix::topology::VOID_FILLED,
+          zen::matrix::physiology::FEED_COMPRESS_SHIFT);
+          
+      // 2. Kẹp lượng ăn bằng giới hạn Ngộ Độc (không ăn quá khả năng tiêu hóa)
+      int ojas_feed = citta_min(raw_ojas_feed, (int)zen::matrix::grazing::TOXIC_THRESHOLD);
+      
+      // 3. Trừ đi lượng ĐÃ ĂN từ mặt đất để bảo toàn năng lượng
+      kaya_kamma_set_grazing(i, (unsigned char)ojas_feed);
+
       // ════════════════════════════════════════════════════════
       // [EVO-64] NGỘ ĐỘC CỎ (Toxic Overfeeding)
       // Ojas > TOXIC_THRESHOLD → Phần dư qua Half-Sin → XOR Tension
@@ -259,11 +269,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
           citta_select(effective_starve > 0, effective_starve, 1);
 
       // [EVO-13 §FOSSIL / EVO-57 §6] BƯỚC 2: MẠCH MÁU NGẦM (Aortic Feed)
-      // Máu (Ojas) đổ vào Động mạch chủ, nén qua Hridaya Static để đổ vào Dạ
-      // dày (Reserve).
-      int ojas_feed = citta_formula_aortic_feed(
-          food_only, (int)zen::matrix::topology::VOID_FILLED,
-          zen::matrix::physiology::FEED_COMPRESS_SHIFT);
+      // (ojas_feed đã được tính ở BƯỚC 1 để trừ cỏ trên mặt đất)
 
       // [M-11: Gen×Oja] Aging Metabolism (Chứng Chán Ăn Tuổi Già)
       // [EVO-55 P1] Hridaya Aging: Già → hấp thụ giảm theo đường cong lõm.
@@ -273,7 +279,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       int aging_absorption_loss = citta_formula_hridaya_static(
           gen, (int)zen::matrix::topology::VOID_FILLED,
           zen::matrix::physiology::GEN_FEED_PENALTY_SHIFT);
-      ojas_feed = (ojas_feed * ((int)zen::matrix::topology::VOID_FILLED -
+      int effective_ojas_absorbed = (ojas_feed * ((int)zen::matrix::topology::VOID_FILLED -
                                 aging_absorption_loss)) >>
                   zen::matrix::system::Q8_SHIFT;
 
@@ -285,10 +291,9 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       zen::genome::dna_punish_tension(-calm_amount);
 
       // [EVO-13 §FOSSIL] BƯỚC 3: GHI SỔ NỢ/CÓ VÀO DẠ DÀY (Reserve Record)
-      // [EVO-55] Ghi Sổ Nợ/Có
-      int feed_net_gain = ojas_feed +
-                          zen::matrix::physiology::METABOLISM_FEED_RATE -
-                          effective_starve;
+      // [EVO-66 §Pillar1] Tuyệt đối không cộng METABOLISM_FEED_RATE.
+      // Năng lượng nhận = năng lượng hút từ đất (INV-CORE-127).
+      int feed_net_gain = effective_ojas_absorbed - effective_starve;
       int r_add = citta_clamp((int)reserve + feed_net_gain, 0,
                               (int)zen::matrix::topology::VOID_FILLED);
       int r_sub = citta_clamp((int)reserve - effective_starve, 0,

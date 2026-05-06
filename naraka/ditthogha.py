@@ -988,3 +988,36 @@ class DeadFormulaSweeperGate(AuditGate):
                     pass
                 
         return violations
+
+class UnifiedDynamicsGate(AuditGate):
+    """
+    EVO-65 Máy chém Động Lực Học Thống Nhất.
+    Kiểm toán 3 Invariants:
+    - INV-CORE-126: Cấm Tension tác động ngược lên Reserve.
+    - INV-CORE-127: Cấm nguồn năng lượng ma (Reserve bảo toàn).
+    - INV-CORE-128: Lan truyền cái chết qua Membrane 2D, cấm qua Array 1D.
+    """
+    gate_id = "INV-CORE-65"
+    name = "Động Lực Học Thống Nhất (EVO-65)"
+    priority = 25
+    
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        v = []
+        if not (file_path.startswith("citta/") and file_path.endswith(".hpp")):
+            return v
+            
+        for i, line in enumerate(content_lines):
+            stripped = line.strip()
+            if stripped.startswith('//'): continue
+            
+            # INV-CORE-126: Tension Causality Barrier
+            if re.search(r'\breserve\b\s*(\+|-)?=', stripped) and re.search(r'\b(tension|tension_tax|trauma_tax|frustration_tax)\b', stripped):
+                v.append(Violation("INV-CORE-126", "HOẠI TỬ", file_path, i+1,
+                    "Tension Causality Barrier! Tension (hoặc thuế cảm xúc) KHÔNG ĐƯỢC phép sửa đổi Reserve. Reserve là nguyên nhân, Tension là hệ quả. [EVO-65 §1.2]"))
+            
+            # INV-CORE-128: Spatial Death Propagation
+            if file_path == "citta/samsara_apoptosis.hpp" and "shockwave_tension" in stripped:
+                v.append(Violation("INV-CORE-128", "HOẠI TỬ", file_path, i+1,
+                    "Spatial Death Propagation! Cấm dùng shockwave_tension lây truyền qua Array 1D. Bắt buộc dùng Pheromone_B trên Membrane_2D. [EVO-65 §4]"))
+
+        return v

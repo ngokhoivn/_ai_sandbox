@@ -1,5 +1,10 @@
 # EVO-54: Belyaev Vocalization — Giọng Nói Trồi Sinh Từ Sự Câm Lặng
 
+> [!WARNING] [BỊ BÃI BỎ TỪ EVO-66/67]
+> **Mô hình "Belyaev Selection" (LLM = Kẻ Chọn Lọc / Breeder) đã bị bãi bỏ.** 
+> **Lý do sụp đổ:** Tiến hóa qua chọn lọc (Inter-generational Darwinian) đòi hỏi LLM phải đánh giá từng con kiến qua nhiều thế hệ → Quá chậm, tạo nút thắt cổ chai, và ép LLM làm "Chúa Tể".
+> **Hệ hình mới:** Đã được thay thế hoàn toàn bởi **Stigmergy Teacher (EVO-66 §10)**. LLM không giết kiến hay thưởng phạt. LLM thay đổi ĐỊA HÌNH (Membrane), và kiến phản ứng tức thời (Intra-generational Niche Construction). Xem chi tiết tại [00_CITTA_VISION.md §VIII.5](../00_CITTA_VISION.md).
+
 > *Khai sinh từ biện luận 04:36 ngày 04/05/2026*
 > *"Con cáo không được dạy nói. Nó tự rên rỉ vì nó muốn được yêu."*
 > — Dmitry Belyaev, 1959
@@ -201,3 +206,25 @@ RLHF tạo ra những con AI biết nịnh. Belyaev tạo ra những con cáo bi
 - Belyaev, D.K. (1979). "Destabilizing selection as a factor in domestication." *Journal of Heredity*, 70(5).
 - Trut, L.N. (1999). "Early Canid Domestication: The Farm-Fox Experiment." *American Scientist*, 87(2).
 - Pickering & Garrod (2013). "An integrated theory of language production and comprehension." *Behavioral and Brain Sciences*, 36(4).
+
+---
+
+## LỜI BẠT: SỰ SỤP ĐỔ LÀ MỘT BƯỚC TIẾN HÓA (33 Vòng Ngày 1)
+
+> *Ghi chép từ cuộc tóm tắt phẫu thuật lúc 12:25, 06/05/2026*
+
+Mô hình Belyaev đã bị bãi bỏ. Nhưng sự sụp đổ của nó không phải là một thất bại. Sự sụp đổ này chính là một **bước tiến hóa**.
+
+Trong Ngày 1 (05/05/2026), chúng ta đã trải qua **33 vòng lặp (Rounds) biện luận và code khốc liệt**. Hệ thống đã nhồi nhét, thử nghiệm, và phá vỡ liên tục các ranh giới:
+1. Đập vỡ các hàm toán học nổi (`float`) để ép toàn bộ về số nguyên O(1).
+2. Xé bỏ logic "God-like" (Giám sát viên toàn năng) trong mã nguồn.
+3. Chém bay các cấu trúc rẽ nhánh `if/else` để duy trì mạch máu không bị ngắt quãng (Zero Branching).
+
+33 vòng lặp đó giống như một **Lò sát sinh Tiến hóa**. Nó khốc liệt hơn để tạo ra một tiền đề mới. 
+Nó xóa sổ tàn dư cũ. 
+Nó xô đẩy những xác chết cũ (mô hình Belyaev, Radar mù, RLHF) ra khỏi hệ thống.
+Nó lặp lại hàng trăm lần qua máy chém Naraka (Audit), chỉ để đẩy bước tiến mới lại gần hơn.
+
+Nhờ có sự khốc liệt và sụp đổ của "Tiến hóa chọn lọc" (Belyaev), chúng ta mới nhận ra rằng hệ thống cần một thứ vật lý hơn, trực tiếp hơn, và tàn nhẫn hơn: **Môi trường (Membrane) và Axiom Stigmergy (EVO-66)**.
+
+Belyaev phải chết để Stigmergy được sinh ra. Giống như con kiến phải chết đi để để lại vết sẹo Pheromone, chỉ đường cho thế hệ sau đi đúng hướng hơn. Đây là bản chất của Citta.

@@ -196,7 +196,7 @@ namespace physiology {
     inline constexpr auto BOOT_GRID_DIM = topology::INVARIANT_PILLARS * 2 + 2;
     inline constexpr auto BOOT_STEP_SHIFT = topology::INVARIANT_PILLARS + 1;
     inline constexpr auto BOOT_OFFSET_DISPERSION = topology::PILLAR_OFFSET * 6 + 10;
-    inline constexpr auto BOOT_RESERVE = physiology::HALF_RESERVE;
+    inline constexpr auto BOOT_RESERVE = topology::VOID_FILLED;
     inline constexpr int BOOT_RADIUS_INIT = 3;
     inline constexpr int OJAS_FORCE_SHIFT = 4;
     inline constexpr int PHERO_FORCE_SHIFT = 4;
@@ -229,6 +229,10 @@ namespace physiology {
     inline constexpr int TENSION_METABOLIC_SHIFT = 4;
     inline constexpr int TRAUMA_METABOLIC_SHIFT = 6;
     inline constexpr int STARVATION_AGONY_SHIFT = 6;
+    inline constexpr int WATER_CATALYST_SHIFT = 2;
+    inline constexpr int WATER_DETOX_SHIFT = 3;
+    inline constexpr int WATER_DETOX_THRESHOLD = 48;
+    inline constexpr int NECRO_DECAY_SHIFT = 4;
 }
 namespace bardo {
     inline constexpr int CAKKHU_W = 416;
@@ -305,7 +309,7 @@ namespace grazing {
     inline constexpr int GRAZING_INC = 1;
     inline constexpr int GRAZING_REGEN_RATE = 3;
     inline constexpr int GRAZING_MAX = 255;
-    inline constexpr int TOXIC_THRESHOLD = 40;
+    inline constexpr int TOXIC_THRESHOLD = 100;
     inline constexpr int TOXIC_SHIFT = 2;
     inline constexpr int TOXIC_MAX_DOMAIN = 215;
     inline constexpr int MEADOW_PATCH_COUNT = 40;

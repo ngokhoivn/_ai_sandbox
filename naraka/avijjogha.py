@@ -289,3 +289,52 @@ class SpatialDecouplingGuillotine(AuditGate):
                         ))
 
         return violations
+
+# @dukkha: Máy Chém Phase B (Aquifer Ecology) — Kiểm toán sự tuần hoàn của Thủy (W)
+class AquiferEcologyGate(AuditGate):
+    gate_id = "INV-ECOLOGY-066"
+    name = "Máy Chém Sinh Thái Nước Ngầm (Phase B)"
+    priority = 1
+
+    _has_decomposition = re.compile(r'WATER_CATALYST_SHIFT')
+    _has_necro_ojas = re.compile(r'Phe_B.*W.*Ojas', re.IGNORECASE)
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        if file_path != "kaya/kamma/kamma_ca.c":
+            return []
+            
+        violations = []
+        # Kiểm tra sự tồn tại của cơ chế phân hủy rác (Phe_G) thành Ojas bằng xúc tác Nước (W)
+        if not self._has_decomposition.search(content):
+            violations.append(Violation(
+                self.gate_id, "TRỌNG TỘI", file_path, 0,
+                "Lỗ hổng G3 (Phase B): Thiếu cơ chế Nước (W) kết hợp Phân (Phe_G) xúc tác thành Ojas (R)."
+            ))
+            
+        return violations
+
+class ThermodynamicLeakGate(AuditGate):
+    gate_id = "INV-CORE-127-METABOLISM"
+    name = "Máy Chém Rò Rỉ Nhiệt Động Học (Pillar 1)"
+    priority = 11
+
+    def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
+        if file_path != "citta/samsara_metabolism.hpp":
+            return []
+            
+        violations = []
+        
+        for i, line in enumerate(content_lines):
+            if "METABOLISM_FEED_RATE" in line and "feed_net_gain" in line and "+" in line:
+                violations.append(Violation(
+                    self.gate_id, "TẠO NĂNG LƯỢNG ẢO", "CITTA_INV.md", i+1,
+                    f"Thermodynamic Leak: Không được phép cộng METABOLISM_FEED_RATE vào feed_net_gain. Năng lượng nhận phải ĐÚNG BẰNG năng lượng hút từ Ojas."
+                ))
+            
+            if "kaya_kamma_set_grazing" in line and "GRAZING_INC" in line:
+                violations.append(Violation(
+                    self.gate_id, "PHÁ BỎ BẢO TOÀN", "CITTA_INV.md", i+1,
+                    f"Thermodynamic Leak: kaya_kamma_set_grazing() đang dùng hằng số GRAZING_INC. Phải trừ mặt đất chính xác bằng lượng ojas_feed con kiến nạp vào."
+                ))
+
+        return violations
