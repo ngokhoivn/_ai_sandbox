@@ -240,6 +240,10 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
   unsigned short peak_x = (unsigned short)(zen::matrix::bardo::CAKKHU_W / 2);
   unsigned short peak_y = (unsigned short)(zen::matrix::bardo::CAKKHU_H / 2);
   
+  // [EVO-72 §Round 1] Khởi tạo mmap Đọc Ojas Tĩnh/Động từ SHM trước khi quét
+  // (Ngăn chặn việc spawn Kiến Chúa vào giữa vùng Không có Ojas dẫn đến chết đói hàng loạt)
+  kaya_cakkhu_refresh_io();
+  
   int peak_ojas = 0;
   // [EVO-63 Round 10] Quét TOÀN BỘ bản đồ CAKKHU thay vì chỉ 128x128
   unsigned short map_step = (unsigned short)(sizeof(int) * (zen::matrix::topology::INVARIANT_PILLARS >> 1));

@@ -293,6 +293,10 @@ def main():
         elif key != 255:
             current_input += chr(key)
 
+    # [EVO-72 §Round 1] Dọn dẹp con trỏ numpy tham chiếu tới mmap trước khi đóng để tránh BufferError
+    if 'r_data' in locals():
+        del r_data
+        
     vision.cleanup()
     if membrane_mmap:
         membrane_mmap.close()

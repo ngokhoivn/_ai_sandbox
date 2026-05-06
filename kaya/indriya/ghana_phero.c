@@ -33,6 +33,7 @@ int kaya_cakkhu_get_phero(unsigned short cx, unsigned short cy) {
   return ptr_mem[MEMBRANE_B_PHERO];
 }
 
+// [EVO-72 §Round 1] Đọc Scent/Courtship từ màng MEMBRANE_A_TRAIL để phục hồi khả năng sinh sản
 int kaya_cakkhu_get_scent(unsigned short cx, unsigned short cy) {
   int map_idx = cy * CAKKHU_W + cx;
   long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));

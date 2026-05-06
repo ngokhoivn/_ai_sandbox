@@ -252,7 +252,8 @@ static inline int32_t citta_formula_migration_pressure(int32_t reserve,
                                                        int32_t density,
                                                        int32_t density_shift,
                                                        int32_t boost) {
-  int diffusion_resistance = density << density_shift;
+  // [EVO-72 §Round 1] Sửa lỗi tràn bitshift (<< sang >>) để giới hạn lực cản khuếch tán
+  int diffusion_resistance = density >> density_shift;
   int migration_pressure = diffusion_resistance - reserve;
   int is_overcrowded = -(migration_pressure > 0);
   return boost & is_overcrowded; // 0 hoặc MIGRATION_BOOST
@@ -343,7 +344,8 @@ static inline int32_t citta_formula_chirality_birth_gate(
     int32_t reproductive_pressure, int32_t local_density,
     int32_t density_shift, int32_t courtship_smell, int32_t inten_mask) {
     
-  int diffusion_resistance = local_density << density_shift;
+  // [EVO-72 §Round 1] Sửa lỗi tràn bitshift (<< sang >>) ngăn cản sinh sản
+  int diffusion_resistance = local_density >> density_shift;
   int effective_pressure = reproductive_pressure - diffusion_resistance;
   int is_ready_and_safe = -(effective_pressure > 0);
   
