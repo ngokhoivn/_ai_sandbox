@@ -107,7 +107,7 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
           caksu_ojas_raw > zen::matrix::physiology::SIGNED_BYTE_PIVOT,
           caksu_ojas_raw - zen::matrix::physiology::SIGNED_BYTE_WRAP, caksu_ojas_raw);
       kaya_kamma_set_ojas(citta_select(is_caksu & frame_intact, caksu_ojas,
-                                        kaya_cakkhu_read(0)));
+                                        kaya_cakkhu_read_ojas(0)));
 
       for (int i = 1; i < zen::genome::active_cell_count;
            ++i) { // A50: active cells only

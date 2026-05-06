@@ -123,6 +123,9 @@ void kaya_kamma_ca_step() {
     kaya_kamma_water_step();
 }
 
+// Bể chứa Hơi Nước (Mây) toàn cục
+static int g_cloud_reserve = 0;
+
 // [EVO-66 §Phase A] Fluid Advection: Nước chảy theo trọng lực, rửa độc
 void kaya_kamma_water_step() {
     long valid_w = -(((long)g_water_map != -1) & ((long)g_water_map != 0));
@@ -135,14 +138,11 @@ void kaya_kamma_water_step() {
     zen_u8* w_mem = (zen_u8*)(((long)g_water_map & valid_w) | ((long)dummy_w & ~valid_w));
     zen_u32* rgba_mem = (zen_u32*)(((long)g_membrane_map & valid_mem) | ((long)dummy_rgba & ~valid_mem));
 
-    // Nguồn Nước (Source): Rỉ từ biên trên xuống
-    for(int x = 1; x < CAKKHU_W - 1; x++) {
-        w_mem[x] = 200;
-    }
-
     memset(w_buffer, 0, CAKKHU_W * CAKKHU_H);
 
     for (int y = 0; y < CAKKHU_H - 1; y++) {
+        int shadow_ray = 0;
+        int ojas_spill_prev = 0;
         for (int x = 1; x < CAKKHU_W - 1; x++) {
             int idx = y * CAKKHU_W + x;
             zen_u8 water = w_mem[idx];
@@ -211,17 +211,89 @@ void kaya_kamma_water_step() {
             new_g = new_g - dry_actual;
 
             // Tuần hoàn Ojas: Rác/Xác phân hủy → Cỏ tươi mọc lại
-            int current_ojas = rgba_mem[idx] & 0xFF;
             int ojas_gain = g_decomp + dry_actual;
-            int new_ojas = current_ojas + ojas_gain;
+
+            // ════════════════════════════════════════════════════════════
+            // [EVO-69] PHA 3: CÂY MẸ (Mother Tree - Fruiting Body)
+            // ════════════════════════════════════════════════════════════
+            int g_overflow = -(new_g > TREE_G_THRESHOLD);
+            int cur_w = w_buffer[idx];
+            int has_aquifer = -(cur_w > TREE_WATER_MIN);
+            int is_tree = g_overflow & has_aquifer;
+            
+            // Cây hút mạnh G và biến thành Ojas
+            int tree_decomp = (new_g >> TREE_DECOMP_SHIFT) & is_tree;
+            new_g -= tree_decomp;
+            ojas_gain += tree_decomp;
+            
+            // Cây hút Mạch ngầm (Water)
+            int tree_water_cost = (TREE_WATER_DRINK) & is_tree;
+            
+            // Rễ dò nước (Hydrotropism): Hút thêm Ojas nếu quanh đó ẩm
+            int safe_y = -(y > 0);
+            int safe_x = -(x > 1); // x đã bắt đầu từ 1
+            int n_up = w_buffer[idx - (CAKKHU_W & safe_y)];
+            int n_left = w_buffer[idx - (1 & safe_x)];
+            int neighbor_water = (n_up + w_buffer[idx+1] + w_buffer[idx+CAKKHU_W] + n_left) >> 2;
+            int raw_root_boost = (neighbor_water >> TREE_ROOT_SHIFT) & is_tree;
+            
+            // [LYAPUNOV ATTRACTOR] Negative Feedback on Source
+            // Mật độ Ojas càng cao -> Tốc độ quang hợp/hút rễ càng suy giảm.
+            // Điều này đảm bảo Injection < Dissipation khi hệ đã bão hòa (Đóng hệ nhiệt động học)
+            int current_ojas = (rgba_mem[idx] & 0xFF) + ojas_spill_prev;
+            int ojas_density_penalty = current_ojas >> 4; // Nếu ojas=255 -> trừ 15
+            int root_boost = raw_root_boost - ojas_density_penalty;
+            root_boost = root_boost & -(root_boost > 0); // Clamp >= 0
+            
+            ojas_gain += root_boost;
+
+            // ════════════════════════════════════════════════════════════
+            // [KỲ QUAN 16] ĐẠI SỐ ĐỐNG CÁT (Allometry - Tán cây vươn ngang)
+            // ════════════════════════════════════════════════════════════
+            int new_ojas_raw = current_ojas + ojas_gain;
+            int right_neighbor_ojas = rgba_mem[idx + 1] & 0xFF;
+            
+            // Khuếch tán Ojas sang phải (Shift = 2 -> Alpha = 25%)
+            int spill_curr = citta_diffusion(new_ojas_raw, right_neighbor_ojas, 2);
+            int new_ojas = new_ojas_raw - spill_curr;
+            new_ojas = (new_ojas | -(new_ojas > 255)) & 0xFF; // Clamp 255
+            ojas_spill_prev = spill_curr; // Lan sang ô x+1
+
+            // ════════════════════════════════════════════════════════════
+            // [EVO-69] PHA 1: BỐC HƠI ĐỘNG (Dynamic Evaporation)
+            // ════════════════════════════════════════════════════════════
+            // Tia bóng râm (Shadow Ray) quét dọc trục X (Khuếch tán bóng mát)
+            int current_shade = citta_max(new_ojas, shadow_ray);
+            int shade = current_shade >> SHADE_SHIFT;
+            
+            // Suy hao bóng râm (Max 255, giảm 32 mỗi pixel -> Bóng xa 8 pixel)
+            shadow_ray = current_shade - 32;
+            shadow_ray = shadow_ray & -(shadow_ray > 0); // Clamp >= 0
+
+            int dynamic_evap = SOLAR_EVAP_BASE - shade;
+            dynamic_evap = dynamic_evap & -(dynamic_evap > 0); // Clamp >= 0
+
+            int water_cost = (wash_amt + g_decomp + tree_water_cost) >> 1;
+            int nxt_w = cur_w - water_cost - dynamic_evap;
+            w_buffer[idx] = (zen_u8)(nxt_w & -(nxt_w > 0));
+
+            // Tích tụ hơi nước vào Mây (Cộng dồn vào biến toàn cục)
+            // LƯU Ý: Phải cộng lượng BỐC HƠI THỰC TẾ (không quá số nước đang có)
+            int actual_evap = citta_min(dynamic_evap, cur_w - water_cost);
+            actual_evap = actual_evap & -(actual_evap > 0);
+            
+            g_cloud_reserve += actual_evap;
+            int cloud_cap = 500000; // Kẹp cứng — mây không thể tích vô hạn
+            g_cloud_reserve = citta_min(g_cloud_reserve, cloud_cap);
+
+            // [EVO-69 Phase 1] Cỏ chịu nhiệt tỉ lệ với mức bốc hơi (nắng gắt = cỏ cháy nhanh)
+            int solar_burn = (dynamic_evap >> 2) & -(w_buffer[idx] == 0);
+            new_ojas = new_ojas - solar_burn;
+            new_ojas = new_ojas & -(new_ojas > 0); // Clamp >= 0
+
+            // Kẹp Ojas không vượt quá 255
             new_ojas = new_ojas | -(new_ojas > 255);
             new_ojas = new_ojas & 0xFF;
-
-            // Tiêu hao Nước (INV-CORE-127: Bảo toàn — rửa độc tốn nước)
-            int water_cost = (wash_amt + g_decomp) >> 1;
-            int cur_w = w_buffer[idx];
-            int nxt_w = cur_w - water_cost;
-            w_buffer[idx] = (zen_u8)(nxt_w & -(nxt_w > 0));
 
             // Ghi ngược 3 kênh R,G,B (giữ nguyên A)
             rgba_mem[idx] = ((zen_u32)(rgba_mem[idx] & 0xFF000000))
@@ -231,10 +303,66 @@ void kaya_kamma_water_step() {
         }
     }
 
-    // Diệt Ghost Gravity 2 viền
-    for(int y=0; y < CAKKHU_H; y++) {
-        w_buffer[y * CAKKHU_W] = 0;
-        w_buffer[y * CAKKHU_W + CAKKHU_W - 1] = 0;
+    // ════════════════════════════════════════════════════════════
+    // [EVO-69] PHA 2: ĐỔ MƯA KHI MÂY ĐẦY (Rainfall)
+    // ════════════════════════════════════════════════════════════
+    int do_rain = -(g_cloud_reserve > CLOUD_RAIN_THRESHOLD);
+    int rain_amount = (g_cloud_reserve >> RAIN_SHIFT) & do_rain;
+    g_cloud_reserve -= rain_amount & do_rain;
+
+    // ════════════════════════════════════════════════════════════
+    // [EVO-69] PHA 5: BIỂN CẢ (Ocean Edges - Ectoplasm)
+    // ════════════════════════════════════════════════════════════
+    // Quét lại bản đồ để:
+    // 1. Phun mưa xuống vùng khô nóng (w_buffer == 0)
+    // 2. Ép nước tại 4 viền thành biển (255)
+    // 3. Phân hủy toàn bộ Xác/Phân trôi ra biển (Cytoproct)
+    
+    for (int y = 0; y < CAKKHU_H; y++) {
+        for (int x = 0; x < CAKKHU_W; x++) {
+            int idx = y * CAKKHU_W + x;
+            
+            // Xử lý Biển (Viền)
+            int is_edge_x = -(x == 0) | -(x == CAKKHU_W - 1);
+            int is_edge_y = -(y == 0) | -(y == CAKKHU_H - 1);
+            int is_ocean = is_edge_x | is_edge_y;
+
+            // Biển bốc hơi (Nguồn hơi nước chính — Osmosis Pump)
+            int ocean_evap = SOLAR_EVAP_BASE & is_ocean;
+            g_cloud_reserve += ocean_evap;
+            
+            // Xử lý Mưa Mù (Stochastic Rain — KHÔNG CÓ CHÚA TRỜI)
+            // Mưa rơi ngẫu nhiên khắp đất liền, trọng lực tự đưa nước về vùng trũng
+            int pseudo_rand = ((x * 197) + (y * 223) + g_cloud_reserve) & 0xFF;
+            int is_raining_here = -(pseudo_rand < 64) & ~is_ocean;  // ~25% diện tích
+            int rain_drop = (rain_amount >> RAIN_SPREAD_SHIFT) & is_raining_here;
+            int nxt_w = w_buffer[idx] + rain_drop;
+            w_buffer[idx] = (zen_u8)((nxt_w | -(nxt_w > 255)) & 0xFF);
+            
+            // Branchless Ocean: is_ocean = -1 (all bits set) hoặc 0
+            w_buffer[idx] = (zen_u8)((OCEAN_WATER_LEVEL & is_ocean) | (w_buffer[idx] & ~is_ocean));
+
+            // Cytoproct: Tảo Đỏ / Khuẩn Đại Dương tiêu hóa Rác (Kênh B)
+            zen_u32 pixel = rgba_mem[idx];
+            int g_val = (pixel >> 8) & 0xFF;
+            int b_val = (pixel >> 16) & 0xFF;
+            int r_val = pixel & 0xFF;
+
+            // Tảo biển ăn Rác (G)
+            int ocean_decomp = (g_val >> 1) & is_ocean;
+            int oc_new_g = g_val - ocean_decomp;
+            
+            // Hệ quả: Tảo Biển sinh sôi (B tăng)
+            int new_b_raw = b_val + ocean_decomp;
+            // Tảo cũng bị giới hạn vòng đời (chết đi tự nhiên)
+            int algae_decay = (new_b_raw >> 3) & is_ocean; 
+            int final_b = new_b_raw - algae_decay;
+
+            // Cập nhật hệ sinh thái: Rác hóa Tảo, Thực vật cạn (R) bị diệt (ngộp mặn)
+            int final_r = r_val & ~is_ocean;
+            zen_u32 ocean_pixel = (pixel & 0xFF000000) | ((zen_u32)((final_b | -(final_b > 255)) & 0xFF) << 16) | ((zen_u32)oc_new_g << 8) | (zen_u32)final_r;
+            rgba_mem[idx] = (zen_u32)((ocean_pixel & is_ocean) | (rgba_mem[idx] & ~is_ocean));
+        }
     }
 
     // Copy lại vào MMAP

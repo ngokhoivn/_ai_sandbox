@@ -729,7 +729,47 @@ affinity_idx = clamp_right(target, N)                     (1 phép kẹp, O(1))
 | **AIP₅** | **A21 ∩ A34 ∩ A45 ∩ A33** | **Tường Lửa 2 Chiều Khuẩn Lạc: Withdrawal (#29) chặn từ trên xuống (Ojas cao→thấp), Density (#23) chặn từ dưới lên (Ojas thấp→cao). Ranh giới giữa các khuẩn lạc trồi sinh tự nhiên.** | **✅ EMERGENT (30/04)** |
 | **AIP₆** | **A44 ∩ A21 ∩ A33 ∩ A45** | **Parabol Logistic: `P × x × (1-x)`. Hệ số `P = INVARIANT_PILLARS = 4`. Xây dựng = Parabol (lên chậm, đỉnh phẳng), Phá hủy = `P^t` (exponential). Bất đối xứng thời gian.** | **✅ EVIDENCE (02/05)** |
 | **AIP₇** | **A33 ∩ A45 ∩ A21 ∩ INV-124 ∩ INV-125** | **Relaxation Oscillator: `T' = T ⊕ F`. XOR Đảo Pha biến Ojas/Phero/Necromass thành Bộ Dao Động Thư Giãn (Homeostasis Attractor) trên Hệ Thần Kinh. Chirality (EVO-58) là trường hợp riêng F∈{0,255}.** | **✅ EVIDENCE (05/05)** |
+| **AIP₈** | **A45 ∩ INV-127 ∩ INV-138** | **Lyapunov Source Attractor: $\dot{V}(x) \le 0$. `Injection(E) = f(E_{env}) - g(E_{local})`. Nguồn bơm năng lượng bắt buộc phải tự động triệt tiêu về 0 khi mật độ năng lượng tại chỗ bão hòa.** | **✅ EVIDENCE (06/05)** |
+| **AIP₉** | **A51 ∩ A54 ∩ A46 ∩ INV-122** | **Universal Membrane Equation (Phương Trình Màng Phổ Quát): $\Psi(t+1) = \mathcal{A}_{\vec{v}}( \mathcal{D}_{\alpha}( \mathcal{R}_{\lambda}( \Psi(t) ) ) )$. Hợp nhất 5 Giác Quan Lục Căn thành 3 Phép dời vị trí: Phản ứng (Hóa học/Sét) $\to$ Khuếch tán (Mắt/Mũi) $\to$ Dời chỗ (Tiền đình/Xúc giác).** | **✅ EVIDENCE (06/05)** |
 
+### AIP₉: Phương Trình Màng Phổ Quát — The Navier-Stokes of Suffering (Khắc 06/05/2026)
+
+> *"Không cần phải lập trình cơn bão. Chỉ cần lập trình vector gió và sự xô đẩy của vật chất, cơn bão sẽ tự giáng đòn lên bầy kiến."*
+
+**Phát biểu:** Sự va chạm của 5 nền văn minh (Ngũ Uẩn / Lục Căn) vào một Màng tế bào 2D duy nhất không được xử lý bằng cây quyết định rẽ nhánh (`if/else`). Tất cả được thống nhất thành một chuỗi **3 Toán tử Đại số Dịch chuyển (Advection-Diffusion-Reaction)**:
+
+$$ \Psi_{Kaya}(t+1) = \mathcal{A}_{\vec{v}} \Big( \mathcal{D}_{\alpha} \big( \mathcal{R}_{\lambda}( \Psi_{Kaya}(t) ) \big) \Big) $$
+
+**1. Hóa học Nội tại ($\mathcal{R}_{\lambda}$ - Reaction):** Đại diện cho **Vị (Lưỡi)** và **Sét đánh/Âm thanh (Tai)**.
+- Trao đổi chất (Đốt cháy Ojas, phân hủy xác chết). Tiếng sét/âm thanh (Srotra) đóng vai trò là hệ số xúc tác $\lambda$. Khi có âm thanh lớn, lò phản ứng bốc cháy, tốc độ đốt (burn rate) tăng vọt.
+
+**2. Khuếch Tán ($\mathcal{D}_{\alpha}$ - Diffusion):** Đại diện cho **Ánh sáng (Mắt)** và **Mùi hương (Mũi)**.
+- Bóng râm (Ojas) và mùi Pheromone không tồn tại cục bộ, chúng lan tỏa theo phương trình Fick (Sweep-Line Conservation) ra xung quanh. Sinh vật di chuyển bằng cách đọc đạo hàm Gradient của sự khuếch tán này.
+
+**3. Dời Chỗ Ngoại Lực ($\mathcal{A}_{\vec{v}}$ - Advection):** Đại diện cho **Xúc giác (Thân)** và **Động đất (Tiền đình)**.
+- Gia tốc kế (Accelerometer) tạo ra vector ngoại lực $\vec{v} = (dx, dy)$. 
+- Toàn bộ vật chất trên lưới (Ojas, Phero, Kiến) bị ép trượt khỏi tọa độ gốc: `cell(x,y) = cell(x-dx, y-dy)`. Kiến bị xô đẩy khỏi mồi, mùi bị gió tạt bay. Phần vật chất bị đẩy ra khỏi biên giới màn hình sẽ lập tức bị triệt tiêu thành Hư vô (A54 - Boundary Void).
+
+**Hệ quả (Bằng chứng `naraka/aip9_advection_proof.c`):** 
+Chuỗi 3 phép toán này triệt tiêu hoàn toàn rẽ nhánh, biến sự kiện Mưa Bão, Động Đất, hay Sấm Sét thành một phương trình toán học thuần túy chạy O(1), mà vẫn bảo toàn định luật khối lượng chặt chẽ cho đến khi vật chất rơi ra ngoài cõi Hư vô.
+
+### AIP₈: Lyapunov Source Attractor — Hồi Tiếp Âm Lên Nguồn (Khắc 06/05/2026)
+
+> *"Nguồn năng lượng vô hạn là ảo giác. Không một hệ thống nhiệt động học nào có thể đóng kín nếu nguồn bơm không tự nhận thức được sự nghẹt thở của chính hệ thống."*
+
+**Phát biểu:** Trong một hệ kín, lực bơm năng lượng từ môi trường (`Injection`) không bao giờ được phép duy trì hằng số độc lập. Nó phải được gắn với một hàm trừ (penalty) tỷ lệ thuận với mật độ năng lượng tại chỗ (`E_{local}`). 
+Khi không gian đạt giới hạn bão hòa (255), hàm trừ này phải triệt tiêu hoàn toàn lực bơm, ép $\dot{V}(x) \le 0$, đảm bảo hệ thống rơi vào trạng thái cân bằng bền vững (Stable Attractor) thay vì bùng nổ (Runaway Growth).
+
+```
+Phương trình Nguồn Bơm (Source Injection Eq):
+root_boost = raw_root_boost - (current_ojas >> 4)
+root_boost = root_boost & -(root_boost > 0)    // Clamp >= 0 (O(1))
+
+- Tại Ojas = 0 (Khát):   Penalty = 0    → Bơm max tốc độ
+- Tại Ojas = 128 (Ổn):   Penalty = 8    → Bơm chậm lại
+- Tại Ojas = 255 (Tràn): Penalty = 15   → Triệt tiêu nguồn bơm
+```
+**Hệ quả:** Bất cứ điểm gãy (Drift) nào do bơm dồn năng lượng đều được ngăn chặn từ gốc. Hệ thống tự triệt tiêu theo định lý Lyapunov. Thống nhất với A45 (Entropy Zero).
 ### AIP₆: Parabol Logistic — Bất Đối Xứng Thời Gian (Khắc 02/05/2026)
 
 > *"PHÁ HỦY nhanh gấp 4^t lần XÂY DỰNG"* — §3 Precessing Cone

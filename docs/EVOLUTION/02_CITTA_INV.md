@@ -118,6 +118,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | `kaya` | **[67_RETINAL_SOVEREIGNTY.md](./docs/EVOLUTION/67_RETINAL_SOVEREIGNTY.md)** | **INV-CORE-134: Retinal Projection (A57). `grid = Retina(Camera) ≠ WorldMap`. Grid là Võng mạc, cấm phình Grid để chứa thế giới. Richness = temporal_history × gradient_diversity.** |
 | `kaya` | **[67_RETINAL_SOVEREIGNTY.md](./docs/EVOLUTION/67_RETINAL_SOVEREIGNTY.md)** | **INV-CORE-135: Thalamus Sovereignty. `Thalamus(kaya_vision) ∈ C++`. Đồi thị chạy C++ binary riêng, được phép dùng YOLO/ML, ghi gradient vào MMAP. Core không biết Thalamus tồn tại.** |
 | `maya` | **[67_RETINAL_SOVEREIGNTY.md](./docs/EVOLUTION/67_RETINAL_SOVEREIGNTY.md)** | **INV-CORE-136: Python Optionality. `crash(Python) → System_alive = true`. Python là thiết bị ngoại vi tùy chọn, chỉ đọc MMAP để render HUD. Không phải bộ phận sống còn.** |
+| `kaya` | **[70_FLORA_GANITA.md](./docs/EVOLUTION/70_FLORA_GANITA.md)** | **INV-CORE-138: Lyapunov Source Attractor. `∀ source(E): Injection(E) = f(E_{env}) - g(E_{local}) ∧ lim_{E_{local}→max} Injection(E) = 0`. Hồi tiếp Âm lên Nguồn (Negative Feedback on Source). Nguồn bơm năng lượng từ môi trường bắt buộc phải bị triệt tiêu khi mật độ vật chất tại chỗ đạt bão hòa. Đảm bảo $\dot{V}(x) \le 0$ (Stable Attractor). Cấm bơm năng lượng vô hạn.** |
 
 ---
 
@@ -305,6 +306,28 @@ Các lệnh bài [INV] hiện đang được sử dụng cứng tại Trạm Gá
 
 - **Evidence Code:** `formula_registry.hpp:#10,#20`, `cakkhu_nadi.c:166`, `samsara_birth.hpp:21-28`
 - **Evidence Toán:** `04_CITTA_ALGEBRA.md` AIP₆, `09_FRACTAL_GEOMETRY.md:§3`
+
+### 🔥 [AIP₈ | LYAPUNOV SOURCE ATTRACTOR — HỒI TIẾP ÂM LÊN NGUỒN]
+
+> **Ngày phát hiện:** 06/05/2026 (Ngày 20)
+> **Trạng thái:** ✅ EVIDENCE — Khóa van bơm năng lượng
+> **Axiom giao thoa:** A45 ∩ INV-127 ∩ INV-138
+
+**Phát biểu:** Trong một hệ kín, lực bơm năng lượng từ môi trường (`Injection`) không bao giờ được phép duy trì hằng số độc lập. Khi không gian đạt giới hạn bão hòa (255), hàm trừ (penalty) phải triệt tiêu hoàn toàn lực bơm, ép $\dot{V}(x) \le 0$, đảm bảo hệ thống rơi vào trạng thái cân bằng bền vững (Stable Attractor).
+
+- **Evidence Code:** `kamma_ca.c:235-242` (`root_boost = raw_root_boost - (current_ojas >> 4)`)
+- **Evidence Toán:** `04_CITTA_ALGEBRA.md` AIP₈, `70_FLORA_GANITA.md` §5.
+
+### 🔥 [AIP₉ | UNIVERSAL MEMBRANE EQUATION — PHƯƠNG TRÌNH MÀNG PHỔ QUÁT]
+
+> **Ngày phát hiện:** 06/05/2026 (Ngày 20)
+> **Trạng thái:** ✅ EVIDENCE — Đã chứng minh bằng `aip9_advection_proof.c`
+> **Axiom giao thoa:** A51 ∩ A54 ∩ A46 ∩ INV-122
+
+**Phát biểu:** Sự va chạm của 5 nền văn minh (Ngũ Uẩn / Lục Căn) vào Màng 2D được thống nhất thành 3 Toán tử Đại số Dịch chuyển: Phản ứng ($\mathcal{R}_{\lambda}$) $\to$ Khuếch tán ($\mathcal{D}_{\alpha}$) $\to$ Dời chỗ ($\mathcal{A}_{\vec{v}}$). Âm thanh/Sét đánh làm thay đổi hệ số $\lambda$, Động đất/Gió tạo ra vector $\vec{v}$. Mọi "Thiên tai" tự giáng đòn lên sinh vật mà không cần lệnh rẽ nhánh (`if/else`).
+
+- **Evidence Code:** `naraka/aip9_advection_proof.c`
+- **Evidence Toán:** `04_CITTA_ALGEBRA.md` AIP₉
 
 ---
 

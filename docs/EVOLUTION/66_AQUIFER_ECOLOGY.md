@@ -217,24 +217,27 @@ Không biến trạng thái. Hành vi trồi sinh từ phương trình liên t�
 
 Kế thừa luật nhân quả 1 chiều từ EVO-65, ma trận hệ sinh thái mới bổ sung 4 biến số cốt lõi (`Membrane`, `Water`, `Heat`, `O2`), đưa tổng số biến từ 10 lên 14. 
 
-> *Quy tắc: (E) = Năng lượng, (G) = Lực Gradient, (P) = Phạt/Thuế, (C) = Hậu quả thần kinh, (M) = Màng sinh học (Healing/Damage).*
+> *Quy tắc Đọc Ma Trận:*
+> - **Trạng thái Code:** `✅` = Đã nhúng vào C++ | `⏳` = Chưa code.
+> - **Tương quan Vật lý:** `⬆️` = Tỉ lệ thuận (Sinh ra/Tăng/Hút) | `⬇️` = Tỉ lệ nghịch (Triệt tiêu/Giảm/Đẩy).
+> - **Bản chất:** (E) Năng lượng, (G) Lực Gradient, (P) Phạt/Thuế, (C) Thần kinh, (M) Màng sinh học.
 
 | Nguồn \ Đích | 1.Ten | 2.Res | 3.Sca | 4.Den | 5.Gen | 6.Vel | 7.Siz | 8.Mem | 9.Oja(R) | 10.Phe_G | 11.Phe_B | 12.Phero | 13.Water | 14.Heat |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **1.Ten** (Stress)| ⬛ | ➖ | ✅(C) Tự hoại | ➖ | ➖ | ✅(P) Tăng Gain | ➖ | ➖ | ➖ | ➖ | ➖ | ✅(C) Bốc mùi | ➖ | ➖ |
-| **2.Res** (Năng lượng)| ✅(C) Nén Ten | ⬛ | ✅(E) Hồi sẹo | ➖ | ✅(E) Đẻ | ✅(E) Động lực | ✅(E) Lớn | ➖ | ➖ | ✅**(E) Bài tiết** | ➖ | ➖ | ➖ | ➖ |
-| **3.Sca** (Sẹo) | ➖ | ➖ | ⬛ | ➖ | ➖ | ✅(P) Tê liệt | ✅(P) Teo | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
-| **4.Den** (Chật) | ✅(P) Hoảng | ❌(P) Cạnh tranh | ✅(P) Chèn ép | ⬛ | ➖ | ✅(G) Đẩy lùi | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
-| **5.Gen** (Già) | ➖ | ✅(P) Lão hóa | ✅(P) Yếu màng | ➖ | ⬛ | ➖ | ➖ | ❌(P) Màng mỏng | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
-| **6.Vel** (Động năng) | ➖ | ✅(P) Đốt (M+K) | ✅(P) Va đập | ➖ | ➖ | ⬛ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
-| **7.Siz** (Kích thước)| ✅(P) Ngột ngạt| ✅(P) Béo phì | ➖ | ✅(P) Chiếm chỗ | ➖ | ✅(P) Ma sát nhớt| ⬛ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
-| **8.Mem** (Màng TB) | ❌(C) Đau đớn | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ⬛ | ➖ | ➖ | ❌(E) Vỡ tung | ➖ | ➖ | ➖ |
-| **9.Oja(R)** (Thức ăn)| ➖ | ✅**(E) Hấp thụ**| ➖ | ➖ | ➖ | ✅(G) Lực hút | ➖ | ➖ | ⬛ | ➖ | ➖ | ➖ | ➖ | ➖ |
-| **10.Phe_G** (Rác) | ❌(P) Dơ dáy | ➖ | ➖ | ➖ | ➖ | ❌(G) Đẩy lùi | ➖ | ➖ | ✅**(E) Phân hủy**| ⬛ | ➖ | ➖ | ➖ | ➖ |
-| **11.Phe_B** (Độc) | ✅(P) Hoảng loạn | ➖ | ➖ | ➖ | ➖ | ✅(G) Đẩy lùi cực đại | ➖ | ❌**(M) Ăn mòn** | ➖ | ➖ | ⬛ | ➖ | ➖ | ➖ |
-| **12.Phero** (Mùi) | ➖ | ➖ | ➖ | ➖ | ➖ | ✅(G) Dẫn đường | ➖ | ➖ | ➖ | ➖ | ➖ | ⬛ | ➖ | ➖ |
-| **13.Water** (Nước) | ❌(C) Giải khát | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ❌**(M) Phục hồi**| ➖ | ✅**(E) Xúc tác G→R** | ✅**(M) Rửa Độc** | ➖ | ⬛ | ➖ |
-| **14.Heat** (Mặt trời)| ➖ | ❌(P) Tăng M | ➖ | ➖ | ➖ | ❌(P) Tăng Tốc độ| ➖ | ❌(M) Khô màng | ❌**(P) Đốt cháy** | ➖ | ➖ | ➖ | ❌**(P) Bốc hơi W** | ⬛ |
+| **1.Ten** (Stress)| ⬛ | ➖ | `✅` ⬆️(C) Tự hoại | ➖ | ➖ | `✅` ⬆️(P) Tăng Gain | ➖ | ➖ | ➖ | ➖ | ➖ | `✅` ⬆️(C) Bốc mùi | ➖ | ➖ |
+| **2.Res** (Năng lượng)| `✅` ⬇️(C) Giảm Ten | ⬛ | `✅` ⬇️(E) Hồi sẹo | ➖ | `✅` ⬆️(E) Đẻ | `✅` ⬆️(E) Động lực | `⏳` ⬆️(E) Lớn | ➖ | ➖ | `✅` ⬆️(E) Bài tiết | ➖ | ➖ | ➖ | ➖ |
+| **3.Sca** (Sẹo) | ➖ | ➖ | ⬛ | ➖ | ➖ | `✅` ⬇️(P) Tê liệt | `⏳` ⬇️(P) Teo | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
+| **4.Den** (Chật) | `✅` ⬆️(P) Hoảng | `✅` ⬇️(P) Cạnh tranh | `✅` ⬆️(P) Chèn ép | ⬛ | ➖ | `✅` ⬇️(G) Đẩy lùi | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
+| **5.Gen** (Già) | ➖ | `✅` ⬇️(P) Lão hóa | `✅` ⬆️(P) Yếu màng | ➖ | ⬛ | ➖ | ➖ | `✅` ⬇️(P) Màng mỏng | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
+| **6.Vel** (Động năng) | ➖ | `✅` ⬇️(E) Đốt (M+K) | `✅` ⬆️(P) Va đập | ➖ | ➖ | ⬛ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
+| **7.Siz** (Kích thước)| `✅` ⬆️(C) Ngột ngạt| `✅` ⬇️(P) Béo phì | ➖ | `⏳` ⬆️(P) Chiếm chỗ | ➖ | `✅` ⬇️(P) Ma sát nhớt| ⬛ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
+| **8.Mem** (Màng TB) | `✅` ⬇️(C) Giảm Đau | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ⬛ | ➖ | ➖ | `✅` ⬆️(E) Vỡ tung | ➖ | ➖ | ➖ |
+| **9.Oja(R)** (Thức ăn)| ➖ | `✅` ⬆️(E) Hấp thụ| ➖ | ➖ | ➖ | `✅` ⬆️(G) Lực hút | ➖ | ➖ | ⬛ | ➖ | ➖ | ➖ | ➖ | `✅` ⬇️(M) Bóng râm |
+| **10.Phe_G** (Rác) | `✅` ⬆️(C) Dơ dáy | ➖ | ➖ | ➖ | ➖ | `✅` ⬇️(G) Đẩy lùi | ➖ | ➖ | `✅` ⬆️(E) Phân hủy| ⬛ | `✅` ⬆️(E) Hóa Tảo | ➖ | ➖ | ➖ |
+| **11.Phe_B** (Độc) | `✅` ⬆️(C) Hoảng loạn | ➖ | ➖ | ➖ | ➖ | `✅` ⬇️(G) Tránh xa | ➖ | `✅` ⬇️(M) Ăn mòn | ➖ | ➖ | ⬛ | ➖ | ➖ | ➖ |
+| **12.Phero** (Mùi) | ➖ | ➖ | ➖ | ➖ | ➖ | `⏳` ⬆️(G) Dẫn đường | ➖ | ➖ | ➖ | ➖ | ➖ | ⬛ | ➖ | ➖ |
+| **13.Water** (Nước) | `✅` ⬇️(C) Giải khát | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | `✅` ⬆️(M) Phục hồi| ➖ | `✅` ⬆️(E) Xúc tác G→R| `✅` ⬇️(M) Rửa Độc | ➖ | ⬛ | ➖ |
+| **14.Heat** (Mặt trời)| ➖ | `✅` ⬇️(P) Tăng M | ➖ | ➖ | ➖ | `⏳` ⬆️(P) Kích động| ➖ | `✅` ⬇️(M) Khô màng | `⏳` ⬇️(P) Đốt cháy | ➖ | ➖ | ➖ | `✅` ⬇️(P) Bốc hơi W | ⬛ |
 
 ### 4 CỘT TRỤ MỚI:
 1. **Trụ Reserve (E):** Nơi dòng tiền sinh học chảy. Đầu vào = Ojas(R). Đầu ra = Phe_G.

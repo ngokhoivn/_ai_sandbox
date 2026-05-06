@@ -445,6 +445,66 @@ static inline int32_t citta_q16_log2_fast(int32_t x_q16) {
   return int_part + frac;
 }
 
+// =========================================================================
+// [AIP_9] UNIVERSAL MEMBRANE EQUATION (Phương Trình Màng Phổ Quát)
+// Hợp nhất 3 toán tử: Phản ứng (Reaction) -> Khuếch tán (Diffusion) -> Dời chỗ (Advection)
+// =========================================================================
+
+// 1. TOÁN TỬ PHẢN ỨNG (Reaction): Sinh hóa học / Đốt cháy O(1)
+// Tiêu hao khối lượng dựa trên hệ số xúc tác (Sét đánh/Nhiệt), không cho rớt xuống âm.
+static inline int32_t citta_reaction(int32_t val, int32_t burn_rate) {
+    int32_t result = val - burn_rate;
+    // Mask = 0xFFFFFFFF nếu result > 0, ngược lại = 0
+    return result & -(result > 0);
+}
+
+// 2. TOÁN TỬ KHUẾCH TÁN (Diffusion): O(1) Fick's Law (Citta Fourier Diffusion)
+// Tính toán dòng chảy khối lượng (Flow) từ ô Center sang ô Neighbor.
+// - Đảm bảo khối lượng chỉ chảy từ nơi nồng độ CAO xuống THẤP (Gravity/Gradient).
+// - Chống lỗi Signed Shift: Clamp diff >= 0 trước khi dịch bit.
+// - Chống Dead Zone (Kẹt Gradient): Nếu pos_diff > 0 nhưng do dịch bit mà flow = 0, 
+//   ép flow = 1 để hệ luôn hội tụ (Stability proof).
+//
+// ⚠️ LƯU Ý BẢO TOÀN KHỐI LƯỢNG (Mass Conservation):
+// Người gọi hàm BẮT BUỘC phải áp dụng theo mẫu Pattern:
+// int32_t flow = citta_diffusion(center, neighbor, shift);
+// center -= flow;
+// neighbor += flow;
+static inline int32_t citta_diffusion(int32_t center, int32_t neighbor, int32_t shift) {
+    int32_t diff = center - neighbor;
+    
+    // Mask = 0xFFFFFFFF nếu diff > 0, ngược lại = 0
+    int32_t mask = -(diff > 0);
+    
+    // Clamp diff >= 0 để tránh lỗi dịch bit số âm (Signed shift implementation-defined)
+    int32_t pos_diff = diff & mask;
+    
+    // Tính dòng chảy bằng dịch bit (Hệ số khuếch tán alpha)
+    int32_t flow = pos_diff >> shift;
+    
+    // Chống Dead Zone: Đảm bảo luôn có dòng chảy nhẹ nếu hệ chưa cân bằng
+    flow += ((pos_diff > 0) & (flow == 0));
+    
+    return flow;
+}
+
+// 3. TOÁN TỬ DỜI CHỖ (Advection): Xô đẩy ngoại lực (Gió, Động đất) O(1)
+// Tính toán dịch chuyển 1 chiều (X hoặc Y) theo vector gia tốc (velocity).
+// - Trả về `safe_src`: Tọa độ nguồn đã được kẹp an toàn để không đọc ngoài mảng.
+// - Trả về `valid_mask`: = 0xFFFFFFFF nếu tọa độ nguồn nằm trong lưới, = 0 nếu rơi ra Hư vô.
+// Áp dụng: next_grid[dest] = grid[safe_src] & valid_mask;
+static inline void citta_advection_1d(int32_t dest_pos, int32_t velocity, int32_t max_pos, 
+                                      int32_t* safe_src, int32_t* valid_mask) {
+    int32_t src = dest_pos - velocity;
+    
+    // Boundary Void (A54): Triệt tiêu nếu rơi ra ngoài màng
+    *valid_mask = -((src >= 0) & (src < max_pos));
+    
+    // Kẹp tọa độ an toàn để tránh SegFault khi đọc mảng (citta_max/citta_min)
+    int32_t clamped_left = (src & -(src > 0)); // citta_max(0, src)
+    *safe_src = citta_min(clamped_left, max_pos - 1);
+}
+
 #ifdef __cplusplus
 }
 #endif

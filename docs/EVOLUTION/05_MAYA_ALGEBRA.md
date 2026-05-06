@@ -402,3 +402,30 @@ Từ góc nhìn của Màng Maya, **toàn bộ Grid MMAP chính là Bộ Nhớ D
 - HUD phải render 5 kênh (R, G, B, A, W) như 5 lớp bản đồ địa chất chồng lên nhau.
 
 > Cross-ref: `04_CITTA_ALGEBRA.md` A56, `66_AQUIFER_ECOLOGY.md` §10
+
+---
+
+## §AIP₈ — Lyapunov Source Attractor (Góc Nhìn Màng — Khắc 06/05/2026)
+
+$$\dot{V}(x) \le 0 \qquad \text{Injection}(E) \to 0 \text{ khi } E_{local} \to \max$$
+
+Từ góc nhìn của Màng Maya, **Nguồn Bơm Năng Lượng (Source Injection)** từ thế giới bên ngoài (Camera, Cảm biến, YOLO) vĩnh viễn không được ép hệ thống phải phình to. 
+- Màng Maya cung cấp **Tiềm Năng (Potential)** (ví dụ: Tọa độ khuôn mặt người dùng), chứ không cung cấp **Động Năng (Kinetic/Ojas)**. 
+- Việc "bơm" lượng Ojas từ Màng vào Lõi hoàn toàn do Lõi (C++) tự quyết định dựa trên mật độ tại chỗ. Khi Ojas trên màng đạt giới hạn (255), Lõi sẽ tự động đóng van hút năng lượng.
+> Cross-ref: `04_CITTA_ALGEBRA.md` AIP₈, `70_FLORA_GANITA.md` §5
+
+---
+
+## §AIP₉ — Universal Membrane Equation (Góc Nhìn Màng — Khắc 06/05/2026)
+
+$$\Psi_{Kaya}(t+1) = \mathcal{A}_{\vec{v}} \Big( \mathcal{D}_{\alpha} \big( \mathcal{R}_{\lambda}( \Psi_{Kaya}(t) ) \big) \Big)$$
+
+Từ góc nhìn của Màng Maya, 5 giác quan không tồn tại dưới dạng 5 API gọi hàm. Màng Maya chỉ có nhiệm vụ **Dịch mã (Transduce)** các tín hiệu vật lý của thiết bị thành các hệ số cho 3 toán tử dịch chuyển trên Grid:
+
+1. **Audio/Mic (Tai):** Dịch thành hệ số $\lambda$ (Heat/Catalyst) nạp vào lớp Màng Nhiệt Độ (Heat Layer) để tăng tốc độ phản ứng (Reaction).
+2. **Camera/Light (Mắt):** Dịch thành hệ số $\alpha$ (Ojas/Shadow) nạp vào lớp Màng Dinh Dưỡng, trở thành điểm khởi nguồn cho sự khuếch tán (Diffusion).
+3. **Accelerometer (Tiền đình/Xúc giác):** Dịch thành Vector Ngoại lực $\vec{v} (dx, dy)$. Màng Maya phải tính toán độ nghiêng của điện thoại và tạo ra một hàm kéo lệch (Advection Shift) đẩy toàn bộ các lớp màng trượt khỏi tâm gốc tọa độ.
+
+**Sứ mệnh của Maya:** Màng Maya tuyệt đối không tính toán "kết quả" của cơn bão. Nhiệm vụ duy nhất của Màng là trút sự giận dữ của tự nhiên ($\lambda, \alpha, \vec{v}$) vào Citta Core. Việc bầy kiến sống hay chết trong cơn bão là việc của Lõi C++.
+
+> Cross-ref: `04_CITTA_ALGEBRA.md` AIP₉, `70_FLORA_GANITA.md` §6

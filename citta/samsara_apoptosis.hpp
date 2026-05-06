@@ -13,10 +13,13 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
     if (!is_alive)
       continue; // [BYPASS_LIFE_DEATH] Bỏ qua xác chết
 
-    int explode =
-        (zen::genome::mandala_grid[i]
-             .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] >=
-         zen::matrix::topology::VOID_FILLED);
+    int tension = (int)zen::genome::mandala_grid[i]
+             .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
+    int membrane = (int)zen::genome::mandala_grid[i]
+             .shunyata_void[zen::matrix::topology::VOID_OFFSET_MEMBRANE];
+    // [EVO-66 §Trụ3] Chết khi Nổ Tension HOẶC Vỡ Màng
+    int explode = (tension >= (int)zen::matrix::topology::VOID_FILLED)
+                | (membrane == 0);
     explode_count += explode; // [S4] Tích lũy số vụ nổ/tick
     // [G1] Segmentation: parent tính CỤC BỘ trong segment
     // [EVO-14 §FOSSIL] A47 Void Padding

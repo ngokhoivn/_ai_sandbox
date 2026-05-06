@@ -92,6 +92,7 @@ namespace topology {
     inline constexpr int VOID_OFFSET_SCAR = 1;
     inline constexpr int VOID_OFFSET_SHADOW_D0 = 2;
     inline constexpr int VOID_OFFSET_EPIGENETIC = 3;
+    inline constexpr int VOID_OFFSET_MEMBRANE = 9;
     inline constexpr int VOID_EMPTY = 0;
     inline constexpr auto VOID_FILLED = 0xFF;
     inline constexpr int PISTON_FACTOR = 3;
@@ -124,6 +125,9 @@ namespace topology {
     inline constexpr int CELL_ALIGNMENT_SIZE = 32;
 }
 namespace physiology {
+    inline constexpr int TOXIC_MEMBRANE_SHIFT = 2;
+    inline constexpr int HEAT_MEMBRANE_SHIFT = 3;
+    inline constexpr int WATER_REPAIR_SHIFT = 3;
     inline constexpr int HIBERNATE_INTERVAL = 60000;
     inline constexpr int RESONANCE_MAX = 127;
     inline constexpr int TRAUMA_MIN = -127;
@@ -233,6 +237,19 @@ namespace physiology {
     inline constexpr int WATER_DETOX_SHIFT = 3;
     inline constexpr int WATER_DETOX_THRESHOLD = 48;
     inline constexpr int NECRO_DECAY_SHIFT = 4;
+}
+namespace hydrology {
+    inline constexpr int SOLAR_EVAP_BASE = 4;
+    inline constexpr int SHADE_SHIFT = 3;
+    inline constexpr int CLOUD_RAIN_THRESHOLD = 50000;
+    inline constexpr int RAIN_SHIFT = 3;
+    inline constexpr int RAIN_SPREAD_SHIFT = 5;
+    inline constexpr int TREE_G_THRESHOLD = 150;
+    inline constexpr int TREE_WATER_MIN = 50;
+    inline constexpr int TREE_DECOMP_SHIFT = 2;
+    inline constexpr int TREE_WATER_DRINK = 3;
+    inline constexpr int TREE_ROOT_SHIFT = 4;
+    inline constexpr int OCEAN_WATER_LEVEL = 255;
 }
 namespace bardo {
     inline constexpr int CAKKHU_W = 416;

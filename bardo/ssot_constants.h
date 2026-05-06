@@ -71,6 +71,7 @@
 #define VOID_OFFSET_SCAR              1
 #define VOID_OFFSET_SHADOW_D0         2
 #define VOID_OFFSET_EPIGENETIC        3
+#define VOID_OFFSET_MEMBRANE          9
 #define VOID_EMPTY                    0
 #define PISTON_FACTOR                 3
 #define DORMANT_SLOT_GATE_LOOP        1
@@ -97,6 +98,9 @@
 #define CELL_ALIGNMENT_SIZE           32
 
 // ===== PHYSIOLOGY (samsara_matrix.json:PHYSIOLOGY) =====
+#define TOXIC_MEMBRANE_SHIFT          2
+#define HEAT_MEMBRANE_SHIFT           3
+#define WATER_REPAIR_SHIFT            3
 #define HIBERNATE_INTERVAL            60000
 #define RESONANCE_MAX                 127
 #define TRAUMA_MIN                    -127
@@ -161,6 +165,19 @@
 #define WATER_DETOX_SHIFT             3
 #define WATER_DETOX_THRESHOLD         48
 #define NECRO_DECAY_SHIFT             4
+
+// ===== HYDROLOGY (samsara_matrix.json:HYDROLOGY) =====
+#define SOLAR_EVAP_BASE               4
+#define SHADE_SHIFT                   3
+#define CLOUD_RAIN_THRESHOLD          50000
+#define RAIN_SHIFT                    3
+#define RAIN_SPREAD_SHIFT             5
+#define TREE_G_THRESHOLD              150
+#define TREE_WATER_MIN                50
+#define TREE_DECOMP_SHIFT             2
+#define TREE_WATER_DRINK              3
+#define TREE_ROOT_SHIFT               4
+#define OCEAN_WATER_LEVEL             255
 
 // ===== BARDO (samsara_matrix.json:BARDO) =====
 #define CAKKHU_W                      416

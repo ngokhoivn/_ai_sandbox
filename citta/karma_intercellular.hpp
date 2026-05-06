@@ -57,6 +57,10 @@ inline void birth_zero_init(int child_idx, int queen_idx, int do_birth) {
   genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE] =
       static_cast<Byte>(citta_select(do_birth, zen::matrix::physiology::CELL_RADIUS_DEFAULT,
           genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE]));
+  // [EVO-66 §Trụ3] Kiến con sinh ra với Màng nguyên vẹn
+  genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_MEMBRANE] =
+      static_cast<Byte>(citta_select(do_birth, (int)zen::matrix::topology::VOID_FILLED,
+          genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_MEMBRANE]));
 }
 
 // ─── Ψ_inter Type 2.5: BIRTH SEXUAL INIT ──────────────────────────
@@ -109,6 +113,10 @@ inline void birth_sexual_init(int child_idx, int mother_idx, int do_birth, int c
   genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE] =
       static_cast<Byte>(citta_select(do_birth, zen::matrix::physiology::CELL_RADIUS_DEFAULT,
           genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE]));
+  // [EVO-66 §Trụ3] Kiến con lai tạo sinh ra với Màng nguyên vẹn
+  genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_MEMBRANE] =
+      static_cast<Byte>(citta_select(do_birth, (int)zen::matrix::topology::VOID_FILLED,
+          genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_MEMBRANE]));
 }
 
 // ─── Ψ_inter Type 3: FEEDBACK INDRIYA ────────────────────────────

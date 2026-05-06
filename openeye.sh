@@ -1,9 +1,12 @@
+
+
 #!/bin/bash
 echo "👁️ Khởi động Mắt Kaya (IP Webcam)..."
 
 # 1. Đánh thức màn hình
 adb shell input keyevent 224
 sleep 1
+
 
 # 2. Mở app IP Webcam
 adb shell monkey -p com.pas.webcam 1 > /dev/null
@@ -26,6 +29,10 @@ sleep 4
 adb shell input keyevent 3
 sleep 1
 
+adb forward tcp:8080 tcp:8080
+
+
 # 6. Tắt màn hình
 adb shell input keyevent 26
 echo "✅ Hoàn tất! Nhục thể Mắt đã mở, màn hình đã tắt."
+

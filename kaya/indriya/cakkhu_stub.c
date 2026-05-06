@@ -151,6 +151,14 @@ void kaya_cakkhu_refresh_io(void) {
   void (*retry_fns[2])(void) = { io_noop, io_retry_all };
   retry_fns[do_retry & 1]();
 }
+// [EVO-66 §Trụ3] Đọc lượng nước tại tọa độ (Stateless, INV-EARTH-001)
+int kaya_cakkhu_get_water(unsigned short cx, unsigned short cy) {
+  int map_idx = cy * CAKKHU_W + cx;
+  long valid = -(((long)g_water_map != -1) & ((long)g_water_map != 0));
+  static zen_u8 dummy = 0;
+  zen_u8 *ptr = (zen_u8 *)(((long)(g_water_map + map_idx) & valid) | ((long)&dummy & ~valid));
+  return *ptr;
+}
 
 #ifdef __cplusplus
 }

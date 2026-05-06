@@ -9,6 +9,8 @@
 extern "C" long viveka_gabhira_v2(void **out_grid, int *out_fan_out,
                                   int *out_depth);
 extern "C" int kaya_cakkhu_read(int cell_idx);
+extern "C" int kaya_cakkhu_read_ojas(int cell_idx);
+extern "C" void kaya_kamma_execute_movement(int cell_idx, int amplitude, int internal_force);
 extern "C" void kaya_cakkhu_refresh_io(void);
 extern "C" void kaya_kamma_set_ojas(int ojas);
 extern "C" void kaya_cakkhu_init(int max_cells, void *retina_ptr);
@@ -36,6 +38,7 @@ extern "C" void kaya_alaya_spawn_child(int child_idx, int parent_idx);
 extern "C" void kaya_kamma_set_scent(int cell_idx, unsigned char val);
 extern "C" int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy);
 extern "C" int kaya_cakkhu_get_phero(unsigned short cx, unsigned short cy);
+extern "C" int kaya_cakkhu_get_water(unsigned short cx, unsigned short cy);
 extern "C" int kaya_cakkhu_get_scent(unsigned short cx, unsigned short cy);
 extern "C" void kaya_kamma_decay_scent(int decay_rate);
 extern "C" int kaya_alaya_get_density(unsigned short cx, unsigned short cy);
@@ -288,6 +291,11 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
     // Ép Reserve về mức đói (HALF_RESERVE) để kích thích di chuyển
     zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] = 
         (zen::Byte)zen::matrix::physiology::BOOT_RESERVE;
+
+    // [EVO-66 §Trụ3] Khai sinh Màng Tế Bào cho kiến Boot (chống chết hàng loạt lần update đầu)
+    int cur_m = (int)zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_MEMBRANE];
+    zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_MEMBRANE] =
+        (zen::Byte)citta_select((cur_m == 0) | do_boot, (int)zen::matrix::topology::VOID_FILLED, cur_m);
 
     // [EVO-63 Round 13/14] Đánh thức nhục thể
     // Đồng bộ tọa độ cưỡng bức vào SHM để tránh bị dạt biên do scatter hash

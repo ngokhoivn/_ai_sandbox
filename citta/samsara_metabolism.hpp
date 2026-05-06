@@ -13,6 +13,27 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
   zen::syscall::write(dbg_fd_b4, "[B4] TICK\n",
                       zen::matrix::debug::BEACON_LEN_B4);
 
+  // ════════════════════════════════════════════════════════
+  // [EVO-66 §Trụ4] QUORUM 2-PASS: Chia mồi công bằng (INV-CORE-131)
+  // Pass 1: Đếm số kiến trên mỗi ô lưới
+  // ════════════════════════════════════════════════════════
+  static unsigned char quorum_grid[zen::matrix::bardo::CAKKHU_H * zen::matrix::bardo::CAKKHU_W]; // 16KB tĩnh
+  __builtin_memset(quorum_grid, 0, sizeof(quorum_grid));
+  for (long qi = 0; qi < zen::genome::active_cell_count; ++qi) {
+    zen::genome::current_dna = zen::genome::mandala_grid[qi];
+    int qi_gen = (int)zen::genome::current_dna
+                     .shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
+    int qi_alive = -(qi_gen > 0);
+    unsigned short qx = 0, qy = 0;
+    kaya_alaya_get_coords(qi, &qx, &qy);
+    int safe_qx = citta_formula_coord_clamp(qx, zen::matrix::bardo::CAKKHU_W);
+    int safe_qy = citta_formula_coord_clamp(qy, zen::matrix::bardo::CAKKHU_H);
+    int q_idx = safe_qy * zen::matrix::bardo::CAKKHU_W + safe_qx;
+    int q_val = quorum_grid[q_idx];
+    q_val = citta_select((q_val < (int)zen::matrix::topology::VOID_FILLED) & qi_alive, q_val + 1, q_val);
+    quorum_grid[q_idx] = (unsigned char)q_val;
+  }
+
   // [1] LUÔN MỞ CỬA CHO NHỊP TIM ĐẬP ĐỒNG BỘ MẠNG LƯỚI (A50: chỉ tick active
   // cells)
   for (int i = 0; i < zen::genome::active_cell_count; ++i) {
@@ -34,8 +55,8 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
     // Khối lượng sẹo đã bị tước bỏ vì nó phá vỡ định luật bảo toàn khối lượng
     // trên g_density_map và vô hiệu hóa hoàn toàn cơ chế Sin Speed di chuyển.
 
-    // Pha 1: Cakkhu Quang Hợp (Đọc từ Nhục Thể)
-    int ojas = kaya_cakkhu_read(i);
+    // Pha 1: Cakkhu Quang Hợp (Chỉ Đọc, KHÔNG di chuyển)
+    int ojas = kaya_cakkhu_read_ojas(i);
     // [T6 — Cặp 3×8] Cannibalism: Đói + Đông → ojas cực âm → tension↑ → nổ
     // Xác chết → pheromone → ánh sáng yếu cho survivor (Cặp 8→3→7)
     unsigned short t6_sx = 0, t6_sy = 0;
@@ -84,7 +105,12 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // [EVO-13 §FOSSIL] Kênh Thức Ăn thuần túy (CHỈ Face Mesh, không trộn
       // scent) Lấy thẳng tín hiệu quang học Ojas từ điểm (t6_sx, t6_sy). Ojas
       // này là Tuyến tính.
-      int food_only = kaya_cakkhu_get_ojas(t6_sx, t6_sy);
+      int raw_food = kaya_cakkhu_get_ojas(t6_sx, t6_sy);
+      // [EVO-66 §Trụ4] Quorum Fair Share: Chia đều cho đồng loại cùng ô
+      int q_idx = citta_formula_coord_clamp(t6_sy, zen::matrix::bardo::CAKKHU_H) * zen::matrix::bardo::CAKKHU_W
+                + citta_formula_coord_clamp(t6_sx, zen::matrix::bardo::CAKKHU_W);
+      int local_quorum = citta_select(quorum_grid[q_idx] > 0, quorum_grid[q_idx], 1);
+      int food_only = raw_food / local_quorum;
       
       // 1. Tính toán lượng Ojas sẽ hút (aortic_feed)
       int raw_ojas_feed = citta_formula_aortic_feed(
@@ -109,6 +135,11 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
           (int)zen::matrix::grazing::TOXIC_MAX_DOMAIN,
           (int)zen::matrix::grazing::TOXIC_SHIFT);
       zen::genome::dna_punish_tension(toxic_dose);
+      
+      // > [!WARNING] [EVO-66 AUDIT] 
+      // `food_only` bị clamp sau khi `ojas_feed` đã được tính ở trên.
+      // Tuy nhiên nó chỉ được dùng để quyết định cờ `is_feeding` phía dưới.
+      // (food_only > 0 tương đương với TOXIC_THRESHOLD > 0 nên is_feeding vẫn đúng).
       // Kẹp dinh dưỡng: chỉ hấp thụ tối đa TOXIC_THRESHOLD
       food_only = citta_min(food_only, (int)zen::matrix::grazing::TOXIC_THRESHOLD);
       // [EVO-55 §5.2] Quang Hợp Liên Tục — Không còn 3 pha (Solar/Lunar)
@@ -261,6 +292,29 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       cur_scar = citta_clamp(cur_scar + net_scar_delta, 0, (int)zen::matrix::topology::VOID_FILLED);
       zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR] = (zen::Byte)cur_scar;
 
+      // ════════════════════════════════════════════════════════════
+      // [EVO-66 §Trụ3] ĐỘNG LỰC HỌC MÀNG (Membrane Dynamics)
+      // Ma trận 14×14: Water→Mem(Repair), Phe_B→Mem(Ăn mòn), Heat→Mem(Khô)
+      // ════════════════════════════════════════════════════════════
+      int water_val = kaya_cakkhu_get_water(t6_sx, t6_sy);
+      // Heat trồi sinh: Nơi nào không có nước, nơi đó nóng rát (255)
+      int heat_val = citta_select(water_val == 0,
+          (int)zen::matrix::topology::VOID_FILLED, 0);
+      int cur_membrane = (int)zen::genome::current_dna
+          .shunyata_void[zen::matrix::topology::VOID_OFFSET_MEMBRANE];
+
+      // Sát thương Màng: Độc + Nhiệt
+      int toxic_dmg = phero_val >> zen::matrix::physiology::TOXIC_MEMBRANE_SHIFT;
+      int heat_dmg = heat_val >> zen::matrix::physiology::HEAT_MEMBRANE_SHIFT;
+      // Phục hồi Màng: Nước
+      int m_repair = water_val >> zen::matrix::physiology::WATER_REPAIR_SHIFT;
+
+      int nxt_membrane = citta_clamp(
+          cur_membrane + m_repair - toxic_dmg - heat_dmg,
+          0, (int)zen::matrix::topology::VOID_FILLED);
+      zen::genome::current_dna
+          .shunyata_void[zen::matrix::topology::VOID_OFFSET_MEMBRANE] =
+          (zen::Byte)nxt_membrane;
 
       int effective_starve = zen::matrix::physiology::METABOLISM_STARVE_RATE +
                              aging_tax + stress_tax + scent_tax + reserve_tax +
@@ -284,6 +338,10 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
                   zen::matrix::system::Q8_SHIFT;
 
       // [M-13: Oja×Ten] Quang Hợp An Thần (Photosynthesis Calming)
+      // > [!WARNING] [EVO-66 AUDIT]
+      // `calm_amount` nằm trên `alive_mask`. Kiến chết đói (nxt_r = 0)
+      // vẫn có thể gọi hàm giảm Tension. Rất may `is_feeding = 0` khi cạn Reserve 
+      // nên logic tự triệt tiêu an toàn.
       // Đứng trong ánh sáng và ăn no → căng thẳng xoa dịu.
       int calm_amount =
           (ojas_feed >> zen::matrix::physiology::OJAS_CALM_SHIFT) & is_feeding;
@@ -301,7 +359,8 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       int nxt_r = citta_select(is_feeding, r_add, r_sub);
 
       // [EVO-55 §3.5] Bẫy Hư Vô — Đóng băng mọi hành vi khi Reserve = 0
-      int alive_mask = citta_null_mask(nxt_r);
+      // [EVO-66 §Trụ3] alive_mask = Reserve > 0 AND Membrane > 0
+      int alive_mask = citta_null_mask(nxt_r) & citta_null_mask(nxt_membrane);
       // `alive_mask` phải được AND vào mọi delta phía dưới (Tension, Vel,
       // Scent...)
 
@@ -443,10 +502,25 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       int cur_scar =
           (int)zen::genome::current_dna
               .shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR];
+      // [EVO-66 §Trụ3] Đọc kích thước cơ thể cho Gradient Amplitude
+      int cur_size = (int)zen::genome::current_dna
+              .shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE];
+      cur_size = citta_select(
+          cur_size < (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
+          (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, cur_size);
+      // [EVO-66 §Trụ3] Gradient Amplitude: base_amp trồi sinh từ kích thước cơ thể
+      // half_sin(size, MAX, 0) → Đỉnh Bình Nguyên tại size=128, teo về 0 ở 2 cực
+      // size=3 → ~2px, size=10 → ~8px (≡ giá trị cũ), size=128 → ~63px
+      int base_amp = citta_half_sin(
+          cur_size, (int)zen::matrix::physiology::CELL_RADIUS_MAX, 0); // [BYPASS_MAGIC]
       int wing_amp = citta_formula_wing_amplitude(
           cur_reserve, cur_tension, cur_scar,
-          zen::matrix::physiology::TENSION_MAX, 8 /* [BYPASS_MAGIC] base_amplitude */,
+          zen::matrix::physiology::TENSION_MAX, base_amp,
           22 /* [BYPASS_MAGIC] shift_factor */);
+      // [EVO-66 §Trụ3] Min amplitude = kích thước cơ thể (mù tới mức chỉ thấy chính mình)
+      wing_amp = citta_formula_cascade_select(
+          -(wing_amp < (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT),
+          (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, wing_amp);
       int sin_speed =
           wing_amp >> 2; // [BYPASS_MAGIC] Khôi phục hệ số nội lực cũ [0..2]
       int mig_boost = citta_formula_migration_pressure(
@@ -476,9 +550,16 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
           cur_scar, internal_force, zen::matrix::physiology::SCAR_CRIPPLE_SHIFT);
 
       // [9.Siz × 6.Vel] Viscous Size Drag (Đại lượng vô hướng lượng tử)
-      int cur_size = (int)zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE];
+      // cur_size đã được đọc ở [EVO-66 §Trụ3] phía trên
       internal_force = citta_formula_viscous_size_drag(
           cur_size, internal_force, zen::matrix::topology::DRAWER_COUNT, 1);
+
+      // > [!WARNING] [EVO-65 AUDIT] 
+      // ========================================================
+      // 🚀 CHUYỂN GIAO Ý ĐỊNH VẬT LÝ XUỐNG CƠ BẮP (INV-EARTH-001)
+      // Cơ bắp chỉ nhận lệnh, không tự tính toán.
+      // ========================================================
+      kaya_kamma_execute_movement(i, wing_amp, internal_force);
 
       // [EVO-55] [6.Vel × 8.Phe] Gió Động Năng (Wind Dilution)
       int p_intensity = pending_scent_emission & zen::matrix::physiology::SCENT_INTEN_MASK;
