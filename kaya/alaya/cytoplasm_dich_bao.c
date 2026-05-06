@@ -222,6 +222,21 @@ void kaya_alaya_set_mass(int cell_idx, short mass) {
   long valid = -((long)alaya_matrix > 0);
   static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
+  
+  // [EVO-66] Đồng bộ Size xuống g_density_map
+  short old_mass = cell->mass;
+  int cx = (int)cell->x;
+  int cy = (int)cell->y;
+  cx = citta_select(cx >= CAKKHU_W, CAKKHU_W - 1, cx);
+  cy = citta_select(cy >= CAKKHU_H, CAKKHU_H - 1, cy);
+  int cyx = cy * CAKKHU_W + cx;
+  
+  long valid_d = -((long)g_density_map > 0);
+  static short dummy_density = 0;
+  short* den_ptr = (short*)(((long)&g_density_map[cyx] & valid_d) | ((long)&dummy_density & ~valid_d));
+  
+  // Cập nhật Density Map
+  *den_ptr = citta_clamp_density((int)*den_ptr - old_mass + mass);
   cell->mass = mass;
 }
 

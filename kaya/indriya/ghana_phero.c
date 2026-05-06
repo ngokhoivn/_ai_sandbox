@@ -33,8 +33,17 @@ int kaya_cakkhu_get_phero(unsigned short cx, unsigned short cy) {
   return ptr_mem[MEMBRANE_B_PHERO];
 }
 
-int kaya_cakkhu_get_scent(unsigned short cx, unsigned short cy) { return 0; }
-int kaya_cakkhu_get_courtship(unsigned short cx, unsigned short cy) { return 0; }
+int kaya_cakkhu_get_scent(unsigned short cx, unsigned short cy) {
+  int map_idx = cy * CAKKHU_W + cx;
+  long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
+  static zen_u8 dummy[4] = {0};
+  zen_u8 *ptr_mem = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)dummy & ~valid_mem));
+  return ptr_mem[MEMBRANE_A_TRAIL];
+}
+
+int kaya_cakkhu_get_courtship(unsigned short cx, unsigned short cy) {
+  return kaya_cakkhu_get_scent(cx, cy);
+}
 
 int kaya_cakkhu_read_phero_exported(int x, int y, int salt) {
   return read_effective_phero(x, y, salt);

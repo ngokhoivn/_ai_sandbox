@@ -77,7 +77,8 @@ File này chứa **toàn bộ logic điều hướng** của bầy kiến, nhưn
 - **Gradient Force** (dòng 94): `diff >> OJAS_FORCE_SHIFT` — Lực hút thức ăn
 - **Lunar Sensitivity** (dòng 97-99): Mũi nhạy hơn dưới ánh trăng
 - **Scent Force** (dòng 104): `phero_val >> eff_phero_shift` — Lực kích thích mùi
-- **Ojas Scent** (dòng 107): `o_c >> OJAS_SCENT_SHIFT` — Hưng phấn tại chỗ
+> [!WARNING] [BỊ BÃI BỎ TỪ EVO-66]
+- **Ojas Scent** (dòng 107): `o_c >> OJAS_SCENT_SHIFT` — Đã bị thay thế bằng Heat Agitation.
 - **Coordinate Clamp** (dòng 124-127): Chặn biên tọa độ bằng 4 lần `citta_select`
 
 Mỗi công thức trên đều vi phạm nguyên tắc SSOT (A45) vì chúng không được đăng ký trong `formula_registry.hpp`.
@@ -111,7 +112,7 @@ Mọi phép tính nội tuyến (inline math) trong Kaya sẽ được **rút ra
 | 44 | `citta_formula_chained_max_4dir` | `cakkhu_nav.c:36-51` | Tìm max branchless trong 4 hướng, trả dx/dy | A33, A53 |
 | 45 | `citta_formula_gradient_force` | `cakkhu_nav.c:94` | `citta_select(diff > 0, diff >> shift, 0)` | A33, A45 |
 | 46 | `citta_formula_scent_thrust` | `cakkhu_nav.c:104` | `phero_val >> eff_shift` | A33 |
-| 47 | `citta_formula_ojas_excitement` | `cakkhu_nav.c:107` | `o_c >> OJAS_SCENT_SHIFT` | A45 |
+| 47 | `citta_formula_heat_agitation` | `cakkhu_nav.c:107` | `(255 - o_c) >> HEAT_AGITATION_SHIFT` | A45 |
 | 48 | `citta_formula_lunar_shift` | `cakkhu_nav.c:97-99` | `shift - (is_lunar & bonus)` | A33 |
 | 49 | `citta_formula_coord_clamp` | `cakkhu_nav.c:124-127`, `cakkhu_ojas.c:14-17`, `ghana_phero.c:14-17`, `kamma_ca.c:37-40` | `citta_select(v < 0, 0, citta_select(v >= max, max-1, v))` | A33, A54 |
 | 50 | `citta_formula_jitter_fallback` | `cakkhu_nav.c:115-120` | Random walk khi mù cả Ojas lẫn Phero | A33 |

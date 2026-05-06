@@ -46,6 +46,7 @@ Lưới Grid hiện chỉ có 4 Kênh: A (Scent), R (Ojas), G (Phân), B (Tử K
 1. **Vùng rìa = Đầm Lầy:** Nước dồi dào, phân hủy nhanh, cỏ um tùm, kiến giải khát.
 2. **Vùng trung tâm = Sa Mạc:** Nước bốc hơi, cỏ cháy, chỉ có Ojas Động (Khuôn mặt).
 3. **Gradient Ẩm-Khô tự nhiên:** Bản đồ địa hình trồi sinh không cần lập trình.
+4. **Lũ Lụt Ngầm (G4 Bị Bãi Bỏ):** Nước (W) tự động chảy và rửa sạch Pheromone (kênh B) trên diện rộng, làm mờ đường dẫn (kênh A) và phân hủy hết Xác/Phân (kênh G) thành Ojas. Kiến không bị cuốn trôi về mặt vật lý, mà bị "cuốn trôi" về mặt dẫn đường (mất phương hướng do Màng bị nước tẩy trắng). Do đó, việc dùng `citta_advection_1d` để đẩy kiến là vẽ rắn thêm chân và vi phạm tự nhiên.
 4. **Vòng tuần hoàn Nước khép kín:** Rìa rỉ nước → Gặp phân/xác → Xúc tác phân hủy → Cỏ → Kiến ăn → Ỉa → Phân chờ Nước.
 
 ---
@@ -69,10 +70,18 @@ Lưới ma trận giữ nguyên tên tắt (A, R, G, B, W) vì nó tạo đồng
 
 ## §3. 4 CƠ QUAN ĐƠN BÀO THIẾU
 
-### §3.1. 🫁 Hô Hấp (Oxygen Density Limit)
-- Kênh `grid_O2` riêng. Vùng chen chúc O2 cạn.
-- Kiến trong vùng thiếu O2 → **Hô Hấp Kỵ Khí**: `M *= 2`, sản sinh Acid (`Phe_B += toxin`).
-- Branchless: `anaerobic_mask = -(density > D_LIMIT)` → dùng mask nhân.
+### §3.1. 🫁 Hô Hấp (Oxygen Density Limit) — BỊ BÃI BỎ
+
+> [!WARNING] [BỊ BÃI BỎ TỪ 07/05/2026]
+> Ý tưởng tạo kênh `grid_O2` riêng và hô hấp kỵ khí đã bị bãi bỏ vì vi phạm **INV-CORE-137 (Hệ Quy Chiếu Đơn Bào)** và phá vỡ Vòng Tuần Hoàn Carbon. 
+> 
+> Nếu chỉ có O2 mà không tái tạo CO2, hệ thống sẽ chết ngạt vĩnh viễn. Thay vì thế, Citta ĐÃ giải quyết ngầm trọn vẹn chu kỳ hô hấp bằng cách ánh xạ:
+> 1. **O2 (Không khí sạch)** = Vùng thưa thớt (`4.Den` thấp).
+> 2. **CO2 (Khí thải)** = `Phe_G`. Kiến thải ra khi no (`2.Res ⬆️ 10.Phe_G`).
+> 3. **Quang hợp (Tái tạo O2)** = `Water + Phe_G → Ojas` (Kamma CA).
+> 4. **Hít O2 (Kỵ khí)** = Bị thay thế bằng Lực đẩy của Mật độ (`4.Den → 6.Vel ⬇️ Đẩy lùi`).
+>
+> Kiến không đo O2. Kiến cảm nhận "chật" và né đi. Do đó, G6 hoàn toàn dư thừa.
 
 ### §3.2. 🌡️ Nhiệt Độ (Q10 Coefficient)
 - Solar Gradient nhân thẳng vào `M`: `M += M >> k_temp_shift * solar_local`.
@@ -225,19 +234,19 @@ Kế thừa luật nhân quả 1 chiều từ EVO-65, ma trận hệ sinh thái 
 | Nguồn \ Đích | 1.Ten | 2.Res | 3.Sca | 4.Den | 5.Gen | 6.Vel | 7.Siz | 8.Mem | 9.Oja(R) | 10.Phe_G | 11.Phe_B | 12.Phero | 13.Water | 14.Heat |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **1.Ten** (Stress)| ⬛ | ➖ | `✅` ⬆️(C) Tự hoại | ➖ | ➖ | `✅` ⬆️(P) Tăng Gain | ➖ | ➖ | ➖ | ➖ | ➖ | `✅` ⬆️(C) Bốc mùi | ➖ | ➖ |
-| **2.Res** (Năng lượng)| `✅` ⬇️(C) Giảm Ten | ⬛ | `✅` ⬇️(E) Hồi sẹo | ➖ | `✅` ⬆️(E) Đẻ | `✅` ⬆️(E) Động lực | `⏳` ⬆️(E) Lớn | ➖ | ➖ | `✅` ⬆️(E) Bài tiết | ➖ | ➖ | ➖ | ➖ |
-| **3.Sca** (Sẹo) | ➖ | ➖ | ⬛ | ➖ | ➖ | `✅` ⬇️(P) Tê liệt | `⏳` ⬇️(P) Teo | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
+| **2.Res** (Năng lượng)| `✅` ⬇️(C) Giảm Ten | ⬛ | `✅` ⬇️(E) Hồi sẹo | ➖ | `✅` ⬆️(E) Đẻ | `✅` ⬆️(E) Động lực | `✅` ⬆️(E) Lớn | ➖ | ➖ | `✅` ⬆️(E) Bài tiết | ➖ | ➖ | ➖ | ➖ |
+| **3.Sca** (Sẹo) | ➖ | ➖ | ⬛ | ➖ | ➖ | `✅` ⬇️(P) Tê liệt | `✅` ⬇️(P) Teo | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
 | **4.Den** (Chật) | `✅` ⬆️(P) Hoảng | `✅` ⬇️(P) Cạnh tranh | `✅` ⬆️(P) Chèn ép | ⬛ | ➖ | `✅` ⬇️(G) Đẩy lùi | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
 | **5.Gen** (Già) | ➖ | `✅` ⬇️(P) Lão hóa | `✅` ⬆️(P) Yếu màng | ➖ | ⬛ | ➖ | ➖ | `✅` ⬇️(P) Màng mỏng | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
 | **6.Vel** (Động năng) | ➖ | `✅` ⬇️(E) Đốt (M+K) | `✅` ⬆️(P) Va đập | ➖ | ➖ | ⬛ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
-| **7.Siz** (Kích thước)| `✅` ⬆️(C) Ngột ngạt| `✅` ⬇️(P) Béo phì | ➖ | `⏳` ⬆️(P) Chiếm chỗ | ➖ | `✅` ⬇️(P) Ma sát nhớt| ⬛ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
+| **7.Siz** (Kích thước)| `✅` ⬆️(C) Ngột ngạt| `✅` ⬇️(P) Béo phì | ➖ | `✅` ⬆️(P) Chiếm chỗ | ➖ | `✅` ⬇️(P) Ma sát nhớt| ⬛ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ |
 | **8.Mem** (Màng TB) | `✅` ⬇️(C) Giảm Đau | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ⬛ | ➖ | ➖ | `✅` ⬆️(E) Vỡ tung | ➖ | ➖ | ➖ |
 | **9.Oja(R)** (Thức ăn)| ➖ | `✅` ⬆️(E) Hấp thụ| ➖ | ➖ | ➖ | `✅` ⬆️(G) Lực hút | ➖ | ➖ | ⬛ | ➖ | ➖ | ➖ | ➖ | `✅` ⬇️(M) Bóng râm |
 | **10.Phe_G** (Rác) | `✅` ⬆️(C) Dơ dáy | ➖ | ➖ | ➖ | ➖ | `✅` ⬇️(G) Đẩy lùi | ➖ | ➖ | `✅` ⬆️(E) Phân hủy| ⬛ | `✅` ⬆️(E) Hóa Tảo | ➖ | ➖ | ➖ |
 | **11.Phe_B** (Độc) | `✅` ⬆️(C) Hoảng loạn | ➖ | ➖ | ➖ | ➖ | `✅` ⬇️(G) Tránh xa | ➖ | `✅` ⬇️(M) Ăn mòn | ➖ | ➖ | ⬛ | ➖ | ➖ | ➖ |
-| **12.Phero** (Mùi) | ➖ | ➖ | ➖ | ➖ | ➖ | `⏳` ⬆️(G) Dẫn đường | ➖ | ➖ | ➖ | ➖ | ➖ | ⬛ | ➖ | ➖ |
+| **12.Phero** (Mùi) | ➖ | ➖ | ➖ | ➖ | ➖ | `✅` ⬆️(G) Dẫn đường | ➖ | ➖ | ➖ | ➖ | ➖ | ⬛ | ➖ | ➖ |
 | **13.Water** (Nước) | `✅` ⬇️(C) Giải khát | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | `✅` ⬆️(M) Phục hồi| ➖ | `✅` ⬆️(E) Xúc tác G→R| `✅` ⬇️(M) Rửa Độc | ➖ | ⬛ | ➖ |
-| **14.Heat** (Mặt trời)| ➖ | `✅` ⬇️(P) Tăng M | ➖ | ➖ | ➖ | `⏳` ⬆️(P) Kích động| ➖ | `✅` ⬇️(M) Khô màng | `⏳` ⬇️(P) Đốt cháy | ➖ | ➖ | ➖ | `✅` ⬇️(P) Bốc hơi W | ⬛ |
+| **14.Heat** (Mặt trời)| ➖ | `✅` ⬇️(P) Tăng M | ➖ | ➖ | ➖ | `✅` ⬆️(P) Kích động| ➖ | `✅` ⬇️(M) Khô màng | `✅` ⬇️(P) Đốt cháy | ➖ | ➖ | ➖ | `✅` ⬇️(P) Bốc hơi W | ⬛ |
 
 ### 4 CỘT TRỤ MỚI:
 1. **Trụ Reserve (E):** Nơi dòng tiền sinh học chảy. Đầu vào = Ojas(R). Đầu ra = Phe_G.
@@ -357,18 +366,18 @@ Grid hiện tại: **416×416 = 173,056 cells** (`ssot_constants.h:162`).
 
 | # | Tính năng EVO-66 | File thiết kế | Trạng thái Code | Mức nghiêm trọng |
 |---|---|---|---|---|
-| **G1** | Kênh W (Mạch Nước Ngầm) | §1 | ❌ **CHƯA TỒN TẠI.** `g_membrane_map` chỉ có 4 kênh RGBA. Không có `grid_W[]`. | 🔴 TỚI HẠN |
-| **G2** | Nước chảy theo gradient (từ rìa vào trong) | §1.3 | ❌ **CHƯA.** CA Step chỉ có khuếch tán Von Neumann 4-hướng đều. Không có trọng trường. | 🔴 TỚI HẠN |
-| **G3** | Nước ít → Cỏ tươi (W + Phe_G → Ojas) | §1.3, §1.4 | ❌ **CHƯA.** Ojas (R) bị bypass khỏi CA Step hoàn toàn (`kamma_ca.c:93`). Không có cơ chế tái sinh Ojas từ Phân + Nước. | 🔴 TỚI HẠN |
-| **G4** | Nước nhiều → Cuốn trôi (Lũ lụt) | §1.4 | ❌ **CHƯA.** Không có cơ chế W lớn xóa Pheromone/cuốn kiến. | 🟡 TRUNG BÌNH |
-| **G5** | Nước khử Độc (W hấp thụ Phe_B) | §1.3 | ❌ **CHƯA.** `Phe_B -= min(W, Phe_B)` chưa implement. | 🔴 TỚI HẠN |
-| **G6** | Hô hấp — O2 Density Limit | §3.1 | ❌ **CHƯA.** Không có `grid_O2[]`. | 🟡 TRUNG BÌNH |
-| **G7** | Nhiệt độ — Solar nhân vào M | §3.2 | ⚠️ **MỘT PHẦN.** Solar Gradient chiếu Ojas (R) lên Grid từ Camera, nhưng Heat chưa tác động lên Metabolism (M) trực tiếp. | 🟡 TRUNG BÌNH |
-| **G8** | Bào Tử — Sporulation trồi sinh | §3.3 | ⚠️ **MỘT PHẦN.** Velocity tự nhiên giảm khi Reserve thấp, nhưng chưa có phép `k_scale = reserve >> SPORE_SHIFT` chính thức. | 🟢 NHẸ |
-| **G9** | Màng tế bào — Membrane Integrity | §3.4 | ❌ **CHƯA.** Không có biến `membrane` trên mỗi kiến. | 🟡 TRUNG BÌNH |
-| **G10** | Phân hủy xác (Phe_B + W → Ojas) | §1.4 | ❌ **CHƯA.** Xác kiến rải Phe_B nhưng không có cơ chế tái sinh thành Ojas. Hệ thống mất năng lượng vĩnh viễn qua cái chết. | 🔴 TỚI HẠN |
-| **G11** | Entropy Sink (Solar burn bốc hơi vĩnh viễn) | §4.2 Luật Cấm 3 | ⚠️ **MỘT PHẦN.** `DECAY_LUT` tạo sự suy giảm, nhưng không phân biệt "bốc hơi vĩnh viễn" vs "khuếch tán ra biên". | 🟢 NHẸ |
-| **G12** | 2-Pass Fair Share (Kiến ăn không thiên vị) | §4.2 Luật Cấm 2 | ❌ **CHƯA.** Kiến vẫn ăn tuần tự theo index mảng. Index 0 ăn trước. | 🟡 TRUNG BÌNH |
+| **G1** | Kênh W (Mạch Nước Ngầm) | §1 | ✅ **ĐÃ XONG.** (`kamma_ca.c:kaya_kamma_water_step`) | 🟢 ĐÃ GIẢI QUYẾT |
+| **G2** | Nước chảy theo gradient (từ rìa vào trong) | §1.3 | ✅ **ĐÃ XONG.** (`kamma_ca.c` Fluid Advection) | 🟢 ĐÃ GIẢI QUYẾT |
+| **G3** | Nước ít → Cỏ tươi (W + Phe_G → Ojas) | §1.3, §1.4 | ✅ **ĐÃ XONG.** (`kamma_ca.c` Decomposition) | 🟢 ĐÃ GIẢI QUYẾT |
+| **G4** | Nước nhiều → Cuốn trôi (Lũ lụt) | §1.4 | ⛔ **BÃI BỎ.** (Nước rửa sạch Màng làm kiến mất phương hướng là quá đủ) | ⚪ BÃI BỎ |
+| **G5** | Nước khử Độc (W hấp thụ Phe_B) | §1.3 | ✅ **ĐÃ XONG.** (`kamma_ca.c` Wash mask) | 🟢 ĐÃ GIẢI QUYẾT |
+| **G6** | Hô hấp — O2 Density Limit | §3.1 | ⛔ **BÃI BỎ.** (Vòng tuần hoàn Carbon đã giải quyết qua Mật độ + Phe_G) | ⚪ BÃI BỎ |
+| **G7** | Nhiệt độ — Solar nhân vào M | §3.2 | ✅ **ĐÃ XONG.** (`citta_formula_q10_metabolism` Phase 3) | 🟢 ĐÃ GIẢI QUYẾT |
+| **G8** | Bào Tử — Sporulation trồi sinh | §3.3 | ✅ **ĐÃ XONG.** (`citta_formula_sporulation` Phase 3) | 🟢 ĐÃ GIẢI QUYẾT |
+| **G9** | Màng tế bào — Membrane Integrity | §3.4 | ✅ **ĐÃ XONG.** (`samsara_metabolism.hpp` Phase 3) | 🟢 ĐÃ GIẢI QUYẾT |
+| **G10** | Phân hủy xác (Phe_B + W → Ojas) | §1.4 | ✅ **ĐÃ XONG.** (`kamma_ca.c` Phase B) | 🟢 ĐÃ GIẢI QUYẾT |
+| **G11** | Entropy Sink (Solar burn bốc hơi vĩnh viễn) | §4.2 | ✅ **ĐÃ XONG.** (`kamma_ca.c` bốc hơi vào Mây) | 🟢 ĐÃ GIẢI QUYẾT |
+| **G12** | 2-Pass Fair Share (Kiến ăn không thiên vị) | §4.2 | ⛔ **BÃI BỎ.** (Vi phạm INV-CORE-137 Hand of God) | ⚪ BÃI BỎ |
 
 ### Khám Phá: Hành tinh vắng bóng chất lỏng (Rock and Gas)
 

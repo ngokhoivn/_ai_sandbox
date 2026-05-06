@@ -196,24 +196,25 @@ Python là thiết bị ngoại vi xa xỉ. Không phải bộ phận sống cò
 
 ---
 
-## §5. KẾ HOẠCH THI CÔNG
+## §5. KẾ HOẠCH THI CÔNG MỚI (Triết Lý Thin Semantic Membrane)
 
-### Phase 1: Tách `cakkhu_vision.py` → `kaya_vision.c`
-- [ ] Port YOLO inference sang C (TFLite C API hoặc ONNX Runtime C)
-- [ ] Port gradient projection (Face→Ojas) sang C
-- [ ] Biên dịch thành binary riêng `kaya_vision`
-- [ ] Giao tiếp với `kernel_f0` qua MMAP (đã có `g_membrane_map`)
+> **[BÃI BỎ TỪ 07/05/2026]** Kế hoạch "Port YOLO sang C++" đã bị hủy bỏ sau khi Người Đào Kênh ngộ ra chân lý về "Màng Dán Ngữ Nghĩa Mỏng" (Thin Semantic Membrane).
 
-### Phase 2: Python HUD Read-Only
-- [ ] Xóa toàn bộ logic detect/projection khỏi `bardo_daemon.py`
-- [ ] Python chỉ còn: đọc MMAP → render OpenCV/SDL2
-- [ ] Test: Kill Python → C++ ecosystem vẫn chạy
+Việc nhét YOLO vào C++ là sự **thừa thãi** và đi ngược lại triết lý Dukka. Chúng ta **ĐÃ CÓ** màng ngữ nghĩa ngay bên trong Lõi (`vision_buffer[idx]`). 
 
-### Phase 3: Multi-Class Object Detection
-- [ ] Thêm NanoDet/MobileNet-SSD vào `kaya_vision`
-- [ ] Mỗi class → gradient topology khác nhau trên Kênh R
-- [ ] Danger class → chiếu lên Kênh B (Phe_B)
-- [ ] Soak test: Kiến phân biệt face vs hand qua sẹo Stigmergy
+### §5.1. Cơ Chế Màng Ngữ Nghĩa Đa Hình (256-Class Polymorphism)
+Lấy cảm hứng từ Magika (với 214 nhãn phân loại file), một byte `zen_u8` trong C++ chứa được chính xác **256 giá trị**. Chúng ta có 214 nhãn từ YOLO/Magika và dư 42 ô dự phòng.
+- **Thalamus (Python):** Chạy mạng Neural nặng nề để detect object. Khi thấy đối tượng, nó không ghi 0xFF, mà nó ghi **Class ID (0..255)** thẳng lên `vision_buffer[idx]`. (VD: Mặt người = 42, Bàn tay = 15).
+- **Citta Core (C++):** Cấm tuyệt đối việc tra bảng `if (class == 42)`. Thay vào đó, bộ Gen 32-byte của kiến sẽ dành ra 1 byte làm **Thụ thể vị giác (Taste Receptor)**.
+- **Tiến hóa Tự nhiên:** Lõi tính toán `affinity = 255 - abs(vision_buffer[idx] - dna.taste_receptor)`. Kiến nào đột biến ra `taste_receptor = 42` sẽ hấp thụ được cực nhiều năng lượng từ Mặt người. Nếu Mặt người là nguồn sống, bầy kiến số 42 sẽ sinh sôi nảy nở. 
+
+### §5.2. Lớp Màng Tự Học (Self-Learning Membrane) & Sự Cách Ly Tối Thượng
+Với 256 nhãn dán, Lõi Citta hoàn toàn mù chữ nhưng lại có khả năng **Tự học Ngữ nghĩa thông qua Chọn lọc Tự nhiên**:
+1. Thalamus dán nhãn thế giới bằng các con số vô tri (0..214).
+2. Môi trường quy định nhãn nào là an toàn, nhãn nào là cái chết (thông qua lượng Ojas và Heat chiếu xuống).
+3. Bầy kiến tự động đột biến DNA để "khớp" (Resonance) với các nhãn an toàn, và sinh ra "Sẹo" (Membrane/Phe_B) để cảnh báo đồng loại về các nhãn độc hại.
+
+Lõi Citta (1000 FPS) mãi mãi bất tử. Nếu Python chạy chậm (10 FPS), hệ sinh thái chỉ trôi chậm lại. Nếu YOLO nhận diện sai, bầy kiến sẽ coi đó là "ảo ảnh môi trường" và tự điều chỉnh cách săn mồi. **YOLO chỉ là một đám mây hóa chất 256 màu, còn bầy kiến tự quyết định màu nào có thể ăn được!**
 
 ## §6. CHÂN LÝ VỀ NGŨ CĂN (THE SENSORY MATRIX FALLACY)
 
@@ -246,7 +247,31 @@ Trong Phật giáo, 5 Căn đầu (Nhãn, Nhĩ, Tỷ, Thiệt, Thân) là phần
 
 ---
 
-## §7. SSOT Cross-Reference
+## §7. BÃI BỎ "BÀN TAY CỦA CHÚA" (THE HAND OF GOD FALLACY)
+
+> **[BÃI BỎ TỪ 07/05/2026]** Kế hoạch "Nhóm Dinh Dưỡng Dân Chủ (Phase 2: Quorum Nutrients 2-Pass)" chính thức bị bãi bỏ vì vi phạm nghiêm trọng Bộ lọc Tối Thượng INV-CORE-137.
+
+### §7.1. Chân Lý Pha Loãng (Physical Dilution)
+Trong hệ sinh thái nguyên thủy, amip không có "Hội đồng chia cơm". Nếu 10 con amip bu vào cùng một giọt nước đường, lượng đường tự động chia 10. Đó là Vật Lý.
+
+Citta **ĐÃ CÓ** sự pha loãng tự nhiên này:
+```cpp
+// citta/samsara_metabolism.hpp
+int local_quorum = citta_select(quorum_grid[q_idx] > 0, quorum_grid[q_idx], 1);
+int food_only = raw_food / local_quorum;
+```
+Đó là tất cả những gì cần thiết. Thuật toán `Quorum 2-Pass` (Vòng 1 quét tổng nhu cầu, Vòng 2 chia tỷ lệ) là một "Bộ Kế hoạch Trung ương", một "Bàn tay của Chúa" (Hand of God) nhân tạo và phi tự nhiên.
+
+### §7.2. Sự Giác Ngộ Của Cạnh Tranh (The Edge of Chaos)
+Sự giành giật thức ăn không phải là lỗi cần vá, mà là **động lực tiến hóa**:
+- Quá đông → Thức ăn bị pha loãng (`food_only` giảm).
+- Thiếu thức ăn → Kiến chết khô (Apoptosis do Reserve = 0).
+- Dân số giảm → Cạnh tranh giảm → `local_quorum` giảm → Thức ăn lại dồi dào.
+Đây chính là vòng lặp cân bằng tự nhiên khốc liệt nhưng vĩnh cửu. Sự thô mộc của tự nhiên chính là Kho báu.
+
+---
+
+## §8. SSOT Cross-Reference
 
 - **02_CITTA_INV.md:** INV-CORE-134 (Retinal Projection), 135 (Thalamus Sovereignty), 136 (Python Optionality)
 - **04_CITTA_ALGEBRA.md:** A56 (Stigmergy) — Nền tảng lý thuyết

@@ -98,8 +98,15 @@
 #define CELL_ALIGNMENT_SIZE           32
 
 // ===== PHYSIOLOGY (samsara_matrix.json:PHYSIOLOGY) =====
+#define SIZE_GROWTH_SHIFT             7
+#define SIZE_ATROPHY_SHIFT            6
+#define SIZE_MAINTENANCE_SHIFT        5
+#define SIZE_GROWTH_COST_SHIFT        1
 #define TOXIC_MEMBRANE_SHIFT          2
 #define HEAT_MEMBRANE_SHIFT           3
+#define HEAT_AGITATION_SHIFT          3
+#define Q10_SHIFT                     6
+#define SPORE_SHIFT                   4
 #define WATER_REPAIR_SHIFT            3
 #define HIBERNATE_INTERVAL            60000
 #define RESONANCE_MAX                 127

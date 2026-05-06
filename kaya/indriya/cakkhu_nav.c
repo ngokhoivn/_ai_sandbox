@@ -99,13 +99,13 @@ void kaya_kamma_execute_movement(int cell_idx, int amplitude, int internal_force
   // [EVO-49 #46] Scent Thrust (SSOT)
   int f_scent = citta_formula_scent_thrust(p_c, 31 /*SCENT_INTEN_MASK*/, 3 /*SCENT_SCALED_SHIFT*/, 255 /*SCENT_THRUST_MAX*/, PHERO_FORCE_SHIFT);
 
-  // [EVO-49 #47] Ojas Excitement (SSOT)
-  int f_ojas_scent = citta_formula_ojas_excitement(o_c, OJAS_SCENT_SHIFT);
+  // [EVO-66 #47] Heat Agitation (SSOT)
+  int f_heat_agitation = citta_formula_heat_agitation(o_c, HEAT_AGITATION_SHIFT);
   
   int radius = (int)kaya_alaya_get_radius(cell_idx);
   int size_drag = radius << SIZE_DRAG_SHIFT;
 
-  int thrust = citta_formula_movement_thrust(internal_force, f_gradient, f_scent, f_ojas_scent);
+  int thrust = citta_formula_movement_thrust(internal_force, f_gradient, f_scent, f_heat_agitation);
   v_q4 = citta_formula_acceleration_q4(thrust, v_q4, size_drag);
   
   int step = v_q4 >> 4;

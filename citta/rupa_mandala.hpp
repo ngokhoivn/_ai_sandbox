@@ -125,8 +125,15 @@ namespace topology {
     inline constexpr int CELL_ALIGNMENT_SIZE = 32;
 }
 namespace physiology {
+    inline constexpr int SIZE_GROWTH_SHIFT = 7;
+    inline constexpr int SIZE_ATROPHY_SHIFT = 6;
+    inline constexpr int SIZE_MAINTENANCE_SHIFT = 5;
+    inline constexpr int SIZE_GROWTH_COST_SHIFT = 1;
     inline constexpr int TOXIC_MEMBRANE_SHIFT = 2;
     inline constexpr int HEAT_MEMBRANE_SHIFT = 3;
+    inline constexpr int HEAT_AGITATION_SHIFT = 3;
+    inline constexpr int Q10_SHIFT = 6;
+    inline constexpr int SPORE_SHIFT = 4;
     inline constexpr int WATER_REPAIR_SHIFT = 3;
     inline constexpr int HIBERNATE_INTERVAL = 60000;
     inline constexpr int RESONANCE_MAX = 127;

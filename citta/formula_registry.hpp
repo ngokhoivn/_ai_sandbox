@@ -382,9 +382,10 @@ static inline int citta_formula_scent_thrust(int phero_val, int inten_mask, int 
     return thrust & is_smelling;
 }
 
-// #47: Ojas Excitement (A45)
-static inline int citta_formula_ojas_excitement(int o_c, int shift) {
-    return o_c >> shift;
+// #47: Heat Agitation (A45) - Kiến hoảng loạn khi phơi nắng (Ojas thấp)
+static inline int citta_formula_heat_agitation(int ojas_c, int shift) {
+    int heat = 255 /*[BYPASS_MAGIC] MAX_OJAS*/ - ojas_c;
+    return heat >> shift;
 }
 
 
@@ -398,8 +399,8 @@ static inline int citta_formula_coord_clamp(int val, int max_val) {
 
 // #51: Movement Thrust — Dồn kênh I/O Nội Lực + Ngoại Lực (A45, A51)
 static inline int citta_formula_movement_thrust(
-    int internal_force, int f_gradient, int f_scent, int f_ojas_scent) {
-    return internal_force + f_gradient + f_scent + f_ojas_scent;
+    int internal_force, int f_gradient, int f_scent, int f_heat_agitation) {
+    return internal_force + f_gradient + f_scent + f_heat_agitation;
 }
 
 // #52: Ensure Minimum Step (A33)
@@ -697,6 +698,31 @@ static inline int32_t citta_formula_aortic_feed(
     int32_t food_only, int32_t max_ojas, int32_t compress_shift) {
     return citta_formula_hridaya_static(food_only, max_ojas, compress_shift);
 }
+
+// #71: Q10 Temperature — Nhiệt phân Trao đổi chất (A45, EVO-66)
+// Mặt trời chiếu càng gắt (heat cao), đốt năng lượng càng nhanh.
+// multiplier = 1 + (heat >> q10_shift). VD: Heat=255, shift=6 → x4.
+static inline int citta_formula_q10_metabolism(int base_starve, int heat, int q10_shift) {
+    return base_starve * (1 + (heat >> q10_shift));
+}
+
+// #72: Kén Bào Tử — Emergent Sporulation (A33, A45, EVO-66)
+// Reserve < (1 << spore_shift) → Tắt hoàn toàn trao đổi chất. Kiến hóa thạch chờ mưa.
+// Sinh học: Bào tử vi khuẩn kháng nhiệt vì đã đóng kén (M=0 trước Q10).
+static inline int citta_formula_sporulation(int cur_reserve, int spore_shift, int effective_starve) {
+    int is_spore = -(cur_reserve < (1 << spore_shift));
+    return citta_select(is_spore, 0, effective_starve);
+}
+
+// #73: Pha Loãng Vật Lý (Thermodynamic Dilution — EVO-66, INV-CORE-137)
+// Đơn bào (Amip) không có hội đồng chia cơm. Khi N cá thể cùng đứng trên
+// một ô tài nguyên, mỗi cá thể chỉ hấp thụ được resource/N.
+// Axiom: A33 (Zero Branching), INV-CORE-137 (Hệ Quy Chiếu Đơn Bào)
+static inline int32_t citta_formula_thermodynamic_dilution(int32_t resource, int32_t quorum) {
+    int32_t safe_quorum = citta_select(quorum > 0, quorum, 1);
+    return resource / safe_quorum;
+}
+
 
 #ifdef __cplusplus
 }

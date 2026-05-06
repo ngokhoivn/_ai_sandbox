@@ -109,9 +109,9 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // [EVO-66 §Trụ4] Quorum Fair Share: Chia đều cho đồng loại cùng ô
       int q_idx = citta_formula_coord_clamp(t6_sy, zen::matrix::bardo::CAKKHU_H) * zen::matrix::bardo::CAKKHU_W
                 + citta_formula_coord_clamp(t6_sx, zen::matrix::bardo::CAKKHU_W);
-      int local_quorum = citta_select(quorum_grid[q_idx] > 0, quorum_grid[q_idx], 1);
-      int food_only = raw_food / local_quorum;
-      
+      // [EVO-49 #73] Pha loãng vật lý (Thermodynamic Dilution)
+      int food_only = citta_formula_thermodynamic_dilution(raw_food, quorum_grid[q_idx]);
+
       // 1. Tính toán lượng Ojas sẽ hút (aortic_feed)
       int raw_ojas_feed = citta_formula_aortic_feed(
           food_only, (int)zen::matrix::topology::VOID_FILLED,
@@ -297,9 +297,10 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // Ma trận 14×14: Water→Mem(Repair), Phe_B→Mem(Ăn mòn), Heat→Mem(Khô)
       // ════════════════════════════════════════════════════════════
       int water_val = kaya_cakkhu_get_water(t6_sx, t6_sy);
-      // Heat trồi sinh: Nơi nào không có nước, nơi đó nóng rát (255)
-      int heat_val = citta_select(water_val == 0,
-          (int)zen::matrix::topology::VOID_FILLED, 0);
+      
+      // [EVO-66] Sửa lỗi Heat: Mặt trời (Heat) là Nghịch đảo của Bóng râm (Ojas)
+      int heat_val = (int)zen::matrix::topology::VOID_FILLED /*[BYPASS_MAGIC] 255*/ - raw_food;
+      
       int cur_membrane = (int)zen::genome::current_dna
           .shunyata_void[zen::matrix::topology::VOID_OFFSET_MEMBRANE];
 
@@ -321,6 +322,13 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
                              frustration_tax + size_tax + tension_tax + trauma_tax;
       effective_starve =
           citta_select(effective_starve > 0, effective_starve, 1);
+          
+      // [EVO-66 §Nhóm 2] Ngủ Đông (Emergent Sporulation) — Đóng kén KHI reserve cạn
+      // PHẢI đặt TRƯỚC Q10: Bào tử kháng nhiệt vì đã tắt trao đổi chất (M=0).
+      effective_starve = citta_formula_sporulation((int)reserve, zen::matrix::physiology::SPORE_SHIFT, effective_starve);
+
+      // [EVO-66 §Nhóm 2] Q10 Temperature — Nắng gắt đốt năng lượng nhanh hơn
+      effective_starve = citta_formula_q10_metabolism(effective_starve, heat_val, zen::matrix::physiology::Q10_SHIFT);
 
       // [EVO-13 §FOSSIL / EVO-57 §6] BƯỚC 2: MẠCH MÁU NGẦM (Aortic Feed)
       // (ojas_feed đã được tính ở BƯỚC 1 để trừ cỏ trên mặt đất)
@@ -357,6 +365,40 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       int r_sub = citta_clamp((int)reserve - effective_starve, 0,
                               (int)zen::matrix::topology::VOID_FILLED);
       int nxt_r = citta_select(is_feeding, r_add, r_sub);
+
+      // ════════════════════════════════════════════════════════════
+      // [EVO-66 §Nhóm1] ĐỘNG LỰC HỌC KÍCH THƯỚC (Size Dynamics)
+      // INV: Growth ∝ f(Reserve) × (1 - Size/K) — AIP₆ Logistic 2 biến
+      // INV: Growth tiêu hao Reserve — Bảo toàn năng lượng (INV-CORE-127)
+      // INV: Atrophy ∝ Scar + Size — Dissipation ∝ Size (Lyapunov)
+      // ════════════════════════════════════════════════════════════
+      
+      // [1. Res ⬆️ Siz] AIP₆ Logistic 2 biến: growth = hridaya(reserve) * (K - size) >> 8
+      int growth_raw = citta_formula_hridaya_static(
+          nxt_r, (int)zen::matrix::topology::VOID_FILLED,
+          zen::matrix::physiology::SIZE_GROWTH_SHIFT);
+      int headroom = (int)zen::matrix::topology::VOID_FILLED - cur_radius; // cur_radius đã được đọc ở trên (VOID_OFFSET_SIZE)
+      int growth = (growth_raw * (int)citta_max(headroom, 0)) >> 8; // [BYPASS_MAGIC] Q8 normalize
+      
+      // [2. Sca ⬇️ Siz] AIP₇ Chirality + Size Maintenance
+      int atrophy_shift = citta_max(0, zen::matrix::physiology::SIZE_ATROPHY_SHIFT - life_wave);
+      int scar_atrophy = cur_scar >> atrophy_shift;
+      int size_maintenance = cur_radius >> zen::matrix::physiology::SIZE_MAINTENANCE_SHIFT;
+      int atrophy = scar_atrophy + size_maintenance;
+      
+      // Tính kích thước mới
+      int next_size = cur_radius + growth - atrophy;
+      next_size = citta_clamp(next_size,
+          (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
+          (int)zen::matrix::topology::VOID_FILLED);
+      zen::genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE] = (zen::Byte)next_size;
+      
+      // [Bảo toàn năng lượng] Growth tiêu hao Reserve
+      int growth_cost = growth << zen::matrix::physiology::SIZE_GROWTH_COST_SHIFT;
+      nxt_r = citta_clamp(nxt_r - growth_cost, 0, (int)zen::matrix::topology::VOID_FILLED);
+
+      // [3. Siz ⬆️ Den] Đồng bộ xuống Density Map
+      kaya_alaya_set_mass(i, (short)next_size);
 
       // [EVO-55 §3.5] Bẫy Hư Vô — Đóng băng mọi hành vi khi Reserve = 0
       // [EVO-66 §Trụ3] alive_mask = Reserve > 0 AND Membrane > 0
