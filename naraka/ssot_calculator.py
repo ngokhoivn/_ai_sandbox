@@ -8,7 +8,8 @@ Usage:
   python3 naraka/ssot_calculator.py                    # In toàn bộ
   python3 naraka/ssot_calculator.py PHYSIOLOGY         # In 1 section
   python3 naraka/ssot_calculator.py BIRTH              # Grep keyword
-  python3 naraka/ssot_calculator.py --audit             # Kiểm toán sinh sản
+  python3 naraka/ssot_calculator.py --audit            # Kiểm toán sinh sản
+  python3 naraka/ssot_calculator.py --audit-14x14      # Kiểm toán ma trận 14x14
 """
 import json, sys, os, re
 
@@ -31,6 +32,8 @@ def resolve_all(matrix):
         "DOMAIN": "domain",
         "OPCODE": "opcode",
         "SYNC": "sync",
+        "GRAZING": "grazing",
+        "HYDROLOGY": "hydrology",
     }
     
     # Pass 1: collect all raw values
@@ -73,11 +76,18 @@ def resolve_all(matrix):
                 
                 # Try to evaluate
                 try:
+                    # Strip ULL or LL suffixes
+                    safe_expr = re.sub(r'([0-9]+)ULL\b', r'\1', expr)
+                    safe_expr = re.sub(r'([0-9]+)LL\b', r'\1', safe_expr)
+                    
+                    # Convert leading zero decimal to octal for python (e.g. 0644 -> 0o644)
+                    safe_expr = re.sub(r'\b0([0-7]+)\b', r'0o\1', safe_expr)
+
                     # Handle hex strings like "0xFF"
-                    if expr.strip().startswith("0x") or expr.strip().startswith("0X"):
-                        result = int(expr.strip(), 16)
+                    if safe_expr.strip().startswith("0x") or safe_expr.strip().startswith("0X"):
+                        result = int(safe_expr.strip(), 16)
                     else:
-                        result = int(eval(expr))
+                        result = int(eval(safe_expr))
                     resolved[fqn] = result
                     progress = True
                 except:
@@ -89,7 +99,7 @@ def resolve_all(matrix):
     # Collect unresolved
     unresolved = {}
     for fqn, val in raw.items():
-        if fqn not in resolved:
+        if fqn not in resolved and "::" in fqn:
             unresolved[fqn] = val
     
     return resolved, unresolved
@@ -104,6 +114,8 @@ def print_section(matrix, resolved, section_name, filter_key=None):
         "DOMAIN": "domain",
         "OPCODE": "opcode",
         "SYNC": "sync",
+        "GRAZING": "grazing",
+        "HYDROLOGY": "hydrology",
     }
     
     if section_name not in matrix:
@@ -258,6 +270,68 @@ def audit_birth(resolved):
             print(f"    ... (chết đói từ đây)")
             break
 
+def audit_14x14(resolved):
+    """Kiểm toán Ma Trận Sinh Thái 14x14."""
+    print(f"\n{'🟢'*35}")
+    print(f"  KIỂM TOÁN MA TRẬN 14x14 (Ecological Matrix Audit)")
+    print(f"{'🟢'*35}\n")
+
+    def g(key):
+        for fqn, v in resolved.items():
+            if fqn.endswith(f"::{key}") or fqn == key:
+                return v
+        return "Missing"
+        
+    def print_interaction(source, target, mechanic, shift_name, max_val=255):
+        shift_val = g(shift_name)
+        if isinstance(shift_val, str):
+            print(f"  │ {source} ➔ {target} ({mechanic}): Dùng công thức động `{shift_val}`")
+            return
+            
+        rate = 1.0 / (2 ** shift_val)
+        impact = int(max_val * rate)
+        print(f"  │ {source} ➔ {target} ({mechanic}): {shift_name}={shift_val} ➔ {rate*100:.1f}% (Tối đa {impact}/{max_val}/tick)")
+
+    print(f"  ┌─ 1. LỰC ÉP KHÔNG GIAN (Density & Size) ─────────")
+    print_interaction("4.Den", "1.Ten", "Hoảng loạn", "DENSITY_PANIC_SHIFT", 8)
+    print_interaction("4.Den", "2.Res", "Cạnh tranh", "DENSITY_RESISTANCE_SHIFT", 8)
+
+    print(f"  ├─ 2. NĂNG LƯỢNG & TRAO ĐỔI CHẤT (Reserve & Ojas) ─")
+    print_interaction("9.Oja", "2.Res", "Hấp thụ thức ăn", "OJAS_FEED_SHIFT")
+    print_interaction("2.Res", "1.Ten", "Đói khát", "STARVATION_AGONY_SHIFT")
+    print_interaction("2.Res", "6.Vel", "Lực di chuyển", "KINETIC_METABOLIC_SHIFT")
+
+    print(f"  ├─ 3. HỆ TUẦN HOÀN & NƯỚC (Water) ────────────────")
+    print_interaction("13.Water", "11.Phe_B", "Rửa độc", "WATER_DETOX_SHIFT")
+    print_interaction("13.Water", "8.Mem", "Phục hồi màng", "HEAL_SHIFT")
+    print_interaction("13.Water + 10.Phe_G", "9.Oja", "Xúc tác phân hủy", "WATER_CATALYST_SHIFT")
+
+    print(f"  ├─ 4. CHẤN THƯƠNG & KHÁNG THỂ (Scar & Membrane) ──")
+    print_interaction("11.Phe_B", "8.Mem", "Ăn mòn màng", "ACID_BURN_SHIFT")
+    print_interaction("3.Sca", "1.Ten", "Đau đớn do sẹo", "TRAUMA_METABOLIC_SHIFT")
+
+    print(f"  ├─ 5. NHIỆT ĐỘNG HỌC (Heat & Entropy) ────────────")
+    print_interaction("14.Heat", "9.Oja", "Bốc hơi vĩnh viễn", "ENTROPY_SHIFT")
+    
+    print(f"  │")
+    print(f"  └─ ĐÁNH GIÁ ỔN ĐỊNH NHIỆT ĐỘNG HỌC ───────────────")
+    detox_shift = g("WATER_DETOX_SHIFT")
+    toxic_shift = g("ACID_BURN_SHIFT")
+    heal_shift = g("HEAL_SHIFT") if g("HEAL_SHIFT") != "Missing" else g("NATURAL_HEALING_BASE_SHIFT")
+    
+    detox = 1.0 / (2 ** detox_shift) if isinstance(detox_shift, int) else 0
+    toxic = 1.0 / (2 ** toxic_shift) if isinstance(toxic_shift, int) else 0
+    heal = 1.0 / (2 ** heal_shift) if isinstance(heal_shift, int) else 0
+    
+    print(f"    Tốc độ nhiễm độc vs Rửa độc:")
+    print(f"    - Độc ăn mòn màng : {toxic*100}%/tick")
+    print(f"    - Nước rửa độc    : {detox*100}%/tick")
+    print(f"    - Nước phục hồi   : {heal*100}%/tick")
+    
+    if detox + heal >= toxic:
+        print("    ➔ ĐẠT: Hệ thống nước đủ sức gánh vác lượng độc sinh ra.")
+    else:
+        print("    ➔ CẢNH BÁO: Độc sinh ra nhanh hơn tốc độ nước có thể rửa! Kiến sẽ chết dần.")
 
 if __name__ == "__main__":
     matrix = load_matrix()
@@ -267,6 +341,10 @@ if __name__ == "__main__":
     
     if "--audit" in args:
         audit_birth(resolved)
+        sys.exit(0)
+        
+    if "--audit-14x14" in args:
+        audit_14x14(resolved)
         sys.exit(0)
     
     filter_key = None

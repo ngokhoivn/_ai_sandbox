@@ -39,6 +39,9 @@ STRUCT_SIZE = MATRIX['BARDO']['CAKKHU_STRUCT_SIZE']
 # Biến toàn cục cho IPC
 citta_logs = []
 citta_tension = 0
+citta_reserve = 0
+citta_size = 0
+citta_gen = 0
 citta_active_cells = 0
 f0_process = None
 eye_process = None
@@ -58,7 +61,7 @@ def build_text_frame(text):
 
 def f0_shm_reader():
     """Đọc Telemetry từ SHM thay vì STDOUT pipe."""
-    global citta_tension, citta_active_cells
+    global citta_tension, citta_active_cells, citta_reserve, citta_size, citta_gen
     try:
         fd = os.open("/dev/shm/citta_telemetry.bin", os.O_RDONLY)
         mm = mmap.mmap(fd, 32, access=mmap.ACCESS_READ)
@@ -70,7 +73,10 @@ def f0_shm_reader():
         packet = mm.read(32)
         if len(packet) >= 32 and packet[0] == int(MATRIX['OPCODE']['GATEWAY_EMIT'], 16) and packet[1] == int(MATRIX['OPCODE']['TELEMETRY_TENSION'], 16):
             citta_active_cells = (packet[16] << 16) | (packet[17] << 8) | packet[18]
+            citta_reserve = packet[21]
             citta_tension = packet[22]
+            citta_size = packet[23]
+            citta_gen = packet[24]
         time.sleep(1/60)  # 60 FPS polling
     mm.close()
     os.close(fd)
@@ -109,7 +115,7 @@ signal.signal(signal.SIGINT, signal_handler)
 signal.signal(signal.SIGTERM, signal_handler)
 
 def main():
-    global f0_process, eye_process, citta_logs, current_input, citta_tension
+    global f0_process, eye_process, citta_logs, current_input, citta_tension, citta_reserve, citta_size, citta_gen
     
     # 1. Khởi động các module
     vision = CakkhuVision(MAP_W, MAP_H)
@@ -264,7 +270,7 @@ def main():
         # [EVO-42] Tái sinh mặt đất: C++ sẽ tự làm
         
         # Vẽ HUD và Logs - Chỉ truyền membrane_rgba và water_data
-        hud = renderer.render(resized, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_logs, current_input, debug_sobel)
+        hud = renderer.render(resized, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel)
         
         cv2.imshow('Citta HUD (Kho Hanh)', hud)
         
@@ -294,8 +300,7 @@ def main():
             current_input += chr(key)
 
     # [EVO-72 §Round 1] Dọn dẹp con trỏ numpy tham chiếu tới mmap trước khi đóng để tránh BufferError
-    if 'r_data' in locals():
-        del r_data
+    r_data = None
     import gc
     gc.collect() # Force garbage collection để giải phóng toàn bộ memory views
         

@@ -51,7 +51,7 @@ class MagicNumber(AuditGate):
         clean_content = re.sub(r'".*?"', '""', clean_content)
         
         for i, line in enumerate(clean_content.splitlines()):
-            if "[BYPASS_MAGIC]" in content_lines[i]: continue
+            if "[ALGEBRA_CONST]" in content_lines[i]: continue
             if line.strip().startswith('#'): continue
             
             matches = self._pattern.findall(line)

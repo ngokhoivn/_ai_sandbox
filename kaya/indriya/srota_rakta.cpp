@@ -176,7 +176,7 @@ int log_rakta_spectrogram(srota_bhava &bhava, const int16_t *samples,
   for (int i = 0; i < rakta.n_mel * rakta.n_len; i++) {
     mmax = citta_max(mmax, s_rakta_arena[i]);
   }
-  uint8_t threshold = citta_formula_srota_norm_threshold(mmax);
+  uint8_t threshold = citta_formula_srota_norm_threshold(mmax, SROTA_NOISE_FLOOR);
   for (int i = 0; i < rakta.n_mel * rakta.n_len; i++) {
     s_rakta_arena[i] = (uint8_t)citta_max(s_rakta_arena[i], threshold);
   }

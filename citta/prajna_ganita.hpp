@@ -67,17 +67,17 @@ static inline int32_t citta_sign(int32_t x) {
 // [EVO-59 §CHIRALITY] Trả về bậc thang Chirality [0..4]
 // Dùng cho điều chế cường độ phản ứng theo giới tính.
 static inline int32_t citta_relaxation_wave_shift(int32_t theta, int32_t chirality) {
-    int32_t phase = (theta ^ (-chirality)) & 0xFF; // [BYPASS_MAGIC]
-    constexpr int32_t ZONE_SHIFT = 5; // [BYPASS_MAGIC]
-    constexpr int32_t PEAK_ZONE = 4; // [BYPASS_MAGIC]
-    constexpr int32_t MAX_ZONES = 8; // [BYPASS_MAGIC]
+    int32_t phase = (theta ^ (-chirality)) & 0xFF; // [ALGEBRA_CONST]
+    constexpr int32_t ZONE_SHIFT = 5; // [ALGEBRA_CONST]
+    constexpr int32_t PEAK_ZONE = 4; // [ALGEBRA_CONST]
+    constexpr int32_t MAX_ZONES = 8; // [ALGEBRA_CONST]
     int32_t zone = phase >> ZONE_SHIFT; // Chia 256 thành 8 vùng [0..7]
     return citta_select(zone <= PEAK_ZONE, zone, MAX_ZONES - zone); // 0,1,2,3,4,3,2,1
 }
 
 // [EVO-59] Viết lại citta_relaxation_wave gọi hàm trên (backward compat)
 static inline int32_t citta_relaxation_wave(int32_t theta, int32_t chirality) {
-    constexpr int32_t BASE_SHIFT = 4; // [BYPASS_MAGIC]
+    constexpr int32_t BASE_SHIFT = 4; // [ALGEBRA_CONST]
     int32_t shift = citta_relaxation_wave_shift(theta, chirality);
     return 1 << (BASE_SHIFT + shift);
 }
@@ -103,9 +103,9 @@ static inline int32_t citta_rsqrt(int32_t number) {
   uint32_t safe_n = (uint32_t)(number + (number == 0));
 
   // Tính căn bậc hai nguyên tĩnh (Integer Square Root) không rẽ nhánh
-  // [BYPASS_MAGIC]: 30 là cặp bit cao nhất của số nguyên 32-bit (2^30).
+  // [ALGEBRA_CONST]: 30 là cặp bit cao nhất của số nguyên 32-bit (2^30).
   // Thuật toán ISQRT dạng chuỗi nhị phân cần duyệt từ cặp bit cao nhất xuống.
-  constexpr int32_t ISQRT_TOP_BIT_SHIFT = 30; // [BYPASS_MAGIC]
+  constexpr int32_t ISQRT_TOP_BIT_SHIFT = 30; // [ALGEBRA_CONST]
   uint32_t x = safe_n;
   uint32_t c = 0;
   uint32_t d = 1U << ISQRT_TOP_BIT_SHIFT;
@@ -141,11 +141,11 @@ static inline int32_t citta_rsqrt(int32_t number) {
   // A47 Padding một lần nữa cho kết quả ISQRT để an toàn tuyệt đối
   uint32_t safe_c = c + (c == 0);
 
-  // [BYPASS_MAGIC]: Cần chia 1.0 (Q16.16 là 2^16) cho sqrt(x / 2^16).
+  // [ALGEBRA_CONST]: Cần chia 1.0 (Q16.16 là 2^16) cho sqrt(x / 2^16).
   // 1 / sqrt(x / 2^16) = sqrt(2^16) / sqrt(x) = 2^8 / sqrt(x).
   // Để giữ nguyên hệ tọa độ Q16.16 (nhân 2^16), ta có: 2^8 * 2^16 / sqrt(x) =
   // 2^24 / sqrt(x). Do đó dịch 24 bit là hệ số scale toán học chính xác.
-  constexpr int32_t Q16_16_RSQRT_SCALE = 24; // [BYPASS_MAGIC]
+  constexpr int32_t Q16_16_RSQRT_SCALE = 24; // [ALGEBRA_CONST]
   return (int32_t)((1U << Q16_16_RSQRT_SCALE) / safe_c);
 }
 
@@ -193,7 +193,7 @@ static inline int32_t citta_clamp_left(int32_t idx, int32_t min_idx) {
 // Nếu x > 0:  trả về 0xFFFFFFFF (mọi tính toán chạy bình thường)
 // Dùng để đóng băng tế bào chết mà không cần lệnh rẽ nhánh.
 static inline int32_t citta_null_mask(int32_t x) {
-    return ((x | -x) >> 31); // [BYPASS_MAGIC] 31 = 32-bit - 1 (Kéo giãn Sign Bit)
+    return ((x | -x) >> 31); // [ALGEBRA_CONST] 31 = 32-bit - 1 (Kéo giãn Sign Bit)
 }
 
 // [Kỳ Quan 5c] Dịch Chuyển Trượt An Toàn (Lossy Advance)
@@ -293,13 +293,13 @@ static inline int32_t citta_strcmp(const char *s1, const char *s2) {
 // ============================================================================
 // //
 
-constexpr int32_t CITTA_Q16_SHIFT = 16;            // [BYPASS_MAGIC]
-constexpr int32_t CITTA_Q16_SINE_NORM = 12;        // [BYPASS_MAGIC]
-constexpr int32_t CITTA_Q16_PHASE_SHIFT = 15;      // [BYPASS_MAGIC]
-constexpr int32_t CITTA_Q16_SIGN_SHIFT = 1;        // [BYPASS_MAGIC]
-constexpr int32_t CITTA_Q16_PHASE_PI = 32768;      // [BYPASS_MAGIC]
-constexpr int32_t CITTA_Q16_PHASE_HALF_PI = 16384; // [BYPASS_MAGIC]
-constexpr int32_t CITTA_Q16_LOG_MAX_BIT = 31;      // [BYPASS_MAGIC]
+constexpr int32_t CITTA_Q16_SHIFT = 16;            // [ALGEBRA_CONST]
+constexpr int32_t CITTA_Q16_SINE_NORM = 12;        // [ALGEBRA_CONST]
+constexpr int32_t CITTA_Q16_PHASE_SHIFT = 15;      // [ALGEBRA_CONST]
+constexpr int32_t CITTA_Q16_SIGN_SHIFT = 1;        // [ALGEBRA_CONST]
+constexpr int32_t CITTA_Q16_PHASE_PI = 32768;      // [ALGEBRA_CONST]
+constexpr int32_t CITTA_Q16_PHASE_HALF_PI = 16384; // [ALGEBRA_CONST]
+constexpr int32_t CITTA_Q16_LOG_MAX_BIT = 31;      // [ALGEBRA_CONST]
 
 // 1. Phép Nhân Q16.16 (Ép 64-bit chống nổ bộ nhớ)
 static inline int32_t citta_q16_mul(int32_t a, int32_t b) {
@@ -316,7 +316,7 @@ static inline int32_t citta_q16_div(int32_t a, int32_t b) {
 static inline int32_t citta_rounded_div(int32_t numerator, int32_t denominator) {
     int32_t safe_d = citta_void_padding_i32(denominator);
     int32_t half_d = safe_d >> 1;
-    int32_t sign_mask = numerator >> 31; // [BYPASS_MAGIC]
+    int32_t sign_mask = numerator >> 31; // [ALGEBRA_CONST]
     int32_t rounded_num = numerator + ((half_d ^ sign_mask) - sign_mask);
     return rounded_num / safe_d;
 }
@@ -367,7 +367,7 @@ static inline int32_t citta_half_sin(int32_t x, int32_t K, int32_t shift) {
     int32_t raw_sin = citta_q16_sin_fast(phase);
     // Scale output về miền tương đương citta_parabola: max ≈ K²/4 >> shift
     // raw_sin max = 65536 → nhân K rồi chia (65536 * 4) = >> (16+2)
-    return (int32_t)(((int64_t)raw_sin * (int64_t)K) >> (CITTA_Q16_SHIFT + 2 + shift)); // [BYPASS_MAGIC]
+    return (int32_t)(((int64_t)raw_sin * (int64_t)K) >> (CITTA_Q16_SHIFT + 2 + shift)); // [ALGEBRA_CONST]
 }
 
 // =========================================================================
@@ -393,11 +393,11 @@ static inline void citta_rose_point(int32_t *dx, int32_t *dy,
                                      uint16_t theta, int32_t k_q4,
                                      int32_t amplitude) {
     // Bước 1: k×θ trong hệ Phase-Angle (Q4.4 × uint16 → uint16)
-    uint16_t k_theta = (uint16_t)(((int32_t)k_q4 * (int32_t)theta) >> 4); // [BYPASS_MAGIC]
+    uint16_t k_theta = (uint16_t)(((int32_t)k_q4 * (int32_t)theta) >> 4); // [ALGEBRA_CONST]
     // Bước 2: r = A × sin(k×θ) — bán kính cánh tại góc θ
     int32_t r = (int32_t)(((int64_t)amplitude * (int64_t)citta_q16_sin_fast(k_theta)) >> CITTA_Q16_SHIFT);
     // Bước 3: Chiếu về Cartesian (cos = sin(θ + π/2), π/2 = 16384 bước)
-    *dx = (int32_t)(((int64_t)r * (int64_t)citta_q16_sin_fast(theta + 16384)) >> CITTA_Q16_SHIFT); // [BYPASS_MAGIC]
+    *dx = (int32_t)(((int64_t)r * (int64_t)citta_q16_sin_fast(theta + 16384)) >> CITTA_Q16_SHIFT); // [ALGEBRA_CONST]
     *dy = (int32_t)(((int64_t)r * (int64_t)citta_q16_sin_fast(theta)) >> CITTA_Q16_SHIFT);
 }
 
@@ -406,29 +406,29 @@ static inline void citta_rose_point(int32_t *dx, int32_t *dy,
 // A47 Void Padding chặn chia 0. Output Q4.4: 16 = 1.0, 64 = 4.0
 static inline int32_t citta_q4_ratio(int32_t numerator, int32_t denominator) {
     int32_t safe_den = citta_void_padding_i32(denominator);
-    return (int32_t)(((int64_t)numerator << 4) / safe_den); // [BYPASS_MAGIC]
+    return (int32_t)(((int64_t)numerator << 4) / safe_den); // [ALGEBRA_CONST]
 }
 
 // Hàm đếm số Zero dẫn đầu (Count Leading Zeros) - Branchless Software Fallback
 // Giải quyết sự phụ thuộc vào GCC __builtin_clz
 static inline int32_t citta_clz(uint32_t x) {
-  int32_t n = 32; // [BYPASS_MAGIC]
+  int32_t n = 32; // [ALGEBRA_CONST]
   uint32_t y;
-  y = x >> 16; // [BYPASS_MAGIC]
-  n -= citta_select(y != 0, 16, 0); // [BYPASS_MAGIC]
-  x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
-  y = x >> 8; // [BYPASS_MAGIC]
-  n -= citta_select(y != 0, 8, 0); // [BYPASS_MAGIC]
-  x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
-  y = x >> 4; // [BYPASS_MAGIC]
-  n -= citta_select(y != 0, 4, 0); // [BYPASS_MAGIC]
-  x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
-  y = x >> 2; // [BYPASS_MAGIC]
-  n -= citta_select(y != 0, 2, 0); // [BYPASS_MAGIC]
-  x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
-  y = x >> 1; // [BYPASS_MAGIC]
-  n -= citta_select(y != 0, 1, 0); // [BYPASS_MAGIC]
-  x = (uint32_t)citta_select(y != 0, y, x); // [BYPASS_MAGIC]
+  y = x >> 16; // [ALGEBRA_CONST]
+  n -= citta_select(y != 0, 16, 0); // [ALGEBRA_CONST]
+  x = (uint32_t)citta_select(y != 0, y, x); // [ALGEBRA_CONST]
+  y = x >> 8; // [ALGEBRA_CONST]
+  n -= citta_select(y != 0, 8, 0); // [ALGEBRA_CONST]
+  x = (uint32_t)citta_select(y != 0, y, x); // [ALGEBRA_CONST]
+  y = x >> 4; // [ALGEBRA_CONST]
+  n -= citta_select(y != 0, 4, 0); // [ALGEBRA_CONST]
+  x = (uint32_t)citta_select(y != 0, y, x); // [ALGEBRA_CONST]
+  y = x >> 2; // [ALGEBRA_CONST]
+  n -= citta_select(y != 0, 2, 0); // [ALGEBRA_CONST]
+  x = (uint32_t)citta_select(y != 0, y, x); // [ALGEBRA_CONST]
+  y = x >> 1; // [ALGEBRA_CONST]
+  n -= citta_select(y != 0, 1, 0); // [ALGEBRA_CONST]
+  x = (uint32_t)citta_select(y != 0, y, x); // [ALGEBRA_CONST]
   n -= x;
   return n;
 }

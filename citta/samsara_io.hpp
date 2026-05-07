@@ -54,7 +54,7 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
       int should_report = (dbg_tick == DBG_TICK_LIMIT) & (!dbg_frame_reported);
       int report_fd =
           citta_select(should_report, zen::matrix::system::SYS_STDERR, -1);
-      // [BYPASS_MAGIC] Ghi chuỗi tĩnh + 2 con số 1-byte diagnostic
+      // [PENDING_MAGIC] Ghi chuỗi tĩnh + 2 con số 1-byte diagnostic
       // Byte 0 = has_frame count (mod 256), Byte 1 = intact count (mod 256)
       static zen::Byte b9_diag[] = "[B9] H=. I=.\n";
       b9_diag[zen::matrix::debug::B9_OFF_HAS] =

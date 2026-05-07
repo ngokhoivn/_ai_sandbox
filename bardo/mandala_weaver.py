@@ -41,6 +41,8 @@ SSOT_EXTRAS = """
 // ===== BARDO THRESHOLD (derived from PHYSIOLOGY) =====
 #define VACA_TENSION_THRESHOLD     95   // RESONANCE_MAX * 3 / 4
 #define ANT_RENDER_THRESHOLD       128  // RESONANCE_MAX + 1
+#define CLOUD_RATE_LIMIT           (SOLAR_EVAP_BASE * CAKKHU_W)
+
 
 // ===== SROTRA FFT (Whisper=400 samples, FFT buffer=512 padded) =====
 #define SROTA_N_FFT                400

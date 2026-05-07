@@ -145,7 +145,7 @@
 #define PHERO_FORCE_SHIFT             4
 #define OJAS_SCENT_SHIFT              4
 #define CELL_RADIUS_DEFAULT           1
-#define CELL_RADIUS_MAX               255
+#define CELL_RADIUS_MAX               128
 #define SIZE_DRAG_SHIFT               1
 #define SIZE_METABOLIC_SHIFT          2
 #define CLAUSTROPHOBIA_SHIFT          1
@@ -172,11 +172,22 @@
 #define WATER_DETOX_SHIFT             3
 #define WATER_DETOX_THRESHOLD         48
 #define NECRO_DECAY_SHIFT             4
+#define CHIRALITY_PEAK                4
+#define WING_SPEED_SHIFT              2
+#define MAX_TRAUMA_AMPLIFICATION_SHIFT 3
+#define PEAK_LIFE_WAVE                4
+#define SROTA_NOISE_FLOOR             32
+#define EPIGENETIC_INHERITANCE_SHIFT  4
+#define TENSION_DAMPENING_FACTOR      8
+#define WING_KINEMATIC_FACTOR         22
 
 // ===== HYDROLOGY (samsara_matrix.json:HYDROLOGY) =====
 #define SOLAR_EVAP_BASE               4
 #define SHADE_SHIFT                   3
-#define CLOUD_RAIN_THRESHOLD          50000
+#define CLOUD_RAIN_THRESHOLD          1000000
+#define CLOUD_CAP                     2000000
+#define SHADOW_DECAY                  32
+#define OCEAN_PIVOT                   120
 #define RAIN_SHIFT                    3
 #define RAIN_SPREAD_SHIFT             5
 #define TREE_G_THRESHOLD              150
@@ -274,6 +285,8 @@
 // ===== BARDO THRESHOLD (derived from PHYSIOLOGY) =====
 #define VACA_TENSION_THRESHOLD     95   // RESONANCE_MAX * 3 / 4
 #define ANT_RENDER_THRESHOLD       128  // RESONANCE_MAX + 1
+#define CLOUD_RATE_LIMIT           (SOLAR_EVAP_BASE * CAKKHU_W)
+
 
 // ===== SROTRA FFT (Whisper=400 samples, FFT buffer=512 padded) =====
 #define SROTA_N_FFT                400

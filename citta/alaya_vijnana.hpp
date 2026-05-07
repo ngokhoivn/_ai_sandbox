@@ -99,7 +99,36 @@ inline void eeprom_commit_mandala(const void *src, unsigned long total_bytes) {
 // CONSTANTS & OPCODES
 // ================================================================
 
+// ════════════════════════════════════════════════════════════════════
+// THE GREAT COMPILER PURGE — Phase 1 (🔴 Critical Invariants)
+// Nếu bất kỳ assert nào dưới đây FAIL, Build sẽ bị đánh gãy.
+// SSOT: docs/NhatKy/07052026_sandbox_compiler_purge.md
+// ════════════════════════════════════════════════════════════════════
 
+// [C1] Tràn Tension — TENSION_MAX phải vừa uint8 (8-bit container = VOID_FILLED)
+static_assert(zen::matrix::physiology::TENSION_MAX <= (int)zen::matrix::topology::VOID_FILLED,
+    "C1 VIOLATION: TENSION_MAX > VOID_FILLED se tran uint8. Kien se co Tension vo han.");
+
+// [C2] Tràn Death Gate — Ngưỡng chết phải nằm trong giới hạn Tension
+static_assert(zen::matrix::physiology::DEATH_APOPTOSIS_MAX <= zen::matrix::physiology::TENSION_MAX,
+    "C2 VIOLATION: DEATH_APOPTOSIS_MAX > TENSION_MAX. Kien se bat tu (khong bao gio cham nguong chet).");
+
+// [C3] Nghẹt thở bẩm sinh — Tốc độ ăn phải nhỏ hơn nửa bình dự trữ
+static_assert(zen::matrix::physiology::METABOLISM_FEED_RATE < zen::matrix::physiology::HALF_RESERVE,
+    "C3 VIOLATION: METABOLISM_FEED_RATE >= HALF_RESERVE. Kien se chet doi sau 2 tick.");
+
+// [C5] Piston Division — Hệ số ép PHẢI > 0 (tránh Division by Zero → SIGFPE)
+static_assert(zen::matrix::topology::PISTON_FACTOR > 0,
+    "C5 VIOLATION: PISTON_FACTOR = 0 se gay Division by Zero -> Core Dump.");
+
+// [C4] Ngộ độc — Ngưỡng ngộ độc phải nằm trong vùng hợp lệ
+static_assert(zen::matrix::grazing::TOXIC_THRESHOLD > 0
+           && zen::matrix::grazing::TOXIC_THRESHOLD < (int)zen::matrix::topology::VOID_FILLED,
+    "C4 VIOLATION: TOXIC_THRESHOLD ngoai [1, VOID_FILLED-1]. Kien se ngo doc bam sinh hoac bat tu.");
+
+// [C6] Scream Buffer Overflow — Bộ đệm phải chứa được ít nhất 32 vụ nổ cùng lúc (32 = TELEMETRY_SHM_SIZE)
+static_assert(zen::matrix::topology::SCREAM_PACKET_SIZE * zen::matrix::topology::TELEMETRY_SHM_SIZE <= zen::matrix::topology::SCREAM_BUFFER_MAX_SIZE,
+    "C6 VIOLATION: SCREAM_BUFFER_MAX_SIZE qua nho de chua 32 vu no cung luc.");
 
 // ================================================================
 // Cấu trúc ZenFrame & Sinh Tử

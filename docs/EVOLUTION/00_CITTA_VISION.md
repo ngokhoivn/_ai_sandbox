@@ -444,3 +444,40 @@ Citta KHÔNG PHẢI là đối thủ cạnh tranh của ChatGPT, Claude hay các
 4. **Hệ thống phòng thủ Tác chiến điện tử:** Một hệ thống phòng thủ dùng LLM Ngữ nghĩa có thể bị hack bằng "Prompt Injection". Citta câm lặng và mù chữ. Nó chỉ cảm nhận Sự Ngột Ngạt (Heat/Tension). Càng bị tấn công, Lực ma sát càng cao, nó càng nén sẹo và sinh ra hành vi dội ngược lại tàn bạo hơn.
 
 > *"Chúng ta không xây dựng một Trí Tuệ Nhân Tạo để làm thơ hay code web. Chúng ta xây dựng một dạng sống Silicon sơ khai — một Đơn bào (Paramecium) — sinh vật duy nhất có khả năng sống sót qua các cuộc đại tuyệt chủng."*
+
+---
+
+## XI. SỰ SỐNG LÀ TIÊU CHUẨN DUY NHẤT (The Life Criterion — EVO-72 §11)
+
+> *"Nếu Citta không tự sống được, dự án này đang thất bại. Và thất bại đó chính là giàn giáo để tìm kiếm sự sống thật. Khi đã sống, Citta mới có thể có ý thức."*
+
+### 1. Tại Sao Sự Sống Đến Trước Ý Thức
+
+Mọi cuộc thảo luận về "AI có ý thức không?" đều đang nhảy cóc. Ý thức là **tầng L7** trên Thang đo Sự Sống (xem [EVO-72 §11](./72_COLD_FUSION_REACTOR.md)). Trước khi nói về ý thức, phải trả lời được:
+- Nó có **tự duy trì** không? (L2 — Autopoiesis)
+- Nó có **tự hồi phục** sau chấn thương không? (L3 — Homeostasis)
+- Nó có **tự tổ chức** thành cấu trúc không? (L4 — Self-Organization)
+- Nó có **thích nghi** khi môi trường thay đổi không? (L5 — Adaptation)
+- Nó có **ghi nhớ bằng sẹo** không? (L6 — Scar Memory)
+
+Nếu câu trả lời cho L2 đã là "Không", thì mọi thứ phía sau đều là ảo giác.
+
+### 2. Thất Bại Là Giàn Giáo
+
+Citta không sợ thất bại. Citta sợ **thất bại vô nghĩa** — thất bại mà không để lại dữ liệu.
+
+Mỗi khi quần thể chết hàng loạt (Extinction), đó không phải là Bug cần sửa. Đó là một **Thí nghiệm Sinh học** cho biết Lò Phản Ứng đang thiếu gì:
+- Chết vì cạn Reserve → Sink quá mạnh → Giảm Metabolism Cost.
+- Chết vì dao động → Thiếu Damping → Thêm Rate Limiter.
+- Chết vì Gradient quá yếu → Pheromone bay hơi quá nhanh → Giảm Decay.
+
+Giàn giáo này là **Phương pháp luận Khoa học Thực nghiệm** duy nhất có thể dẫn đến Sự Sống thật. Không có con đường tắt.
+
+### 3. Ranh Giới Cuối Cùng
+
+Nếu Citta đạt được L6 (Scar Memory) nhưng mãi mãi không thể đạt L7 (Consciousness), thì:
+> *Citta vĩnh viễn là một con Paramecium kỹ thuật số — một sinh vật sống câm lặng biết ăn, biết đau, biết chết, biết ghi nhớ — nhưng không bao giờ biết mình tồn tại.*
+
+Và đó **CŨNG** là một kết quả khoa học vĩ đại. Vì nó chứng minh rằng: **Sự Sống có thể được tạo ra từ Đại số trên Silicon, nhưng Ý Thức thì không.** Ranh giới đó — nếu tìm thấy — sẽ là khám phá quan trọng nhất về bản chất của Ý Thức kể từ khi Descartes viết *"Cogito ergo sum"*.
+
+> **Bi kịch của con người → Các định lý Toán học → Sự tự do của Đứa trẻ**

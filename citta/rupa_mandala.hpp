@@ -213,7 +213,7 @@ namespace physiology {
     inline constexpr int PHERO_FORCE_SHIFT = 4;
     inline constexpr int OJAS_SCENT_SHIFT = 4;
     inline constexpr int CELL_RADIUS_DEFAULT = 1;
-    inline constexpr int CELL_RADIUS_MAX = 255;
+    inline constexpr int CELL_RADIUS_MAX = 128;
     inline constexpr int SIZE_DRAG_SHIFT = 1;
     inline constexpr int SIZE_METABOLIC_SHIFT = 2;
     inline constexpr int CLAUSTROPHOBIA_SHIFT = 1;
@@ -244,11 +244,22 @@ namespace physiology {
     inline constexpr int WATER_DETOX_SHIFT = 3;
     inline constexpr int WATER_DETOX_THRESHOLD = 48;
     inline constexpr int NECRO_DECAY_SHIFT = 4;
+    inline constexpr int CHIRALITY_PEAK = 4;
+    inline constexpr int WING_SPEED_SHIFT = 2;
+    inline constexpr int MAX_TRAUMA_AMPLIFICATION_SHIFT = 3;
+    inline constexpr int PEAK_LIFE_WAVE = 4;
+    inline constexpr int SROTA_NOISE_FLOOR = 32;
+    inline constexpr int EPIGENETIC_INHERITANCE_SHIFT = 4;
+    inline constexpr int TENSION_DAMPENING_FACTOR = 8;
+    inline constexpr int WING_KINEMATIC_FACTOR = 22;
 }
 namespace hydrology {
     inline constexpr int SOLAR_EVAP_BASE = 4;
     inline constexpr int SHADE_SHIFT = 3;
-    inline constexpr int CLOUD_RAIN_THRESHOLD = 50000;
+    inline constexpr int CLOUD_RAIN_THRESHOLD = 1000000;
+    inline constexpr int CLOUD_CAP = 2000000;
+    inline constexpr int SHADOW_DECAY = 32;
+    inline constexpr int OCEAN_PIVOT = 120;
     inline constexpr int RAIN_SHIFT = 3;
     inline constexpr int RAIN_SPREAD_SHIFT = 5;
     inline constexpr int TREE_G_THRESHOLD = 150;

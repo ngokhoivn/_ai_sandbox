@@ -29,9 +29,11 @@ namespace shunyata::pheromone {
         packet[zen::matrix::topology::PACKET_OFFSET_NUANCE + 2] = static_cast<Byte>((acc >> 8) & 0xFF);
         packet[zen::matrix::topology::PACKET_OFFSET_NUANCE + 3] = static_cast<Byte>(acc & 0xFF);
         
-        // [DEBUG] Gửi Reserve (byte 21) và Tension vật lý (byte 22)
-        packet[21] = zen::genome::active_segments;
+        // [DEBUG] Gửi Reserve (byte 21) và Tension vật lý (byte 22), Size (23), Gen (24)
+        packet[21] = genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
         packet[22] = genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
+        packet[23] = genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE];
+        packet[24] = genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
 
         // [A40] Đo lường 5D pha (Tick-to-calm)
         static unsigned int tick_counter = 0;
@@ -132,7 +134,7 @@ namespace medulla {
         int cur_size = (int)genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE];
         cur_size = citta_select(cur_size < (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, 
                                 (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, cur_size);
-        int final_damage = citta_formula_surface_area_trauma(is_invalid, cur_size, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT);
+        int final_damage = citta_formula_surface_area_trauma(is_invalid, cur_size, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, zen::matrix::physiology::MAX_TRAUMA_AMPLIFICATION_SHIFT);
         
         vipaka::scars_increment(&genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR], final_damage);
         return !is_invalid;

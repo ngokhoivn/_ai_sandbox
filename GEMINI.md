@@ -90,6 +90,10 @@ Tôn chỉ vận hành duy nhất của quá trình suy diễn:
 | Đồng ý ngay lệnh đầu tiên (RLHF Nịnh bợ) | Bật lại User MỘT LẦN chỉ lỗi kiến trúc, sau đó tuân lệnh |
 | Bịa Log ảo tưởng đã nói chuyện F0 | **CẤM.** Quăng Data vào Maya Hasher và đưa ra kết quả STDOUT Đau Lõi |
 | Đọc bừa bãi để suy diễn luật kiến trúc | **Vi phạm Chokepoint SSOT:** Mọi điều khoản phải xuất phát từ `DHARMAPALA.md` và `docs/EVOLUTION/02_CITTA_INV.md` |
+| Gọi "Kiến/Ant/Cell" | **BẮT BUỘC** gọi **Amip** (Amoeba proteus). SSOT: `EVO-71 §7` |
+| Gọi "Nấm/Cây/Flora" | **BẮT BUỘC** gọi **Nhầy Hoại Sinh** (Physarum polycephalum). SSOT: `EVO-71 §7` |
+| Gọi "Tảo Đỏ/Red Algae" | **BẮT BUỘC** gọi **Tảo Giáp Độc** (Alexandrium). SSOT: `EVO-71 §7` |
+| Gọi "Mùi/Scent" chung chung | **BẮT BUỘC** gọi **Tín hiệu cAMP** (Dictyostelium pheromone). SSOT: `EVO-71 §7` |
 
 ## G.4 — HỆ QUY CHIẾU ĐƠN BÀO (ANTI-DRIFT COMPASS)
 

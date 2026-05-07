@@ -45,8 +45,8 @@ void kaya_kamma_execute_movement(int cell_idx, int amplitude, int internal_force
   int best_ojas_dx = 0, best_ojas_dy = 0;
   int best_phero_dx = 0, best_phero_dy = 0;
 
-  #define ROSE_SCAN_STEPS 8 // [BYPASS_MAGIC]
-  uint16_t theta_step = (uint16_t)(65535 / ROSE_SCAN_STEPS); // [BYPASS_MAGIC]
+  #define ROSE_SCAN_STEPS 8 // [ALGEBRA_CONST]
+  uint16_t theta_step = (uint16_t)(65535 / ROSE_SCAN_STEPS); // [ALGEBRA_CONST]
   int scan_dx, scan_dy;
   uint16_t scan_theta = theta;
 

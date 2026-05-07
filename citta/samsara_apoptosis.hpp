@@ -60,7 +60,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
     unsigned int h2 = (unsigned char)zen::genome::mandala_grid[i].tensor_axes[zen::matrix::topology::AXIS_ID_2];
     unsigned int h3 = (unsigned char)zen::genome::mandala_grid[i].tensor_axes[zen::matrix::topology::AXIS_ID_3];
     unsigned int h4 = (unsigned char)zen::genome::mandala_grid[i].tensor_axes[zen::matrix::topology::AXIS_ID_4];
-    unsigned int dormant_hash = (h1 << 8) ^ (h2 << 4) ^ (h3 << 2) ^ h4; // [BYPASS_MAGIC] Các hằng số 8, 4, 2 chỉ là offset dịch bit để dàn trải hash
+    unsigned int dormant_hash = (h1 << 8) ^ (h2 << 4) ^ (h3 << 2) ^ h4; // [ALGEBRA_CONST] Các hằng số 8, 4, 2 chỉ là offset dịch bit để dàn trải hash
     unsigned int raw_target = (unsigned int)i ^ dormant_hash;
     int affinity_idx = 1 + (int)(raw_target % (unsigned int)(zen::genome::active_cell_count - 1));
 

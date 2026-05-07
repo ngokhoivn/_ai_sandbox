@@ -90,7 +90,7 @@ inline void birth_sexual_init(int child_idx, int mother_idx, int do_birth, int c
   Byte m_gen = genome::mandala_grid[mother_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
   
   // [EVO-51 §4] Kế thừa Epigenetic (Scar_bố_mẹ -> Gen_con)
-  int epigenetic_load = ((int)mother_scar >> 4) + ((int)partner_scar >> 4); // [BYPASS_MAGIC] EPIGENETIC_SHIFT = 4
+  int epigenetic_load = ((int)mother_scar >> zen::matrix::physiology::EPIGENETIC_INHERITANCE_SHIFT) + ((int)partner_scar >> zen::matrix::physiology::EPIGENETIC_INHERITANCE_SHIFT);
   int raw_next_gen = (int)m_gen + 1 + epigenetic_load;
   
   Byte next_gen = static_cast<Byte>(citta_select(raw_next_gen < zen::matrix::topology::VOID_FILLED, raw_next_gen, zen::matrix::topology::VOID_FILLED));

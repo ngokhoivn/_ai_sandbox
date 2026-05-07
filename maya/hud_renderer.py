@@ -11,7 +11,7 @@ class HudRenderer:
         self.HUD_H = HUD_H
         self.STRUCT_SIZE = STRUCT_SIZE
         
-    def render(self, frame, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_logs, current_input, debug_sobel):
+    def render(self, frame, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel):
         
         # [A21] Tối ưu: Chỉ resize nếu kích thước thực tế khác HUD_W/H
         if frame.shape[1] != self.HUD_W or frame.shape[0] != self.HUD_H:
@@ -79,8 +79,13 @@ class HudRenderer:
         cv2.putText(hud, f"Kien C++: {alive_count:,} hat", (panel_x, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
         cv2.putText(hud, f"Luc Cang: {citta_tension}", (panel_x, 90), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255) if citta_tension > 50 else (0, 255, 0), 1)
 
-        cv2.putText(hud, "=== KARMA LOGS ===", (panel_x, 130), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
-        y_offset = 160
+        # [NEW] Vẽ thêm các chỉ số Nhiệt Động Học
+        cv2.putText(hud, f"Da Day (Res): {citta_reserve}/255", (panel_x, 115), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1)
+        cv2.putText(hud, f"Beo Phi (Siz): {citta_size}/255", (panel_x, 140), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 255), 1)
+        cv2.putText(hud, f"The He (Gen): F{citta_gen}", (panel_x, 165), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (200, 200, 200), 1)
+
+        cv2.putText(hud, "=== KARMA LOGS ===", (panel_x, 200), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
+        y_offset = 230
         for log in citta_logs[-15:]:
             display_log = log[:35] + ".." if len(log) > 35 else log
             cv2.putText(hud, display_log, (panel_x, y_offset), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (200, 200, 200), 1)

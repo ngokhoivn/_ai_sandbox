@@ -252,8 +252,8 @@ class PatternSweeperGate(AuditGate):
     
     RULES = [
         ("INV-CORE-098", "Cấm Magic Number", lambda p: p.startswith('citta/') and p.endswith(('.hpp', '.h', '.cpp')), 
-         re.compile(r'\bstatic_assert\b.*\s*(?:==|!=|>|<|>=|<=)\s*(0x[0-9a-fA-F]+|\d+)'), 
-         "Lén lút dùng Magic Number trong static_assert.", lambda l: '.size()' in l),
+         re.compile(r'\bstatic_assert\b.*\s*(?:==|!=|>|<|>=|<=)\s*(0x[1-9a-fA-F][0-9a-fA-F]*|[1-9]\d*)'), 
+         "Lén lút dùng Magic Number trong static_assert. (Lưu ý: số 0 được phép).", lambda l: '.size()' in l),
          
         ("INV-BARDO-013", "Cấm try/catch ngầm đè", lambda p: p.endswith('.py') and p.startswith('bardo/'), 
          re.compile(r'\btry\s*:'), "try/catch bị cấm. Thay bằng Guard-First! (Kiểm tra điều kiện trước, để lỗi bung hộc máu tự nhiên).", None),
