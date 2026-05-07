@@ -144,7 +144,7 @@ def main():
     # 3. Khởi tạo Camera và Pre-scan Nữ hoàng
     camera_source = sys.argv[1] if len(sys.argv) > 1 else 0
     vision.initialize_camera(camera_source)
-    vision.pre_scan_queen()
+    vision.pre_scan_seed()
 
     # [EVO-63] (Round 6) TỬ CUNG MẸ (Mother's Womb Incubator)
     # Khởi tạo màng bọc Membrane với Ojas dồi dào (255) TRƯỚC KHI spawn f0.

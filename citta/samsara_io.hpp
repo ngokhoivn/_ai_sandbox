@@ -137,37 +137,8 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
 
         zen::genome::mandala_grid[i] = zen::genome::current_dna;
 
-        // [G1] Segmentation: parent CỤC BỘ trong segment
-        // [EVO-14 §FOSSIL] A47 Void Padding
-        int safe_segments_b = zen::genome::active_segments + (zen::genome::active_segments == 0);
-        int g1_seg_size_b = zen::genome::active_cell_count / safe_segments_b;
-        int g1_local_i_b = i % g1_seg_size_b;
-        int g1_root_b = (i / g1_seg_size_b) * g1_seg_size_b;
-        int g1_is_root_b = (g1_local_i_b == 0);
-        int g1_local_parent_b = (g1_local_i_b - 1) / zen::genome::active_fan_out;
-        int parent = citta_select(g1_is_root_b, i, g1_root_b + g1_local_parent_b);
-        int mapped_drawer = (g1_local_i_b - 1) % zen::genome::active_fan_out;
-
-        zen::intercellular::feedback_indriya_drawer(parent, mapped_drawer,
-            -zen::matrix::physiology::TENSION_INC_MANAS);
-
-        zen::intercellular::feedback_indriya_drawer(parent, zen::matrix::topology::MANAS_DRAWER_ID,
-            -zen::matrix::physiology::TENSION_INC_DNA);
-
-        int valid_drawer = (static_cast<unsigned>(mapped_drawer) <
-                            zen::matrix::topology::INVARIANT_PILLARS);
-        unsigned safe_drawer = citta_mask(mapped_drawer, valid_drawer);
-
-        zen::Byte child_vitality =
-            zen::genome::mandala_grid[i].shunyata_void[0];
-        zen::Byte child_tension =
-            zen::genome::mandala_grid[i]
-                .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
-        int child_alive = (child_tension < zen::matrix::topology::VOID_FILLED) &
-                          ((child_vitality > 0) | (child_tension > 0));
-
-        int nxt_pillar = child_alive;
-        zen::intercellular::feedback_invariant_pillar(parent, safe_drawer, valid_drawer, nxt_pillar);
+        // [EVO-76] Đã bãi bỏ Ouroboros Tree (Feedback Indriya/Pillar).
+        // Amip đơn bào hoạt động độc lập, không nạp tín hiệu ngược về "Parent" như tổ kiến.
       }
 
       r_idx +=

@@ -15,10 +15,6 @@ extern "C" {
 
 // 1. Ojas Attraction (Chỉ nhận Ojas, Cấm trộn Phero)
 #define CITTA_FORMULA_DENSITY_WEIGHT 4
-#define CITTA_FORMULA_EMA_ALPHA 128
-#define CITTA_FORMULA_EMA_SHIFT 8
-#define CITTA_FORMULA_ELECTION_DENSITY_WEIGHT 10
-#define CITTA_FORMULA_MOVEMENT_TAX_SHIFT 1
 
 // Bitwise multiply by 5 (CAKKHU_OJAS_GAIN) = (ojas << 2) + ojas
 static inline int32_t citta_formula_ojas_weighted(int32_t ojas) {
@@ -35,19 +31,9 @@ static inline int32_t citta_formula_density_crush(int32_t raw_ojas,
          (eff_density * CITTA_FORMULA_DENSITY_WEIGHT) + noise;
 }
 
-// 3. Movement Inertia EMA
-static inline int32_t citta_formula_inertia_ema(int32_t raw_step,
-                                                int32_t last_step) {
-  return last_step + ((CITTA_FORMULA_EMA_ALPHA * (raw_step - last_step)) >>
-                      CITTA_FORMULA_EMA_SHIFT);
-}
 
-// 5. Queen Election Score (Phase Space C5)
-static inline int32_t citta_formula_election_score(int32_t q1, int32_t q2,
-                                                   int32_t q3, int32_t q4,
-                                                   int32_t q5) {
-  return q1 + q2 + q3 + q4 + q5; // Trọng số đều = Homeostasis (A45)
-}
+
+
 
 // 6. Tension Pump (Sankhara)
 static inline int32_t citta_formula_tension_pump(int32_t old_tension,
@@ -85,30 +71,9 @@ static inline int32_t citta_formula_giant_phero(int32_t base_phero,
   return base_phero + (size - default_size);
 }
 
-// M-5: [1.Ten × 6.Vel] Panic Flight (Chạy trốn tử thần)
-// Hoảng loạn làm tăng nội lực vận tốc di chuyển
-// tension=0 → +0, tension=255 → +7 (trên nền base=1)
-// [EVO-55 P2] Dùng Hridaya nén gia tốc. Càng hoảng loạn càng chạy nhanh nhưng
-// sẽ hụt hơi ở đỉnh.
-static inline int32_t citta_formula_panic_flight(int32_t base_velocity,
-                                                 int32_t tension,
-                                                 int32_t max_tension,
-                                                 int32_t shift) {
-  int32_t flight_boost =
-      citta_formula_hridaya_static(tension, max_tension, shift);
-  return base_velocity + flight_boost;
-}
 
-// M-6: [8.Phe × 1.Ten] Pheromone Panic Resonance (Cộng hưởng hoảng loạn)
-// Mùi hóa học nồng nặc gây ngột ngạt và hoảng loạn
-// [EVO-55 P2] Nén mức hoảng loạn lây nhiễm bằng Hridaya. Ngửi quá nhiều máu
-// cũng bị lờn mùi. scent_nav ∈ [0..510], max_scent = 510. Dải đủ rộng cho
-// half-sin.
-static inline int32_t citta_formula_phero_panic_resonance(int32_t scent,
-                                                          int32_t max_scent,
-                                                          int32_t shift) {
-  return citta_formula_hridaya_static(scent, max_scent, shift);
-}
+
+// M-6: [8.Phe × 1.Ten]
 
 // M-7: [9.Siz × 3.Sca] Surface Area Trauma (Diện tích chấn thương)
 // Tế bào càng lớn, sát thương nhận vào khi bị tấn công càng nhân lên.
@@ -173,98 +138,11 @@ static inline int32_t citta_formula_self_mutilation(int32_t tension,
 // THE RESPIRATORY CYCLE (Vòng Lặp Hô Hấp Kim Tự Tháp - 01/05/2026)
 // =========================================================================
 
-// 7. PB-6: Bipolar Phase Tensor (Mùi Tích cực / Tiêu cực đối với sinh sản)
-// Ánh xạ 5 Pha thành Vector cực tính (Gradient = SCENT_BIPOLAR_GRADIENT_BASE -
-// 2*phase)
-static inline int32_t citta_formula_bipolar_scent(int32_t raw_scent,
-                                                  int32_t phase_mask,
-                                                  int32_t inten_mask,
-                                                  int32_t shift_val,
-                                                  int32_t base_gradient) {
-  int32_t phase_idx = (raw_scent & phase_mask) >> shift_val; // [0..4]
-  int32_t gradient = base_gradient - (phase_idx << 1);
-  int32_t intensity = raw_scent & inten_mask;
 
-  // Lượng tử hóa Gradient thành Shift 2^n
-  int32_t abs_grad = citta_abs(gradient);
-  int32_t shifted = intensity >> citta_select(abs_grad > 0, abs_grad - 1, 0);
-  int32_t grad_sign = citta_sign(gradient);
-  int32_t net_scent =
-      citta_mask(shifted, grad_sign > 0) - citta_mask(shifted, grad_sign < 0);
-  int32_t is_not_void = -(phase_idx > 0);
-  return net_scent & is_not_void;
-}
 
-// 9. PB-7: Biological Birth Gate (Đơn bào G1 Checkpoint + Đa bào Quorum)
-// Tầng Đơn bào: birth_timer == 0 (Cell Cycle)
-// Tầng Đa bào: no nội tại + mật độ thấp + ít mùi chết
-// [02/05 — Cặp 3→1] Xóa has_food: Lõi Citta câm lặng, chỉ biết reserve (No nội
-// tại). Ojas (thức ăn ngoại lai) ảnh hưởng metabolism tại Kaya, KHÔNG chặn
-// birth tại Citta.
-static inline int32_t
-citta_formula_birth_gate_v2(int32_t birth_timer, int32_t reserve, int32_t ojas,
-                            int32_t density, int32_t necromone,
-                            int32_t threshold_reserve, int32_t density_max,
-                            int32_t necromone_block) {
-  (void)ojas; // Giữ signature cho ABI — Kaya vẫn truyền, Lõi bỏ qua
-  int timer_ok = -(birth_timer == 0);
-  int fed = -(reserve >= threshold_reserve);
-  int safe_pop = -(density < density_max);
-  int low_death = -(necromone < necromone_block);
-  return timer_ok & fed & safe_pop & low_death;
-}
 
-// =========================================================================
-// [EVO-51] Tái định nghĩa: Biên Độ Cánh Bướm (Wing Amplitude)
-// Trước: Tốc độ di chuyển tĩnh = f(reserve)
-// Sau:   Biên độ quét radar = f(reserve) × (1 - tension/255)
-// Bướm trẻ (tension thấp): quét xa. Bướm già (tension cao): quét gần.
-// =========================================================================
-static inline int32_t
-citta_formula_wing_amplitude(int32_t reserve, int32_t tension, int32_t scar,
-                             int32_t tension_max, int32_t base_amplitude,
-                             int32_t shift_factor) {
-  // Sức mạnh cơ bản từ dự trữ (No → mạnh, Đói → yếu), strength in [0, 63]
-  int32_t strength = citta_half_sin(reserve, tension_max, 0); // [PENDING_MAGIC]
-  // Suy giảm theo tuổi: [0, 255]
-  int32_t age_decay =
-      citta_void_padding_i32(tension_max) - tension; // [PENDING_MAGIC]
-  // Cánh rách: [0, 255]
-  int32_t wing_health =
-      citta_void_padding_i32(tension_max) - scar; // [PENDING_MAGIC]
 
-  int64_t raw_amp = (int64_t)base_amplitude * (int64_t)strength *
-                    (int64_t)age_decay * (int64_t)wing_health;
-  int32_t amplitude = (int32_t)(raw_amp >> shift_factor);
-  // Tối thiểu 1 pixel (bướm sắp chết vẫn quét được 1 ô xung quanh)
-  return citta_select(amplitude > 0, amplitude, 1); // [PENDING_MAGIC]
-}
 
-// 12. PB-7: Migration Pressure — Overfed + đông → boost tốc độ (thay S6
-// tension) Cell no mà không đẻ được → chạy ra vùng trống thay vì nổ chết
-// [EVO-57 §FOSSIL] Triệt tiêu GRAZING_TOXIC_THRESHOLD. Sử dụng Cân Bằng Thẩm
-// Thấu.
-static inline int32_t citta_formula_migration_pressure(int32_t reserve,
-                                                       int32_t density,
-                                                       int32_t density_shift,
-                                                       int32_t boost) {
-  // [EVO-72 §Round 1] Sửa lỗi tràn bitshift (<< sang >>) để giới hạn lực cản
-  // khuếch tán
-  int diffusion_resistance = density >> density_shift;
-  int migration_pressure = diffusion_resistance - reserve;
-  int is_overcrowded = -(migration_pressure > 0);
-  return boost & is_overcrowded; // 0 hoặc MIGRATION_BOOST
-}
-
-// 13. PB-7: Trophallaxis — Truyền thức ăn qua Hố Giun (Fick's Law rời rạc)
-// Cell no truyền reserve cho cell đói qua mạng lưới hàng xóm
-// transfer > 0: cho đi. transfer < 0: nhận. transfer = 0: cân bằng.
-// A21 Bảo toàn: tổng reserve giảm nhẹ do tax (nhiệt trao đổi chất)
-static inline int32_t citta_formula_trophallaxis(int32_t my_reserve,
-                                                 int32_t neighbor_reserve,
-                                                 int32_t shift) {
-  return (my_reserve - neighbor_reserve) >> shift;
-}
 
 // 14. PB-7: Venous Trail Pheromone (Pha 2 - Mùi Trụ)
 static inline int32_t citta_formula_venous_trail(int32_t reserve,
@@ -285,31 +163,9 @@ static inline int32_t citta_formula_death_excretion(int32_t scar, int32_t shift,
   return (phase_mask | intensity) & is_leaking;
 }
 
-// 16. PB-8: Pheromone Decay (Giữ nguyên Pha, giảm cường độ)
-static inline int32_t citta_formula_pheromone_decay(int32_t current_scent,
-                                                    int32_t decay_rate,
-                                                    int32_t inten_mask,
-                                                    int32_t phase_mask) {
-  int intensity = current_scent & inten_mask;
-  int phase = current_scent & phase_mask;
-  int decayed = intensity - decay_rate;
-  int alive = -(decayed > 0);
-  return (phase | (decayed & inten_mask)) & alive;
-}
 
-// 17. XOR Crossover (Lai tạo Đực/Cái)
-// Trộn 32-byte DNA bằng mask (từ Sẹo của cha mẹ). A33: Branchless.
-#define CITTA_FORMULA_DNA_SIZE 32
-#define CITTA_FORMULA_BYTE_MASK 7
-static inline void citta_formula_crossover(unsigned char *child,
-                                           const unsigned char *male,
-                                           const unsigned char *female,
-                                           unsigned char mask) {
-  for (int i = 0; i < CITTA_FORMULA_DNA_SIZE; ++i) {
-    int bit = (mask >> (i & CITTA_FORMULA_BYTE_MASK)) & 1;
-    child[i] = (unsigned char)citta_select(bit, (int)male[i], (int)female[i]);
-  }
-}
+
+
 
 // 18. [EVO-58] Courtship Pheromone Emit (Chirality — Mù Giới Tính)
 // Mọi cell phát CÓ CÙNG MỘT loại mùi (Pha 1 Genesis + Cường độ ∝ Reserve).
@@ -492,6 +348,8 @@ static inline uint8_t citta_formula_hsv_in_range(int32_t is_in_range) {
   return (uint8_t)citta_select(is_in_range, 0xFF, 0x00); // [ALGEBRA_CONST]
 }
 
+
+
 // =====================================================================
 // SROTA RAKTA (THÍNH GIÁC) SSOT FORMULAS (#60 - #62)
 // =====================================================================
@@ -550,6 +408,8 @@ static inline uint8_t citta_formula_hsv_inRange_selector(
   return citta_formula_hsv_in_range(is_in_range);
 }
 
+
+
 // #65: Srota Audio Context Selector (A33)
 static inline int32_t citta_formula_srota_ctx_select(int32_t is_exp_ctx,
                                                      int32_t exp_ctx,
@@ -583,29 +443,7 @@ static inline int32_t citta_formula_srota_abs_diff(int32_t diff) {
   return citta_abs(diff);
 }
 
-// =========================================================================
-// [EVO-51] CÁNH BƯỚM — Rose Curve Navigation
-// =========================================================================
 
-// #68: Rose Wing — Tọa độ đầu cánh cho Navigation [EVO-51 §2]
-// Thay thế MCMC 4 hướng cố định bằng k hướng do trạng thái nội tại quyết định.
-// k = reserve / (velocity + 1): No+Chậm → nhiều cánh (tuần tra), Đói+Nhanh → 1
-// cánh (săn mồi) theta tăng mỗi tick (tick_salt * THETA_STEP), overflow tự
-// nhiên qua uint16_t amplitude = bán kính quét trên membrane (5-10 pixel)
-//
-// Axiom: A33 (Zero-Branching), A45 (Chokepoint — 1 primitive, 3 cách đọc)
-// Cross-ref: EVO-51 §8.3
-static inline void citta_formula_rose_wing(int32_t *dx, int32_t *dy,
-                                           int32_t reserve, int32_t velocity,
-                                           uint16_t theta, int32_t amplitude) {
-  // k = Reserve / (Velocity + 1) — Cánh Quỹ Đạo (EVO-50 §3.3)
-  int32_t k_q4 = citta_q4_ratio(reserve, velocity + 1); // [PENDING_MAGIC]
-  // Clamp k vào [1, 128] cánh (Q4.4: [16, 2048]) tránh k=0 (vô hình) và k quá
-  // lớn (tê liệt CPU)
-  k_q4 = citta_clamp(k_q4, 16, 2048); // [ALGEBRA_CONST]
-  // Primitive duy nhất — Kỳ Quan 15
-  citta_rose_point(dx, dy, theta, k_q4, amplitude);
-}
 
 // =========================================================================
 // [EVO-55] ĐỒNG HỒ NGOẠI DI TRUYỀN (Epigenetic Clock)
@@ -679,13 +517,7 @@ static inline int32_t citta_formula_thermodynamic_dilution(int32_t resource,
   return resource / safe_quorum;
 }
 
-// #74: Kiến Tạo Bình Nguyên Lục Địa (Plateau Genesis — INV-EARTH-071)
-// Cắt bằng đỉnh núi nhọn thành một cao nguyên phẳng (ocean_factor = 0).
-// Trả về khoảng cách từ R đến biên của Bình Nguyên.
-static inline int32_t citta_formula_plateau_genesis(int32_t abs_diff,
-                                                    int32_t radius) {
-  return citta_select(abs_diff > radius, abs_diff - radius, 0);
-}
+
 
 #ifdef __cplusplus
 }

@@ -65,7 +65,7 @@ class CakkhuVision:
             return True, fc
         return False, None
 
-    def pre_scan_queen(self):
+    def pre_scan_seed(self):
         _pre_spawn_done = False
         if not self.use_simulated:
             ret, _fc = self.fetch_raw_frame()
@@ -88,26 +88,26 @@ class CakkhuVision:
                 
                 # Tìm Lục Địa lớn nhất (Largest Contour)
                 contours, _ = cv2.findContours(combined_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-                _queens = []
+                _seeds = []
                 for cnt in contours:
                     if cv2.contourArea(cnt) > 500: # Lọc nhiễu
                         M = cv2.moments(cnt)
                         if M["m00"] != 0:
                             cx = int(M["m10"] / M["m00"])
                             cy = int(M["m01"] / M["m00"])
-                            _queens.append((cx, cy))
+                            _seeds.append((cx, cy))
                 
-                if len(_queens) > 0:
-                    with open('/dev/shm/queen_spawn.bin', 'wb') as _f:
-                        _f.write(struct.pack('B', min(len(_queens), 5))) # Max 5 queens
-                        for _qx, _qy in _queens[:5]:
+                if len(_seeds) > 0:
+                    with open('/dev/shm/citta_spawn.bin', 'wb') as _f:
+                        _f.write(struct.pack('B', min(len(_seeds), 5))) # Max 5 seeds
+                        for _qx, _qy in _seeds[:5]:
                             _f.write(struct.pack('<HH', _qx, _qy))
                     _pre_spawn_done = True
-                    print(f"[FLY-EYE] Pre-scan: {len(_queens)} Queen(s) nặn từ Lục Địa Vật Lý: {_queens}")
+                    print(f"[FLY-EYE] Pre-scan: {len(_seeds)} Seed(s) nặn từ Lục Địa Vật Lý: {_seeds}")
 
         if not _pre_spawn_done:
-            print("[FLY-EYE] Không tìm thấy Lục Địa Da. Queen fallback tâm bản đồ.")
-            with open('/dev/shm/queen_spawn.bin', 'wb') as _f:
+            print("[FLY-EYE] Không tìm thấy Lục Địa Da. Seed fallback tâm bản đồ.")
+            with open('/dev/shm/citta_spawn.bin', 'wb') as _f:
                 _f.write(struct.pack('B', 1))
                 _f.write(struct.pack('<HH', self.MAP_W//2, self.MAP_H//2))
 

@@ -20,7 +20,7 @@ def calc_ant_density(citta_active_cells, map_w, map_h, struct_size, emission_rat
                 for i in range(citta_active_cells):
                     offset = i * struct_size
                     if offset + struct_size <= len(cell_data):
-                        cx, cy, mass, is_queen, _pad = struct.unpack('<HHhBB', cell_data[offset:offset+struct_size])
+                        cx, cy, mass, is_pacemaker, _pad = struct.unpack('<HHhBB', cell_data[offset:offset+struct_size])
                         if mass != 0:
                             alive_count += 1
                             if 0 <= cx < map_w and 0 <= cy < map_h:

@@ -376,79 +376,33 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
     }
 
     // ════════════════════════════════════════════════════════
-    // [S6 — EVO-63 Round 23: OVERFED → MIGRATION]
-    // > [!WARNING] [BỊ BÃI BỎ TỪ EVO-63 Round 23]
-    // > Force Birth (bơm +SHUNYATA_VOID_INC Tension vào amip không phân bào)
-    // > vi phạm A55 Hemodynamic + INV-CORE-UNCAGED. Đã xóa sổ.
-    // > Năng lượng thừa xả qua Venous Trail + Migration Boost.
-    // > Áp suất mật độ (crowding_panic + density_crush) tự giải quyết.
-    // Axiom: A21 (năng lượng đi qua Di cư), A33 (branchless)
+    // [EVO-76] AMOEBA PSEUDOPOD MOVEMENT (CHUYỂN ĐỘNG CHÂN GIẢ)
+    // Amip không có cánh (Wing), không bay hoảng loạn (Panic Flight).
+    // Amip chỉ có Nội Lực Bò Trườn cơ bản. Tầm quét chân giả (scan amplitude) 
+    // tỉ lệ thuận với kích thước cơ thể (cur_size).
     // ════════════════════════════════════════════════════════
     {
       int cur_reserve =
           (int)zen::genome::current_dna
               .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
-      int bt =
-          (int)zen::genome::current_dna
-              .shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER];
-      unsigned short sx = 0, sy = 0;
-      kaya_alaya_get_coords(i, &sx, &sy);
-      int local_d = kaya_alaya_get_density((int)sx, (int)sy);
-      // Wave 5: Diffusion Pressure replaces crowded threshold
-      int diffusion_resistance =
-          local_d >> zen::matrix::physiology::DENSITY_RESISTANCE_SHIFT;
-
-      // [EVO-51] Wing Amplitude (Biên độ cánh suy giảm theo Tension và Scar)
-      int cur_tension =
-          zen::genome::current_dna
-              .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
       int cur_scar =
           (int)zen::genome::current_dna
               .shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR];
-      // [EVO-66 §Trụ3] Đọc kích thước cơ thể cho Gradient Amplitude
+      
       int cur_size =
           (int)zen::genome::current_dna
               .shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE];
       cur_size = citta_select(
           cur_size < (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
           (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, cur_size);
-      // [EVO-66 §Trụ3] Gradient Amplitude: base_amp trồi sinh từ kích thước cơ
-      // thể half_sin(size, MAX, 0) → Đỉnh Bình Nguyên tại size=128, teo về 0 ở
-      // 2 cực size=3 → ~2px, size=10 → ~8px (≡ giá trị cũ), size=128 → ~63px
-      int base_amp = citta_half_sin(
-          cur_size, (int)zen::matrix::physiology::CELL_RADIUS_MAX,
-          0);
-      int wing_amp = citta_formula_wing_amplitude(
-          cur_reserve, cur_tension, cur_scar,
-          zen::matrix::physiology::TENSION_MAX, base_amp,
-          zen::matrix::physiology::WING_KINEMATIC_FACTOR);
-      // [EVO-66 §Trụ3] Min amplitude = kích thước cơ thể (mù tới mức chỉ thấy
-      // chính mình)
-      wing_amp = citta_formula_cascade_select(
-          -(wing_amp < (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT),
-          (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, wing_amp) & not_spore;
-      int sin_speed = wing_amp >> zen::matrix::physiology::WING_SPEED_SHIFT;
-      int mig_boost = citta_formula_migration_pressure(
-          cur_reserve, local_d,
-          zen::matrix::physiology::DENSITY_RESISTANCE_SHIFT,
-          zen::matrix::physiology::MIGRATION_BOOST);
-      // [EVO-12 §FOSSIL] Tính Nội Lực (Internal Force) và truyền ra Màng
-      // sin_speed ∈ [0,2] → << 1 → [0,4]
-      // mig_boost ∈ {0,3} → << 1 → {0,6}
-      // Tổng max = 10 → Terminal Velocity = 10 pixels/tick (~0.5s ramp-up)
-      // [M-5: Ten×Vel] Panic Flight (Chạy trốn tử thần)
-      int flight_boost = citta_formula_panic_flight(
-          1,
-          (int)zen::genome::current_dna
-              .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION],
-          (int)zen::matrix::topology::VOID_FILLED,
-          zen::matrix::physiology::PANIC_FLIGHT_SHIFT);
-      int internal_force = flight_boost + (sin_speed << 1) + (mig_boost << 1);
 
-      // [EVO-76] Xóa bỏ Lão Suy (Senility Drag) và Què Quặt (Cripple)
+      // Tầm với chân giả (Radar Scan Amplitude) = kích thước cơ thể
+      int wing_amp = cur_size; 
 
-      // [9.Siz × 6.Vel] Viscous Size Drag (Đại lượng vô hướng lượng tử)
-      // cur_size đã được đọc ở [EVO-66 §Trụ3] phía trên
+      // Nội lực bò trườn cơ bản (Basal Crawling Effort)
+      int internal_force = 1;
+
+      // [EVO-76] Viscous Size Drag (Lực cản nhớt môi trường)
       internal_force = citta_formula_viscous_size_drag(
           cur_size, internal_force, zen::matrix::topology::DRAWER_COUNT, 1);
 

@@ -143,15 +143,15 @@ int kaya_alaya_get_density(int x, int y) {
 }
 
 int kaya_get_spawn_count(void) {
-  int fd = zen_abi_open("/dev/shm/queen_spawn.bin", ZEN_O_RDONLY, 0);
+  int fd = zen_abi_open("/dev/shm/citta_spawn.bin", ZEN_O_RDONLY, 0);
   int valid_fd = -(fd > 0);
 
   unsigned char n_buf[1] = {1};
   zen_abi_read(citta_select(valid_fd, fd, -1), n_buf, 1);
   zen_abi_close(citta_select(valid_fd, fd, -1));
 
-  int n_queens = (int)n_buf[0];
-  int safe_n = citta_select(n_queens > 63, 63, n_queens);
+  int n_seeds = (int)n_buf[0];
+  int safe_n = citta_select(n_seeds > 63, 63, n_seeds);
   safe_n = citta_select(safe_n < 1, 1, safe_n);
   return safe_n;
 }
@@ -160,9 +160,9 @@ static int spawn_shm_noop(int fd, int max_cells) { return 0; }
 static int spawn_shm_actual(int fd, int max_cells) {
   unsigned char n_buf[1];
   zen_abi_read(fd, n_buf, 1);
-  int n_queens = (int)n_buf[0];
+  int n_seeds = (int)n_buf[0];
 
-  int safe_n = citta_select(n_queens > 63, 63, n_queens);
+  int safe_n = citta_select(n_seeds > 63, 63, n_seeds);
   safe_n = citta_select(safe_n < 1, 1, safe_n);
 
   int seg_size = max_cells / safe_n;
@@ -187,7 +187,7 @@ static int spawn_shm_actual(int fd, int max_cells) {
 
 int kaya_spawn_from_shm(int max_cells) {
   // [EVO-12 §FOSSIL] Tịnh hóa Branchless
-  int fd = zen_abi_open("/dev/shm/queen_spawn.bin", ZEN_O_RDONLY, 0);
+  int fd = zen_abi_open("/dev/shm/citta_spawn.bin", ZEN_O_RDONLY, 0);
   int (*fns[2])(int, int) = { spawn_shm_noop, spawn_shm_actual };
   return fns[(fd > 0) & 1](fd, max_cells);
 }

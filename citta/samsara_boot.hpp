@@ -23,9 +23,9 @@ extern "C" void kaya_alaya_set_tension(int cell_idx, unsigned char tension);
 extern "C" void kaya_alaya_set_scar(int cell_idx, unsigned char scar);
 extern "C" void kaya_alaya_set_gen(int cell_idx, unsigned char gen);
 extern "C" void kaya_alaya_set_radius(int cell_idx, unsigned char radius);
-extern "C" void kaya_alaya_set_queen(int cell_idx, int is_queen);
-extern "C" int kaya_alaya_is_queen(int cell_idx);
-extern "C" void kaya_alaya_clear_all_queens();
+extern "C" void kaya_alaya_set_pacemaker(int cell_idx, int is_pacemaker);
+extern "C" int kaya_alaya_is_pacemaker(int cell_idx);
+extern "C" void kaya_alaya_clear_all_pacemakers();
 extern "C" void kaya_alaya_init(int max_cells);
 
 extern "C" int kaya_alaya_get_mass(int cell_idx);

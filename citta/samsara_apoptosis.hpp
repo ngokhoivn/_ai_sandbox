@@ -82,21 +82,6 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
       kaya_kamma_set_scent(i, (unsigned char)(death_scent & (-explode)));
     }
 
-    // ════════════════════════════════════════════════════════════
-    // [PB-7 — TROPHALLAXIS] Truyền thức ăn qua Hố Giun
-    // Fick's Law: reserve chảy từ cell no → cell đói
-    // Chạy MỌI TICK (không chỉ khi nổ) — cell sống chia sẻ liên tục
-    // Cùng 4 hàng xóm: parent, left, right, affinity
-    // Axiom: A21 (Bảo toàn), A33 (branchless)
-    // ════════════════════════════════════════════════════════════
-    {
-      int alive =
-          -(zen::genome::mandala_grid[i]
-                .shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] > 0);
-      zen::intercellular::trophallaxis_share(i, parent, alive);
-      zen::intercellular::trophallaxis_share(i, affinity_idx, alive);
-    }
-
     // [SUB-BEACON] B5b: Neighbor writes done
     int dbg_fd_b5b = citta_select(dbg_tick < DBG_TICK_LIMIT,
                                   zen::matrix::system::SYS_STDERR, -1);
@@ -197,11 +182,6 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
   }
   zen::genome::alive_count = alive_acc;
 
-  // [GIẢI PHẪU 28/04/2026] Khối render dispatch đã bị cắt bỏ.
-  // Lý do: render_dummy = no-op. kaya_kamma_render = no-op (cả stub lẫn
-  // bardo). Render thật do Python HUD đọc /dev/shm/citta_pheromone.bin.
-  // RENDER_INTERVAL=200 là Magic Number BYPASS_MAGIC — xóa = giảm Entropy.
-  // Nếu cần render callback tương lai: tái triển khai tại thời điểm đó.
 
   // [DEBUG BEACON] B6: Qua apoptosis loop
   int dbg_fd_b6 = citta_select(dbg_tick < DBG_TICK_LIMIT,
