@@ -127,33 +127,9 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
           food_only, (int)zen::matrix::topology::VOID_FILLED,
           zen::matrix::physiology::FEED_COMPRESS_SHIFT);
 
-      // 2. Kẹp lượng ăn bằng giới hạn Ngộ Độc (không ăn quá khả năng tiêu hóa)
-      int ojas_feed =
-          citta_min(raw_ojas_feed, (int)zen::matrix::grazing::TOXIC_THRESHOLD);
+      // 2. Lượng hấp thụ thuần (không còn giới hạn ngộ độc ảo)
+      int ojas_feed = raw_ojas_feed;
 
-      // 3. Trừ đi lượng ĐÃ ĂN từ mặt đất để bảo toàn năng lượng
-      kaya_kamma_set_grazing(i, (unsigned char)ojas_feed);
-
-      // ════════════════════════════════════════════════════════
-      // [EVO-64] NGỘ ĐỘC CỎ (Toxic Overfeeding)
-      // Ojas > TOXIC_THRESHOLD → Phần dư qua Half-Sin → XOR Tension
-      // Half-Sin tạo đỉnh Bình Nguyên (plateau), XOR tạo rối loạn nhịp.
-      // Ăn ít = sống. Ăn nhiều = rối loạn nhịp tim → chết.
-      // ════════════════════════════════════════════════════════
-      int toxic_excess = food_only - (int)zen::matrix::grazing::TOXIC_THRESHOLD;
-      int toxic_dose =
-          citta_half_sin(citta_select(toxic_excess > 0, toxic_excess, 0),
-                         (int)zen::matrix::grazing::TOXIC_MAX_DOMAIN,
-                         (int)zen::matrix::grazing::TOXIC_SHIFT);
-      zen::genome::dna_punish_tension(toxic_dose);
-
-      // > [!WARNING] [EVO-66 AUDIT]
-      // `food_only` bị clamp sau khi `ojas_feed` đã được tính ở trên.
-      // Tuy nhiên nó chỉ được dùng để quyết định cờ `is_feeding` phía dưới.
-      // (food_only > 0 tương đương với TOXIC_THRESHOLD > 0 nên is_feeding vẫn
-      // đúng). Kẹp dinh dưỡng: chỉ hấp thụ tối đa TOXIC_THRESHOLD
-      food_only =
-          citta_min(food_only, (int)zen::matrix::grazing::TOXIC_THRESHOLD);
       // [EVO-55 §5.2] Quang Hợp Liên Tục — Không còn 3 pha (Solar/Lunar)
       int is_feeding = -(food_only > 0);
       int is_starving = ~is_feeding;
@@ -276,11 +252,6 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
           (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, cur_radius);
       int size_tax =
           cur_radius >> zen::matrix::physiology::SIZE_METABOLIC_SHIFT;
-      // [M-4: Ten×Siz] Thuế béo phì: Tế bào lớn chịu Tension nội tại
-      int claustro_tax = citta_formula_claustrophobia_tax(
-          cur_radius, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
-          zen::matrix::physiology::CLAUSTROPHOBIA_SHIFT);
-      zen::genome::dna_punish_tension(claustro_tax);
 
       // [EVO-55 P2: 1.Ten×2.Res & 3.Sca×2.Res]
       // Đọc Tension và Scar hiện tại để tính thuế Tâm lý học
@@ -318,15 +289,11 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
                            << zen::matrix::physiology::DENSITY_PANIC_SHIFT;
       zen::genome::dna_punish_tension(crowding_panic);
 
-      // [EVO-55] [8.Phe × 3.Sca] Bỏng Axit (Ăn mòn lớp vỏ)
-      int acid_burn = citta_formula_acid_burn(
-          abs_scent, zen::matrix::physiology::ACID_BURN_SHIFT);
-
-      // 2. Cân bằng động lực học Sẹo: +Crush +Mutilation +Acid -Healing
+      // 2. Cân bằng động lực học Sẹo: +Crush +Mutilation -Healing
       int crush_damage =
           t6_density >> zen::matrix::physiology::DENSITY_CRUSH_SHIFT;
       int net_scar_delta =
-          crush_damage + acid_burn + self_mutilation - natural_healing;
+          crush_damage + self_mutilation - natural_healing;
       cur_scar = citta_clamp(cur_scar + net_scar_delta, 0,
                              (int)zen::matrix::topology::VOID_FILLED);
       zen::genome::current_dna
@@ -766,23 +733,13 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
             -(cur_reserve >= ((int)zen::matrix::topology::VOID_FILLED -
                               ((int)zen::matrix::topology::VOID_FILLED >> 2)));
 
-        // [EVO-55] [2.Res × 9.Siz] Teo Tóp Sinh Tồn
-        int starved_size = citta_formula_somatic_atrophy(
-            cur_reserve, cur_sz, zen::matrix::physiology::RESERVE_ATROPHY_SHIFT,
-            (int)zen::matrix::topology::VOID_FILLED);
+        // [EVO-55] Teo Tóp Sinh Tồn đã được xóa bỏ (Giao lại cho hệ thống Màng & Tảo Giáp)
 
         int grown = citta_clamp(
             cur_sz + 1, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
             effective_max_sz);
-        int shrunk = citta_clamp(
-            starved_size, (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
-            effective_max_sz);
-        int is_starving_shrink =
-            -(cur_reserve < (int)zen::matrix::physiology::HALF_RESERVE);
 
-        int nxt_sz =
-            citta_select(is_obese_grow, grown,
-                         citta_select(is_starving_shrink, shrunk, cur_sz));
+        int nxt_sz = citta_select(is_obese_grow, grown, cur_sz);
         // nxt_sz cũng phải clamp lại một lần cuối phòng trường hợp cur_sz đang
         // > effective_max_sz (khi cha mẹ to đẻ con lùn)
         nxt_sz = citta_clamp(nxt_sz,

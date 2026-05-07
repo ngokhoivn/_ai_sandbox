@@ -925,17 +925,17 @@ class SomaticAtrophyGate(AuditGate):
     def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
         v = []
         if file_path == "samsara_matrix.json":
-            required_shifts = ["RESERVE_ATROPHY_SHIFT", "SCAR_CRIPPLE_SHIFT", "VELOCITY_WIND_SHIFT", "SENILITY_DRAG_SHIFT", "OLD_AGE_SCENT_SHIFT", "ACID_BURN_SHIFT"]
+            required_shifts = ["SCAR_CRIPPLE_SHIFT", "VELOCITY_WIND_SHIFT", "SENILITY_DRAG_SHIFT", "OLD_AGE_SCENT_SHIFT"]
             if not all(shift in content for shift in required_shifts):
                 v.append(Violation(self.gate_id, "TỬ HÌNH", file_path, 0,
-                    "[EVO-55] THIẾU HỆ SỐ HOẠI TỬ! Cần 6 Shift mỏ neo cho Teo Tóp, Què Quặt, Gió, Lão Suy, Mùi Già, và Bỏng Axit."))
+                    "[EVO-55] THIẾU HỆ SỐ HOẠI TỬ! Cần 4 Shift mỏ neo cho Què Quặt, Gió, Lão Suy, và Mùi Già."))
         elif file_path == "citta/formula_registry.hpp":
-            required_formulas = ["citta_formula_somatic_atrophy", "citta_formula_scar_cripple", "citta_formula_velocity_wind", "citta_formula_senility_drag", "citta_formula_old_age_scent", "citta_formula_acid_burn"]
+            required_formulas = ["citta_formula_scar_cripple", "citta_formula_velocity_wind", "citta_formula_senility_drag", "citta_formula_old_age_scent"]
             if not all(f in content for f in required_formulas):
                 v.append(Violation(self.gate_id, "TỬ HÌNH", file_path, 0,
-                    "[EVO-55] THIẾU PHẪU THUẬT! Chưa định nghĩa đủ 6 O(1) primitives cho Combo Hoại Tử Toàn Diện."))
+                    "[EVO-55] THIẾU PHẪU THUẬT! Chưa định nghĩa đủ 4 O(1) primitives cho Combo Hoại Tử Toàn Diện."))
         elif file_path == "citta/samsara_metabolism.hpp":
-            if "citta_formula_somatic_atrophy" not in content or "citta_formula_senility_drag" not in content or "citta_formula_acid_burn" not in content:
+            if "citta_formula_senility_drag" not in content:
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
                     "[EVO-55] CHƯA NHÚNG CÁP TENSEGRITY! Vòng lặp chuyển hóa phải chứa đầy đủ sự Hoại Tử vật lý."))
         return v

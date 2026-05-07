@@ -124,17 +124,6 @@ citta_formula_surface_area_trauma(int32_t base_damage, int32_t size,
   return base_damage << citta_mask(safe_shift, is_pos);
 }
 
-// M-4: [1.Ten × 9.Siz] Claustrophobia Tax (Thuế béo phì)
-// Tuyến tính có ngưỡng: chỉ phạt khi size > default.
-// size=1→0, size=2→weight, size=3→2*weight, size=4→3*weight
-static inline int32_t citta_formula_claustrophobia_tax(int32_t size,
-                                                       int32_t default_size,
-                                                       int32_t weight_shift) {
-  int32_t excess = size - default_size;
-  int32_t is_pos = -(excess > 0);
-  return (excess << weight_shift) & is_pos;
-}
-
 // M-8: [6.Vel × 1.Ten] Kinetic Friction (Ma sát động năng)
 // Vận tốc cao xé rách không gian, tạo ra lực căng ma sát.
 static inline int32_t citta_formula_kinetic_friction(int32_t internal_force,
@@ -668,17 +657,6 @@ static inline void citta_formula_rose_wing(int32_t *dx, int32_t *dy,
 
 // [ĐÃ BÃI BỎ TỪ EVO-64] citta_formula_epigenetic_clock
 
-// [EVO-55] Sự Hoại Tử Toàn Diện (Somatic Atrophy & Decay)
-// [2.Res × 9.Siz] Teo Tóp Sinh Tồn: Đói khát cạn đáy ép kích thước nhỏ lại.
-static inline int32_t citta_formula_somatic_atrophy(int32_t reserve,
-                                                    int32_t base_size,
-                                                    int32_t shift,
-                                                    int32_t void_filled) {
-  int32_t hunger = void_filled - reserve;
-  int32_t atrophy = hunger >> shift;
-  return citta_select(base_size > atrophy, base_size - atrophy, 1);
-}
-
 // [3.Sca × 6.Vel] Què Quặt: Sẹo nhiều làm giảm vận tốc tối đa.
 static inline int32_t citta_formula_scar_cripple(int32_t scar, int32_t velocity,
                                                  int32_t shift) {
@@ -723,12 +701,6 @@ static inline int32_t citta_formula_viscous_size_drag(int32_t cur_size,
 // [5.Gen × 8.Phe] Mùi Tuổi Tác: Tế bào già nua bốc ra mùi hương đặc trưng.
 static inline int32_t citta_formula_old_age_scent(int32_t gen, int32_t shift) {
   return gen >> shift;
-}
-
-// [8.Phe × 3.Sca] Bỏng Axit (Acid Burn): Mùi hóa học quá đặc sẽ ăn mòn lớp vỏ.
-static inline int32_t citta_formula_acid_burn(int32_t abs_scent,
-                                              int32_t shift) {
-  return abs_scent >> shift;
 }
 
 // =========================================================================

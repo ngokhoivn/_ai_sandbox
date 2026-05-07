@@ -121,10 +121,6 @@ static_assert(zen::matrix::physiology::METABOLISM_FEED_RATE < zen::matrix::physi
 static_assert(zen::matrix::topology::PISTON_FACTOR > 0,
     "C5 VIOLATION: PISTON_FACTOR = 0 se gay Division by Zero -> Core Dump.");
 
-// [C4] Ngộ độc — Ngưỡng ngộ độc phải nằm trong vùng hợp lệ
-static_assert(zen::matrix::grazing::TOXIC_THRESHOLD > 0
-           && zen::matrix::grazing::TOXIC_THRESHOLD < (int)zen::matrix::topology::VOID_FILLED,
-    "C4 VIOLATION: TOXIC_THRESHOLD ngoai [1, VOID_FILLED-1]. Kien se ngo doc bam sinh hoac bat tu.");
 
 // [C6] Scream Buffer Overflow — Bộ đệm phải chứa được ít nhất 32 vụ nổ cùng lúc (32 = TELEMETRY_SHM_SIZE)
 static_assert(zen::matrix::topology::SCREAM_PACKET_SIZE * zen::matrix::topology::TELEMETRY_SHM_SIZE <= zen::matrix::topology::SCREAM_BUFFER_MAX_SIZE,

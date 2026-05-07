@@ -158,7 +158,6 @@
 #define VELOCITY_WIND_SHIFT           4
 #define SENILITY_DRAG_SHIFT           4
 #define OLD_AGE_SCENT_SHIFT           3
-#define ACID_BURN_SHIFT               4
 #define CAPILLARY_PERMEABILITY_SHIFT  3
 #define GEN_DWARFISM_SHIFT            6
 #define GEN_FEED_PENALTY_SHIFT        7
@@ -277,9 +276,6 @@
 #define GRAZING_INC                   1
 #define GRAZING_REGEN_RATE            3
 #define GRAZING_MAX                   255
-#define TOXIC_THRESHOLD               100
-#define TOXIC_SHIFT                   2
-#define TOXIC_MAX_DOMAIN              215
 #define MEADOW_PATCH_COUNT            40
 #define MEADOW_PATCH_SIZE             8
 #define MEADOW_OJAS_MIN               30

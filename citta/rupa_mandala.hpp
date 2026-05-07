@@ -225,12 +225,10 @@ namespace physiology {
     inline constexpr int SELF_MUTILATION_BASE_SHIFT = 7;
     inline constexpr auto TENSION_AGING_SHIFT = topology::DRAWER_COUNT - 1;
     inline constexpr auto OJAS_YOUTH_SHIFT = topology::INVARIANT_PILLARS;
-    inline constexpr auto RESERVE_ATROPHY_SHIFT = topology::DRAWER_COUNT - 1;
     inline constexpr int SCAR_CRIPPLE_SHIFT = 3;
     inline constexpr int VELOCITY_WIND_SHIFT = 4;
     inline constexpr int SENILITY_DRAG_SHIFT = 4;
     inline constexpr int OLD_AGE_SCENT_SHIFT = 3;
-    inline constexpr int ACID_BURN_SHIFT = 4;
     inline constexpr int CAPILLARY_PERMEABILITY_SHIFT = 3;
     inline constexpr int GEN_DWARFISM_SHIFT = 6;
     inline constexpr int GEN_FEED_PENALTY_SHIFT = 7;
@@ -354,9 +352,6 @@ namespace grazing {
     inline constexpr int GRAZING_INC = 1;
     inline constexpr int GRAZING_REGEN_RATE = 3;
     inline constexpr int GRAZING_MAX = 255;
-    inline constexpr int TOXIC_THRESHOLD = 100;
-    inline constexpr int TOXIC_SHIFT = 2;
-    inline constexpr int TOXIC_MAX_DOMAIN = 215;
     inline constexpr int MEADOW_PATCH_COUNT = 40;
     inline constexpr int MEADOW_PATCH_SIZE = 8;
     inline constexpr int MEADOW_OJAS_MIN = 30;
