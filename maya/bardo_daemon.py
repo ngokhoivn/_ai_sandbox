@@ -232,11 +232,11 @@ def main():
             try:
                 r_fd = os.open(rupa_path, os.O_RDWR)
                 rupa_mmap = mmap.mmap(r_fd, MAP_W * MAP_H, mmap.MAP_SHARED, mmap.PROT_READ | mmap.PROT_WRITE)
+                r_data = np.frombuffer(rupa_mmap, dtype=np.uint8).reshape((MAP_H, MAP_W))
                 os.close(r_fd)
             except: pass
 
         if rupa_mmap is not None:
-            r_data = np.frombuffer(rupa_mmap, dtype=np.uint8).reshape((MAP_H, MAP_W))
             total_ojas = int(np.sum(r_data))
             REFILL_THRESHOLD = 50000 
             if total_ojas < REFILL_THRESHOLD:
@@ -296,6 +296,8 @@ def main():
     # [EVO-72 §Round 1] Dọn dẹp con trỏ numpy tham chiếu tới mmap trước khi đóng để tránh BufferError
     if 'r_data' in locals():
         del r_data
+    import gc
+    gc.collect() # Force garbage collection để giải phóng toàn bộ memory views
         
     vision.cleanup()
     if membrane_mmap:

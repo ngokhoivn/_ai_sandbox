@@ -280,7 +280,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // [EVO-55 P3: 4.Den×1.Ten & 4.Den×3.Sca] Áp Lực Không Gian
       // Mật độ láng giềng (0..8) tạo ra Lực Hoảng Loạn (Tension) và Sát thương Vật lý (Scar).
       // 1. Ngột Ngạt (Crowding Panic)
-      int crowding_panic = t6_density >> zen::matrix::physiology::DENSITY_PANIC_SHIFT;
+      int crowding_panic = t6_density << zen::matrix::physiology::DENSITY_PANIC_SHIFT;
       zen::genome::dna_punish_tension(crowding_panic);
       
       // [EVO-55] [8.Phe × 3.Sca] Bỏng Axit (Ăn mòn lớp vỏ)
@@ -535,7 +535,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       int local_d = kaya_alaya_get_density((int)sx, (int)sy);
       // Wave 5: Diffusion Pressure replaces crowded threshold
       int diffusion_resistance =
-          local_d << zen::matrix::physiology::DENSITY_RESISTANCE_SHIFT;
+          local_d >> zen::matrix::physiology::DENSITY_RESISTANCE_SHIFT;
 
       // [EVO-51] Wing Amplitude (Biên độ cánh suy giảm theo Tension và Scar)
       int cur_tension =
