@@ -331,7 +331,7 @@ def audit_14x14(resolved):
     if detox + heal >= toxic:
         print("    ➔ ĐẠT: Hệ thống nước đủ sức gánh vác lượng độc sinh ra.")
     else:
-        print("    ➔ CẢNH BÁO: Độc sinh ra nhanh hơn tốc độ nước có thể rửa! Kiến sẽ chết dần.")
+        print("    ➔ CẢNH BÁO: Độc sinh ra nhanh hơn tốc độ nước có thể rửa! Amip sẽ chết dần.")
 
 if __name__ == "__main__":
     matrix = load_matrix()

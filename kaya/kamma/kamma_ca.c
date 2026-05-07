@@ -23,10 +23,10 @@ void kaya_kamma_render_membrane(int active_cells) {
         unsigned short cx, cy;
         kaya_alaya_get_coords(i, &cx, &cy);
         int mass = kaya_alaya_get_mass(i);
-        int is_queen = kaya_alaya_is_queen(i);
+        int is_pacemaker = kaya_alaya_is_pacemaker(i);
         
         int radius = (int)kaya_alaya_get_radius(i);  // [EVO-11 §FOSSIL]
-        int queen_mask = -(is_queen >= 2);
+        int pacemaker_mask = -(is_pacemaker >= 1);
         int hurt_mask = -(mass <= 0);
         
         // [EVO-11 §FOSSIL] Vẽ vùng vuông bán kính radius lên Màng (Bounded iteration, max 9x9)
@@ -42,7 +42,7 @@ void kaya_kamma_render_membrane(int active_cells) {
                 zen_u8* pixel = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)dummy & ~valid_mem));
                 
                 pixel[MEMBRANE_A_TRAIL] = 255;  // Body Trail (Kênh A)
-                pixel[MEMBRANE_B_PHERO] = citta_select(queen_mask, 255, pixel[MEMBRANE_B_PHERO]);  // Queen (Kênh B)
+                pixel[MEMBRANE_B_PHERO] = citta_select(pacemaker_mask, 255, pixel[MEMBRANE_B_PHERO]);  // Pacemaker (Kênh B)
                 pixel[MEMBRANE_G_HURT] = citta_select(hurt_mask, 255, pixel[MEMBRANE_G_HURT]);   // Hurt (Kênh G)
             }
         }

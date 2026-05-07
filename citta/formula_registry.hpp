@@ -167,18 +167,7 @@ static inline int32_t citta_formula_self_mutilation(int32_t tension,
   return tension >> shift;
 }
 
-// M-9: [1.Ten × 8.Phe] Capillary Leak (Rỉ Máu Mao Mạch - Pha 3)
-// [EVO-57 Wave 3] Áp suất tĩnh mạch (Tension) đẩy hoóc-môn hoảng loạn rỉ qua lỗ
-// chân lông liên tục.
-static inline int32_t
-citta_formula_capillary_leak(int32_t tension, int32_t shift, int32_t phase_mask,
-                             int32_t inten_mask, int32_t max_leak_scent) {
-  // Tension [0..255] ánh xạ qua half_sin(K=max_leak_scent) để đạt đỉnh tại 255.
-  int32_t capillary_leak_scent =
-      citta_half_sin(tension, max_leak_scent, shift) & inten_mask;
-  int32_t is_leaking = -(capillary_leak_scent > 0);
-  return (phase_mask | capillary_leak_scent) & is_leaking;
-}
+
 
 // =========================================================================
 // THE RESPIRATORY CYCLE (Vòng Lặp Hô Hấp Kim Tự Tháp - 01/05/2026)
@@ -332,39 +321,7 @@ static inline int32_t citta_formula_courtship_emit(int32_t base_intensity,
   return phase_genesis_mask | (base_intensity & inten_mask);
 }
 
-// 18.5 [EVO-58] Chirality Reproductive Pressure
-// Sóng bất đối xứng thời gian thay thế Half-Sin đối xứng.
-// Chirality=0 (Nam): Reserve tăng chậm → áp suất tăng chậm → spike cuối
-// Chirality=1 (Nữ): Reserve tăng nhanh → áp suất tăng nhanh → thoái trào chậm
-static inline int32_t citta_formula_reproductive_pressure(int32_t reserve,
-                                                          int32_t chirality,
-                                                          int32_t net_scent,
-                                                          int32_t scent_shift) {
 
-  int base_pressure = citta_relaxation_wave(reserve, chirality);
-  int scent_mod = net_scent >> scent_shift;
-  return citta_clamp_left(base_pressure + scent_mod, 0);
-}
-
-// 19. [EVO-58] Chirality Birth Gate
-// XÓA BỎ my_sex và diff_polarity. Không còn khái niệm "Giới đối lập".
-// Mùi Courtship giờ đồng nhất (không phân cực). Chỉ cần:
-//   1. Áp suất sinh sản (đã bị bóp méo bởi Chirality) > Lực cản khuếch tán
-//   2. Có mùi Courtship trong khu vực (tức có đồng loại gần đó)
-static inline int32_t citta_formula_chirality_birth_gate(
-    int32_t reproductive_pressure, int32_t local_density, int32_t density_shift,
-    int32_t courtship_smell, int32_t inten_mask) {
-
-  // [EVO-72 §Round 1] Sửa lỗi tràn bitshift (<< sang >>) ngăn cản sinh sản
-  int diffusion_resistance = local_density >> density_shift;
-  int effective_pressure = reproductive_pressure - diffusion_resistance;
-  int is_ready_and_safe = -(effective_pressure > 0);
-
-  int smell_intensity = courtship_smell & inten_mask;
-  int has_smell = -(smell_intensity > 0);
-
-  return is_ready_and_safe & has_smell;
-}
 
 // =========================================================================
 // [EVO-49] TOÁN HỌC DI CHUYỂN VÀ ĐỊNH HƯỚNG CHO KAYA
@@ -398,7 +355,7 @@ static inline int citta_formula_scent_thrust(int phero_val, int inten_mask,
   return thrust & is_smelling;
 }
 
-// #47: Heat Agitation (A45) - Kiến hoảng loạn khi phơi nắng (Ojas thấp)
+// #47: Heat Agitation (A45) - Amip hoảng loạn khi phơi nắng (Ojas thấp)
 static inline int citta_formula_heat_agitation(int ojas_c, int shift) {
   int heat = 255 /* [ALGEBRA_CONST] 8-bit max */ - ojas_c;
   return heat >> shift;
@@ -657,30 +614,6 @@ static inline void citta_formula_rose_wing(int32_t *dx, int32_t *dy,
 
 // [ĐÃ BÃI BỎ TỪ EVO-64] citta_formula_epigenetic_clock
 
-// [3.Sca × 6.Vel] Què Quặt: Sẹo nhiều làm giảm vận tốc tối đa.
-static inline int32_t citta_formula_scar_cripple(int32_t scar, int32_t velocity,
-                                                 int32_t shift) {
-  int32_t cripple = scar >> shift;
-  return citta_select(velocity > cripple, velocity - cripple, 0);
-}
-
-// [6.Vel × 8.Phe] Gió Động Năng: Chạy nhanh làm pha loãng lượng Pheromone tiết
-// ra.
-static inline int32_t citta_formula_velocity_wind(int32_t velocity,
-                                                  int32_t pheromone_emission,
-                                                  int32_t shift) {
-  int32_t wind_dilution = velocity >> shift;
-  return citta_select(pheromone_emission > wind_dilution,
-                      pheromone_emission - wind_dilution, 0);
-}
-
-// [5.Gen × 6.Vel] Lão Suy (Senility Drag): Tuổi già làm sức yếu, trừ bớt động
-// năng.
-static inline int32_t citta_formula_senility_drag(int32_t gen, int32_t velocity,
-                                                  int32_t shift) {
-  int32_t drag = gen >> shift;
-  return citta_select(velocity > drag, velocity - drag, 0);
-}
 
 // [M-16: Siz×Vel] Viscous Size Drag (Lực cản Lượng tử từ Không gian)
 // Định luật Stokes Lượng tử: Lực cản không tăng dần, mà vả đòn nặng nề mỗi khi
@@ -698,10 +631,6 @@ static inline int32_t citta_formula_viscous_size_drag(int32_t cur_size,
   return citta_select(velocity > drag, velocity - drag, 0);
 }
 
-// [5.Gen × 8.Phe] Mùi Tuổi Tác: Tế bào già nua bốc ra mùi hương đặc trưng.
-static inline int32_t citta_formula_old_age_scent(int32_t gen, int32_t shift) {
-  return gen >> shift;
-}
 
 // =========================================================================
 // [EVO-55] HÀM TRUYỀN HRIDAYA (Metabolic Transfer Functions)

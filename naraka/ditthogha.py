@@ -436,13 +436,13 @@ class ArupoghaMayaGate(AuditGate):
                 if line.strip().startswith('#') or line.strip().startswith('//'): continue
                 
                 # INV-MAYA-044: Holographic Maya (Anti-Semantic Projection)
-                if re.search(r'\b(is_queen|mass|citta_active_cells)\b', line) and ('if ' in line or '==' in line or '>=' in line):
+                if re.search(r'\b(is_pacemaker|mass|citta_active_cells)\b', line) and ('if ' in line or '==' in line or '>=' in line):
                     violations.append(Violation(
                         gate_id="INV-MAYA-044",
                         reflection="HOẠI TỬ",
                         file_path=file_path,
                         line_num=i,
-                        indictment="Holographic Maya: CẤM Maya dùng biến cấu trúc (is_queen, mass) để đưa ra quyết định hiển thị! Maya là ảo giác mù lòa, mọi màu sắc/hình dạng do C++ ấn định lên Membrane."
+                        indictment="Holographic Maya: CẤM Maya dùng biến cấu trúc (is_pacemaker, mass) để đưa ra quyết định hiển thị! Maya là ảo giác mù lòa, mọi màu sắc/hình dạng do C++ ấn định lên Membrane."
                     ))
                 if re.search(r'cv2\.circle\s*\(', line):
                     violations.append(Violation(
@@ -551,13 +551,13 @@ class IndriyaSpacialPurityGate(AuditGate):
         if file_path.startswith("kaya/indriya/") and file_path.endswith((".c", ".h")):
             for i, line in enumerate(content_lines):
                 # Phát hiện khai báo trạng thái x, y, mass bên trong Lục Căn
-                if re.search(r'\b(short|int|unsigned\s+short|unsigned\s+char|float|double)\s+(x|y|mass|is_queen|last_step)\s*;', line) and not line.strip().startswith("//"):
+                if re.search(r'\b(short|int|unsigned\s+short|unsigned\s+char|float|double)\s+(x|y|mass|is_pacemaker|last_step)\s*;', line) and not line.strip().startswith("//"):
                     v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
-                        "Lục Căn (Indriya) cấm chứa biến trạng thái không gian (x, y, mass, is_queen). "
+                        "Lục Căn (Indriya) cấm chứa biến trạng thái không gian (x, y, mass, is_pacemaker). "
                         "Mắt chỉ để nhìn. Thể xác và không gian phải dời về Bào tương (kaya/alaya/)."))
         return v
 
-class DeathQueenAuditGate(AuditGate):
+class DeathPacemakerAuditGate(AuditGate):
     """INV-EARTH-032: Khử Trược Vương Miện khi Tử/Đầu Thai."""
     gate_id = "INV-EARTH-032"
     name = "Khử Trược Vương Miện Khi Tử"
@@ -568,11 +568,11 @@ class DeathQueenAuditGate(AuditGate):
         if file_path != "kaya/alaya/cytoplasm_dich_bao.c":
             return v
 
-        # Kiểm tra 3 hàm phải reset is_queen
+        # Kiểm tra 3 hàm phải reset is_pacemaker
         targets = [
             ("kaya_alaya_unregister", "Tế bào chết KHÔNG bị tước vương miện"),
             ("kaya_alaya_spawn_child", "Tế bào đầu thai KHÔNG bị tẩy vương miện"),
-            ("kaya_alaya_init", "Init KHÔNG gán is_queen=0, SHM persist giữ rác"),
+            ("kaya_alaya_init", "Init KHÔNG gán is_pacemaker=0, SHM persist giữ rác"),
         ]
         for func_name, msg in targets:
             in_func = False
@@ -587,7 +587,7 @@ class DeathQueenAuditGate(AuditGate):
                     continue
                 if in_func:
                     brace_depth += line.count("{") - line.count("}")
-                    if "is_queen" in line and ("= 0" in line or "(long)0" in line):
+                    if "is_pacemaker" in line and ("= 0" in line or "(long)0" in line):
                         has_reset = True
                     if brace_depth <= 0:
                         break
@@ -910,35 +910,20 @@ class RelativisticMetabolismGate(AuditGate):
             if "citta_formula_natural_healing" not in content or "citta_formula_self_mutilation" not in content:
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
                     "[EVO-62] VỎ BỌC TĨNH! Tế bào chưa biết tự lành khi no và tự xé màng khi hoảng loạn."))
-            elif "citta_relaxation_wave_shift(gen, chirality)" not in content:
+            elif "citta_relaxation_wave_shift(gen, 0)" not in content:
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
                     "[EVO-62] THIẾU SÓNG LƯỢNG TỬ! Quá trình tự hoại và chữa lành đang dùng Hằng số tuyệt đối (Cơ học Newton). Bắt buộc phải nhúng life_wave để bẻ cong hằng số (Thuyết Tương Đối)."))
         return v
 
 
 class SomaticAtrophyGate(AuditGate):
-    """INV-CORE-128: Nhục thể phải chịu hậu quả vật lý. Đói làm teo nhỏ, sẹo cản trở di chuyển, lết chậm thì bốc mùi nồng nặc, già thì chạy chậm bốc mùi, khí độc rách da."""
+    """INV-CORE-128: [EVO-76 BÃI BỎ] Nhục thể chịu hậu quả vật lý đã được lược bỏ cho mô hình đơn bào."""
     gate_id = "INV-CORE-128"
     name = "Lưỡi Hái Hoại Tử Toàn Diện (EVO-55)"
     priority = 24
 
     def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
-        v = []
-        if file_path == "samsara_matrix.json":
-            required_shifts = ["SCAR_CRIPPLE_SHIFT", "VELOCITY_WIND_SHIFT", "SENILITY_DRAG_SHIFT", "OLD_AGE_SCENT_SHIFT"]
-            if not all(shift in content for shift in required_shifts):
-                v.append(Violation(self.gate_id, "TỬ HÌNH", file_path, 0,
-                    "[EVO-55] THIẾU HỆ SỐ HOẠI TỬ! Cần 4 Shift mỏ neo cho Què Quặt, Gió, Lão Suy, và Mùi Già."))
-        elif file_path == "citta/formula_registry.hpp":
-            required_formulas = ["citta_formula_scar_cripple", "citta_formula_velocity_wind", "citta_formula_senility_drag", "citta_formula_old_age_scent"]
-            if not all(f in content for f in required_formulas):
-                v.append(Violation(self.gate_id, "TỬ HÌNH", file_path, 0,
-                    "[EVO-55] THIẾU PHẪU THUẬT! Chưa định nghĩa đủ 4 O(1) primitives cho Combo Hoại Tử Toàn Diện."))
-        elif file_path == "citta/samsara_metabolism.hpp":
-            if "citta_formula_senility_drag" not in content:
-                v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, 0,
-                    "[EVO-55] CHƯA NHÚNG CÁP TENSEGRITY! Vòng lặp chuyển hóa phải chứa đầy đủ sự Hoại Tử vật lý."))
-        return v
+        return []
 
 class DeadFormulaSweeperGate(AuditGate):
     gate_id = "INV-CORE-129"

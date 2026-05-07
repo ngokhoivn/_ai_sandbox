@@ -141,16 +141,7 @@ def main():
     rupa_path = '/dev/shm/citta_rupa.bin'
     with open(rupa_path, 'wb') as f:
         r_data = np.zeros((MAP_H, MAP_W), dtype=np.uint8)
-        PATCH_COUNT = MATRIX['GRAZING']['MEADOW_PATCH_COUNT']
-        PATCH_SIZE = MATRIX['GRAZING']['MEADOW_PATCH_SIZE']
-        OJAS_MIN = MATRIX['GRAZING']['MEADOW_OJAS_MIN']
-        OJAS_MAX = MATRIX['GRAZING']['MEADOW_OJAS_MAX']
-        for _ in range(PATCH_COUNT):
-            px = np.random.randint(PATCH_SIZE, MAP_W - PATCH_SIZE)
-            py = np.random.randint(PATCH_SIZE, MAP_H - PATCH_SIZE)
-            ojas_val = np.random.randint(OJAS_MIN, OJAS_MAX + 1)
-            half = PATCH_SIZE // 2
-            r_data[py-half:py+half, px-half:px+half] = ojas_val
+
         f.write(r_data.tobytes())
 
     membrane_path = '/dev/shm/citta_membrane.bin'
@@ -208,35 +199,10 @@ def main():
         if membrane_mmap is not None:
             membrane_rgba = np.frombuffer(membrane_mmap, dtype=np.uint8).reshape((MAP_H, MAP_W, 4)).copy()
             
-        # [EVO-63 Round 23] GRAZING REFILL: Giám sát tổng Ojas Tĩnh trong Rupa
-        # Đọc mmap rupa nếu chưa có
-        if rupa_mmap is None and os.path.exists(rupa_path):
-            try:
-                r_fd = os.open(rupa_path, os.O_RDWR)
-                rupa_mmap = mmap.mmap(r_fd, MAP_W * MAP_H, mmap.MAP_SHARED, mmap.PROT_READ | mmap.PROT_WRITE)
-                os.close(r_fd)
-            except: pass
 
-        if rupa_mmap is not None:
-            r_data = np.frombuffer(rupa_mmap, dtype=np.uint8).reshape((MAP_H, MAP_W))
-            total_ojas = int(np.sum(r_data))
-            REFILL_THRESHOLD = 50000 
-            if total_ojas < REFILL_THRESHOLD:
-                PATCH_SIZE = MATRIX['GRAZING']['MEADOW_PATCH_SIZE']
-                OJAS_MIN = MATRIX['GRAZING']['MEADOW_OJAS_MIN']
-                OJAS_MAX = MATRIX['GRAZING']['MEADOW_OJAS_MAX']
-                for _ in range(5):
-                    rx = np.random.randint(PATCH_SIZE, MAP_W - PATCH_SIZE)
-                    ry = np.random.randint(PATCH_SIZE, MAP_H - PATCH_SIZE)
-                    ojas_val = np.random.randint(OJAS_MIN, OJAS_MAX + 1)
-                    half = PATCH_SIZE // 2
-                    r_data[ry-half:ry+half, rx-half:rx+half] = np.clip(
-                        r_data[ry-half:ry+half, rx-half:rx+half].astype(np.int16) + ojas_val, 0, 255
-                    ).astype(np.uint8)
-                citta_logs.append(f"SAO BANG ROT: Ojas = {total_ojas}")
         
         # Gửi dữ liệu vào Mắt thần C++ (Chỉ gửi rupa_mask và grayscale)
-        # B_channel (Mùi kiến) đã chuyển về C++, Python gửi mảng 0
+        # B_channel (Mùi amip) đã chuyển về C++, Python gửi mảng 0
         b_channel_stub = np.zeros_like(gray)
         rgb_int32 = cv2.merge([face_binary, gray, b_channel_stub]).astype(np.int32)
         if eye_process and eye_process.poll() is None:
@@ -250,8 +216,7 @@ def main():
         
         
         # Lắng nghe gõ phím
-        
-            break
+        break
 
     vision.cleanup()
     if membrane_mmap:

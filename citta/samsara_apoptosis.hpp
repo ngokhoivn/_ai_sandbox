@@ -47,9 +47,9 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
     zen::syscall::write(dbg_fd_b5a, "[B5a] SCR\n",
                         zen::matrix::debug::BEACON_LEN_B5A);
 
-    // [BẦY KIẾN NHẶT XÁC] (ĐÃ BÃI BỎ TỪ EVO-64)
+    // [BẦY AMIP DỌN XÁC] (ĐÃ BÃI BỎ TỪ EVO-64)
     // Việc bắn sát thương (shockwave) xuyên không gian (non-local) cho Parent, Left, Right, Affinity
-    // đã bị xóa sổ để ngăn chặn Ouroboros Cascade lỗi. Khi kiến nổ, nó chỉ để lại Necromass tại chỗ.
+    // đã bị xóa sổ để ngăn chặn Ouroboros Cascade lỗi. Khi amip nổ, nó chỉ để lại Necromass tại chỗ.
 
     // [OUROBOROS RING] (ĐÃ BÃI BỎ TỪ EVO-64)
     // Các vòng left_n, right_n đã bị xóa sổ để ngăn chặn Ouroboros Cascade lỗi
@@ -187,7 +187,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
   scream_idx = 0; // Xóa buffer sau khi flush cuối tick
 
   // [INV-CORE-114] Kênh quan sát: đếm cells còn sống (branchless)
-  // KHÔNG ảnh hưởng vòng lặp hay hành vi đàn kiến
+  // KHÔNG ảnh hưởng vòng lặp hay hành vi đàn amip
   int alive_acc = 0;
   for (int i = 0; i < zen::genome::active_cell_count;
        ++i) { // [BYPASS_POPULATION]

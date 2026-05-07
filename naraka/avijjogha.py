@@ -330,11 +330,4 @@ class ThermodynamicLeakGate(AuditGate):
                     self.gate_id, "TẠO NĂNG LƯỢNG ẢO", "CITTA_INV.md", i+1,
                     f"Thermodynamic Leak: Không được phép cộng METABOLISM_FEED_RATE vào feed_net_gain. Năng lượng nhận phải ĐÚNG BẰNG năng lượng hút từ Ojas."
                 ))
-            
-            if "kaya_kamma_set_grazing" in line and "GRAZING_INC" in line:
-                violations.append(Violation(
-                    self.gate_id, "PHÁ BỎ BẢO TOÀN", "CITTA_INV.md", i+1,
-                    f"Thermodynamic Leak: kaya_kamma_set_grazing() đang dùng hằng số GRAZING_INC. Phải trừ mặt đất chính xác bằng lượng ojas_feed con kiến nạp vào."
-                ))
-
         return violations

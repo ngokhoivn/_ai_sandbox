@@ -1,9 +1,9 @@
 // @dukkha: Máy chém Naraka bắt buộc khai báo nỗi đau.
 #pragma once
-#include "samsara_election.hpp"
-
 namespace zen::samsara {
-inline void phase_birth(int best_queen_idx) {
+extern "C" void kaya_alaya_set_pacemaker(int cell_idx, int is_pacemaker);
+inline void phase_birth(unsigned long long start_tick) {
+  (void)start_tick;
   // ═══════════════════════════════════════════════════════════════
   // [S1] SINH SẢN HỮU TÍNH (SEXUAL REPRODUCTION)
   // ═══════════════════════════════════════════════════════════════
@@ -31,41 +31,16 @@ inline void phase_birth(int best_queen_idx) {
       int is_alive = -(c_or != 0);
 
       // 2. Lấy thông tin sinh học của Cell (Mother)
-      int m_gen = (int)zen::genome::mandala_grid[i]
-                      .shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
-      int chirality = m_gen & 1; // 1 = Reverse Time (Nữ), 0 = Forward Time (Nam)
-      int m_reserve =
-          (int)zen::genome::mandala_grid[i]
-              .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
+      int m_reserve = (int)zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
+      
+      // [EVO-76] PHÂN ĐÔI VÔ TÍNH (BINARY FISSION)
+      int m_tension = (int)zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
+      
+      // Kích hoạt Pacemaker (Cầu cứu)
+      int is_pacemaker = -(m_reserve < zen::matrix::physiology::PACEMAKER_RESERVE_STARVATION) & -(m_tension > zen::matrix::physiology::PACEMAKER_TENSION_THRESHOLD);
 
-      // Lấy thông tin Môi trường (Density, Courtship Scent, Raw Scent)
-      unsigned short sx = 0, sy = 0;
-      kaya_alaya_get_coords(i, &sx, &sy);
-      int local_d = kaya_alaya_get_density((int)sx, (int)sy);
-      int courtship_smell = kaya_cakkhu_get_courtship((int)sx, (int)sy);
-      int raw_scent = kaya_cakkhu_get_scent((int)sx, (int)sy);
-
-      // [EVO-11/14 §FOSSIL] Tính Ngưỡng Đẻ Động từ Scent Map
-      int net_scent = citta_formula_bipolar_scent(raw_scent,
-          zen::matrix::physiology::SCENT_PHASE_MASK,
-          zen::matrix::physiology::SCENT_INTEN_MASK,
-          zen::matrix::physiology::SCENT_PHASE_SHIFT,
-          zen::matrix::physiology::SCENT_BIPOLAR_GRADIENT_BASE);
-          
-      int reproductive_pressure = citta_formula_reproductive_pressure(
-          m_reserve,
-          chirality,
-          net_scent,
-          zen::matrix::physiology::NECRO_SHIFT_BASE);
-
-      // [EVO-57 §FOSSIL] Triệt tiêu BIRTH_DENSITY_MAX. Sinh sản giờ đây là cuộc đấu tranh
-      // giữa Áp suất sinh dục nội tại và Lực cản khuếch tán của môi trường.
-      // [EVO-58] Chirality Birth Gate
-      int birth_gate_ok = citta_formula_chirality_birth_gate(
-          reproductive_pressure, local_d,
-          zen::matrix::physiology::DENSITY_RESISTANCE_SHIFT,
-          courtship_smell,
-          zen::matrix::physiology::SCENT_INTEN_MASK);
+      // Kích hoạt Phân đôi: Không cần giới tính, khối lượng > MITOSIS_RESERVE_THRESHOLD
+      int birth_gate_ok = -(m_reserve > zen::matrix::physiology::MITOSIS_RESERVE_THRESHOLD);
 
       // Kiểm tra Timer (Chỉ đẻ 1 lần mỗi GESTATION_TICKS)
       int m_timer =
@@ -75,10 +50,8 @@ inline void phase_birth(int best_queen_idx) {
 
       int q_can_birth = birth_gate_ok & timer_ok & is_alive;
 
-      // Bắn trạng thái sinh sản xuống màn hình HUD (Kaya)
-      int q_can_birth_bit = q_can_birth & 1;
-      int true_queen_flag = citta_select(i == best_queen_idx, 2, 0);
-      kaya_alaya_set_queen(i, q_can_birth_bit | true_queen_flag);
+      // Bắn trạng thái pacemaker xuống màn hình HUD (Kaya)
+      kaya_alaya_set_pacemaker(i, is_pacemaker & 1);
 
       // 4. [EVO-56 §4] Cổng Quản Lý Bộ Nhớ (Slot Recycling vs Append Mode)
       // Quét tìm Slot Hư Không TRƯỚC vòng lặp Birth quyết định
@@ -104,16 +77,22 @@ inline void phase_birth(int best_queen_idx) {
         int do_reuse = -(best_empty_slot != -1);
         int ci = citta_select(do_reuse, ci_reuse, ci_append);
 
-        // [SEXUAL INIT] Lai tạo DNA từ Mother (i) và Courtship Pheromone
-        zen::intercellular::birth_sexual_init(ci, i, do_birth, courtship_smell);
+        // [EVO-76] Khởi tạo Sinh Sản Phân Đôi
+        zen::intercellular::birth_mitosis_init(ci, i, do_birth);
 
-        // Mother xả túi thai kỳ (trừ Reserve)
+        // Phân nửa năng lượng cho Mẹ và Con (Bảo toàn khối lượng)
+        int next_reserve = m_reserve >> 1;
+        
+        // Mẹ giữ một nửa
         zen::genome::mandala_grid[i]
             .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
-            (zen::Byte)citta_select(
-                do_birth, 0,
-                zen::genome::mandala_grid[i].shunyata_void
-                    [zen::matrix::topology::VOID_OFFSET_EPIGENETIC]);
+            (zen::Byte)citta_select(do_birth, next_reserve, m_reserve);
+            
+        // Con nhận một nửa (Ghi đè giá trị ZENO_SCAR_FLOOR tạm thời từ `birth_mitosis_init`)
+        zen::genome::mandala_grid[ci]
+            .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
+            (zen::Byte)citta_select(do_birth, next_reserve, 
+                zen::genome::mandala_grid[ci].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]);
 
         // Chi phí sinh: Mother nạp thêm Tension (Sẹo hóa thạch)
         int cur_mother_t = zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];

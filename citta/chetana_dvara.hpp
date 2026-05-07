@@ -23,7 +23,7 @@ namespace shunyata::pheromone {
         }
         packet[zen::matrix::topology::PACKET_OFFSET_NUANCE] = genome::evaluate_nuance_state();
         
-        // Bầy kiến thật: gửi alive_count (uint24 big-endian, bytes 16-18)
+        // Bầy amip thật: gửi alive_count (uint24 big-endian, bytes 16-18)
         long acc = genome::alive_count; // [INV-CORE-114] Kênh quan sát
         packet[zen::matrix::topology::PACKET_OFFSET_NUANCE + 1] = static_cast<Byte>((acc >> 16) & 0xFF);
         packet[zen::matrix::topology::PACKET_OFFSET_NUANCE + 2] = static_cast<Byte>((acc >> 8) & 0xFF);

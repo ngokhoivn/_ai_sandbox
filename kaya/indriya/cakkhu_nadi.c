@@ -143,7 +143,7 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h,
 
       // [EVO-63 Round 12] Cấm sử dụng Parabola cho Khuôn Mặt (Ojas Tĩnh)!
       // Parabola sẽ biến dwell=255 thành Ojas=0, tạo ra Lỗ Đen (Donut Hole)
-      // giữa khuôn mặt, khiến kiến nở ra ở tâm bị chết đói. Thức ăn tĩnh phải
+      // giữa khuôn mặt, khiến amip nở ra ở tâm bị chết đói. Thức ăn tĩnh phải
       // LUÔN bão hòa 255!
       int32_t dwell = (int32_t)s_dwell_time[out_idx];
       // Đất nền phẳng (Tidal flat) là 60. Viền máu/Hốc mắt cộng thêm 120 thành Đỉnh núi (180).

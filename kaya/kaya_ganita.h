@@ -120,7 +120,7 @@ KAYA_STATIC_ASSERT(GA_PENALTY_K < GA_PENALTY_K_DENOM, "GA-003 VIOLATION: Saturat
 // THE GREAT COMPILER PURGE — Phase 1 (🔴 Kaya Critical Invariants)
 // ════════════════════════════════════════════════════════════════════
 
-// [K5] Radius nuốt vũ trụ — Bán kính lớn nhất của kiến không được quá nửa lưới
+// [K5] Radius nuốt vũ trụ — Bán kính lớn nhất của amip không được quá nửa lưới
 KAYA_STATIC_ASSERT(CELL_RADIUS_MAX < CAKKHU_W / 2,
     "K5 VIOLATION: CELL_RADIUS_MAX >= CAKKHU_W/2. Mot con kien se nuot ca vu tru.");
 

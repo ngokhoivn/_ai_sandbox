@@ -6,7 +6,7 @@
 #include "samsara_metabolism.hpp"
 #include "samsara_apoptosis.hpp"
 #include "samsara_io.hpp"
-#include "samsara_election.hpp"
+
 #include "samsara_birth.hpp"
 
 // ================================================================
@@ -37,11 +37,7 @@ extern "C" void _start() {
     kaya_cakkhu_refresh_io();
     zen::samsara::phase_io(w_idx, r_idx, stream_buffer, dbg_tick);
 
-    int best_queen_idx = 0;
-    int best_scar = 0;
-    kaya_alaya_clear_all_queens();
-    zen::samsara::phase_election(best_queen_idx, best_scar, start_tick, explode_count);
-    zen::samsara::phase_birth(best_queen_idx);
+    zen::samsara::phase_birth(start_tick);
 
     // [STDOUT TELEMETRY] Bắt buộc phát nhịp tim mỗi tick để HUD Python đọc (Cells, Tension).
     // Trước đây nó dựa vào STDIN, nhưng sau khi tắt inject_ojas_to_f0, STDIN rỗng nên bị câm lăng.

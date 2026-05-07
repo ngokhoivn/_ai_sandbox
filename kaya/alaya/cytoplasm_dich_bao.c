@@ -48,7 +48,7 @@ void kaya_alaya_init(int max_cells) {
     alaya_matrix[i].x = (unsigned short)rx;
     alaya_matrix[i].y = (unsigned short)ry;
     alaya_matrix[i].mass = 0;
-    alaya_matrix[i].is_queen = 0;
+    alaya_matrix[i].is_pacemaker = 0;
     alaya_matrix[i].last_step = 0;
     alaya_matrix[i].radius = CELL_RADIUS_DEFAULT;
   }
@@ -96,7 +96,7 @@ void kaya_alaya_unregister(int cell_idx) {
   *den_ptr = citta_clamp_density((int)*den_ptr - mass);
 
   cell->mass = 0;
-  cell->is_queen = 0;
+  cell->is_pacemaker = 0;
 }
 
 void kaya_alaya_update_position(int cell_idx, int nx, int ny, int v_q4) {
@@ -240,17 +240,17 @@ void kaya_alaya_set_mass(int cell_idx, short mass) {
   cell->mass = mass;
 }
 
-void kaya_alaya_set_queen(int cell_idx, int is_queen) {
+void kaya_alaya_set_pacemaker(int cell_idx, int is_pacemaker) {
   // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid = -((long)alaya_matrix > 0);
   static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
-  cell->is_queen = (unsigned char)is_queen;
+  cell->is_pacemaker = (unsigned char)is_pacemaker;
 }
 
-int kaya_alaya_is_queen(int cell_idx) {
+int kaya_alaya_is_pacemaker(int cell_idx) {
   long valid = -((long)alaya_matrix > 0);
-  return (int)(((long)alaya_matrix[cell_idx].is_queen & valid) | (0 & ~valid));
+  return (int)(((long)alaya_matrix[cell_idx].is_pacemaker & valid) | (0 & ~valid));
 }
 
 // [EVO-11 §FOSSIL] Getter/Setter cho Trục 9: Kích thước
@@ -266,16 +266,16 @@ void kaya_alaya_set_radius(int cell_idx, unsigned char radius) {
   cell->radius = radius;
 }
 
-static void clear_queens_noop(void) {}
-static void clear_queens_actual(void) {
+static void clear_pacemakers_noop(void) {}
+static void clear_pacemakers_actual(void) {
   for (int i = 0; i < g_alaya_shm_size / (int)sizeof(AlayaState); ++i) {
-    alaya_matrix[i].is_queen = 0;
+    alaya_matrix[i].is_pacemaker = 0;
   }
 }
-void kaya_alaya_clear_all_queens(void) {
+void kaya_alaya_clear_all_pacemakers(void) {
   // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid = ((long)alaya_matrix > 0);
-  void (*fns[2])(void) = { clear_queens_noop, clear_queens_actual };
+  void (*fns[2])(void) = { clear_pacemakers_noop, clear_pacemakers_actual };
   fns[valid & 1]();
 }
 
@@ -331,7 +331,7 @@ void kaya_alaya_spawn_child(int child_idx, int parent_idx) {
   child_cell->x = (unsigned short)nx;
   child_cell->y = (unsigned short)ny;
   child_cell->mass = 1;
-  child_cell->is_queen = 0;
+  child_cell->is_pacemaker = 0;
   child_cell->last_step = 0;
   child_cell->radius = CELL_RADIUS_DEFAULT;
 }

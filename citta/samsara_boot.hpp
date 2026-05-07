@@ -241,7 +241,7 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
   unsigned short peak_y = (unsigned short)(zen::matrix::bardo::CAKKHU_H / 2);
   
   // [EVO-72 §Round 1] Khởi tạo mmap Đọc Ojas Tĩnh/Động từ SHM trước khi quét
-  // (Ngăn chặn việc spawn Kiến Chúa vào giữa vùng Không có Ojas dẫn đến chết đói hàng loạt)
+  // (Ngăn chặn việc spawn Tế Bào Pacemaker vào giữa vùng Không có Ojas dẫn đến chết đói hàng loạt)
   kaya_cakkhu_refresh_io();
   
   int peak_ojas = 0;
@@ -258,8 +258,8 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
     }
   }
 
-  // Rải POP con xung quanh đỉnh
-  int pop_size = (int)(zen::matrix::topology::CELL_ALIGNMENT_SIZE + zen::matrix::topology::CELL_ALIGNMENT_SIZE + zen::matrix::topology::CELL_ALIGNMENT_SIZE + sizeof(int)); // 32 + 32 + 32 + 4 = 100
+  // [EVO-76] Khai sinh Thủy Tổ Adam (1 tế bào duy nhất) thay vì đẻ nổ 100 con
+  int pop_size = 1;
   for (int i = 0; i < pop_size; ++i) {
     unsigned long long *cr = (unsigned long long *)&zen::genome::mandala_grid[i];
     for (unsigned int k = 0; k < (zen::matrix::topology::CELL_ALIGNMENT_SIZE / sizeof(unsigned long long)); ++k) {
@@ -296,7 +296,7 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
     zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] = 
         (zen::Byte)zen::matrix::physiology::BOOT_RESERVE;
 
-    // [EVO-66 §Trụ3] Khai sinh Màng Tế Bào cho kiến Boot (chống chết hàng loạt lần update đầu)
+    // [EVO-66 §Trụ3] Khai sinh Màng Tế Bào cho Amip Thủy Tổ (chống chết hàng loạt lần update đầu)
     int cur_m = (int)zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_MEMBRANE];
     zen::genome::mandala_grid[i].shunyata_void[zen::matrix::topology::VOID_OFFSET_MEMBRANE] =
         (zen::Byte)citta_select((cur_m == 0) | do_boot, (int)zen::matrix::topology::VOID_FILLED, cur_m);
