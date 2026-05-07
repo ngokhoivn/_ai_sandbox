@@ -16,8 +16,8 @@ void kaya_kamma_render(int state) { (void)state; }
 
 // [EVO-46 §8.2] Holographic Projection: C++ trực tiếp in hình lên Màng
 void kaya_kamma_render_membrane(int active_cells) {
-    long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
-    static zen_u8 dummy[4] = {0}; // Hứng an toàn 4 kênh RGBA
+    long valid_mem = -(((long)g_loka_map != -1) & ((long)g_loka_map != 0));
+    static zen_u8 dummy[LOKA_CHANNELS] = {0}; // Hứng an toàn 5 kênh
     
     for (int i = 0; i < active_cells; i++) {
         unsigned short cx, cy;
@@ -38,12 +38,12 @@ void kaya_kamma_render_membrane(int active_cells) {
                 px = citta_formula_coord_clamp(px, CAKKHU_W);
                 py = citta_formula_coord_clamp(py, CAKKHU_H);
                 
-                int map_idx = py * CAKKHU_W + px;
-                zen_u8* pixel = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)dummy & ~valid_mem));
+                int map_idx = (py * CAKKHU_W + px) * LOKA_CHANNELS;
+                zen_u8* pixel = (zen_u8 *)(((long)(g_loka_map + map_idx) & valid_mem) | ((long)dummy & ~valid_mem));
                 
-                pixel[MEMBRANE_A_TRAIL] = 255;  // Body Trail (Kênh A)
-                pixel[MEMBRANE_B_PHERO] = citta_select(pacemaker_mask, 255, pixel[MEMBRANE_B_PHERO]);  // Pacemaker (Kênh B)
-                pixel[MEMBRANE_G_HURT] = citta_select(hurt_mask, 255, pixel[MEMBRANE_G_HURT]);   // Hurt (Kênh G)
+                pixel[LOKA_G_RUPA] = 255;  // Body Trail (Hình)
+                pixel[LOKA_A_PHERO] = citta_formula_loka_render_mask(pacemaker_mask, 255, pixel[LOKA_A_PHERO]);  // Pacemaker (Mùi)
+                pixel[LOKA_R_OJAS] = citta_formula_loka_render_mask(hurt_mask, 255, pixel[LOKA_R_OJAS]);   // Hurt (Nhiệt)
             }
         }
     }
@@ -52,15 +52,13 @@ void kaya_kamma_render_membrane(int active_cells) {
 
 // [EVO-74] The Dissipative Substrate: Pure C++ PDEs (Branchless)
 void kaya_kamma_ca_step() {
-    long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
-    long valid_w = -(((long)g_water_map != -1) & ((long)g_water_map != 0));
+    long valid_mem = -(((long)g_loka_map != -1) & ((long)g_loka_map != 0));
     
-    static zen_u32 rgba_buffer[CAKKHU_W * CAKKHU_H];
-    static zen_u8 w_buffer[CAKKHU_W * CAKKHU_H];
+    static zen_u8 buffer_read[LOKA_SIZE];
+    static zen_u8 buffer_write[LOKA_SIZE];
     
     // Nếu mmap chưa sẵn sàng, trỏ thẳng vào buffer nội bộ
-    zen_u32* rgba_mem = (zen_u32*)(((long)g_membrane_map & valid_mem) | ((long)rgba_buffer & ~valid_mem));
-    zen_u8* w_mem = (zen_u8*)(((long)g_water_map & valid_w) | ((long)w_buffer & ~valid_w));
+    zen_u8* loka_mem = (zen_u8*)(((long)g_loka_map & valid_mem) | ((long)buffer_read & ~valid_mem));
 
     // ════════════════════════════════════════════════════════════
     // PHA 0: TÍNH TOÁN LỰC MÔ-MEN XOẮN QUÁN TÍNH (OCULOMOTOR TORQUE)
@@ -68,7 +66,7 @@ void kaya_kamma_ca_step() {
     long sum_x = 0, sum_y = 0, total_r = 0;
     for (int y = 0; y < CAKKHU_H; y++) {
         for (int x = 0; x < CAKKHU_W; x++) {
-            int r = rgba_mem[y * CAKKHU_W + x] & 0xFF;
+            int r = loka_mem[(y * CAKKHU_W + x) * LOKA_CHANNELS + LOKA_R_OJAS];
             sum_x += x * r;
             sum_y += y * r;
             total_r += r;
@@ -97,14 +95,13 @@ void kaya_kamma_ca_step() {
     // ════════════════════════════════════════════════════════════
     for (int y = 0; y < CAKKHU_H; y++) {
         for (int x = 0; x < CAKKHU_W; x++) {
-            int idx = y * CAKKHU_W + x;
-            zen_u32 center = rgba_mem[idx];
+            int idx = (y * CAKKHU_W + x) * LOKA_CHANNELS;
             
-            int r_c = center & 0xFF;         // Heat
-            int g_c = (center >> 8) & 0xFF;  // Morphology
-            int b_c = (center >> 16) & 0xFF; // Acoustic
-            int a_c = (center >> 24) & 0xFF; // Radio
-            int w_c = w_mem[idx];            // Power
+            int r_c = loka_mem[idx + LOKA_R_OJAS];         // Heat
+            int g_c = loka_mem[idx + LOKA_G_RUPA];  // Morphology
+            int b_c = loka_mem[idx + LOKA_B_WATER]; // Acoustic
+            int a_c = loka_mem[idx + LOKA_A_PHERO]; // Radio
+            int w_c = loka_mem[idx + LOKA_W_SPAWN];            // Power
 
             // [EVO-75] Lưới Wrap-around Torus (O(1) Branchless)
             int y_up   = (y - 1 + CAKKHU_H) % CAKKHU_H;
@@ -113,31 +110,22 @@ void kaya_kamma_ca_step() {
             int x_right= (x + 1) % CAKKHU_W;
 
             // Tọa độ 8 hướng (Moore Neighborhood)
-            int up_idx    = y_up * CAKKHU_W + x;
-            int down_idx  = y_down * CAKKHU_W + x;
-            int left_idx  = y * CAKKHU_W + x_left;
-            int right_idx = y * CAKKHU_W + x_right;
-            int ul_idx    = y_up * CAKKHU_W + x_left;
-            int ur_idx    = y_up * CAKKHU_W + x_right;
-            int dl_idx    = y_down * CAKKHU_W + x_left;
-            int dr_idx    = y_down * CAKKHU_W + x_right;
-
-            zen_u32 up = rgba_mem[up_idx];
-            zen_u32 down = rgba_mem[down_idx];
-            zen_u32 left = rgba_mem[left_idx];
-            zen_u32 right = rgba_mem[right_idx];
-            zen_u32 ul = rgba_mem[ul_idx];
-            zen_u32 ur = rgba_mem[ur_idx];
-            zen_u32 dl = rgba_mem[dl_idx];
-            zen_u32 dr = rgba_mem[dr_idx];
+            int up_idx    = (y_up * CAKKHU_W + x) * LOKA_CHANNELS;
+            int down_idx  = (y_down * CAKKHU_W + x) * LOKA_CHANNELS;
+            int left_idx  = (y * CAKKHU_W + x_left) * LOKA_CHANNELS;
+            int right_idx = (y * CAKKHU_W + x_right) * LOKA_CHANNELS;
+            int ul_idx    = (y_up * CAKKHU_W + x_left) * LOKA_CHANNELS;
+            int ur_idx    = (y_up * CAKKHU_W + x_right) * LOKA_CHANNELS;
+            int dl_idx    = (y_down * CAKKHU_W + x_left) * LOKA_CHANNELS;
+            int dr_idx    = (y_down * CAKKHU_W + x_right) * LOKA_CHANNELS;
 
             // Tách các Kênh của 8 Láng giềng
-            int r_sum = (up & 0xFF) + (down & 0xFF) + (left & 0xFF) + (right & 0xFF)
-                      + (ul & 0xFF) + (ur & 0xFF) + (dl & 0xFF) + (dr & 0xFF);
-            int b_sum = ((up >> 16) & 0xFF) + ((down >> 16) & 0xFF) + ((left >> 16) & 0xFF) + ((right >> 16) & 0xFF)
-                      + ((ul >> 16) & 0xFF) + ((ur >> 16) & 0xFF) + ((dl >> 16) & 0xFF) + ((dr >> 16) & 0xFF);
-            int w_sum = w_mem[up_idx] + w_mem[down_idx] + w_mem[left_idx] + w_mem[right_idx]
-                      + w_mem[ul_idx] + w_mem[ur_idx] + w_mem[dl_idx] + w_mem[dr_idx];
+            int r_sum = loka_mem[up_idx+LOKA_R_OJAS] + loka_mem[down_idx+LOKA_R_OJAS] + loka_mem[left_idx+LOKA_R_OJAS] + loka_mem[right_idx+LOKA_R_OJAS]
+                      + loka_mem[ul_idx+LOKA_R_OJAS] + loka_mem[ur_idx+LOKA_R_OJAS] + loka_mem[dl_idx+LOKA_R_OJAS] + loka_mem[dr_idx+LOKA_R_OJAS];
+            int b_sum = loka_mem[up_idx+LOKA_B_WATER] + loka_mem[down_idx+LOKA_B_WATER] + loka_mem[left_idx+LOKA_B_WATER] + loka_mem[right_idx+LOKA_B_WATER]
+                      + loka_mem[ul_idx+LOKA_B_WATER] + loka_mem[ur_idx+LOKA_B_WATER] + loka_mem[dl_idx+LOKA_B_WATER] + loka_mem[dr_idx+LOKA_B_WATER];
+            int w_sum = loka_mem[up_idx+LOKA_W_SPAWN] + loka_mem[down_idx+LOKA_W_SPAWN] + loka_mem[left_idx+LOKA_W_SPAWN] + loka_mem[right_idx+LOKA_W_SPAWN]
+                      + loka_mem[ul_idx+LOKA_W_SPAWN] + loka_mem[ur_idx+LOKA_W_SPAWN] + loka_mem[dl_idx+LOKA_W_SPAWN] + loka_mem[dr_idx+LOKA_W_SPAWN];
 
             // 1. Kênh R (Truyền Nhiệt - Heat Diffusion)
             int laplacian_r = r_sum - (r_c << 3);  // r_c * 8
@@ -169,13 +157,14 @@ void kaya_kamma_ca_step() {
             int laplacian_w = w_sum - (w_c << 3);
             int new_w = w_c + (laplacian_w >> LAPLACIAN_W_SHIFT); // Nhớt hơn nhiệt nên khuếch tán chậm hơn
             new_w = (new_w | -(new_w > 255)) & 0xFF;
-            w_buffer[idx] = (zen_u8)(new_w & -(new_w > 0));
+            new_w = new_w & -(new_w > 0);
 
-            // Đóng gói 4 Kênh vào Màng (RGBA)
-            rgba_buffer[idx] = ((zen_u32)new_a << 24) 
-                             | ((zen_u32)new_b << 16) 
-                             | ((zen_u32)new_g << 8) 
-                             | (zen_u32)new_r;
+            // Đóng gói 5 Kênh vào Màng
+            buffer_write[idx + LOKA_R_OJAS] = (zen_u8)new_r;
+            buffer_write[idx + LOKA_G_RUPA] = (zen_u8)new_g;
+            buffer_write[idx + LOKA_B_WATER] = (zen_u8)new_b;
+            buffer_write[idx + LOKA_A_PHERO] = (zen_u8)new_a;
+            buffer_write[idx + LOKA_W_SPAWN] = (zen_u8)new_w;
         }
     }
 
@@ -184,21 +173,21 @@ void kaya_kamma_ca_step() {
     // ════════════════════════════════════════════════════════════
     for (int y = 0; y < CAKKHU_H; y++) {
         for (int x = 0; x < CAKKHU_W; x++) {
-            int idx = y * CAKKHU_W + x;
+            int idx = (y * CAKKHU_W + x) * LOKA_CHANNELS;
             
             // Ojas (Kênh R) là Ánh sáng chiếu thẳng từ Thấu kính, KHÔNG BỊ TRÔI!
-            zen_u32 new_r = rgba_buffer[idx] & 0xFF;
+            zen_u8 new_r = buffer_write[idx + LOKA_R_OJAS];
             
             // G, B, A, W là hệ sinh thái ngập trong Dịch kính -> Trôi theo Advection
             int src_x = (x + flow_x + CAKKHU_W) % CAKKHU_W;
             int src_y = (y + flow_y + CAKKHU_H) % CAKKHU_H;
-            int src_idx = src_y * CAKKHU_W + src_x;
+            int src_idx = (src_y * CAKKHU_W + src_x) * LOKA_CHANNELS;
             
-            zen_u32 trift_center = rgba_buffer[src_idx];
-            zen_u32 new_gba = trift_center & 0xFFFFFF00;
-            
-            rgba_mem[idx] = new_gba | new_r;
-            w_mem[idx] = w_buffer[src_idx];
+            loka_mem[idx + LOKA_R_OJAS] = new_r;
+            loka_mem[idx + LOKA_G_RUPA] = buffer_write[src_idx + LOKA_G_RUPA];
+            loka_mem[idx + LOKA_B_WATER] = buffer_write[src_idx + LOKA_B_WATER];
+            loka_mem[idx + LOKA_A_PHERO] = buffer_write[src_idx + LOKA_A_PHERO];
+            loka_mem[idx + LOKA_W_SPAWN] = buffer_write[src_idx + LOKA_W_SPAWN];
         }
     }
 }

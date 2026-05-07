@@ -10,11 +10,11 @@ extern "C" {
 // Kết nối Lục Căn (Indriya) và Cơ Bắp (Kamma) tới Màng Membrane
 // =========================================================================
 
-extern unsigned char *g_membrane_map;
-extern unsigned char *g_rupa_map;
-extern int g_mmap_retry_counter;
+#include "bardo/bardo_shm.h"
+
+extern unsigned char *g_loka_map;
 extern unsigned char *g_telemetry_map;
-extern unsigned char *g_water_map;  // [EVO-66] Kênh W: Mạch Nước Ngầm
+extern int g_mmap_retry_counter;
 
 #ifdef __cplusplus
 }

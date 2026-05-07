@@ -13,6 +13,11 @@ extern "C" {
 // Mọi định luật vật lý (Kéo, Đẩy, Tiêu Hao) phải được quy tụ về đây.
 // =========================================================================
 
+// [EVO-49] Loka Render Mask (Dùng cho Kamma CA)
+static inline int32_t citta_formula_loka_render_mask(int32_t mask, int32_t true_val, int32_t false_val) {
+  return (true_val & mask) | (false_val & ~mask);
+}
+
 // 1. Ojas Attraction (Chỉ nhận Ojas, Cấm trộn Phero)
 #define CITTA_FORMULA_DENSITY_WEIGHT 4
 

@@ -167,18 +167,16 @@ void citta_main()
     
     const char HEX_CHARS[] = "0123456789ABCDEF";
     
-    // [EVO-46] [CITTA MMAP] Màng Membrane 4 kênh O(1) (RGBA) thay thế cho Pheromone/Ojas cũ
-    int mem_fd = zen_abi_open("/dev/shm/citta_membrane.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
-    int rupa_fd = zen_abi_open("/dev/shm/citta_rupa.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
+    // [EVO-76] Màng Loka (Loka Matrix) 5 kênh O(1) (RGBAW)
+    int loka_fd = zen_abi_open("/dev/shm/citta_loka.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
     #define CAKKHU_MAP_W 416
     #define CAKKHU_MAP_H 416
     
-    // [EVO-46] Membrane W*H*4 (RGBA)
-    zen_abi_ftruncate(mem_fd, CAKKHU_MAP_W * CAKKHU_MAP_H * 4);
-    zen_abi_ftruncate(rupa_fd, CAKKHU_MAP_W * CAKKHU_MAP_H);
+    // [EVO-76] Loka W*H*5
+    zen_abi_ftruncate(loka_fd, CAKKHU_MAP_W * CAKKHU_MAP_H * 5);
     
-    uint8_t* shared_membrane = (uint8_t*)zen_abi_mmap(0, CAKKHU_MAP_W * CAKKHU_MAP_H * 4, ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, mem_fd, 0);
-    uint8_t* shared_rupa_map = (uint8_t*)zen_abi_mmap(0, CAKKHU_MAP_W * CAKKHU_MAP_H, ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, rupa_fd, 0);
+    uint8_t* shared_loka = (uint8_t*)zen_abi_mmap(0, CAKKHU_MAP_W * CAKKHU_MAP_H * 5, ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, loka_fd, 0);
+    uint8_t* shared_rupa = shared_loka; // Giả lập rupa_mask vào chung loka_matrix (sẽ refactor logic memcpy sau)
 
     // 4. Vòng Lặp Vô Hạn — Nhai Thức Ăn Từ Camera Gateway
     while (caksu_read_stdin_full(vision_buffer, buffer_bytes)) {
@@ -189,7 +187,7 @@ void citta_main()
         // Hệ thống nay sử dụng Kênh R (từ MediaPipe) làm Amplifier tĩnh O(1)
         
         caksu_print_str_len(">>> CALL SENSE\n", 15);
-        citta_phototropism_sense(vision_buffer, 416, 416, shared_membrane, shared_rupa_map);
+        citta_phototropism_sense(vision_buffer, 416, 416, shared_loka);
         caksu_print_str_len(">>> SENSE DONE\n", 15);
         
         unsigned long long t_end = caksu_read_cycles();

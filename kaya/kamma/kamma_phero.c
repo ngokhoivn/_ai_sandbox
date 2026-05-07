@@ -14,14 +14,14 @@ extern "C" {
 void kaya_kamma_set_scent(int cell_idx, unsigned char val) {
     unsigned short cx, cy;
     kaya_alaya_get_coords(cell_idx, &cx, &cy);
-    int map_idx = cy * CAKKHU_W + cx;
+    int map_idx = (cy * CAKKHU_W + cx) * LOKA_CHANNELS;
     
-    long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
-    static zen_u8 dummy[4] = {0}; // Hứng an toàn 4 kênh RGBA
-    zen_u8 *ptr_mem = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)dummy & ~valid_mem));
+    long valid_loka = -(((long)g_loka_map != -1) & ((long)g_loka_map != 0));
+    static zen_u8 dummy[LOKA_CHANNELS] = {0}; // Hứng an toàn 5 kênh RGBAW
+    zen_u8 *ptr_loka = (zen_u8 *)(((long)(g_loka_map + map_idx) & valid_loka) | ((long)dummy & ~valid_loka));
     
-    // Ghi Necromone vào Kênh G (Hurt/Tổn thương)
-    ptr_mem[MEMBRANE_G_HURT] = val;
+    // [EVO-76] Ghi Necromone vào Kênh A (Bức xạ / Mùi)
+    ptr_loka[LOKA_A_PHERO] = val;
 }
 
 void kaya_kamma_decay_scent(int decay_rate) { (void)decay_rate; }

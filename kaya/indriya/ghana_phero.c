@@ -15,31 +15,31 @@ static int read_effective_phero(int x, int y, int salt) {
   int cx = citta_formula_coord_clamp(x, CAKKHU_W);
   int cy = citta_formula_coord_clamp(y, CAKKHU_H);
 
-  int map_idx = cy * CAKKHU_W + cx;
+  int map_idx = (cy * CAKKHU_W + cx) * LOKA_CHANNELS;
 
-  long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
-  static zen_u8 dummy[4] = {0};
-  zen_u8 *ptr_mem = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)dummy & ~valid_mem));
+  long valid_loka = -(((long)g_loka_map != -1) & ((long)g_loka_map != 0));
+  static zen_u8 dummy[LOKA_CHANNELS] = {0};
+  zen_u8 *ptr_loka = (zen_u8 *)(((long)(g_loka_map + map_idx) & valid_loka) | ((long)dummy & ~valid_loka));
   
-  return ptr_mem[MEMBRANE_B_PHERO];
+  return ptr_loka[LOKA_A_PHERO];
 }
 
 // [EVO-46] Đọc Pheromone từ kênh B (2) của Membrane
 int kaya_cakkhu_get_phero(unsigned short cx, unsigned short cy) {
-  int map_idx = cy * CAKKHU_W + cx;
-  long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
-  static zen_u8 dummy[4] = {0};
-  zen_u8 *ptr_mem = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)dummy & ~valid_mem));
-  return ptr_mem[MEMBRANE_B_PHERO];
+  int map_idx = (cy * CAKKHU_W + cx) * LOKA_CHANNELS;
+  long valid_loka = -(((long)g_loka_map != -1) & ((long)g_loka_map != 0));
+  static zen_u8 dummy[LOKA_CHANNELS] = {0};
+  zen_u8 *ptr_loka = (zen_u8 *)(((long)(g_loka_map + map_idx) & valid_loka) | ((long)dummy & ~valid_loka));
+  return ptr_loka[LOKA_A_PHERO];
 }
 
 // [EVO-72 §Round 1] Đọc Scent/Courtship từ màng MEMBRANE_A_TRAIL để phục hồi khả năng sinh sản
 int kaya_cakkhu_get_scent(unsigned short cx, unsigned short cy) {
-  int map_idx = cy * CAKKHU_W + cx;
-  long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
-  static zen_u8 dummy[4] = {0};
-  zen_u8 *ptr_mem = (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) | ((long)dummy & ~valid_mem));
-  return ptr_mem[MEMBRANE_A_TRAIL];
+  int map_idx = (cy * CAKKHU_W + cx) * LOKA_CHANNELS;
+  long valid_loka = -(((long)g_loka_map != -1) & ((long)g_loka_map != 0));
+  static zen_u8 dummy[LOKA_CHANNELS] = {0};
+  zen_u8 *ptr_loka = (zen_u8 *)(((long)(g_loka_map + map_idx) & valid_loka) | ((long)dummy & ~valid_loka));
+  return ptr_loka[LOKA_A_PHERO];
 }
 
 int kaya_cakkhu_get_courtship(unsigned short cx, unsigned short cy) {

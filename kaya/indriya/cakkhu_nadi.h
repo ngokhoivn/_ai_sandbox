@@ -24,8 +24,8 @@ void *caksu_alloc(size_t size);
 int32_t citta_ema_filter(int32_t current_val, int32_t *last_val, int32_t alpha_q16, int32_t *is_first_run);
 
 // Khối Trường Ma Sát 2D
-void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, uint8_t *out_membrane_rgba, uint8_t *out_rupa_map);
-void citta_phototropism_sense(int32_t *vision_buffer, int w, int h, uint8_t *out_membrane_rgba, uint8_t *out_rupa_map);
+void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, uint8_t *out_loka_matrix);
+void citta_phototropism_sense(int32_t *vision_buffer, int w, int h, uint8_t *out_loka_matrix);
 
 // Bridge Ouroboros (Bầu Cử Vật Lý)
 int kaya_cakkhu_read_pressure(int cell_idx);

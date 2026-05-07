@@ -129,24 +129,13 @@ def main():
 
     # 3. Khởi tạo Camera và Pre-scan Nữ hoàng
     camera_source = sys.argv[1] if len(sys.argv) > 1 else 0
-    vision.initialize_camera(camera_source)
+    # [EVO-76] Tạo Loka Matrix (5 channels)
+    loka_path = '/dev/shm/citta_loka.bin'
+    LOKA_SIZE = MAP_W * MAP_H * 5
+    with open(loka_path, 'wb') as f:
+        f.write(b'\x00' * LOKA_SIZE)
+
     vision.pre_scan_seed()
-
-    # [EVO-63] (Round 6) TỬ CUNG MẸ (Mother's Womb Incubator)
-    # Khởi tạo màng bọc Membrane với Ojas dồi dào (255) TRƯỚC KHI spawn f0.
-    # Ngăn chặn Race Condition: f0 chạy hàng triệu ticks trong lúc Mắt (cakkhu_eye) 
-    # mất 50-100ms để khởi động, dẫn đến chết đói toàn bộ quần thể ngay khi vừa sinh ra.
-    # [EVO-64] ĐỒNG CỎ RẢI RÁC: Đưa vào Bin Rupa (Xác/Tĩnh) thay vì Membrane
-    # Membrane sẽ chỉ chứa Ojas Động (Khuôn mặt)
-    rupa_path = '/dev/shm/citta_rupa.bin'
-    with open(rupa_path, 'wb') as f:
-        r_data = np.zeros((MAP_H, MAP_W), dtype=np.uint8)
-
-        f.write(r_data.tobytes())
-
-    membrane_path = '/dev/shm/citta_membrane.bin'
-    with open(membrane_path, 'wb') as f:
-        f.write(b'\x00' * (MAP_W * MAP_H * 4))
 
     # 4. Spawn CittaCore (F0)
     f0_path = os.path.join(ROOT_DIR, 'build', 'f0')
@@ -162,11 +151,8 @@ def main():
 
     debug_sobel = False
 
-    membrane_mmap = None
-    membrane_path = '/dev/shm/citta_membrane.bin'
-    
-    rupa_mmap = None
-    rupa_path = '/dev/shm/citta_rupa.bin'
+    loka_mmap = None
+    loka_path = '/dev/shm/citta_loka.bin'
 
     # 5. Vòng lặp luân hồi (Samsara Loop)
     for _ in range(300):
@@ -182,22 +168,20 @@ def main():
         
         resized, face_binary, gray = vision.process_frame(raw_frame)
         
-        # [EVO-46] [MAYA BỊ TƯỚC QUYỀN] 
-        # Python không còn được phép tính toán Ojas, Phân rã, hay Mùi Pheromone.
-        # Tất cả đã được giao về C++ Cellular Automata (citta_membrane.bin)
-        
-        # [EVO-46] Đọc màng Membrane 4 kênh từ C++ (RGBA)
+        # [EVO-76] Đọc Loka Matrix 5 kênh (RGBAW)
         membrane_rgba = None
-        if membrane_mmap is None and os.path.exists(membrane_path):
+        if loka_mmap is None and os.path.exists(loka_path):
             try:
-                mem_fd = os.open(membrane_path, os.O_RDONLY)
-                membrane_mmap = mmap.mmap(mem_fd, MAP_W * MAP_H * 4, mmap.MAP_SHARED, mmap.PROT_READ)
-                os.close(mem_fd)
+                loka_fd = os.open(loka_path, os.O_RDWR)
+                loka_mmap = mmap.mmap(loka_fd, LOKA_SIZE, mmap.MAP_SHARED, mmap.PROT_READ | mmap.PROT_WRITE)
+                os.close(loka_fd)
             except Exception:
                 pass
                 
-        if membrane_mmap is not None:
-            membrane_rgba = np.frombuffer(membrane_mmap, dtype=np.uint8).reshape((MAP_H, MAP_W, 4)).copy()
+        if loka_mmap is not None:
+            loka_matrix = np.ndarray(shape=(MAP_H, MAP_W, 5), dtype=np.uint8, buffer=loka_mmap)
+            r, g, b, a, w = cv2.split(loka_matrix)
+            membrane_rgba = cv2.merge((r, g, np.zeros_like(b), a)) # Dummy map cho renderer
             
 
         
@@ -219,10 +203,8 @@ def main():
         break
 
     vision.cleanup()
-    if membrane_mmap:
-        membrane_mmap.close()
-    if rupa_mmap:
-        rupa_mmap.close()
+    if loka_mmap:
+        loka_mmap.close()
     cv2.destroyAllWindows()
 
 if __name__ == "__main__":

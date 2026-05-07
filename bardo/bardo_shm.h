@@ -19,9 +19,18 @@
 #define SHM_VACA     "/dev/shm/bardo_vaca.bin"
 #define SHM_TELEMETRY "/dev/shm/citta_telemetry.bin"
 #define SHM_SYNC     "/dev/shm/bardo_sync.bin"
-#define SHM_PHERO    "/dev/shm/citta_pheromone.bin"
-#define SHM_OJAS     "/dev/shm/citta_ojas.bin"
-#define SHM_SCENT    "/dev/shm/citta_ant_scent.bin"
+#define SHM_LOKA     "/dev/shm/citta_loka.bin"
+
+/* Kích thước mảng Loka (416 * 416 * 5 = 865280 bytes) */
+#define LOKA_CHANNELS 5
+#define LOKA_SIZE (CAKKHU_W * CAKKHU_H * LOKA_CHANNELS)
+
+/* Offset các kênh trong 1 Pixel (Chuẩn EVO-74) */
+#define LOKA_R_OJAS  0  // Thức ăn (Nhiệt)
+#define LOKA_G_RUPA  1  // Vật cản (Hình)
+#define LOKA_B_WATER 2  // Độ ẩm (Sóng Âm)
+#define LOKA_A_PHERO 3  // Mùi (Bức Xạ)
+#define LOKA_W_SPAWN 4  // Hạt phân bào (Điện)
 
 // ============================================================================
 // 2. COMPUTED MACROS (tính từ hằng số SSOT — không hard-code)

@@ -66,10 +66,9 @@ static uint8_t
 // Lưỡi dao trích xuất Trường Ma Sát (Friction Field Native) O(1)
 // [02/05 PARABOL] Ojas = 4t(1-t) theo dwell_time. Sobel chỉ dùng để detect "có
 // viền". [EVO-46] [03/05 MEMBRANE] Ghi vào màng RGBA O(1). R (0) = Ojas, B (2)
-// = Pheromone (Mùi đồng loại)
+// = Pheromone// Khối Trường Ma Sát 2D
 void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h,
-                                        uint8_t *out_membrane_rgba,
-                                        uint8_t *out_rupa_map) {
+                                        uint8_t *out_loka_matrix) {
   // Không cần memset 0 vì ta ghi đè kênh
 
   for (int y = 1; y < h - 1; y++) {
@@ -123,16 +122,14 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h,
       // Pheromone thuần khiết (mùi đồng loại) từ kênh B
       int32_t pheromone_b = vision_buffer[idx + 2];
 
-      // Ojas ĐỘNG (Khuôn mặt) ghi trực tiếp vào Kênh R (0) của Membrane
-      // Dùng temporal_ojas (đã mask với has_signal) để ngắt Ojas ngay lập tức khi mất viền,
-      // triệt tiêu hoàn toàn vệt ma (ghost trail) theo ý kiến của Người Đào Kênh.
-      out_membrane_rgba[out_idx * 4 + 0] =
+      // [EVO-76] Ojas ĐỘNG (Khuôn mặt) ghi trực tiếp vào Kênh R của Loka
+      out_loka_matrix[out_idx * 5 + 0] =
           (uint8_t)citta_clamp(temporal_ojas, 0, 255);
 
-      // [Tạm thời] Ghi Pheromone cũ vào Kênh B (2) của Membrane
+      // [EVO-76] Pheromone ghi vào Kênh A (3) của Loka
       int32_t decayed_phero =
-          ((int32_t)out_membrane_rgba[out_idx * 4 + 2] * 245) >> 8;
-      out_membrane_rgba[out_idx * 4 + 2] =
+          ((int32_t)out_loka_matrix[out_idx * 5 + 3] * 245) >> 8;
+      out_loka_matrix[out_idx * 5 + 3] =
           (uint8_t)citta_clamp(decayed_phero + pheromone_b, 0, 255);
     }
   }
@@ -140,9 +137,7 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h,
 
 // 4. HÀM CHỦ QUANG HỢP ĐIỂM ẢNH
 void citta_phototropism_sense(int32_t *vision_buffer, int w, int h,
-                              uint8_t *out_membrane_rgba,
-                              uint8_t *out_rupa_map) {
+                              uint8_t *out_loka_matrix) {
   // Luôn gọi — caller BẮT BUỘC truyền buffer hợp lệ. Không rẽ nhánh.
-  citta_extract_pheromone_map_native(vision_buffer, w, h, out_membrane_rgba,
-                                     out_rupa_map);
+  citta_extract_pheromone_map_native(vision_buffer, w, h, out_loka_matrix);
 }

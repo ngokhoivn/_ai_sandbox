@@ -35,7 +35,7 @@ static_assert(
 inline SoulboundDNA *mandala_grid = nullptr;
 inline SoulboundDNA current_dna{};
 inline long active_cell_count = 0;
-inline int active_segments = 1;  // [G1] Số khuẩn lạc (Queen). Default 1. G8 sẽ set khi boot.
+inline int active_segments = 1;  // [EVO-76] Legacy Segmentation (Fossilized). Default 1.
 inline long alive_count = 0; // [INV-CORE-114] Kênh quan sát: cells còn sống. Không ảnh hưởng hành vi đàn amip.
 inline int active_fan_out = 0; // Runtime FAN_OUT — set bởi viveka_gabhira. Naraka cấm dùng ZEN_GRID_WIDTH trực tiếp (INV-A17-V2).
 inline long max_cell_capacity = 0; // Giới hạn cứng do viveka cấp phát RAM
@@ -72,34 +72,9 @@ inline void dna_write_manas(Byte v) {
 }
 
 inline Byte evaluate_nuance_state() {
-  int ax0_hi = (current_dna.tensor_axes[0] > zen::matrix::physiology::AXIS_THRESHOLD_HI);
-  int ax0_lo = (current_dna.tensor_axes[0] < zen::matrix::physiology::AXIS_THRESHOLD_LO);
-  int fast_ret = ax0_hi | ax0_lo;
-
-  Byte peakDrawer = 0;
-  Byte peakVal = current_dna.indriya_drawers[0];
-  for (Byte i = 1; i < zen::matrix::topology::DRAWER_COUNT; ++i) {
-    int is_greater = (current_dna.indriya_drawers[i] > peakVal);
-    peakVal =
-        (Byte)citta_select(is_greater, current_dna.indriya_drawers[i], peakVal);
-    peakDrawer = (Byte)citta_select(is_greater, i, peakDrawer);
-  }
-
-  int action_potential = ((int)peakVal * (int)peakVal) >> zen::matrix::physiology::SYNAPSE_RESISTANCE_SHIFT;
-  int is_active = -(action_potential > 0);
-
-  int is_caksu = (is_active) &
-                 (peakDrawer == zen::matrix::topology::CAKSU_DRAWER_ID);
-  int is_srotra = (is_active) &
-                  (peakDrawer == zen::matrix::topology::SROTRA_DRAWER_ID);
-  int is_neutral = (!is_caksu) & (!is_srotra);
-
-  Byte safe_ret = (zen::matrix::topology::NUANCE_CAKSU_DOM * is_caksu) +
-                  (zen::matrix::topology::NUANCE_SROTRA_DOM * is_srotra) +
-                  (zen::matrix::topology::NUANCE_NEUTRAL * is_neutral);
-
-  return (zen::matrix::topology::NUANCE_HIGH_AX0 * ax0_hi) +
-         (zen::matrix::topology::NUANCE_LOW_AX0 * ax0_lo) + (safe_ret * (!fast_ret));
+  // [EVO-76] Amip mù lòa không có Ngũ căn phân biệt, không cảm xúc bậc cao.
+  // Trạng thái (Nuance) duy nhất của nó chính là Lực Căng Sinh Tồn (Tension).
+  return current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
 }
 
 // [EXTERN C] Cầu nối sang cakkhu_stub.c (Retina sống trong SHM riêng)
@@ -251,17 +226,15 @@ inline void tick_axis_0(Weight emotional_weight) {
   Axis &ax = genome::current_dna.tensor_axes[zen::matrix::topology::AXIS_ID_0];
   const Byte gen_grav = genome::dna_read_generation();
   const int a20_nudge = (gen_grav > zen::matrix::physiology::AXIS_THRESHOLD_HI);
-  // [VAN TIM ĐỘNG] Áp lực mật độ quần thể đè lên Tâm thất trái (A21+A34+A41)
-  // Nỗi Sợ Cô Độc (A8+A41): Đứt vòng = hoại tử ngay lập tức
+  // [VAN TIM ĐỘNG] Áp lực mật độ quần thể đè lên Tâm thất trái (A21+A34)
+  // [EVO-76] Xóa bỏ Nỗi Sợ Cô Độc (Isolation Panic). Amip chết vì đói, không chết vì cô đơn.
   const Byte density = neighbor_density_probe();
   const int density_pressure = static_cast<int>(density) >> 2; // [0..63]
-  const int isolation_panic =
-      citta_select(density == 0, zen::matrix::physiology::DEATH_APOPTOSIS_MAX, 0);
 
   int next = static_cast<int>(ax) +
              static_cast<int>(emotional_weight) / zen::matrix::physiology::MATRIX_ACTS /
                  zen::matrix::physiology::MATRIX_ACTS +
-             a20_nudge + density_pressure + isolation_panic;
+             a20_nudge + density_pressure;
   ax = axis_clamp(next);
 
   int ax_cut_cond =
@@ -290,15 +263,8 @@ inline void tick_axis_0(Weight emotional_weight) {
       genome::current_dna
           .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
 
-  // [LỖ HỔNG 4: SCOTOMA] - Mù lòa Ojas sinh Lực căng bóp nát Lõi Citta
-  int is_scotoma = -(genome::current_dna.indriya_drawers[zen::matrix::topology::CAKSU_DRAWER_ID] < zen::matrix::physiology::SCOTOMA_BLINDNESS_THRESHOLD);
-  int scotoma_tension = citta_select(is_scotoma, zen::matrix::physiology::DEATH_APOPTOSIS_MAX, 
-                                     static_cast<int>(genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION]));
-  genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] = static_cast<Byte>(scotoma_tension);
-  int truly_starving =
-      -(genome::current_dna.indriya_drawers[zen::matrix::topology::CAKSU_DRAWER_ID] <=
-        0) &
-      -(s5_reserve == 0);
+  // [EVO-76] Xóa bỏ Mù lòa Scotoma (Amip vốn dĩ đã mù lòa). Chỉ giữ lại Áp lực Đói (Starvation).
+  int truly_starving = -(s5_reserve == 0);
   int starve_mult =
       citta_select(truly_starving, zen::matrix::topology::INVARIANT_PILLARS, 1);
   genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] +=
@@ -350,54 +316,22 @@ inline void sunyata_breathe() {
 }
 
 // ============================================================
-// [S4] Withdrawal Tension — Nỗi Đau Mất Mát (Registry #29)
+// [EVO-76] Withdrawal Tension (Nỗi Đau Mất Mát) BỊ TIÊU DIỆT.
+// Amip không có trí nhớ, không có nỗi đau tinh thần.
 // ============================================================
-inline void withdrawal_tension() {
-  Byte shadow = genome::current_dna
-      .shunyata_void[zen::matrix::topology::VOID_OFFSET_SHADOW_D0];
-  int drawer_0_now = static_cast<int>(
-      genome::current_dna.indriya_drawers[0]);
-  int delta = static_cast<int>(shadow) - drawer_0_now;
-  int withdrawal = citta_select(delta > 0, delta >> 2, 0);
-  Axis &manas = genome::current_dna.indriya_drawers[5];
-  manas = axis_clamp(static_cast<int>(manas) + withdrawal);
-  int d0_unsigned = citta_select(drawer_0_now > 0, drawer_0_now, 0);
-  genome::current_dna
-      .shunyata_void[zen::matrix::topology::VOID_OFFSET_SHADOW_D0] = 
-      static_cast<Byte>(citta_select(d0_unsigned > 255, 255, d0_unsigned));
-}
+inline void withdrawal_tension() {}
 
 // ============================================================
-// [S5] Cross-modal Resonance — Cộng Hưởng Giác Quan (Registry #30)
+// [EVO-76] Cross-modal Resonance BỊ TIÊU DIỆT.
+// Amip không có Mắt và Tai để cộng hưởng giác quan.
 // ============================================================
-inline void crossmodal_resonance() {
-  int d0 = static_cast<int>(genome::current_dna.indriya_drawers[0]); // Mắt
-  int d1 = static_cast<int>(genome::current_dna.indriya_drawers[1]); // Tai
-  int safe_d0 = citta_select(d0 > 0, d0, 0);
-  int safe_d1 = citta_select(d1 > 0, d1, 0);
-  int resonance = (safe_d0 + safe_d1) >> 1;
-  Byte &scar = genome::current_dna
-      .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
-  int nxt_scar = static_cast<int>(scar) + resonance;
-  scar = static_cast<Byte>(
-      citta_select(nxt_scar > zen::matrix::physiology::TENSION_MAX,
-                   zen::matrix::physiology::TENSION_MAX, nxt_scar));
-}
+inline void crossmodal_resonance() {}
 
 // ============================================================
-// [S2] Manas Decay — Healing Theorem (Registry #28)
+// [EVO-76] Manas Decay — Healing Theorem BỊ TIÊU DIỆT.
 // ============================================================
 inline int manas_decay_healing(int cell_idx, int external_mass) {
-  int light = static_cast<int>(genome::current_dna.indriya_drawers[0]);  // Mắt
-  int swarm = static_cast<int>(genome::current_dna.indriya_drawers[4]);  // Bầy đàn
-  int healing_raw = citta_select(light > 0, light, 0)
-                  + citta_select(swarm > 0, swarm, 0);
-  int healing_force = citta_select(healing_raw > 255, 255, healing_raw);
-  int decay_delta = (external_mass >> 2) + (healing_force >> 3);
-  Axis &manas = genome::current_dna.indriya_drawers[5];
-  manas = axis_clamp(static_cast<int>(manas) + decay_delta);
-  int nxt_mass = external_mass - decay_delta;
-  return citta_select(nxt_mass < 1, 1, nxt_mass);
+  return citta_select(external_mass < 1, 1, external_mass);
 }
 
 inline void tension_tick(bool frame_valid, bool handler_exists,

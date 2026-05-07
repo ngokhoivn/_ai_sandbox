@@ -98,18 +98,32 @@ class CakkhuVision:
                             _seeds.append((cx, cy))
                 
                 if len(_seeds) > 0:
-                    with open('/dev/shm/citta_spawn.bin', 'wb') as _f:
-                        _f.write(struct.pack('B', min(len(_seeds), 5))) # Max 5 seeds
-                        for _qx, _qy in _seeds[:5]:
-                            _f.write(struct.pack('<HH', _qx, _qy))
+                    try:
+                        with open('/dev/shm/citta_loka.bin', 'r+b') as _f:
+                            import mmap
+                            mm = mmap.mmap(_f.fileno(), self.MAP_W * self.MAP_H * 5, access=mmap.ACCESS_WRITE)
+                            for _qx, _qy in _seeds[:5]:
+                                idx = (_qy * self.MAP_W + _qx) * 5
+                                mm[idx + 4] = 255 # LOKA_W_SPAWN
+                            mm.flush()
+                            mm.close()
+                    except Exception as e:
+                        print(f"[FLY-EYE] Lỗi ghi Spawn Seed: {e}")
                     _pre_spawn_done = True
                     print(f"[FLY-EYE] Pre-scan: {len(_seeds)} Seed(s) nặn từ Lục Địa Vật Lý: {_seeds}")
 
         if not _pre_spawn_done:
             print("[FLY-EYE] Không tìm thấy Lục Địa Da. Seed fallback tâm bản đồ.")
-            with open('/dev/shm/citta_spawn.bin', 'wb') as _f:
-                _f.write(struct.pack('B', 1))
-                _f.write(struct.pack('<HH', self.MAP_W//2, self.MAP_H//2))
+            try:
+                with open('/dev/shm/citta_loka.bin', 'r+b') as _f:
+                    import mmap
+                    mm = mmap.mmap(_f.fileno(), self.MAP_W * self.MAP_H * 5, access=mmap.ACCESS_WRITE)
+                    idx = ((self.MAP_H // 2) * self.MAP_W + (self.MAP_W // 2)) * 5
+                    mm[idx + 4] = 255
+                    mm.flush()
+                    mm.close()
+            except Exception as e:
+                pass
 
     def process_frame(self, frame):
         # Trả về resized_frame, face_mask_binary, gray_frame

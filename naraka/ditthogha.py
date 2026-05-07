@@ -466,12 +466,12 @@ class FrictionFieldAuditGate(AuditGate):
             v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_nadi.c", 0, "Chưa thiết kế Lưỡi dao trích xuất Trường Ma Sát Native Resolution!"))
             
         bardo = file_index.get("kaya/indriya/cakkhu_bardo.c", "")
-        if "citta_membrane.bin" not in bardo:
-            v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Membrane (citta_membrane.bin) qua mmap!"))
+        if "citta_loka.bin" not in bardo:
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Loka (citta_loka.bin) qua mmap!"))
             
         gateway = file_index.get("maya/bardo_daemon.py", "")
-        if 'citta_membrane.bin' not in gateway:
-            v.append(Violation(self.gate_id, "HOẠI TỬ", "maya/bardo_daemon.py", 0, "Mạch Máu UDS chưa hứng được bản đồ từ citta_membrane.bin!"))
+        if 'citta_loka.bin' not in gateway:
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "maya/bardo_daemon.py", 0, "Mạch Máu UDS chưa hứng được bản đồ từ citta_loka.bin!"))
             
         return v
 

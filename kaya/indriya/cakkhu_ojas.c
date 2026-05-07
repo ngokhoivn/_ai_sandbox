@@ -15,48 +15,35 @@ static int read_effective_ojas(int x, int y, int salt) {
   int cx = citta_formula_coord_clamp(x, CAKKHU_W);
   int cy = citta_formula_coord_clamp(y, CAKKHU_H);
 
-  int map_idx = cy * CAKKHU_W + cx;
+  int map_idx = (cy * CAKKHU_W + cx) * LOKA_CHANNELS;
 
-  long valid_mem =
-      -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
-  static zen_u8 dummy[4] = {0};
-  zen_u8 *ptr_mem =
-      (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) |
-                 ((long)dummy & ~valid_mem));
+  long valid_loka =
+      -(((long)g_loka_map != -1) & ((long)g_loka_map != 0));
+  static zen_u8 dummy[LOKA_CHANNELS] = {0};
+  zen_u8 *ptr_loka =
+      (zen_u8 *)(((long)(g_loka_map + map_idx) & valid_loka) |
+                 ((long)dummy & ~valid_loka));
 
-  int dynamic_ojas = ptr_mem[MEMBRANE_R_OJAS];
-  
-  // [EVO-64] Đọc Ojas Tĩnh (Đồng cỏ) từ Bin Rupa
-  long valid_rupa = -(((long)g_rupa_map != -1) & ((long)g_rupa_map != 0));
-  zen_u8 *ptr_rupa = (zen_u8 *)(((long)(g_rupa_map + map_idx) & valid_rupa) | ((long)dummy & ~valid_rupa));
-  int static_ojas = *ptr_rupa;
-
-  int combined_ojas = citta_max(dynamic_ojas, static_ojas);
+  // [EVO-76] Đọc Nhiệt (Ojas) từ kênh R của Loka Matrix
+  int eff_ojas = ptr_loka[LOKA_R_OJAS];
   
   int density = kaya_alaya_get_density(cx, cy);
   int noise = ((cx * 13) ^ (cy * 17) ^ salt) & 3; // 0..3 noise
-  int weighted_ojas = citta_formula_ojas_weighted(combined_ojas);
-  int eff_ojas = citta_formula_density_crush(weighted_ojas, density,
-                                             CROWDING_PENALTY_ALPHA, noise);
-  return eff_ojas;
+  int weighted_ojas = citta_formula_ojas_weighted(eff_ojas);
+  return citta_formula_density_crush(weighted_ojas, density,
+                                     CROWDING_PENALTY_ALPHA, noise);
 }
 
-// [EVO-46] Đọc Ojas từ kênh R (0) của Membrane
+// [EVO-76] Đọc Ojas từ kênh R của Loka
 int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy) {
-  int map_idx = cy * CAKKHU_W + cx;
-  long valid_mem =
-      -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
-  static zen_u8 dummy[4] = {0};
-  zen_u8 *ptr_mem =
-      (zen_u8 *)(((long)(g_membrane_map + map_idx * 4) & valid_mem) |
-                 ((long)dummy & ~valid_mem));
-  int dynamic = ptr_mem[MEMBRANE_R_OJAS];
-
-  long valid_rupa = -(((long)g_rupa_map != -1) & ((long)g_rupa_map != 0));
-  zen_u8 *ptr_rupa = (zen_u8 *)(((long)(g_rupa_map + map_idx) & valid_rupa) | ((long)dummy & ~valid_rupa));
-  int static_ojas = *ptr_rupa;
-
-  return citta_max(dynamic, static_ojas);
+  int map_idx = (cy * CAKKHU_W + cx) * LOKA_CHANNELS;
+  long valid_loka =
+      -(((long)g_loka_map != -1) & ((long)g_loka_map != 0));
+  static zen_u8 dummy[LOKA_CHANNELS] = {0};
+  zen_u8 *ptr_loka =
+      (zen_u8 *)(((long)(g_loka_map + map_idx) & valid_loka) |
+                 ((long)dummy & ~valid_loka));
+  return ptr_loka[LOKA_R_OJAS];
 }
 
 int kaya_cakkhu_read_ojas_exported(int x, int y, int salt) {

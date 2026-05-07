@@ -3,6 +3,7 @@
 #include "antara_setu.h"
 #include "bardo/ssot_constants.h"
 #include "bardo/zen_math_bridge.h"
+#include "kaya/kaya_mmap_bridge.h"
 
 static AlayaState *alaya_matrix = 0; // mmap vào SHM
 static int g_alaya_shm_size = 0;
@@ -143,53 +144,53 @@ int kaya_alaya_get_density(int x, int y) {
 }
 
 int kaya_get_spawn_count(void) {
-  int fd = zen_abi_open("/dev/shm/citta_spawn.bin", ZEN_O_RDONLY, 0);
-  int valid_fd = -(fd > 0);
+  // [EVO-76] Đếm số lượng điểm Spawn từ kênh W của Loka Matrix
+  long valid_loka = -(((long)g_loka_map != -1) & ((long)g_loka_map != 0));
+  static unsigned char dummy_loka[LOKA_CHANNELS] = {0};
 
-  unsigned char n_buf[1] = {1};
-  zen_abi_read(citta_select(valid_fd, fd, -1), n_buf, 1);
-  zen_abi_close(citta_select(valid_fd, fd, -1));
-
-  int n_seeds = (int)n_buf[0];
-  int safe_n = citta_select(n_seeds > 63, 63, n_seeds);
-  safe_n = citta_select(safe_n < 1, 1, safe_n);
-  return safe_n;
-}
-
-static int spawn_shm_noop(int fd, int max_cells) { return 0; }
-static int spawn_shm_actual(int fd, int max_cells) {
-  unsigned char n_buf[1];
-  zen_abi_read(fd, n_buf, 1);
-  int n_seeds = (int)n_buf[0];
-
-  int safe_n = citta_select(n_seeds > 63, 63, n_seeds);
-  safe_n = citta_select(safe_n < 1, 1, safe_n);
-
-  int seg_size = max_cells / safe_n;
-
-  for (int q = 0; q < safe_n; ++q) {
-    unsigned short coords[2];
-    zen_abi_read(fd, coords, 4);
-    int cx = (int)coords[0];
-    int cy = (int)coords[1];
-
-    int start = q * seg_size;
-
-    alaya_matrix[start].x = (unsigned short)cx;
-    alaya_matrix[start].y = (unsigned short)cy;
-    alaya_matrix[start].mass = 1;
-    alaya_matrix[start].radius = CELL_RADIUS_DEFAULT;
+  int count = 0;
+  for (int i = 0; i < LOKA_SIZE; i += LOKA_CHANNELS) {
+    unsigned char* ptr = (unsigned char*)(((long)(g_loka_map + i) & valid_loka) | ((long)dummy_loka & ~valid_loka));
+    count += (ptr[LOKA_W_SPAWN] > 0);
   }
-
-  zen_abi_close(fd);
+  
+  int safe_n = citta_select(count > 63, 63, count);
+  safe_n = citta_select(safe_n < 1, 1, safe_n);
   return safe_n;
 }
 
 int kaya_spawn_from_shm(int max_cells) {
-  // [EVO-12 §FOSSIL] Tịnh hóa Branchless
-  int fd = zen_abi_open("/dev/shm/citta_spawn.bin", ZEN_O_RDONLY, 0);
-  int (*fns[2])(int, int) = { spawn_shm_noop, spawn_shm_actual };
-  return fns[(fd > 0) & 1](fd, max_cells);
+  // [EVO-76] Khởi tạo từ Loka Matrix
+  long valid_loka = -(((long)g_loka_map != -1) & ((long)g_loka_map != 0));
+  int safe_n = kaya_get_spawn_count();
+  int seg_size = max_cells / safe_n;
+  int q = 0;
+  static unsigned char dummy_loka[LOKA_CHANNELS] = {0};
+
+  for (int y = 0; y < CAKKHU_H; ++y) {
+    for (int x = 0; x < CAKKHU_W; ++x) {
+      int idx = (y * CAKKHU_W + x) * LOKA_CHANNELS;
+      unsigned char* ptr = (unsigned char*)(((long)(g_loka_map + idx) & valid_loka) | ((long)dummy_loka & ~valid_loka));
+      
+      int is_spawn = -(ptr[LOKA_W_SPAWN] > 0);
+      int is_valid_q = -(q < safe_n);
+      int trigger = is_spawn & is_valid_q;
+      
+      int start = q * seg_size;
+      long valid_alaya = -((long)alaya_matrix > 0);
+      static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+      AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[start] & valid_alaya) | ((long)&dummy_cell & ~valid_alaya));
+      
+      cell->x = (unsigned short)citta_select(trigger, x, cell->x);
+      cell->y = (unsigned short)citta_select(trigger, y, cell->y);
+      cell->mass = (short)citta_select(trigger, 1, cell->mass);
+      cell->radius = (unsigned short)citta_select(trigger, CELL_RADIUS_DEFAULT, cell->radius);
+      
+      q -= trigger; // trigger is -1 or 0
+    }
+  }
+
+  return citta_select(valid_loka, safe_n, 0);
 }
 
 void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y) {
