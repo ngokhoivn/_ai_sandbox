@@ -87,8 +87,8 @@ void kaya_kamma_ca_step() {
     
     // [GA-005] GA_SACCADE_THRESHOLD = 10, GA_SACCADE_MAX_FLOW = 1
     // Branchless flow (1, 0, or -1)
-    int flow_x = (saccade_dx > 10) - (saccade_dx < -10);
-    int flow_y = (saccade_dy > 10) - (saccade_dy < -10);
+    int flow_x = kaya_formula_oculomotor_flow(saccade_dx);
+    int flow_y = kaya_formula_oculomotor_flow(saccade_dy);
 
     // ════════════════════════════════════════════════════════════
     // PHA 1: TRƯỜNG NHIỆT ĐỘNG (PDEs SOLVER O(1))
@@ -128,36 +128,21 @@ void kaya_kamma_ca_step() {
                       + loka_mem[ul_idx+LOKA_W_SPAWN] + loka_mem[ur_idx+LOKA_W_SPAWN] + loka_mem[dl_idx+LOKA_W_SPAWN] + loka_mem[dr_idx+LOKA_W_SPAWN];
 
             // 1. Kênh R (Truyền Nhiệt - Heat Diffusion)
-            int laplacian_r = r_sum - (r_c << 3);  // r_c * 8
-            int heat_diffused = r_c + (laplacian_r >> LAPLACIAN_R_SHIFT);
-            int cataract_shadow = g_c >> CATARACT_SHADOW_SHIFT; // ID 18 chan ID 6
-            int new_r = heat_diffused - HEAT_DECAY - cataract_shadow;
-            new_r = (new_r | -(new_r > 255)) & 0xFF;
-            new_r = new_r & -(new_r > 0);
+            // [INV-THERMO-074] Thermodynamics PDEs (laplacian & HEAT_DECAY) moved to kaya_ganita.h
+            int new_r = kaya_formula_pde_heat_diffusion(r_sum, r_c, g_c);
 
             // TÍNH KÊNH A TRƯỚC ĐỂ LẤY KHỐI LƯỢNG THỰC BÀO
             // 4. Kênh A (Bạch Cầu - Tiêu biến)
-            int new_a = a_c - RADIO_DECAY;
-            new_a = (new_a | -(new_a > 255)) & 0xFF;
-            new_a = new_a & -(new_a > 0);
+            int new_a = kaya_formula_pde_radio_decay(a_c);
 
             // 3. Kênh G (Hình Thái - Ruồi Bay phân rã)
-            int phagocytosis_eat = new_a << MACROPHAGE_EAT_SHIFT; // ID 7 an ID 11
-            int new_g = g_c - MORPH_DECAY - phagocytosis_eat;
-            new_g = (new_g | -(new_g > 255)) & 0xFF;
-            new_g = new_g & -(new_g > 0);
+            int new_g = kaya_formula_pde_morphology_decay(g_c, new_a);
 
             // 2. Kênh B (Ổ Viêm - Mầm Bệnh Lây Lan)
-            int pathogen_spawn = g_c >> PATHOGEN_INCUBATION_SHIFT; // ID 12 no tu ID 11
-            int new_b = (b_sum >> 3) - ACOUSTIC_DAMP + pathogen_spawn;
-            new_b = (new_b | -(new_b > 255)) & 0xFF;
-            new_b = new_b & -(new_b > 0);
+            int new_b = kaya_formula_pde_pathogen_spawn(b_sum, g_c);
 
             // 5. Kênh W (Cytokine - Hóa ứng động nhớt)
-            int laplacian_w = w_sum - (w_c << 3);
-            int new_w = w_c + (laplacian_w >> LAPLACIAN_W_SHIFT); // Nhớt hơn nhiệt nên khuếch tán chậm hơn
-            new_w = (new_w | -(new_w > 255)) & 0xFF;
-            new_w = new_w & -(new_w > 0);
+            int new_w = kaya_formula_pde_cytokine_diffusion(w_sum, w_c);
 
             // Đóng gói 5 Kênh vào Màng
             buffer_write[idx + LOKA_R_OJAS] = (zen_u8)new_r;

@@ -11,8 +11,7 @@ static int g_alaya_shm_size = 0;
 static short *g_density_map = 0;
 
 static short citta_clamp_density(int val) {
-  int temp = citta_select(val > 32767, 32767, val);
-  return (short)citta_select(temp < -32767, -32767, temp);
+  return (short)citta_clamp(val, -32767, 32767);
 }
 
 static void init_alaya_noop(int fd) {}
@@ -66,8 +65,8 @@ void kaya_alaya_register(int cell_idx) {
   
   int x = (int)cell->x;
   int y = (int)cell->y;
-  x = citta_select(x >= CAKKHU_W, CAKKHU_W - 1, x);
-  y = citta_select(y >= CAKKHU_H, CAKKHU_H - 1, y);
+  x = citta_formula_coord_clamp(x, CAKKHU_W);
+  y = citta_formula_coord_clamp(y, CAKKHU_H);
   short mass = cell->mass;
   int idx = y * CAKKHU_W + x;
   
@@ -87,8 +86,8 @@ void kaya_alaya_unregister(int cell_idx) {
 
   int x = (int)cell->x;
   int y = (int)cell->y;
-  x = citta_select(x >= CAKKHU_W, CAKKHU_W - 1, x);
-  y = citta_select(y >= CAKKHU_H, CAKKHU_H - 1, y);
+  x = citta_formula_coord_clamp(x, CAKKHU_W);
+  y = citta_formula_coord_clamp(y, CAKKHU_H);
   short mass = cell->mass;
   int idx = y * CAKKHU_W + x;
   
@@ -111,8 +110,8 @@ void kaya_alaya_update_position(int cell_idx, int nx, int ny, int v_q4) {
 
   int cx = (int)cell->x;
   int cy = (int)cell->y;
-  cx = citta_select(cx >= CAKKHU_W, CAKKHU_W - 1, cx);
-  cy = citta_select(cy >= CAKKHU_H, CAKKHU_H - 1, cy);
+  cx = citta_formula_coord_clamp(cx, CAKKHU_W);
+  cy = citta_formula_coord_clamp(cy, CAKKHU_H);
   short mass = cell->mass;
 
   int cyx = cy * CAKKHU_W + cx;
@@ -120,10 +119,8 @@ void kaya_alaya_update_position(int cell_idx, int nx, int ny, int v_q4) {
   short* den_ptr_old = (short*)(((long)&g_density_map[cyx] & valid) | ((long)&dummy_density & ~valid));
   *den_ptr_old = citta_clamp_density((int)*den_ptr_old - mass);
 
-  nx = citta_select(nx >= CAKKHU_W, CAKKHU_W - 1, nx);
-  ny = citta_select(ny >= CAKKHU_H, CAKKHU_H - 1, ny);
-  nx = citta_select(nx < 0, 0, nx);
-  ny = citta_select(ny < 0, 0, ny);
+  nx = citta_formula_coord_clamp(nx, CAKKHU_W);
+  ny = citta_formula_coord_clamp(ny, CAKKHU_H);
 
   cell->x = (unsigned short)nx;
   cell->y = (unsigned short)ny;
@@ -154,8 +151,7 @@ int kaya_get_spawn_count(void) {
     count += (ptr[LOKA_W_SPAWN] > 0);
   }
   
-  int safe_n = citta_select(count > 63, 63, count);
-  safe_n = citta_select(safe_n < 1, 1, safe_n);
+  int safe_n = citta_clamp(count, 1, 63);
   return safe_n;
 }
 
@@ -181,16 +177,16 @@ int kaya_spawn_from_shm(int max_cells) {
       static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
       AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[start] & valid_alaya) | ((long)&dummy_cell & ~valid_alaya));
       
-      cell->x = (unsigned short)citta_select(trigger, x, cell->x);
-      cell->y = (unsigned short)citta_select(trigger, y, cell->y);
-      cell->mass = (short)citta_select(trigger, 1, cell->mass);
-      cell->radius = (unsigned short)citta_select(trigger, CELL_RADIUS_DEFAULT, cell->radius);
+      cell->x = (unsigned short)citta_formula_loka_render_mask(trigger, x, cell->x);
+      cell->y = (unsigned short)citta_formula_loka_render_mask(trigger, y, cell->y);
+      cell->mass = (short)citta_formula_loka_render_mask(trigger, 1, cell->mass);
+      cell->radius = (unsigned short)citta_formula_loka_render_mask(trigger, CELL_RADIUS_DEFAULT, cell->radius);
       
       q -= trigger; // trigger is -1 or 0
     }
   }
 
-  return citta_select(valid_loka, safe_n, 0);
+  return citta_formula_loka_render_mask(valid_loka, safe_n, 0);
 }
 
 void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y) {
@@ -228,8 +224,8 @@ void kaya_alaya_set_mass(int cell_idx, short mass) {
   short old_mass = cell->mass;
   int cx = (int)cell->x;
   int cy = (int)cell->y;
-  cx = citta_select(cx >= CAKKHU_W, CAKKHU_W - 1, cx);
-  cy = citta_select(cy >= CAKKHU_H, CAKKHU_H - 1, cy);
+  cx = citta_formula_coord_clamp(cx, CAKKHU_W);
+  cy = citta_formula_coord_clamp(cy, CAKKHU_H);
   int cyx = cy * CAKKHU_W + cx;
   
   long valid_d = -((long)g_density_map > 0);
@@ -323,10 +319,8 @@ void kaya_alaya_spawn_child(int child_idx, int parent_idx) {
 
   int nx = px + dx;
   int ny = py + dy;
-  nx = citta_select(nx < 0, 0, nx);
-  nx = citta_select(nx >= CAKKHU_W, CAKKHU_W - 1, nx);
-  ny = citta_select(ny < 0, 0, ny);
-  ny = citta_select(ny >= CAKKHU_H, CAKKHU_H - 1, ny);
+  nx = citta_formula_coord_clamp(nx, CAKKHU_W);
+  ny = citta_formula_coord_clamp(ny, CAKKHU_H);
 
   AlayaState* child_cell = (AlayaState*)(((long)&alaya_matrix[child_idx] & valid) | ((long)&dummy_cell & ~valid));
   child_cell->x = (unsigned short)nx;
@@ -344,7 +338,7 @@ void kaya_alaya_save_matrix(int fd, int max_cells, long offset) {
 }
 
 void kaya_alaya_load_matrix(int fd, int max_cells, long offset) {
-    int safe_fd = citta_select(fd > 0, fd, -1);
+    int safe_fd = citta_clamp(fd, -1, fd);
     long size = (long)(max_cells * sizeof(AlayaState));
     zen_abi_pread64(safe_fd, alaya_matrix, size, offset);
 }

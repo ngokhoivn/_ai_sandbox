@@ -2,6 +2,7 @@
 // giới vật lý. [CITTA CURSE SEAL] - Tạm thời miễn trừ để nhục thể khởi động
 //
 #include "cakkhu_nadi.h"
+#include "kaya/kaya_ganita.h"
 
 char caksu_bss_arena[CAKSU_ARENA_MEMORY_LIMIT];
 size_t caksu_arena_offset = 0;
@@ -126,11 +127,9 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h,
       out_loka_matrix[out_idx * 5 + 0] =
           (uint8_t)citta_clamp(temporal_ojas, 0, 255);
 
-      // [EVO-76] Pheromone ghi vào Kênh A (3) của Loka
-      int32_t decayed_phero =
-          ((int32_t)out_loka_matrix[out_idx * 5 + 3] * 245) >> 8;
-      out_loka_matrix[out_idx * 5 + 3] =
-          (uint8_t)citta_clamp(decayed_phero + pheromone_b, 0, 255);
+      // [EVO-76] Gọi công thức Lõi để tiêu biến Pheromone
+      out_loka_matrix[out_idx * 5 + 3] = (uint8_t)kaya_formula_phero_decay(
+          out_loka_matrix[out_idx * 5 + 3], pheromone_b);
     }
   }
 }

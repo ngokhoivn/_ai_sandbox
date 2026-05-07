@@ -98,6 +98,64 @@ KAYA_STATIC_ASSERT(GA_PENALTY_K < GA_PENALTY_K_DENOM, "GA-003 VIOLATION: Saturat
 //
 // Boundedness:     uint8 kẹp [0,255] → V_max = N × 260100 (hữu hạn)
 // Net Dissipation: 10 kênh Sink > 3 kênh Source khi ngắt Camera
+
+// ════════════════════════════════════════════════════════════════════
+// [EVO-49] TOÁN HỌC KHÍ QUYỂN (THERMODYNAMIC PDEs)
+// ════════════════════════════════════════════════════════════════════
+
+// 1. Kênh R: Truyền Nhiệt (Heat Diffusion)
+static inline int kaya_formula_pde_heat_diffusion(int r_sum, int r_c, int g_c) {
+    int laplacian_r = r_sum - (r_c << 3);
+    int heat_diffused = r_c + (laplacian_r >> LAPLACIAN_R_SHIFT);
+    int cataract_shadow = g_c >> CATARACT_SHADOW_SHIFT;
+    int new_r = heat_diffused - HEAT_DECAY - cataract_shadow;
+    new_r = (new_r | -(new_r > 255)) & 0xFF;
+    return new_r & -(new_r > 0);
+}
+
+// 2. Kênh A: Tiêu Biến Mùi (Radio Decay)
+static inline int kaya_formula_pde_radio_decay(int a_c) {
+    int new_a = a_c - RADIO_DECAY;
+    new_a = (new_a | -(new_a > 255)) & 0xFF;
+    return new_a & -(new_a > 0);
+}
+
+// 3. Kênh G: Hình Thái Phân Rã (Morphology Decay)
+static inline int kaya_formula_pde_morphology_decay(int g_c, int new_a) {
+    int phagocytosis_eat = new_a << MACROPHAGE_EAT_SHIFT;
+    int new_g = g_c - MORPH_DECAY - phagocytosis_eat;
+    new_g = (new_g | -(new_g > 255)) & 0xFF;
+    return new_g & -(new_g > 0);
+}
+
+// 4. Kênh B: Viêm Di Căn (Acoustic Dampening & Pathogen)
+static inline int kaya_formula_pde_pathogen_spawn(int b_sum, int g_c) {
+    int pathogen_spawn = g_c >> PATHOGEN_INCUBATION_SHIFT;
+    int new_b = (b_sum >> 3) - ACOUSTIC_DAMP + pathogen_spawn;
+    new_b = (new_b | -(new_b > 255)) & 0xFF;
+    return new_b & -(new_b > 0);
+}
+
+// 5. Kênh W: Hóa Ứng Động Nhớt (Cytokine Diffusion)
+static inline int kaya_formula_pde_cytokine_diffusion(int w_sum, int w_c) {
+    int laplacian_w = w_sum - (w_c << 3);
+    int new_w = w_c + (laplacian_w >> LAPLACIAN_W_SHIFT);
+    new_w = (new_w | -(new_w > 255)) & 0xFF;
+    return new_w & -(new_w > 0);
+}
+
+// 6. Kênh A (Indriya): Bốc hơi mùi trong Cakkhu (Pheromone Decay)
+static inline int kaya_formula_phero_decay(int out_loka_phero, int incoming_b) {
+    int decayed_phero = (out_loka_phero * 245) >> 8;
+    int new_phero = decayed_phero + incoming_b;
+    new_phero = (new_phero | -(new_phero > 255)) & 0xFF;
+    return new_phero & -(new_phero > 0);
+}
+
+// 7. Oculomotor Torque (Quán Tính Dòng chảy)
+static inline int kaya_formula_oculomotor_flow(int saccade_d) {
+    return (saccade_d > 10) - (saccade_d < -10);
+}
 // Anti-Bloom:      GA-003 nghẹt Source khi bão hòa → Eigenvalue < 0
 //
 // ════════════════════════════════════════════════════════════════════
