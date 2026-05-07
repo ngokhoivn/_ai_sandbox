@@ -20,14 +20,12 @@ void *caksu_alloc(size_t size);
 // bộ:
 #include "kaya/kaya_structs.hpp"
 
-// Khối Quang Hợp Điểm Ảnh Nét (Phototropism)
+// Khối Quang Hợp Điểm Ảnh Nét (Phototropism) - Bị phế bỏ Blob Tracking
 int32_t citta_ema_filter(int32_t current_val, int32_t *last_val, int32_t alpha_q16, int32_t *is_first_run);
-void citta_extract_blob_o1(int32_t *graph, int size, int32_t currentGate, int32_t solidMultiplier, int32_t gapTolerance, int32_t *out_min, int32_t *out_max);
-void citta_extract_edge_o1(int32_t *vision_buffer, int w, int h, int32_t *hist_x, int32_t *hist_y);
 
 // Khối Trường Ma Sát 2D
 void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h, uint8_t *out_membrane_rgba, uint8_t *out_rupa_map);
-void citta_phototropism_sense(int32_t *vision_buffer, int w, int h, int32_t *out_x, int32_t *out_y, uint8_t *out_membrane_rgba, uint8_t *out_rupa_map);
+void citta_phototropism_sense(int32_t *vision_buffer, int w, int h, uint8_t *out_membrane_rgba, uint8_t *out_rupa_map);
 
 // Bridge Ouroboros (Bầu Cử Vật Lý)
 int kaya_cakkhu_read_pressure(int cell_idx);

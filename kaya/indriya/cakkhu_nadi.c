@@ -45,44 +45,7 @@ int32_t citta_ema_filter(int32_t current_val, int32_t *last_val,
   return *last_val;
 }
 
-// 2. TỤ ĐỈNH KHỐI NHẤT O(1) (LARGEST BOUNDING BLOB TRACKING)
-void citta_extract_blob_o1(int32_t *graph, int size, int32_t currentGate,
-                           int32_t solidMultiplier, int32_t gapTolerance,
-                           int32_t *out_min, int32_t *out_max) {
-  struct CittaNadiBlobState st = {-1, 0, -1, -1, 0, 0, 0, 0};
 
-  for (int i = 0; i < size; i++) {
-    int32_t val = graph[i];
-    int32_t solidThreshold = currentGate * solidMultiplier;
-    st =
-        citta_formula_nadi_blob_scan(st, i, val, (val > currentGate),
-                                     solidThreshold, currentGate, gapTolerance);
-  }
-
-  st = citta_formula_nadi_blob_finalize(st, size);
-
-  *out_min = st.bestMin;
-  *out_max = st.bestMax;
-}
-
-// 3. TRÍCH XUẤT VIỀN O(1) (EDGE HISTOGRAM — Viết lại từ conversation log)
-void citta_extract_edge_o1(int32_t *vision_buffer, int w, int h,
-                           int32_t *hist_x, int32_t *hist_y) {
-  for (int i = 0; i < w; i++)
-    hist_x[i] = 0;
-  for (int i = 0; i < h; i++)
-    hist_y[i] = 0;
-
-  for (int y = 1; y < h - 1; y++) {
-    for (int x = 1; x < w - 1; x++) {
-      int idx = (y * w + x) * 3;
-      int32_t face_val = vision_buffer[idx];
-
-      hist_x[x] += face_val / 255;
-      hist_y[y] += face_val / 255;
-    }
-  }
-}
 
 // =========================================================================
 // [KỲ QUAN 14] LỌC MÀU SẮC KHÔNG GIAN HSV — ĐÃ DI DỜI SANG SSOT
@@ -175,33 +138,11 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h,
   }
 }
 
-// 4. HÀM CHỦ QUANG HỢP ĐIỂM ẢNH (Viết lại từ conversation log)
-// EMA State tĩnh (BSS) — sống qua nhiều frame
-static int32_t s_last_x = 0, s_last_y = 0;
-static int32_t s_first_x = 1, s_first_y = 1;
-
+// 4. HÀM CHỦ QUANG HỢP ĐIỂM ẢNH
 void citta_phototropism_sense(int32_t *vision_buffer, int w, int h,
-                              int32_t *out_x, int32_t *out_y,
                               uint8_t *out_membrane_rgba,
                               uint8_t *out_rupa_map) {
-  int32_t hist_x[416];
-  int32_t hist_y[416];
-
-  citta_extract_edge_o1(vision_buffer, w, h, hist_x, hist_y);
   // Luôn gọi — caller BẮT BUỘC truyền buffer hợp lệ. Không rẽ nhánh.
   citta_extract_pheromone_map_native(vision_buffer, w, h, out_membrane_rgba,
                                      out_rupa_map);
-
-  // Cắn lấy khối Mật ngọt lớn nhất trên X và Y
-  int32_t min_x, max_x, min_y, max_y;
-  citta_extract_blob_o1(hist_x, w, 30, 3, 15, &min_x, &max_x);
-  citta_extract_blob_o1(hist_y, h, 30, 3, 15, &min_y, &max_y);
-
-  // Tâm = Trung bình min/max
-  int32_t raw_x = (min_x + max_x) / 2;
-  int32_t raw_y = (min_y + max_y) / 2;
-
-  // Lọc EMA — alpha = 0.15 = 9830 trong Q16.16
-  *out_x = citta_ema_filter(raw_x, &s_last_x, 9830, &s_first_x);
-  *out_y = citta_ema_filter(raw_y, &s_last_y, 9830, &s_first_y);
 }

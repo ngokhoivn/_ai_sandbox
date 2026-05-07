@@ -526,25 +526,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
           (zen::Byte)nxt_bt;
     }
 
-    // ════════════════════════════════════════════════════════
-    // [SEXUAL] COURTSHIP PHEROMONE EMISSION
-    // Mọi cell đủ no (reserve >= 128) sẽ phát mùi giới tính
-    // ════════════════════════════════════════════════════════
-    {
-      int my_reserve =
-          (int)zen::genome::current_dna
-              .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
 
-      int is_ready = -(my_reserve >= zen::matrix::physiology::HALF_RESERVE);
-
-      int courtship_val = citta_formula_courtship_emit(
-          zen::matrix::physiology::SCENT_INTEN_MASK,
-          zen::matrix::physiology::SCENT_PHASE_GENESIS_MASK,
-          zen::matrix::physiology::SCENT_INTEN_MASK);
-
-      int final_val = courtship_val & is_ready;
-      kaya_kamma_set_courtship(i, (unsigned char)final_val);
-    }
 
     // [CP-2 — I/O BOTTLENECK FIX] do_metabolism_heartbeat() đã được
     // chuyển ra cuối tick (dòng ~657). Trước đây nó chạy N lần/tick

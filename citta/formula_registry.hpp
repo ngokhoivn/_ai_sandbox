@@ -42,17 +42,15 @@ static inline int32_t citta_formula_tension_pump(int32_t old_tension,
 }
 
 // =========================================================================
-// THE BUTTERFLY MATRIX UNLOCKS (Mở khóa 4 trục EVO-51)
+// [EVO-76] THE AMOEBA MATRIX UNLOCKS (Mở khóa các trục vật lý bẩm sinh)
 // =========================================================================
 
 // [FORWARD DECLARATION] Spanda Hridaya (Monotonic Decay) dùng cho việc nén
 static inline int32_t citta_formula_hridaya_static(int32_t val, int32_t max_val,
                                                    int32_t compress_shift);
 
-// M-1: [3.Sca × 9.Siz] Retraction Reflex (Rụt vòi khi đau)
-// CHỈ dùng cho HÌNH DÁNG VẬT LÝ (HUD display, va chạm).
-// KHÔNG dùng cho hành vi quét radar (đã xử lý bởi wing_amplitude).
-// [EVO-51 Audit] Tách biệt shape vs behavior để tránh Double Penalty.
+// [EVO-76] Retraction Reflex (Rụt vòi chân giả khi bị thương)
+// KHÔNG ảnh hưởng tốc độ bò trườn, CHỈ ảnh hưởng độ trương nở vật lý hiển thị (HUD).
 static inline int32_t citta_formula_scar_retraction(int32_t raw_size,
                                                     int32_t scar) {
   // scar >> 2: Sẹo ăn mòn 25% kích thước mỗi đơn vị sẹo
@@ -62,8 +60,8 @@ static inline int32_t citta_formula_scar_retraction(int32_t raw_size,
   return (effective_size & ~is_dead) | (1 & is_dead);
 }
 
-// M-2: [9.Siz × 8.Phe] Giant Pheromone (Gió khổng lồ)
-// Size khuếch đại cường độ mùi bài tiết.
+// [EVO-76] Giant Pheromone (Màng khuếch đại mùi)
+// Kích thước Amip càng lớn, cường độ mùi bài tiết càng cao.
 // size=1 → +0, size=4 → +3 (trên nền base_phero)
 static inline int32_t citta_formula_giant_phero(int32_t base_phero,
                                                 int32_t size,
@@ -73,10 +71,8 @@ static inline int32_t citta_formula_giant_phero(int32_t base_phero,
 
 
 
-// M-6: [8.Phe × 1.Ten]
-
-// M-7: [9.Siz × 3.Sca] Surface Area Trauma (Diện tích chấn thương)
-// Tế bào càng lớn, sát thương nhận vào khi bị tấn công càng nhân lên.
+// [EVO-76] Surface Area Trauma (Diện tích chấn thương)
+// Amip càng to, lực ma sát hoặc sát thương bề mặt gánh chịu càng lớn.
 // size=1 → mult=1 (x1), size=2 → mult=2 (x2), size=4 → mult=4 (x4)
 static inline int32_t
 citta_formula_surface_area_trauma(int32_t base_damage, int32_t size,
@@ -89,29 +85,27 @@ citta_formula_surface_area_trauma(int32_t base_damage, int32_t size,
   return base_damage << citta_mask(safe_shift, is_pos);
 }
 
-// M-8: [6.Vel × 1.Ten] Kinetic Friction (Ma sát động năng)
-// Vận tốc cao xé rách không gian, tạo ra lực căng ma sát.
+// [EVO-76] Kinetic Friction (Ma sát động năng)
+// Vận tốc trườn cao xé rách màng chất lỏng xung quanh, tạo lực cản.
 static inline int32_t citta_formula_kinetic_friction(int32_t internal_force,
                                                      int32_t shift) {
   return internal_force >> shift;
 }
 
-// [6.Vel × 2.Res] Kinetic Metabolic Tax (Thuế Động Năng)
+// [EVO-76] Kinetic Metabolic Tax (Thuế Động Năng)
 static inline int32_t citta_formula_kinetic_metabolism(int32_t internal_force,
                                                        int32_t shift) {
   return internal_force >> shift;
 }
 
-// [6.Vel × 3.Sca] Crash Damage (Va Đập Vật Lý)
+// [EVO-76] Crash Damage (Va Đập Vật Lý)
 static inline int32_t citta_formula_crash_damage(int32_t internal_force,
                                                  int32_t shift) {
   return internal_force >> shift;
 }
 
-// [EVO-62] Thuyết Tương Đối Sinh Học (Relativistic Metabolism)
-// [2.Res × 3.Sca] Tự Chữa Lành (Natural Healing)
-// (4 - life_wave): Sóng thấp (life_wave=0) -> Shift nhỏ -> Lành siêu tốc
-// (Wolverine).
+// [EVO-76] Tự Chữa Lành (Natural Healing)
+// (4 - life_wave): Sóng thấp (life_wave=0) -> Nhịp chuyển hóa chậm -> Phục hồi tế bào siêu tốc.
 static inline int32_t citta_formula_natural_healing(int32_t reserve,
                                                     int32_t life_wave,
                                                     int32_t base_shift,
@@ -121,9 +115,8 @@ static inline int32_t citta_formula_natural_healing(int32_t reserve,
   return reserve >> shift;
 }
 
-// [EVO-62] Thuyết Tương Đối Sinh Học (Relativistic Metabolism)
-// [1.Ten × 3.Sca] Rối Loạn Tự Hoại (Self Mutilation)
-// life_wave cao (life_wave=4) -> Shift nhỏ -> Hoảng loạn xé rách màng siêu tốc.
+// [EVO-76] Rối Loạn Tự Hoại (Self Mutilation)
+// life_wave cao (life_wave=4) -> Xung nhịp tim đập nhanh -> Hoảng loạn xé rách màng siêu tốc.
 static inline int32_t citta_formula_self_mutilation(int32_t tension,
                                                     int32_t life_wave,
                                                     int32_t base_shift) {
@@ -138,13 +131,7 @@ static inline int32_t citta_formula_self_mutilation(int32_t tension,
 // THE RESPIRATORY CYCLE (Vòng Lặp Hô Hấp Kim Tự Tháp - 01/05/2026)
 // =========================================================================
 
-
-
-
-
-
-
-// 14. PB-7: Venous Trail Pheromone (Pha 2 - Mùi Trụ)
+// 14. [EVO-76] Venous Trail Pheromone (Mùi Bài Tiết Trên Đường Bò)
 static inline int32_t citta_formula_venous_trail(int32_t reserve,
                                                  int32_t venous_shift,
                                                  int32_t phase_mask,
@@ -154,7 +141,7 @@ static inline int32_t citta_formula_venous_trail(int32_t reserve,
   return (phase_mask | intensity) & is_leaking;
 }
 
-// 15. PB-8: Death Excretion (Pha 4 - Mùi Tử)
+// 15. [EVO-76] Death Excretion (Mùi Sẹo Tử Thi)
 static inline int32_t citta_formula_death_excretion(int32_t scar, int32_t shift,
                                                     int32_t phase_mask,
                                                     int32_t inten_mask) {
@@ -162,22 +149,6 @@ static inline int32_t citta_formula_death_excretion(int32_t scar, int32_t shift,
   int32_t is_leaking = -(intensity > 0);
   return (phase_mask | intensity) & is_leaking;
 }
-
-
-
-
-
-// 18. [EVO-58] Courtship Pheromone Emit (Chirality — Mù Giới Tính)
-// Mọi cell phát CÓ CÙNG MỘT loại mùi (Pha 1 Genesis + Cường độ ∝ Reserve).
-// Sự khác biệt phản ứng Nam/Nữ trồi sinh từ citta_relaxation_wave
-// bên trong bộ não người nhận, không phải từ mùi phát ra.
-static inline int32_t citta_formula_courtship_emit(int32_t base_intensity,
-                                                   int32_t phase_genesis_mask,
-                                                   int32_t inten_mask) {
-  return phase_genesis_mask | (base_intensity & inten_mask);
-}
-
-
 
 // =========================================================================
 // [EVO-49] TOÁN HỌC DI CHUYỂN VÀ ĐỊNH HƯỚNG CHO KAYA
@@ -244,73 +215,7 @@ static inline int citta_formula_cascade_select(int no_ojas_diff, int phero_val,
 // CAKKHU NADI (THẦN KINH THỊ GIÁC) SSOT FORMULAS (#54 - #59)
 // =====================================================================
 
-// #54: Nadi Blob State Update (A33)
-struct CittaNadiBlobState {
-  int32_t currentMin;
-  int32_t currentMass;
-  int32_t lastSolidIndex;
-  int32_t lastValidIndex;
-  int32_t gapCount;
-  int32_t maxMass;
-  int32_t bestMin;
-  int32_t bestMax;
-};
 
-static inline struct CittaNadiBlobState citta_formula_nadi_blob_scan(
-    struct CittaNadiBlobState st, int32_t i, int32_t val, int32_t is_valid,
-    int32_t solidThreshold, int32_t currentGate, int32_t gapTolerance) {
-
-  int32_t is_solid = (val > solidThreshold);
-  int32_t is_empty = (val <= currentGate);
-  int32_t is_first = (st.currentMin == -1) & is_valid;
-
-  st.currentMin = citta_select(is_first, i, st.currentMin);
-  st.currentMass =
-      citta_select(is_first, val, st.currentMass + citta_mask(val, is_valid));
-  st.lastSolidIndex = citta_select(is_first, -1, st.lastSolidIndex);
-
-  st.lastValidIndex = citta_select(is_valid, i, st.lastValidIndex);
-  st.gapCount = citta_select(is_solid, 0, st.gapCount);
-  st.lastSolidIndex = citta_select(is_solid, i, st.lastSolidIndex);
-
-  int32_t active_blob = (st.currentMin != -1);
-  int32_t empty_in_blob = is_empty & active_blob;
-  st.gapCount = st.gapCount + empty_in_blob;
-
-  int32_t trigger_cut = empty_in_blob & (st.gapCount > gapTolerance);
-
-  int32_t fallbackMax =
-      citta_select(st.lastValidIndex != -1, st.lastValidIndex, i);
-  int32_t blobMax =
-      citta_select(st.lastSolidIndex != -1, st.lastSolidIndex, fallbackMax);
-
-  int32_t is_new_best = trigger_cut & (st.currentMass > st.maxMass);
-  st.maxMass = citta_select(is_new_best, st.currentMass, st.maxMass);
-  st.bestMin = citta_select(is_new_best, st.currentMin, st.bestMin);
-  st.bestMax = citta_select(is_new_best, blobMax, st.bestMax);
-
-  st.currentMin = citta_select(trigger_cut, -1, st.currentMin);
-  st.gapCount = citta_select(trigger_cut, 0, st.gapCount);
-  st.lastSolidIndex = citta_select(trigger_cut, -1, st.lastSolidIndex);
-
-  return st;
-}
-
-// #55: Nadi Blob Finalize (A33)
-static inline struct CittaNadiBlobState
-citta_formula_nadi_blob_finalize(struct CittaNadiBlobState st, int32_t size) {
-  int32_t active_blob = (st.currentMin != -1);
-  int32_t fallbackMax =
-      citta_select(st.lastValidIndex != -1, st.lastValidIndex, size - 1);
-  int32_t blobMax =
-      citta_select(st.lastSolidIndex != -1, st.lastSolidIndex, fallbackMax);
-  int32_t is_new_best = active_blob & (st.currentMass > st.maxMass);
-
-  st.bestMin = citta_select(is_new_best, st.currentMin, st.bestMin);
-  st.bestMax = citta_select(is_new_best, blobMax, st.bestMax);
-  st.maxMass = citta_select(is_new_best, st.currentMass, st.maxMass);
-  return st;
-}
 
 // #56: Nadi EMA Update (A33)
 static inline int32_t citta_formula_nadi_ema(int32_t is_first_run,
@@ -471,7 +376,10 @@ static inline int32_t citta_formula_viscous_size_drag(int32_t cur_size,
 
 
 // =========================================================================
-// [EVO-55] HÀM TRUYỀN HRIDAYA (Metabolic Transfer Functions)
+// [EVO-76] HÀM TRUYỀN HRIDAYA (Metabolic Transfer Functions)
+// > Đã được Đóng dấu Sinh Tồn vào Kỷ Nguyên Amip Đơn bào (EVO-76).
+// > Đây là trái tim nén Đại số tĩnh (O(1)) kiểm soát toàn bộ dòng máu 
+// > Logistic Growth và Scent Thrust của CittaCore, chống lại vụ nổ Overflow.
 // =========================================================================
 
 // #69: Hridaya Spanda — Hàm Truyền Tĩnh (Amplitude Only)

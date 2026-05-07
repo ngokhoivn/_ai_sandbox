@@ -26,8 +26,6 @@ void kaya_kamma_set_scent(int cell_idx, unsigned char val) {
 
 void kaya_kamma_decay_scent(int decay_rate) { (void)decay_rate; }
 void kaya_kamma_decay_courtship(int decay_rate) { (void)decay_rate; }
-
-void kaya_kamma_set_courtship(int cell_idx, unsigned char val) { (void)cell_idx; (void)val; }
 void kaya_kamma_set_ojas(int ojas) { (void)ojas; }
 
 #ifdef __cplusplus

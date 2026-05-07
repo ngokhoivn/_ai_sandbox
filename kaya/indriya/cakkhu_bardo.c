@@ -188,21 +188,14 @@ void citta_main()
         // [SB-C] YOLO Forward Pass: ĐÃ BỊ XÓA BỎ HOÀN TOÀN (Luật Thép 01/05)
         // Hệ thống nay sử dụng Kênh R (từ MediaPipe) làm Amplifier tĩnh O(1)
         
-        int32_t ojas_x = 0;
-        int32_t ojas_y = 0;
-        
         caksu_print_str_len(">>> CALL SENSE\n", 15);
-        citta_phototropism_sense(vision_buffer, 416, 416, &ojas_x, &ojas_y, shared_membrane, shared_rupa_map);
+        citta_phototropism_sense(vision_buffer, 416, 416, shared_membrane, shared_rupa_map);
         caksu_print_str_len(">>> SENSE DONE\n", 15);
         
         unsigned long long t_end = caksu_read_cycles();
         unsigned long long cycles_diff = t_end - t_start;
         
-        caksu_print_str_len("[PHOTO] X = ", 12);
-        caksu_print_int(ojas_x);
-        caksu_print_str_len(", Y = ", 6);
-        caksu_print_int(ojas_y);
-        caksu_print_str_len(" | CYC=", 7);
+        caksu_print_str_len("[PHOTO] CYC=", 12);
         caksu_print_int(cycles_diff);
         
         // MAP truyen qua mmap, khong in STDOUT nua. Tiet kiem 32KB/frame.

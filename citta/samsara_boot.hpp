@@ -47,7 +47,6 @@ extern "C" void kaya_alaya_spawn_at(int cell_idx, unsigned short x, unsigned sho
 extern "C" void kaya_alaya_noop_spawn_at(int cell_idx, unsigned short x, unsigned short y);
 extern "C" int kaya_cakkhu_get_courtship(unsigned short cx, unsigned short cy);
 extern "C" void kaya_kamma_set_scent(int cell_idx, unsigned char val);
-extern "C" void kaya_kamma_set_courtship(int cell_idx, unsigned char val);
 
 extern "C" void kaya_kamma_decay_courtship(int decay_rate);
 extern "C" void kaya_kamma_render(void *raw_grid);
