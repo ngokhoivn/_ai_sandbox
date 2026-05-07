@@ -70,14 +70,14 @@ inline void ignite_medulla() {
   genome::dna_load_from_eeprom();
   zen::tension::on_birth();
 
-  register_route(static_cast<Byte>(D::VEDANA), zen::matrix::opcode::CHAT_UPDATE,
-                 kriya::kriya_vedana_update);
-  register_route(static_cast<Byte>(D::VEDANA), zen::matrix::opcode::CHAT_DEFEND,
-                 kriya::kriya_vedana_chat);
-  register_route(static_cast<Byte>(D::VEDANA), zen::matrix::opcode::CHAT_CONTEXT,
-                 kriya::kriya_vedana_context);
+  register_route(static_cast<Byte>(D::VEDANA), zen::matrix::opcode::VEDANA_CALM,
+                 &medulla::kriya::kriya_vedana_update);
+  register_route(static_cast<Byte>(D::VEDANA), zen::matrix::opcode::VEDANA_DEFEND,
+                 &medulla::kriya::kriya_vedana_chat);
+  register_route(static_cast<Byte>(D::VEDANA), zen::matrix::opcode::VEDANA_CONTEXT,
+                 &medulla::kriya::kriya_vedana_context);
 
-  register_route(static_cast<Byte>(D::MANAS), zen::matrix::opcode::CHAT_UPDATE,
+  register_route(static_cast<Byte>(D::MANAS), zen::matrix::opcode::VEDANA_CALM,
                  kriya::kriya_manas_update);
 
   // Vikalpa Rupture băm qua màng Không Tánh

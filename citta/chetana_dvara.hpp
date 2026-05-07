@@ -147,10 +147,10 @@ namespace medulla {
 namespace medulla::kriya {
 
     namespace TopologyAction {
-        constexpr Byte CALM       = zen::matrix::opcode::CHAT_UPDATE;
-        constexpr Byte RESONATE   = zen::matrix::opcode::CHAT_RESONATE;
-        constexpr Byte DEFEND     = zen::matrix::opcode::CHAT_DEFEND;
-        constexpr Byte APOPTOSIS  = zen::matrix::opcode::CHAT_APOPTOSIS;
+        constexpr Byte CALM       = zen::matrix::opcode::VEDANA_CALM;
+        constexpr Byte RESONATE   = zen::matrix::opcode::VEDANA_RESONATE;
+        constexpr Byte DEFEND     = zen::matrix::opcode::VEDANA_DEFEND;
+        constexpr Byte APOPTOSIS  = zen::matrix::opcode::VEDANA_APOPTOSIS;
     }
 
     static constexpr Byte TOPOLOGY_ROUTING_MATRIX[zen::matrix::physiology::MATRIX_ACTS][zen::matrix::physiology::MATRIX_INTENSITY][zen::matrix::physiology::PLUTCHIK_DIMENSIONS] = {
@@ -165,10 +165,10 @@ namespace medulla::kriya {
     };
 
     constexpr Byte BITMASK_JALA[zen::matrix::physiology::MATRIX_ACTS][zen::matrix::physiology::MATRIX_INTENSITY] = {
-        {zen::matrix::opcode::SENSE_MANAS,                         zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_NGHE},
-        {zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_GIAC,            zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_EMO | zen::matrix::opcode::SENSE_CHAN},
-        {zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_NGHE,            zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_NHIN | zen::matrix::opcode::SENSE_EMO},
-        {zen::matrix::opcode::SENSE_EMO | zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_CHAN, zen::matrix::opcode::SENSE_EMO | zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_CHAN | zen::matrix::opcode::SENSE_GIAC},
+        {zen::matrix::opcode::SENSE_MANAS,                         zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_SROTRA},
+        {zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_KAYA,            zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_EMO | zen::matrix::opcode::SENSE_PADA},
+        {zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_SROTRA,            zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_CAKSU | zen::matrix::opcode::SENSE_EMO},
+        {zen::matrix::opcode::SENSE_EMO | zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_PADA, zen::matrix::opcode::SENSE_EMO | zen::matrix::opcode::SENSE_MANAS | zen::matrix::opcode::SENSE_PADA | zen::matrix::opcode::SENSE_KAYA},
     };
 
     static constexpr Weight EMOTION_DELTA_JALA[zen::matrix::physiology::EMOTION_DELTA_COUNT] = {
@@ -227,7 +227,7 @@ namespace medulla::kriya {
         int discharge_cond = (static_cast<unsigned>(abs_weight) >= threshold) & (gen < genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] + 1);
         
         const Byte current_manas = genome::dna_read_manas();
-        bool is_reflect = (current_manas > zen::matrix::opcode::CHAT_UPDATE);
+        bool is_reflect = (current_manas > zen::matrix::opcode::VEDANA_CALM);
         
         genome::dna_write_manas(current_manas - static_cast<Byte>(is_reflect & discharge_cond));
         
@@ -265,8 +265,8 @@ namespace medulla::kriya {
         const Byte source   = payload[zen::matrix::opcode::PL_SOURCE];
         const Byte duration = payload[zen::matrix::opcode::PL_DURATION];
 
-        bool is_chronic = (duration == zen::matrix::opcode::CHAT_RESONATE);
-        bool is_external_chronic = is_chronic & (source == zen::matrix::opcode::CHAT_RESONATE);
+        bool is_chronic = (duration == zen::matrix::opcode::VEDANA_RESONATE);
+        bool is_external_chronic = is_chronic & (source == zen::matrix::opcode::VEDANA_RESONATE);
         
         int inc_drawer = static_cast<int>(is_chronic) * zen::matrix::physiology::TENSION_INC_DNA;
         genome::current_dna.indriya_drawers[zen::matrix::topology::MANAS_DRAWER_ID] = zen::tension::axis_clamp(

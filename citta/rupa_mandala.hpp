@@ -20,11 +20,11 @@ namespace domain {
 namespace opcode {
     inline constexpr int KRIYA_INGEST = 170;
     inline constexpr auto SYSTEM_RESET_APOPTOSIS = 0x13;
-    inline constexpr auto CHAT_UPDATE = 0x21;
-    inline constexpr auto CHAT_RESONATE = 0x22;
-    inline constexpr auto CHAT_DEFEND = 0x23;
-    inline constexpr auto CHAT_APOPTOSIS = 0x24;
-    inline constexpr auto CHAT_CONTEXT = 0x25;
+    inline constexpr auto VEDANA_CALM = 0x21;
+    inline constexpr auto VEDANA_RESONATE = 0x22;
+    inline constexpr auto VEDANA_DEFEND = 0x23;
+    inline constexpr auto VEDANA_APOPTOSIS = 0x24;
+    inline constexpr auto VEDANA_CONTEXT = 0x25;
     inline constexpr auto SENSES = 0x81;
     inline constexpr auto MANAS_FIREWALL = 0x89;
     inline constexpr auto SCREAM_SYNC = 0xEE;
@@ -32,10 +32,10 @@ namespace opcode {
     inline constexpr auto FRACTAL_DEATH_PREFIX = 0xEE00;
     inline constexpr auto SENSE_EMO = 0x01;
     inline constexpr auto SENSE_MANAS = 0x02;
-    inline constexpr auto SENSE_CHAN = 0x04;
-    inline constexpr auto SENSE_NHIN = 0x08;
-    inline constexpr auto SENSE_NGHE = 0x10;
-    inline constexpr auto SENSE_GIAC = 0x20;
+    inline constexpr auto SENSE_PADA = 0x04;
+    inline constexpr auto SENSE_CAKSU = 0x08;
+    inline constexpr auto SENSE_SROTRA = 0x10;
+    inline constexpr auto SENSE_KAYA = 0x20;
     inline constexpr int PL_CATEGORY = 0;
     inline constexpr int PL_SUB_TYPE = 1;
     inline constexpr int PL_SOURCE = 3;

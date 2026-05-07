@@ -63,7 +63,7 @@ inline void dna_temper_gravity() {
 
 inline void dna_write_manas(Byte v) {
   int is_invalid =
-      (v < zen::matrix::opcode::CHAT_UPDATE) | (v > zen::matrix::opcode::CHAT_APOPTOSIS);
+      (v < zen::matrix::opcode::VEDANA_CALM) | (v > zen::matrix::opcode::VEDANA_APOPTOSIS);
   vipaka::scars_increment(
       &current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION],
       is_invalid);
