@@ -289,6 +289,12 @@ inline void tick_axis_0(Weight emotional_weight) {
   Byte s5_reserve =
       genome::current_dna
           .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC];
+
+  // [LỖ HỔNG 4: SCOTOMA] - Mù lòa Ojas sinh Lực căng bóp nát Lõi Citta
+  int is_scotoma = -(genome::current_dna.indriya_drawers[zen::matrix::topology::CAKSU_DRAWER_ID] < zen::matrix::physiology::SCOTOMA_BLINDNESS_THRESHOLD);
+  int scotoma_tension = citta_select(is_scotoma, zen::matrix::physiology::DEATH_APOPTOSIS_MAX, 
+                                     static_cast<int>(genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION]));
+  genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] = static_cast<Byte>(scotoma_tension);
   int truly_starving =
       -(genome::current_dna.indriya_drawers[zen::matrix::topology::CAKSU_DRAWER_ID] <=
         0) &

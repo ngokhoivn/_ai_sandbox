@@ -290,25 +290,25 @@ class SpatialDecouplingGuillotine(AuditGate):
 
         return violations
 
-# @dukkha: Máy Chém Phase B (Aquifer Ecology) — Kiểm toán sự tuần hoàn của Thủy (W)
-class AquiferEcologyGate(AuditGate):
-    gate_id = "INV-ECOLOGY-066"
-    name = "Máy Chém Sinh Thái Nước Ngầm (Phase B)"
+# @dukkha: Máy Chém Nhiệt Động Học (EVO-74) — Đảm bảo kamma_ca.c chạy PDEs
+class ThermodynamicPDEGate(AuditGate):
+    gate_id = "INV-THERMO-074"
+    name = "Máy Chém Phương Trình Nhiệt Động"
     priority = 1
 
-    _has_decomposition = re.compile(r'WATER_CATALYST_SHIFT')
-    _has_necro_ojas = re.compile(r'Phe_B.*W.*Ojas', re.IGNORECASE)
+    _has_heat_decay = re.compile(r'HEAT_DECAY')
+    _has_laplacian = re.compile(r'laplacian')
 
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         if file_path != "kaya/kamma/kamma_ca.c":
             return []
             
         violations = []
-        # Kiểm tra sự tồn tại của cơ chế phân hủy rác (Phe_G) thành Ojas bằng xúc tác Nước (W)
-        if not self._has_decomposition.search(content):
+        # Kamma CA giờ đây là 100% Thermodynamic PDEs, cấm quay lại sinh học
+        if not self._has_heat_decay.search(content) or not self._has_laplacian.search(content):
             violations.append(Violation(
                 self.gate_id, "TRỌNG TỘI", file_path, 0,
-                "Lỗ hổng G3 (Phase B): Thiếu cơ chế Nước (W) kết hợp Phân (Phe_G) xúc tác thành Ojas (R)."
+                "Lỗ hổng Lõi Vật Lý: kamma_ca.c BẮT BUỘC phải dùng phương trình tản nhiệt (Laplacian) và Damping theo EVO-74."
             ))
             
         return violations

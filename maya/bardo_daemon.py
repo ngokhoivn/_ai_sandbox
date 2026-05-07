@@ -43,6 +43,14 @@ citta_reserve = 0
 citta_size = 0
 citta_gen = 0
 citta_active_cells = 0
+
+# Cờ hiển thị 5 Kênh
+ch_food = True
+ch_necro = True
+ch_toxin = True
+ch_ant = True
+ch_water = True
+
 f0_process = None
 eye_process = None
 current_input = ""
@@ -115,7 +123,7 @@ signal.signal(signal.SIGINT, signal_handler)
 signal.signal(signal.SIGTERM, signal_handler)
 
 def main():
-    global f0_process, eye_process, citta_logs, current_input, citta_tension, citta_reserve, citta_size, citta_gen
+    global f0_process, eye_process, citta_logs, current_input, citta_tension, citta_reserve, citta_size, citta_gen, ch_food, ch_necro, ch_toxin, ch_ant, ch_water
     
     # 1. Khởi động các module
     vision = CakkhuVision(MAP_W, MAP_H)
@@ -269,8 +277,8 @@ def main():
         
         # [EVO-42] Tái sinh mặt đất: C++ sẽ tự làm
         
-        # Vẽ HUD và Logs - Chỉ truyền membrane_rgba và water_data
-        hud = renderer.render(resized, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel)
+        # Vẽ HUD và Logs
+        hud = renderer.render(resized, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel, ch_food, ch_necro, ch_toxin, ch_ant, ch_water)
         
         cv2.imshow('Citta HUD (Kho Hanh)', hud)
         
@@ -286,6 +294,21 @@ def main():
         elif key == ord('s'):
             debug_sobel = not debug_sobel
             citta_logs.append(f"SOBEL DEBUG: {'ON' if debug_sobel else 'OFF'}")
+        elif key == ord('1'):
+            ch_food = not ch_food
+            citta_logs.append(f"Kenh Ojas: {'ON' if ch_food else 'OFF'}")
+        elif key == ord('2'):
+            ch_necro = not ch_necro
+            citta_logs.append(f"Kenh Nhay: {'ON' if ch_necro else 'OFF'}")
+        elif key == ord('3'):
+            ch_toxin = not ch_toxin
+            citta_logs.append(f"Kenh Tao Doc: {'ON' if ch_toxin else 'OFF'}")
+        elif key == ord('4'):
+            ch_ant = not ch_ant
+            citta_logs.append(f"Kenh Amip: {'ON' if ch_ant else 'OFF'}")
+        elif key == ord('5'):
+            ch_water = not ch_water
+            citta_logs.append(f"Kenh Suong: {'ON' if ch_water else 'OFF'}")
         elif key == 13 or key == 10:
             if current_input:
                 text_frame = build_text_frame(current_input)

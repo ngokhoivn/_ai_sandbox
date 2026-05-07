@@ -778,6 +778,14 @@ static inline int32_t citta_formula_thermodynamic_dilution(int32_t resource,
   return resource / safe_quorum;
 }
 
+// #74: Kiến Tạo Bình Nguyên Lục Địa (Plateau Genesis — INV-EARTH-071)
+// Cắt bằng đỉnh núi nhọn thành một cao nguyên phẳng (ocean_factor = 0).
+// Trả về khoảng cách từ R đến biên của Bình Nguyên.
+static inline int32_t citta_formula_plateau_genesis(int32_t abs_diff,
+                                                    int32_t radius) {
+  return citta_select(abs_diff > radius, abs_diff - radius, 0);
+}
+
 #ifdef __cplusplus
 }
 #endif

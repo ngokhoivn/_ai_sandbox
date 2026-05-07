@@ -252,6 +252,16 @@ namespace physiology {
     inline constexpr int EPIGENETIC_INHERITANCE_SHIFT = 4;
     inline constexpr int TENSION_DAMPENING_FACTOR = 8;
     inline constexpr int WING_KINEMATIC_FACTOR = 22;
+    inline constexpr int CATARACT_SHADOW_SHIFT = 2;
+    inline constexpr int MACROPHAGE_EAT_SHIFT = 1;
+    inline constexpr int PATHOGEN_INCUBATION_SHIFT = 3;
+    inline constexpr int SCOTOMA_BLINDNESS_THRESHOLD = 12;
+    inline constexpr int HEAT_DECAY = 1;
+    inline constexpr int ACOUSTIC_DAMP = 2;
+    inline constexpr int MORPH_DECAY = 5;
+    inline constexpr int RADIO_DECAY = 1;
+    inline constexpr int LAPLACIAN_R_SHIFT = 3;
+    inline constexpr int LAPLACIAN_W_SHIFT = 4;
 }
 namespace hydrology {
     inline constexpr int SOLAR_EVAP_BASE = 4;

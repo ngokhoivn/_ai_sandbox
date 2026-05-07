@@ -100,6 +100,34 @@ Attractor = Dynamic Equilibrium ≠ 0
 - Sandbox GPT Round 3 §9.1: Chứng minh limit cycle không tồn tại nhưng bounded chaos được chấp nhận.
 - `kaya_ganita.h` (Tìm kiếm: `GA-004`)
 
+## 5. [GA-005] Định Lý Thống Nhất Lục Căn (Saccadic Advection Vector)
+
+**Định nghĩa:** Hệ thống cảm giác (Lục căn) không định vị tĩnh, mà biểu diễn sự thay đổi của môi trường thông qua một **Vector Thủy Động Học (Advection / Convection)**.
+
+**Phương trình Vector (Định luật II Newton cho Dịch Kính):**
+```
+total_flow_x = V_saccade_x + V_vestibular_x + V_acoustic_x + V_olfactory_x
+total_flow_y = V_saccade_y + V_vestibular_y + V_acoustic_y + V_olfactory_y
+```
+
+Trong đó:
+- **Saccade (Mắt)**: Sự chênh lệch giữa Tâm chấn Ojas và Fovea tạo ra *Oculomotor Torque* (Lực mô-men xoắn nhãn cầu). Mắt liếc sang phải, dịch kính trôi sang trái.
+- **Vestibular (Tiền đình)**: Lực rung xóc vật lý từ gia tốc kế tạo ra các đợt sóng rung chấn.
+- **Acoustic (Tai)**: Âm thanh lớn (Shockwave) gây giật bắn cục bộ.
+- **Olfactory (Khứu giác)**: Mùi hương tạo ra Chemotaxis (Hóa hướng động) kéo thế giới lùi lại phía sau.
+
+**Bản chất Toán học PDE (O(1) Branchless):**
+Trong vòng lặp CA, thay vì một tế bào tại `(x, y)` đọc dữ liệu từ chính nó, nó sẽ bị ÉP đọc dữ liệu từ một láng giềng nằm lệch về hướng của dòng hải lưu:
+```c
+int src_x = (x + flow_x + CAKKHU_W) % CAKKHU_W;
+int src_y = (y + flow_y + CAKKHU_H) % CAKKHU_H;
+```
+Điều này khiến toàn bộ các giá trị Nhiệt động học (G, B, A, W) trượt đi trên bề mặt Torus mà không tốn chi phí duyệt mảng để di dời từng thực thể riêng lẻ.
+
+**Tham chiếu:**
+- `kaya_ganita.h` (Tìm kiếm: `GA-005`)
+- Lỗ hổng cơ học: *OQ 07052026* (Mắt đứng im, khuôn mặt di chuyển).
+
 ---
 
 ## Cross-Reference Map
@@ -110,6 +138,7 @@ Attractor = Dynamic Equilibrium ≠ 0
 | GA-002 | Unconditional Sink | `kamma_ca.c` | `[GA-002]` | `NECRO_DECAY_SHIFT`, `SOLAR_EVAP_BASE` |
 | GA-003 | Saturation Anti-Bloom | `kamma_ca.c` | `[GA-003]` | `GA_PENALTY_SHIFT=4` |
 | GA-004 | Dual Attractor Theorem | — | — | (Định lý trạng thái) |
+| GA-005 | Saccadic Advection Vector | `kamma_ca.c` | `[GA-005]` | `GA_SACCADE_THRESHOLD`, `GA_SACCADE_MAX_FLOW` |
 
 **SSOT Code:** `kaya/kaya_ganita.h` — File C header ngang hàng với `citta/prajna_ganita.hpp`.
 

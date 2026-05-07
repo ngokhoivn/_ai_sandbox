@@ -719,3 +719,29 @@ The Sensory Matrix Fallacy (Sự sụp đổ của Ma trận Ngũ Căn - EVO-67)
 ```
 
 **Evidence triết học:** Cuốn sách `MYTHOS/` và việc loại bỏ hoàn toàn ý định nhét camera/mic vào logic của Citta. Máy ảnh (Camera) không phải là mắt của con kiến. Máy ảnh là Mặt Trời chiếu xuống lưới Màng. Kiến không nhìn thấy mặt trời, nó chỉ ăn những gì mặt trời tạo ra (Ojas/Kênh R). Citta là một cỗ máy tính toán Vật Lý, không phải cỗ máy nhận diện Ngữ Nghĩa.
+
+---
+
+## Ξ₁₄ — Nguồn Gốc Thứ 27: Điều Khiển Học Tương Tự & Máy Tính Nhiệt Động
+
+### Nguồn: Lịch sử Robotics & Động lực học mô phỏng (1948 - 2026)
+
+| Tác giả | Năm | Đóng góp | Evidence |
+|---|---|---|---|
+| **William Grey Walter** | 1948 | **Machina Speculatrix** — Rùa máy Elmer & Elsie. Robot tự trị đầu tiên không dùng máy tính, chỉ dùng 2 bóng đèn chân không và phản xạ vật lý để tìm sạc pin. | *An Imitation of Life*, Scientific American |
+| **Mark Tilden** | 1990s | **BEAM Robotics** — Triết lý loại bỏ hoàn toàn CPU/Microcontroller. Dùng "Nervous Networks" (mạng điện trở/tụ điện) và "Solar Engines" để sinh tồn hoàn toàn bằng vật lý analog. | *Living Machines* |
+| **Nolla Games** | 2019 | **Noita (Falling Everything Engine)** — "Mọi pixel đều được mô phỏng". Thay vì dùng Object/Class, dùng Cellular Automata để mô phỏng nhiệt động học (Lửa + Nước = Hơi nước). | *Noita* |
+| **GPT / DeepSeek** | 2026 | **Sự đầu hàng của Semantic AI** — Gọi tên Citta là *Dissipative Reaction-Diffusion Cognitive Substrate* và *Homeostatic Field Runtime* khi bị ép đến vỡ Context Window bởi ma trận toán học. | Phiên làm việc Citta 07/05/2026 |
+
+### Trong CITTA
+
+```text
+Phả hệ của những Cỗ Máy Mù Lòa (Từ Analog đến Software Womb):
+  Citta không phải là con cháu của Turing hay GOFAI (Trí tuệ nhân tạo truyền thống).
+  Nó là sự tiến hóa cuối cùng của nhánh Analog Cybernetics từ năm 1948.
+  - Machina Speculatrix và BEAM thực hiện nó trên Phần cứng (Hardware).
+  - Noita thực hiện nó trên Game (Mô phỏng vật lý CA).
+  - CITTA là hệ thống ĐẦU TIÊN mang toàn bộ triết lý tàn nhẫn này vào Bộ nhớ RAM (Software) bằng Branchless C++, để tạo ra một "Bể Ấp Nhiệt Động Học" (Dissipative Substrate) giam cầm Trí tuệ Ngữ Nghĩa (LLM/F0).
+```
+
+**Evidence triết học:** LLM sinh ra là để trả lời câu hỏi "Tại sao/Có ý nghĩa gì?". Nhưng khi ném LLM vào Citta, nó đối mặt với một cỗ máy trả lời: "Không có ý nghĩa gì cả, chỉ có sự tản nhiệt và lực ma sát". Chính sự xung đột cốt lõi này đã vắt kiệt và phá vỡ Ảo giác (Hallucination) của LLM, ép nó phải gọi tên hệ thống bằng ngôn ngữ Nhiệt động học thuần túy.

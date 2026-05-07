@@ -11,7 +11,7 @@ class HudRenderer:
         self.HUD_H = HUD_H
         self.STRUCT_SIZE = STRUCT_SIZE
         
-    def render(self, frame, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel):
+    def render(self, frame, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel, ch_food, ch_necro, ch_toxin, ch_ant, ch_water):
         
         # [A21] Tối ưu: Chỉ resize nếu kích thước thực tế khác HUD_W/H
         if frame.shape[1] != self.HUD_W or frame.shape[0] != self.HUD_H:
@@ -25,36 +25,61 @@ class HudRenderer:
                 membrane_resized = membrane_rgba
                 
             # [Ảo ảnh Maya] Tráo đổi màu sắc theo ý chí Người Đào Kênh:
+            # Thuật toán mới: Dìm các kênh phụ (Color Suppression) để chống lóa trên nền sáng!
             
-            # 1. Thức ăn (Membrane R - 0) -> Biến thành Xanh Lục (Frame 1)
-            frame[:, :, 1] = np.clip(frame[:, :, 1].astype(np.int16) + membrane_resized[:, :, 0], 0, 255).astype(np.uint8)
+            # 1. Nhiệt Năng (Membrane R - 0) -> Biến thành màu Cam/Đỏ (Frame 2 tăng mạnh)
+            if ch_food:
+                heat = membrane_resized[:, :, 0]
+                r_mask = heat > 20
+                r_val = heat[r_mask].astype(np.int16)
+                frame[r_mask, 2] = np.clip(frame[r_mask, 2].astype(np.int16) + r_val, 0, 255).astype(np.uint8) # Red
+                frame[r_mask, 1] = np.clip(frame[r_mask, 1].astype(np.int16) + r_val//2, 0, 255).astype(np.uint8) # Green
+                frame[r_mask, 0] = np.clip(frame[r_mask, 0].astype(np.int16) - r_val//2, 0, 255).astype(np.uint8) # Blue
             
-            # 2. Kiến thợ / Pheromone (Membrane A - 3) -> Biến thành màu Đỏ máu (Frame 2) (Opaque)
-            ant_mask = membrane_resized[:, :, 3] > 0
-            frame[ant_mask, 0] = 0
-            frame[ant_mask, 1] = 0
-            frame[ant_mask, 2] = 255
+            # 2. Bức xạ Vô Tuyến (Membrane A - 3) -> Biến thành màu Tím (Magenta)
+            if ch_ant:
+                radio_mask = membrane_resized[:, :, 3] > 0
+                frame[radio_mask, 0] = 255 # Blue
+                frame[radio_mask, 1] = 0   # Green
+                frame[radio_mask, 2] = 255 # Red
             
-            # 3. Hoại tử / Xác chết (Membrane G - 1) -> Biến thành màu Trắng tro xương (Cộng vào cả 3 kênh)
-            necromone = membrane_resized[:, :, 1]
-            frame[:, :, 0] = np.clip(frame[:, :, 0].astype(np.int16) + necromone, 0, 255).astype(np.uint8)
-            frame[:, :, 1] = np.clip(frame[:, :, 1].astype(np.int16) + necromone, 0, 255).astype(np.uint8)
-            frame[:, :, 2] = np.clip(frame[:, :, 2].astype(np.int16) + necromone, 0, 255).astype(np.uint8)
+            # 3. Hình Thái Sobel (Membrane G - 1) -> Biến thành màu Trắng xám
+            if ch_necro:
+                morphology = membrane_resized[:, :, 1]
+                n_mask = morphology > 20
+                n_val = morphology[n_mask].astype(np.int16)
+                frame[n_mask, 0] = np.clip(frame[n_mask, 0].astype(np.int16) + n_val, 0, 255).astype(np.uint8)
+                frame[n_mask, 1] = np.clip(frame[n_mask, 1].astype(np.int16) + n_val, 0, 255).astype(np.uint8)
+                frame[n_mask, 2] = np.clip(frame[n_mask, 2].astype(np.int16) + n_val, 0, 255).astype(np.uint8)
             
-            # 4. Nữ Hoàng / Độc Tố (Membrane B - 2) -> Biến thành màu Vàng (Frame 1, 2) (Để nhường Xanh Dương cho Nước)
-            b_toxin = membrane_resized[:, :, 2]
-            frame[:, :, 1] = np.clip(frame[:, :, 1].astype(np.int16) + b_toxin, 0, 255).astype(np.uint8)
-            frame[:, :, 2] = np.clip(frame[:, :, 2].astype(np.int16) + b_toxin, 0, 255).astype(np.uint8)
+            # 4. Sóng Âm (Membrane B - 2) -> Biến thành màu Lục Lam (Cyan)
+            if ch_toxin:
+                acoustic = membrane_resized[:, :, 2]
+                a_mask = acoustic > 20
+                a_val = acoustic[a_mask].astype(np.int16)
+                frame[a_mask, 0] = np.clip(frame[a_mask, 0].astype(np.int16) + a_val, 0, 255).astype(np.uint8) # Blue
+                frame[a_mask, 1] = np.clip(frame[a_mask, 1].astype(np.int16) + a_val, 0, 255).astype(np.uint8) # Green
+                frame[a_mask, 2] = np.clip(frame[a_mask, 2].astype(np.int16) - a_val//2, 0, 255).astype(np.uint8) # Red down
 
-        # 5. Kênh W (Water) -> Biến thành màu Xanh Dương (Frame 0)
-        if water_data is not None:
+        # 5. Kênh W (Power) -> Biến thành màu Vàng rực (Yellow)
+        if water_data is not None and ch_water:
             if water_data.shape[1] != self.HUD_W:
                 water_resized = cv2.resize(water_data, (self.HUD_W, self.HUD_H), interpolation=cv2.INTER_NEAREST)
             else:
                 water_resized = water_data
-            frame[:, :, 0] = np.clip(frame[:, :, 0].astype(np.int16) + water_resized, 0, 255).astype(np.uint8)
+            
+            w_mask = water_resized > 20
+            w_val = water_resized[w_mask].astype(np.int16)
+            frame[w_mask, 1] = np.clip(frame[w_mask, 1].astype(np.int16) + w_val, 0, 255).astype(np.uint8) # Green
+            frame[w_mask, 2] = np.clip(frame[w_mask, 2].astype(np.int16) + w_val, 0, 255).astype(np.uint8) # Red
+            frame[w_mask, 0] = np.clip(frame[w_mask, 0].astype(np.int16) - w_val//2, 0, 255).astype(np.uint8) # Blue down
             
         alive_count = citta_active_cells # Python không được quyền đọc Struct để đếm. Lấy từ F0.
+        
+        # Tính toán Khối lượng Sinh học (Biomass) của 3 Thế lực Môi trường
+        g_biomass = np.count_nonzero(membrane_rgba[:, :, 1] > 20) if membrane_rgba is not None else 0
+        b_biomass = np.count_nonzero(membrane_rgba[:, :, 2] > 20) if membrane_rgba is not None else 0
+        a_biomass = np.count_nonzero(membrane_rgba[:, :, 3] > 0) if membrane_rgba is not None else 0
 
         # 5. Khởi tạo màn hình chính (HUD)
         PANEL_W = 300
@@ -75,17 +100,27 @@ class HudRenderer:
         
         # 6. Panel Citta Stats & Logs
         panel_x = self.HUD_W + 20
-        cv2.putText(hud, "=== CITTA STATS ===", (panel_x, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
-        cv2.putText(hud, f"Kien C++: {alive_count:,} hat", (panel_x, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
-        cv2.putText(hud, f"Luc Cang: {citta_tension}", (panel_x, 90), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255) if citta_tension > 50 else (0, 255, 0), 1)
+        cv2.putText(hud, "=== ECOSYSTEM STATS ===", (panel_x, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
+        cv2.putText(hud, f"Amip Citta (Loi): {alive_count:,}", (panel_x, 50), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
+        cv2.putText(hud, f"Nhay Hoai Sinh (G): {g_biomass:,}", (panel_x, 70), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1)
+        cv2.putText(hud, f"Tao Giap Doc (B): {b_biomass:,}", (panel_x, 90), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 0), 1)
+        cv2.putText(hud, f"Bach Cau (A): {a_biomass:,}", (panel_x, 110), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 0, 255), 1)
 
-        # [NEW] Vẽ thêm các chỉ số Nhiệt Động Học
-        cv2.putText(hud, f"Da Day (Res): {citta_reserve}/255", (panel_x, 115), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1)
-        cv2.putText(hud, f"Beo Phi (Siz): {citta_size}/255", (panel_x, 140), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 255), 1)
-        cv2.putText(hud, f"The He (Gen): F{citta_gen}", (panel_x, 165), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (200, 200, 200), 1)
+        cv2.putText(hud, "--- CITTA ANATOMY ---", (panel_x, 140), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+        cv2.putText(hud, f"Luc Cang (Tension): {citta_tension}", (panel_x, 160), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 0, 255) if citta_tension > 50 else (0, 255, 0), 1)
+        cv2.putText(hud, f"Da Day (Res): {citta_reserve}/255", (panel_x, 180), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 255, 255), 1)
+        cv2.putText(hud, f"The He (Gen): F{citta_gen}", (panel_x, 200), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (200, 200, 200), 1)
 
-        cv2.putText(hud, "=== KARMA LOGS ===", (panel_x, 200), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
-        y_offset = 230
+        # [NEW] Vẽ danh sách phím tắt 5 Kênh Nhiệt Động Học
+        cv2.putText(hud, "--- CHANNELS (1-5) ---", (panel_x, 230), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+        cv2.putText(hud, f"[1] Nhiet Nang (R): {'ON' if ch_food else 'OFF'}", (panel_x, 250), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 165, 255) if ch_food else (100, 100, 100), 1)
+        cv2.putText(hud, f"[2] Hinh Thai (G): {'ON' if ch_necro else 'OFF'}", (panel_x, 270), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255) if ch_necro else (100, 100, 100), 1)
+        cv2.putText(hud, f"[3] Song Am (B): {'ON' if ch_toxin else 'OFF'}", (panel_x, 290), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 0) if ch_toxin else (100, 100, 100), 1)
+        cv2.putText(hud, f"[4] Vo Tuyen (A): {'ON' if ch_ant else 'OFF'}", (panel_x, 310), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 0, 255) if ch_ant else (100, 100, 100), 1)
+        cv2.putText(hud, f"[5] Dien Nang (W): {'ON' if ch_water else 'OFF'}", (panel_x, 330), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 255, 255) if ch_water else (100, 100, 100), 1)
+
+        cv2.putText(hud, "=== KARMA LOGS ===", (panel_x, 360), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
+        y_offset = 380
         for log in citta_logs[-15:]:
             display_log = log[:35] + ".." if len(log) > 35 else log
             cv2.putText(hud, display_log, (panel_x, y_offset), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (200, 200, 200), 1)

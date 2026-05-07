@@ -180,6 +180,16 @@
 #define EPIGENETIC_INHERITANCE_SHIFT  4
 #define TENSION_DAMPENING_FACTOR      8
 #define WING_KINEMATIC_FACTOR         22
+#define CATARACT_SHADOW_SHIFT         2
+#define MACROPHAGE_EAT_SHIFT          1
+#define PATHOGEN_INCUBATION_SHIFT     3
+#define SCOTOMA_BLINDNESS_THRESHOLD   12
+#define HEAT_DECAY                    1
+#define ACOUSTIC_DAMP                 2
+#define MORPH_DECAY                   5
+#define RADIO_DECAY                   1
+#define LAPLACIAN_R_SHIFT             3
+#define LAPLACIAN_W_SHIFT             4
 
 // ===== HYDROLOGY (samsara_matrix.json:HYDROLOGY) =====
 #define SOLAR_EVAP_BASE               4

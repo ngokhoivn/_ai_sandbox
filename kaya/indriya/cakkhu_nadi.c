@@ -117,25 +117,22 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h,
           citta_abs(vision_buffer[idx + 1 + 3] - vision_buffer[idx + 1 - 3]);
       int32_t dy = citta_abs(vision_buffer[idx + 1 + w * 3] -
                              vision_buffer[idx + 1 - w * 3]);
-      int32_t mag = (dx + dy) / 2;
+      
+      // Nhân cường độ Sobel lên 3 lần để hốc mắt, viền đen nổ tung trên Lục địa
+      int32_t mag = citta_min((dx + dy) * 3, 255);
 
-      // [FILTRATION] Áp dụng mặt nạ MediaPipe (Kênh R) để lọc sạch vân trên
-      // tường. Nếu không có mặt (yolo_boost = 0x00), amplified = 0 → vân tường
-      // bị mù lòa. Nếu có mặt (yolo_boost = 0xFF), amplified = mag → chỉ ăn
-      // trên mặt người.
-      int32_t yolo_boost = vision_buffer[idx];
-      int32_t amplified = mag & yolo_boost;
+      // [FILTRATION] Áp dụng mặt nạ Mắt Ruồi (Kênh R) để lọc sạch vân trên
+      // tường. Nếu không có mặt (ojas_mask = 0x00), amplified = 0.
+      int32_t ojas_mask = vision_buffer[idx];
+      int32_t amplified = mag & ojas_mask;
 
       // ════════════════════════════════════════════════════════
       // [PARABOL] Tích phân thời gian tĩnh thay vì đạo hàm
       // ════════════════════════════════════════════════════════
       int out_idx = y * w + x;
 
-      // [EVO-63] (Round 5) Guard: Toàn bộ Khuôn Mặt (yolo_boost) là Thức Ăn
-      // (Ojas). Không sử dụng Edge (amplified) nữa vì Khối Tâm thường nằm ở
-      // vùng da phẳng (không viền). Nếu chỉ ăn viền, hạt kiến sinh ra ở Khối
-      // Tâm sẽ chết đói trước khi bò tới được viền (Mắt/Mũi).
-      int32_t has_signal = -(yolo_boost > 0);
+      // [EVO-63] (Round 5) Guard: Toàn bộ Lục Địa (ojas_mask) là Thức Ăn (Ojas).
+      int32_t has_signal = -(ojas_mask > 0);
 
       // Đếm thời gian tĩnh: tăng nếu có viền, giảm nhanh (bốc hơi) nếu mất viền
       // [EVO-63 Round 13] Tăng mọc (+8), giảm bốc hơi (-1) để Ojas vững như
@@ -149,10 +146,11 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h,
       // giữa khuôn mặt, khiến kiến nở ra ở tâm bị chết đói. Thức ăn tĩnh phải
       // LUÔN bão hòa 255!
       int32_t dwell = (int32_t)s_dwell_time[out_idx];
-      int32_t base_ojas = citta_min(dwell * 4, 255);
-
-      // Chỉ sinh Ojas nguyên bản nếu hiện tại đang có viền
-      int32_t temporal_ojas = base_ojas & has_signal;
+      // Đất nền phẳng (Tidal flat) là 60. Viền máu/Hốc mắt cộng thêm 120 thành Đỉnh núi (180).
+      int32_t base_ojas = citta_min(dwell * 2, 60); 
+      int32_t edge_bonus = citta_min(amplified, 120); 
+      int32_t combined = base_ojas + edge_bonus;
+      int32_t temporal_ojas = combined & has_signal;
 
       // [EVO-12 §FOSSIL] Rupa (Bin Xác) ĐÃ BỊ TƯỚC QUYỀN. 
       // Giờ đây Rupa Map chỉ chứa Ojas Tĩnh (Đồng cỏ) do Python quản lý.

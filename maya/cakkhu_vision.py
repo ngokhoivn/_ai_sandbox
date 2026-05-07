@@ -25,14 +25,8 @@ class CakkhuVision:
 
         self.use_simulated = (not self.use_urllib) and (self.cap is None or not self.cap.isOpened())
         
-        # Initialize FaceMesh once for process_frame to use
+        # [Kỷ Nguyên Mắt Ruồi] Không còn FaceMesh, không còn Semantic AI.
         self.face_mesh_live = None
-        _mp_spec = importlib.util.find_spec("mediapipe")
-        if _mp_spec is not None and not self.use_simulated:
-            import mediapipe as mp
-            self.face_mesh_live = mp.solutions.face_mesh.FaceMesh(
-                static_image_mode=False, max_num_faces=5,
-                min_detection_confidence=0.3, min_tracking_confidence=0.3)
 
         if self.use_simulated:
             print("\n[GATEWAY] ⚠️ KHÔNG MỞ ĐƯỢC CAMERA GỐC! CHUYỂN SANG CHẾ ĐỘ GIẢ LẬP...")
@@ -77,35 +71,42 @@ class CakkhuVision:
             ret, _fc = self.fetch_raw_frame()
             if ret and _fc is not None:
                 _pre_frame = cv2.resize(_fc, (self.MAP_W, self.MAP_H))
-                _mp_spec = importlib.util.find_spec("mediapipe")
-                if _mp_spec is not None:
-                    import mediapipe as mp
-                    _fm = mp.solutions.face_mesh.FaceMesh(
-                        static_image_mode=True, max_num_faces=5,
-                        min_detection_confidence=0.3)
-                    _res = _fm.process(cv2.cvtColor(_pre_frame, cv2.COLOR_BGR2RGB))
-                    if _res.multi_face_landmarks:
-                        _queens = []
-                        for _fl in _res.multi_face_landmarks:
-                            _pts = []
-                            for _lm in _fl.landmark:
-                                _px = int(_lm.x * self.MAP_W)
-                                _py = int(_lm.y * self.MAP_H)
-                                _pts.append((_px, _py))
-                            _cx = sum(p[0] for p in _pts) // len(_pts)
-                            _cy = sum(p[1] for p in _pts) // len(_pts)
-                            _queens.append((_cx, _cy))
-                        if len(_queens) > 0:
-                            with open('/dev/shm/queen_spawn.bin', 'wb') as _f:
-                                _f.write(struct.pack('B', len(_queens)))
-                                for _qx, _qy in _queens:
-                                    _f.write(struct.pack('<HH', _qx, _qy))
-                            _pre_spawn_done = True
-                            print(f"[R1-FIX] Pre-scan: {len(_queens)} Queen(s) trên Atlas Gương Mặt: {_queens}")
-                    _fm.close()
+                # --- MẮT RUỒI (FLY EYE) LỌC MÀU ---
+                # Dùng YCrCb cho da vì nó chịu bóng đổ và ánh sáng màn hình tốt hơn HSV
+                ycrcb = cv2.cvtColor(_pre_frame, cv2.COLOR_BGR2YCrCb)
+                lower_skin = np.array([0, 133, 77], dtype=np.uint8)
+                upper_skin = np.array([255, 173, 127], dtype=np.uint8)
+                skin_mask = cv2.inRange(ycrcb, lower_skin, upper_skin)
+                
+                # Dùng HSV để bắt Tóc (Vùng tối)
+                hsv = cv2.cvtColor(_pre_frame, cv2.COLOR_BGR2HSV)
+                lower_hair = np.array([0, 0, 0], dtype=np.uint8)
+                upper_hair = np.array([180, 255, 50], dtype=np.uint8)
+                hair_mask = cv2.inRange(hsv, lower_hair, upper_hair)
+                
+                combined_mask = cv2.bitwise_or(skin_mask, hair_mask)
+                
+                # Tìm Lục Địa lớn nhất (Largest Contour)
+                contours, _ = cv2.findContours(combined_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+                _queens = []
+                for cnt in contours:
+                    if cv2.contourArea(cnt) > 500: # Lọc nhiễu
+                        M = cv2.moments(cnt)
+                        if M["m00"] != 0:
+                            cx = int(M["m10"] / M["m00"])
+                            cy = int(M["m01"] / M["m00"])
+                            _queens.append((cx, cy))
+                
+                if len(_queens) > 0:
+                    with open('/dev/shm/queen_spawn.bin', 'wb') as _f:
+                        _f.write(struct.pack('B', min(len(_queens), 5))) # Max 5 queens
+                        for _qx, _qy in _queens[:5]:
+                            _f.write(struct.pack('<HH', _qx, _qy))
+                    _pre_spawn_done = True
+                    print(f"[FLY-EYE] Pre-scan: {len(_queens)} Queen(s) nặn từ Lục Địa Vật Lý: {_queens}")
 
         if not _pre_spawn_done:
-            print("[R1-FIX] Không detect được mặt. Queen fallback tâm bản đồ.")
+            print("[FLY-EYE] Không tìm thấy Lục Địa Da. Queen fallback tâm bản đồ.")
             with open('/dev/shm/queen_spawn.bin', 'wb') as _f:
                 _f.write(struct.pack('B', 1))
                 _f.write(struct.pack('<HH', self.MAP_W//2, self.MAP_H//2))
@@ -115,25 +116,37 @@ class CakkhuVision:
         resized = cv2.resize(frame, (self.MAP_W, self.MAP_H))
         gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
         
-        # Face detection logic cho mỗi frame
-        face_mask = np.zeros((self.MAP_H, self.MAP_W), dtype=np.uint8)
-        if hasattr(self, 'face_mesh_live') and self.face_mesh_live is not None and not self.use_simulated:
-            results = self.face_mesh_live.process(cv2.cvtColor(resized, cv2.COLOR_BGR2RGB))
-            if results.multi_face_landmarks:
-                for face_landmarks in results.multi_face_landmarks:
-                    pts = []
-                    for landmark in face_landmarks.landmark:
-                        px = int(landmark.x * self.MAP_W)
-                        py = int(landmark.y * self.MAP_H)
-                        pts.append([px, py])
-                    hull = cv2.convexHull(np.array(pts))
-                    cv2.fillConvexPoly(face_mask, hull, 255)
+        # --- MẮT RUỒI (FLY EYE) ---
+        # 1. Lục Địa Da (YCrCb Skin Threshold - Kháng nhiễu ánh sáng màn hình)
+        ycrcb = cv2.cvtColor(resized, cv2.COLOR_BGR2YCrCb)
+        lower_skin = np.array([0, 133, 77], dtype=np.uint8)
+        upper_skin = np.array([255, 173, 127], dtype=np.uint8)
+        skin_mask = cv2.inRange(ycrcb, lower_skin, upper_skin)
         
-        face_binary = (face_mask > 0).astype(np.uint8) * 255
+        # 2. Rừng Tóc (HSV Hair Threshold - Bắt vùng tối Value thấp)
+        hsv = cv2.cvtColor(resized, cv2.COLOR_BGR2HSV)
+        lower_hair = np.array([0, 0, 0], dtype=np.uint8)
+        upper_hair = np.array([180, 255, 50], dtype=np.uint8)
+        hair_mask = cv2.inRange(hsv, lower_hair, upper_hair)
+        
+        # 3. Dãy Núi Kết Cấu (Sobel Magnitude + Gaussian Blur để khử nhiễu hột từ Webcam)
+        blurred_gray = cv2.GaussianBlur(gray, (5, 5), 0)
+        sobelx = cv2.Sobel(blurred_gray, cv2.CV_64F, 1, 0, ksize=3)
+        sobely = cv2.Sobel(blurred_gray, cv2.CV_64F, 0, 1, ksize=3)
+        sobel_mag = np.sqrt(sobelx**2 + sobely**2)
+        edge_mask = (sobel_mag > 60).astype(np.uint8) * 255
+        
+        # Kết hợp thành Khối Ojas: Da + Tóc + Viền
+        combined_mask = cv2.bitwise_or(skin_mask, hair_mask)
+        combined_mask = cv2.bitwise_or(combined_mask, edge_mask)
+        
+        # Dãn nở lấp lỗ hổng (Morphological Close)
+        kernel = np.ones((5, 5), np.uint8)
+        closed_mask = cv2.morphologyEx(combined_mask, cv2.MORPH_CLOSE, kernel)
+        
+        face_binary = (closed_mask > 0).astype(np.uint8) * 255
         return resized, face_binary, gray
 
     def cleanup(self):
-        if hasattr(self, 'face_mesh_live') and self.face_mesh_live is not None:
-            self.face_mesh_live.close()
         if self.cap:
             self.cap.release()

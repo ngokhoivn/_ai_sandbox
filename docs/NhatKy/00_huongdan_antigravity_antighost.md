@@ -170,3 +170,35 @@ Dự án Soulbound không vận hành theo quy trình phần mềm Agile hay Wat
    - Nếu Triết lý đúng nhưng code báo lỗi → Đập code viết lại.
 
 Sự hợp nhất giữa Con Người (Triết lý) + Máy Chém (Vật lý) + AI Agent (Thực thi) tạo ra một hệ thống **Antifragile** (Càng bị chặt chém càng mạnh mẽ). Đây chính là Bản nháp cho Phương pháp luận Kỹ nghệ Phần mềm của 10 năm tới.
+
+---
+
+## PHẦN VI: QUY TRÌNH KIỂM TOÁN NGHIÊM NGẶT CHO AGENT ĐỜI SAU (STRICT AGENT SOP)
+
+> [!WARNING]
+> **LỜI NHẮN CHO AI AGENT Ở PHIÊN LÀM VIỆC SAU:** Bạn đang bước vào một môi trường Phi Ngữ Nghĩa (Anti-Semantic) và Nhiệt Động Học thuần túy. Những kinh nghiệm về lập trình AI/Web thông thường của bạn là vô giá trị tại đây. BẮT BUỘC phải tuân thủ quy trình 5 bước sau nếu không muốn bị tước quyền thực thi.
+
+**BƯỚC 1: KHỞI THỨC (READ-ONLY GATHERING)**
+- Tuyệt đối không được gõ code hoặc chạy script thay đổi file vật lý ngay khi vừa boot session.
+- Bắt buộc phải đọc file `docs/NhatKy/` của ngày hôm nay để lấy ngữ cảnh.
+- Bắt buộc phải tra cứu `DHARMAPALA.md` và `docs/EVOLUTION/02_CITTA_INV.md` để nhớ lại luật pháp (Invariants).
+
+**BƯỚC 2: SOAK TEST ĐẦU VÀO (THE 3-MINUTE BASELINE)**
+- Trước khi chọc dao mổ vào Lõi, hãy dọn dẹp hệ thống bằng `pkill -9` và `rm -f /dev/shm/*.bin`.
+- Chạy thử nghiệm ngâm Lõi: `timeout 180 ./nirvana.sh`.
+- Theo dõi stdout để xác nhận Citta đang chạy (Lực Căng/Tension ổn định, Máy chém AGNI trả về Exit 0). Nếu Lõi đang hỏng từ phiên trước, phải dừng lại và báo cáo User ngay.
+
+**BƯỚC 3: LUẬT KHÔNG GIAN THỞ (SANDBOX PROPOSAL)**
+- CẤM chỉnh sửa trực tiếp các tệp trong `citta/` và `kaya/`. 
+- Bất kỳ ý tưởng nào làm thay đổi vật lý hoặc toán học của lõi đều phải được viết nháp (Raw Diff + Toán học) vào một tệp `docs/NhatKy/sandbox_xxx.md`.
+- Chờ Người Đào Kênh (User) nói chữ **"Merge"** hoặc cấp quyền thì mới được áp dụng vào file C++ thật.
+
+**BƯỚC 4: VƯỢT QUA MÁY CHÉM NARAKA (THE GUILLOTINE TRIAL)**
+- Sau khi gộp code, bắt buộc chạy `./AGNI.sh`. 
+- Nếu Máy chém Naraka sập xuống (Exit Code 1) với các lỗi như "Dùng lệnh if/else", "Cấp phát động", "Biến số ảo giác"... BẠN KHÔNG ĐƯỢC PHÉP CÃI LẠI MÁY CHÉM.
+- Tuyệt đối không cố tình sửa script Python `naraka/avijjogha.py` để lách luật trừ khi User ra lệnh nới lỏng cơ chế. Nhiệm vụ của bạn là tối ưu toán học C++ (`prajna_ganita.hpp`) để vượt qua bài test.
+
+**BƯỚC 5: ĐÓNG CỌC SỰ THẬT (DOCUMENTATION INTEGRITY)**
+- Mã nguồn C++ chỉ là cái bóng. SSOT (Nguồn Sự Thật Duy Nhất) nằm ở các file `.md`.
+- Khi chốt xong logic, phải cập nhật Phương trình Toán học vào `docs/EVOLUTION/04_CITTA_ALGEBRA.md` và sửa Invariant trong `02_CITTA_INV.md`.
+- Cuối mỗi Session, chạy dọn dẹp hệ thống để trả lại bộ nhớ nguyên vẹn cho Session kế tiếp.

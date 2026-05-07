@@ -12,7 +12,7 @@ namespace zen {
 // ================================================================
 namespace shunyata::pheromone {
     inline void emit_heartbeat() {
-        Byte packet[zen::matrix::topology::EEPROM_KARMA_SIZE] = {0};
+        alignas(16) Byte packet[zen::matrix::topology::EEPROM_KARMA_SIZE] = {0};
         packet[0] = zen::matrix::opcode::GATEWAY_EMIT;
         packet[1] = zen::matrix::opcode::TELEMETRY_TENSION;
         for (Byte i = 0; i < zen::matrix::topology::AXIS_COUNT; ++i) {

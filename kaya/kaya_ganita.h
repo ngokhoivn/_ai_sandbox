@@ -21,27 +21,11 @@
 #endif
 
 // ════════════════════════════════════════════════════════════════════
-// [GA-001] DISCRETE DIFFUSION CONTRACTION
+// [GA-001] CFL CONDITION (Anti-Bloom)
 // ════════════════════════════════════════════════════════════════════
-//
-// Phương trình:  F(c) = c × (1 - 1/2^KEEP) + n × (1/2^SHARE)
-//                     = c × 3/4 + n × 1/4
-//
-// Hệ số Co:     k = 1 - 1/2^KEEP = 3/4 < 1  →  Contraction Mapping ✓
-//
-// Ý nghĩa:      Chênh lệch không gian |c - n| bị nén 25% mỗi vòng.
-//               Hệ thống KHÔNG THỂ dao động vĩnh viễn (loại bỏ Limit Cycle).
-//
-// Vị trí Code:  kamma_ca.c — vòng lặp CA chính (tìm tag [GA-001])
-//
-#define GA_DIFFUSION_KEEP_SHIFT    2   // >> 2 = giữ 3/4 center
-#define GA_DIFFUSION_SHARE_SHIFT   4   // >> 4 = nhận 1/16 từ mỗi neighbor (4 hướng × 1/16 = 1/4)
-
-// Phái sinh toán học để chứng minh cho compiler
-#define GA_DIFFUSION_K_DENOM       (1 << GA_DIFFUSION_KEEP_SHIFT)
-#define GA_DIFFUSION_K             (GA_DIFFUSION_K_DENOM - 1)
-
-KAYA_STATIC_ASSERT(GA_DIFFUSION_K < GA_DIFFUSION_K_DENOM, "GA-001 VIOLATION: Diffusion Contraction k MUST be < 1. Risk of infinite oscillation.");
+// Hệ số khuếch tán Laplacian phải < 0.25 (shift > 2) để chống bùng nổ.
+KAYA_STATIC_ASSERT(LAPLACIAN_R_SHIFT > 2, "GA-001 VIOLATION: Heat diffusion rate exceeds CFL stability limit.");
+KAYA_STATIC_ASSERT(LAPLACIAN_W_SHIFT > 2, "GA-001 VIOLATION: Cytokine diffusion rate exceeds CFL stability limit.");
 
 // ════════════════════════════════════════════════════════════════════
 // [GA-002] UNCONDITIONAL SINK (Triệt tiêu Limit Cycle)
@@ -52,18 +36,11 @@ KAYA_STATIC_ASSERT(GA_DIFFUSION_K < GA_DIFFUSION_K_DENOM, "GA-001 VIOLATION: Dif
 //               → Mâu thuẫn với V(t+T) = V(t) (điều kiện Limit Cycle)
 //               → Limit Cycle KHÔNG TỒN TẠI.
 //
-// Bằng chứng:   Conway Game of Life bounded nhưng bảo toàn (conservative).
-//               Citta bounded VÀ tiêu tán (dissipative) — khác biệt cốt lõi.
-//
-// Các Sink vô điều kiện (chạy mọi tick, không cần điều kiện kích hoạt):
-//   - Solar Evaporation: SOLAR_EVAP_BASE > 0        (ssot_constants.h:177)
-//   - Dry Decomposition: >> NECRO_DECAY_SHIFT        (ssot_constants.h:174)
-//   - Ocean Suppress:    ocean_factor > 0 mọi pixel
-//   - Metabolism:        Reserve -= cost mỗi tick
-//
-// Vị trí Code:  kamma_ca.c — dry_decomp (tìm tag [GA-002])
-//
-// (Không cần #define mới — giá trị gốc tại ssot_constants.h)
+// [Lyapunov Net Dissipation]: Đảm bảo mọi kênh tản nhiệt đều bị hao mòn.
+KAYA_STATIC_ASSERT(HEAT_DECAY > 0, "GA-002 VIOLATION: HEAT_DECAY must be > 0 to prevent limit cycles.");
+KAYA_STATIC_ASSERT(ACOUSTIC_DAMP > 0, "GA-002 VIOLATION: ACOUSTIC_DAMP must be > 0 to prevent limit cycles.");
+KAYA_STATIC_ASSERT(MORPH_DECAY > 0, "GA-002 VIOLATION: MORPH_DECAY must be > 0 to prevent limit cycles.");
+KAYA_STATIC_ASSERT(RADIO_DECAY > 0, "GA-002 VIOLATION: RADIO_DECAY must be > 0 to prevent limit cycles.");
 
 // ════════════════════════════════════════════════════════════════════
 // [GA-003] SATURATION ANTI-BLOOM (Eigenvalue < 0 tại bão hòa)
@@ -79,7 +56,7 @@ KAYA_STATIC_ASSERT(GA_DIFFUSION_K < GA_DIFFUSION_K_DENOM, "GA-001 VIOLATION: Dif
 // Hệ số Co:     k ≤ 15/16  →  Contraction Mapping ✓
 //
 // Ý nghĩa:      Khi Ojas bão hòa (R→255), Injection bị nghẹt.
-//               Đồng thời Solar Burn + Ocean Suppress tăng.
+//               Đồng thời Retinal Burn + Vitreous Suppress tăng.
 //               → Eigenvalue < 0 tại fixed point
 //               → Local Bloom tự tắt. Không pocket nào Source > Sink mãi mãi.
 //
@@ -124,6 +101,22 @@ KAYA_STATIC_ASSERT(GA_PENALTY_K < GA_PENALTY_K_DENOM, "GA-003 VIOLATION: Saturat
 // Anti-Bloom:      GA-003 nghẹt Source khi bão hòa → Eigenvalue < 0
 //
 // ════════════════════════════════════════════════════════════════════
+// [GA-005] SACCADIC ADVECTION VECTOR (Định Lý Thống Nhất Lục Căn)
+// ════════════════════════════════════════════════════════════════════
+//
+// Phương trình:  total_flow = V_saccade + V_vestibular + V_acoustic + V_olfactory
+//                src_x = (x + flow_x + CAKKHU_W) % CAKKHU_W
+//
+// Ý nghĩa:      Hệ sinh thái Dịch kính bị cuốn trôi bởi ngoại lực (Mô-men xoắn, Rung chấn).
+//               Thay vì di dời từng tế bào, Lõi C++ bẻ cong lưới tọa độ lúc đọc.
+//               Vector dòng chảy = Phản lực của lực kéo.
+//
+// Vị trí Code:  kamma_ca.c — Tính total_flow và Advection tại Phase 1.
+//
+#define GA_SACCADE_THRESHOLD       10  // Lệch bao nhiêu pixel thì Dịch kính bắt đầu bị cuốn trôi
+#define GA_SACCADE_MAX_FLOW        1   // Vận tốc dòng chảy tối đa (pixel/tick). CẤM lớn hơn CELL_RADIUS_MAX.
+
+// ════════════════════════════════════════════════════════════════════
 // THE GREAT COMPILER PURGE — Phase 1 (🔴 Kaya Critical Invariants)
 // ════════════════════════════════════════════════════════════════════
 
@@ -131,32 +124,49 @@ KAYA_STATIC_ASSERT(GA_PENALTY_K < GA_PENALTY_K_DENOM, "GA-003 VIOLATION: Saturat
 KAYA_STATIC_ASSERT(CELL_RADIUS_MAX < CAKKHU_W / 2,
     "K5 VIOLATION: CELL_RADIUS_MAX >= CAKKHU_W/2. Mot con kien se nuot ca vu tru.");
 
-// [GA-002 Hardening] Unconditional Sink — Bốc hơi mặt trời PHẢI > 0
+// [GA-002 Hardening] Unconditional Sink — Tiêu tán Nhiệt Lượng (Retinal Burn) PHẢI > 0
 KAYA_STATIC_ASSERT(SOLAR_EVAP_BASE > 0,
     "GA-002 VIOLATION: SOLAR_EVAP_BASE = 0 se triet tieu Unconditional Sink. Limit Cycle se xuat hien.");
 
-// [GA-002 Hardening] Phân hủy khô PHẢI > 0
+// [GA-002 Hardening] Hoại tử Dịch kính (Necrosis) PHẢI > 0
 KAYA_STATIC_ASSERT(NECRO_DECAY_SHIFT < 8,
-    "GA-002 VIOLATION: NECRO_DECAY_SHIFT >= 8 se lam Dry Decomposition = 0 (uint8 >> 8 = 0). Limit Cycle se xuat hien.");
+    "GA-002 VIOLATION: NECRO_DECAY_SHIFT >= 8 se lam Necrosis = 0 (uint8 >> 8 = 0). Limit Cycle se xuat hien.");
 
 // ════════════════════════════════════════════════════════════════════
-// THE GREAT COMPILER PURGE — Phase 2 (🟡 Hydrology & Silent Decay)
+// THE GREAT COMPILER PURGE — Phase 2 (🟡 Ophthalmology & Silent Decay)
 // ════════════════════════════════════════════════════════════════════
 
-// [K1] Sa mạc hóa vĩnh cửu — Bốc hơi quá nhanh nhưng Mưa quá khó
+// [K1] Thiếu máu cục bộ vĩnh cửu (Ischemia) — Tản nhiệt quá nhanh nhưng Thủy dịch tiết quá chậm
 KAYA_STATIC_ASSERT((long)SOLAR_EVAP_BASE * CAKKHU_W * CAKKHU_H < (long)CLOUD_RAIN_THRESHOLD * 8,
-    "K1 VIOLATION: Toc do boc hoi vuot qua kha nang tao mua. Sa mac hoa xay ra vinh vien.");
+    "K1 VIOLATION: Toc do tan nhiet vuot qua kha nang tiet Thuy dich. Nhan cau bi thieu mau cuc bo vinh vien.");
 
-// [K2] Tích mây vô hạn — Mây phải được xả (Rain) trước khi chạm giới hạn trần (Cap)
+// [K2] Viêm màng bồ đào (Uveitis) — Cytokine phải được xả (Xung huyết) trước khi chạm ngưỡng trần (Cap)
 KAYA_STATIC_ASSERT(CLOUD_CAP > CLOUD_RAIN_THRESHOLD,
-    "K2 VIOLATION: CLOUD_CAP <= CLOUD_RAIN_THRESHOLD. May se bi kep cung truoc khi duoc phep tao mua.");
+    "K2 VIOLATION: CLOUD_CAP <= CLOUD_RAIN_THRESHOLD. Bao Cytokine se bi kep cung truoc khi duoc phep xung huyet.");
 
-// [K3] Bóng râm ma thuật — Độ suy hao tia bóng râm PHẢI > 0
+// [K3] Đục thủy tinh thể vô hạn (Cataract) — Độ suy hao của Bóng râm Ruồi Bay PHẢI > 0
 KAYA_STATIC_ASSERT(SHADOW_DECAY > 0,
-    "K3 VIOLATION: SHADOW_DECAY <= 0. Bong ram se keo dai vo han xuyen map.");
+    "K3 VIOLATION: SHADOW_DECAY <= 0. Bong ram cua Ruoi Bay se keo dai vo han xuyen dich kinh.");
 
-// [K4] Ocean Pivot ma thuật — Trọng tâm biên độ biển PHẢI < 255
+// [K4] Áp lực Thủy dịch ma thuật — Trọng tâm biên độ Dịch kính PHẢI < 255
 KAYA_STATIC_ASSERT(OCEAN_PIVOT < 255,
-    "K4 VIOLATION: OCEAN_PIVOT >= 255. Ocean field se bi phang hoa (flat).");
+    "K4 VIOLATION: OCEAN_PIVOT >= 255. Truong ap suat Dich kinh se bi phang hoa (flat).");
+
+// [K6] Rách màng Torus — Vận tốc Saccade trôi không được vượt quá bán kính tế bào
+KAYA_STATIC_ASSERT(GA_SACCADE_MAX_FLOW <= CELL_RADIUS_MAX,
+    "K6 VIOLATION: GA_SACCADE_MAX_FLOW > CELL_RADIUS_MAX. Dong chay qua nhanh se xe rach te bao truoc khi kip khuech tan.");
+
+// ════════════════════════════════════════════════════════════════════
+// THE GREAT COMPILER PURGE — Phase 3 (🟣 Multi-Spectral Matrix EVO-74)
+// ════════════════════════════════════════════════════════════════════
+
+KAYA_STATIC_ASSERT(CATARACT_SHADOW_SHIFT > 0, 
+    "GA-005 VIOLATION: Kenh G (Ruoi Bay) phai lam suy giam Kenh R (Nhiet/Ojas). Cataract failed!");
+KAYA_STATIC_ASSERT(MACROPHAGE_EAT_SHIFT > 0, 
+    "GA-006 VIOLATION: Kenh A (Bach cau) phai lam giam Kenh G (Rac/Xac). Phagocytosis failed!");
+KAYA_STATIC_ASSERT(PATHOGEN_INCUBATION_SHIFT > 0, 
+    "GA-007 VIOLATION: Kenh B (Ky sinh) phai no ra tu Kenh G. Parasitism failed!");
+KAYA_STATIC_ASSERT(SCOTOMA_BLINDNESS_THRESHOLD > 0, 
+    "GA-008 VIOLATION: Mat trang Ojas phai gay soc Scotoma. Blindness trap failed!");
 
 #endif // KAYA_GANITA_H

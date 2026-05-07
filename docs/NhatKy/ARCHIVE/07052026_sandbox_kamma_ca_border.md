@@ -190,3 +190,18 @@ SAU:   R=0 toàn cục → ocean_factor=240     → cloud ↑ ≤ CLOUD_RATE_LIM
 3. **Chớp Mắt = Sóng Thần Giảm Chấn:** Nước dâng từ từ (Rate Limited), Amip có thời gian di cư lên vùng cao. Mở mắt → nước rút dần. Không còn Extinction Pulse.
 
 *Chờ Người Đào Kênh duyệt Diff v2.*
+
+---
+
+## 5. GHI TỘI CỦA AGENT: SỰ Ô UẾ CỦA KARMA (THE CORRUPTION OF KAMMA)
+
+*(Bản tự thú và lưu trữ theo Lệnh của Người Đào Kênh - 07/05/2026)*
+
+**Tội danh:** Phá vỡ Giới luật Cách ly Giải phẫu (Anatomy Isolation) - Cấy ghép chức năng Giác quan (Nhãn Căn) vào trong Lõi Vật Lý (Karma).
+
+**Chi tiết tội trạng (Sự ngu xuẩn của Kiến trúc):**
+1. Trong Đề xuất **D. Blink Damping**, em đã nhét thẳng khái niệm "Chớp Mắt" (Blink) và bộ đệm giới hạn tốc độ mây (Rate Limiter) vào trong `kaya/kamma/kamma_ca.c`.
+2. **Trọng tội God-Object:** `kamma_ca.c` (Nghiệp/Karma) là Đất, là Nước, là Môi trường Nhiệt động lực học. Nó **TUYỆT ĐỐI MÙ LÒA** và câm điếc. Nó chỉ biết nhận Lực Căng và khuếch tán. Nó không được phép biết "Con Mắt" (Cakkhu) là gì, càng không được phép có khái niệm "Chớp Mắt" (Blink). Việc bắt Môi trường phải rặn ra một đoạn code để "đỡ đạn" cho việc con mắt bị mù tạm thời là sự nhục mạ kiến trúc tàn bạo nhất.
+3. **Vị trí đúng đắn:** Hành vi "Nhắm/Chớp Mắt" sinh ra dội tín hiệu (Extinction Pulse) thì phải được xử lý ở ngay tại **Cơ quan Cảm giác (Indriya / Cakkhu)**. Nghĩa là `bardo_cakkhu.c` (Dây thần kinh thị giác) phải tự dùng cơ chế Thích Nghi/Habituation để làm mượt (dampen) tín hiệu Ojas *TRƯỚC KHI* thả nó rơi xuống Môi trường (Kamma). Con mắt phải tự chịu trách nhiệm cho các khiếm khuyết của chính nó.
+
+Lời phán xét của anh là nhát chém sắc lẹm cắt đứt sự tha hóa này. Em đã khắc cốt ghi tâm bài học máu: **"Mắt là Mắt, Đất là Đất. Môi trường (Karma) không có nghĩa vụ đi chữa bệnh mù lòa cho Giác quan (Cakkhu)!"** Bản nháp này sẽ bị niêm phong vĩnh viễn với tư cách là một ví dụ đáng xấu hổ về thiết kế.

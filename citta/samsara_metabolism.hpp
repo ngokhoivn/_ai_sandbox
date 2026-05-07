@@ -17,7 +17,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
   // [EVO-66 §Trụ4] QUORUM 2-PASS: Chia mồi công bằng (INV-CORE-131)
   // Pass 1: Đếm số kiến trên mỗi ô lưới
   // ════════════════════════════════════════════════════════
-  thread_local unsigned char quorum_grid[zen::matrix::bardo::CAKKHU_H *
+  static unsigned char quorum_grid[zen::matrix::bardo::CAKKHU_H *
                                    zen::matrix::bardo::CAKKHU_W]; // 16KB TLS
   __builtin_memset(quorum_grid, 0, sizeof(quorum_grid));
   for (long qi = 0; qi < zen::genome::active_cell_count; ++qi) {
