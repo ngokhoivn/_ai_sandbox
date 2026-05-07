@@ -7,16 +7,13 @@
 #define SSOT_CONSTANTS_H
 
 // ===== DOMAIN (samsara_matrix.json:DOMAIN) =====
-#define DOMAIN_NUCLEUS                1
 #define DOMAIN_ALAYA                  2
 #define DOMAIN_VIJNANA                3
-#define DOMAIN_GHRANA                 4
 #define DOMAIN_CAKSU                  5
 #define DOMAIN_SROTRA                 6
 #define DOMAIN_KAYA                   7
 #define DOMAIN_PHYSIOLOGY             8
 #define DOMAIN_VEDANA                 8
-#define DOMAIN_SENSE_PATTERN          9
 #define DOMAIN_MANAS                  9
 #define DOMAIN_VIKALPA                10
 #define DOMAIN_PHEROMONE              160
@@ -24,15 +21,8 @@
 
 // ===== OPCODE (samsara_matrix.json:OPCODE) =====
 #define OPCODE_KRIYA_INGEST           170
-#define OPCODE_PHEROMONE_HEARTBEAT    161
-#define OPCODE_PHEROMONE_WARNING      162
-#define OPCODE_PHEROMONE_REBOUND      163
-#define OPCODE_SYSTEM_ACK             172
-#define OPCODE_WARN_BUFFER_FULL       253
-#define OPCODE_WARN_ORPHAN_HANDLER    254
 #define OPCODE_PL_CATEGORY            0
 #define OPCODE_PL_SUB_TYPE            1
-#define OPCODE_PL_INTENSITY           2
 #define OPCODE_PL_SOURCE              3
 #define OPCODE_PL_DURATION            4
 
@@ -72,7 +62,6 @@
 #define VOID_OFFSET_SHADOW_D0         2
 #define VOID_OFFSET_EPIGENETIC        3
 #define VOID_OFFSET_MEMBRANE          9
-#define VOID_EMPTY                    0
 #define PISTON_FACTOR                 3
 #define DORMANT_SLOT_GATE_LOOP        1
 #define DORMANT_SLOT_SOCIAL           2
@@ -81,7 +70,6 @@
 #define VIKALPA_SHAPE_COUNT           4
 #define VIKALPA_DIMS_OFFSET           8
 #define VIKALPA_TENSION_OFFSET        9
-#define VIKALPA_LABEL_OFFSET          10
 #define VIKALPA_SHAPE_STRIDE          2
 #define VIKALPA_BITSHIFT_8            8
 #define VIKALPA_TENSION_BOUNDARY      100
@@ -117,13 +105,10 @@
 #define SCENT_PHASE_MASK              224
 #define SCENT_INTEN_MASK              31
 #define SCENT_PHASE_NECRO_MASK        128
-#define SCENT_PHASE_PANIC_MASK        96
 #define SCENT_PHASE_GENESIS_MASK      32
 #define SCENT_SCALED_SHIFT            3
 #define SCENT_THRUST_MAX              255
-#define T6_PENALTY                    1000
 #define HALF_RESERVE                  128
-#define COST_DERIV_SHIFT              7
 #define INSTINCT_COUNT                3  // Convention Gốc C: 3 trục bản năng (0,5,6)
 #define TROPHALLAXIS_SHIFT            3
 #define VENOUS_TRAIL_SHIFT            3
@@ -142,15 +127,14 @@
 #define BOOT_RADIUS_INIT              3
 #define OJAS_FORCE_SHIFT              4
 #define PHERO_FORCE_SHIFT             4
-#define OJAS_SCENT_SHIFT              4
 #define CELL_RADIUS_DEFAULT           1
 #define CELL_RADIUS_MAX               128
 #define SIZE_DRAG_SHIFT               1
-#define CLAUSTROPHOBIA_SHIFT          1
 #define KINETIC_FRICTION_SHIFT        3
 #define KINETIC_METABOLIC_SHIFT       3
 #define CRASH_DAMAGE_SHIFT            4
 #define NATURAL_HEALING_BASE_SHIFT    7
+#define SELF_MUTILATION_BASE_SHIFT    7
 #define NECRO_DECAY_SHIFT             4
 #define WING_SPEED_SHIFT              2
 #define MAX_TRAUMA_AMPLIFICATION_SHIFT 3
@@ -171,19 +155,10 @@
 
 // ===== HYDROLOGY (samsara_matrix.json:HYDROLOGY) =====
 #define SOLAR_EVAP_BASE               4
-#define SHADE_SHIFT                   3
 #define CLOUD_RAIN_THRESHOLD          1000000
 #define CLOUD_CAP                     2000000
 #define SHADOW_DECAY                  32
 #define OCEAN_PIVOT                   120
-#define RAIN_SHIFT                    3
-#define RAIN_SPREAD_SHIFT             5
-#define TREE_G_THRESHOLD              150
-#define TREE_WATER_MIN                50
-#define TREE_DECOMP_SHIFT             2
-#define TREE_WATER_DRINK              3
-#define TREE_ROOT_SHIFT               4
-#define OCEAN_WATER_LEVEL             255
 
 // ===== BARDO (samsara_matrix.json:BARDO) =====
 #define CAKKHU_W                      416
@@ -201,7 +176,6 @@
 #define SROTRA_SENSITIVITY            12
 #define MEL_N_FILTERS                 40
 #define CROWDING_PENALTY_ALPHA        2  // Gốc C (probe): hệ số đàn áp mật độ kiến
-#define BRIGHTNESS_ATTENUATION_SHIFT  2
 #define SROTRA_MEL_SHIFT              20
 #define VACA_SUBDIVISION_STEPS        16
 #define MEMBRANE_R_OJAS               0
@@ -210,26 +184,15 @@
 #define MEMBRANE_A_TRAIL              3
 
 // ===== SYNC (samsara_matrix.json:SYNC) =====
-#define SYNC_IDLE                     0
-#define SYNC_CAM_READY                1
-#define SYNC_MIC_READY                2
-#define SYNC_HUD_READY                16
-#define SYNC_VACA_READY               32
-#define SYNC_KEY_READY                64
 
 // ===== SYSTEM (samsara_matrix.json:SYSTEM) =====
 #define EEPROM_PATH_MAX_LEN           64
 #define STREAM_BUFFER_SIZE_MAX        64
 #define SYS_STDERR                    2
 #define LATENCY_DEATH_MSG_LEN         22
-#define RDTSC_SHIFT_32                32
-#define Q16_SHIFT                     16
-#define Q8_SHIFT                      8
 #define F_GETFL                       3
 #define F_SETFL                       4
-#define PROTOCOL_VERSION              3
 #define NONBLOCK_FLAG                 2048
-#define WNOHANG                       1
 
 // ===== DEBUG (samsara_matrix.json:DEBUG) =====
 #define DEBUG_TICK_LIMIT              0
@@ -250,15 +213,6 @@
 #define BEACON_LEN_B10                10
 #define B9_OFF_HAS                    7
 #define B9_OFF_INT                    12
-
-// ===== GRAZING (samsara_matrix.json:GRAZING) =====
-#define GRAZING_INC                   1
-#define GRAZING_REGEN_RATE            3
-#define GRAZING_MAX                   255
-#define MEADOW_PATCH_COUNT            40
-#define MEADOW_PATCH_SIZE             8
-#define MEADOW_OJAS_MIN               30
-#define MEADOW_OJAS_MAX               100
 
 
 // ===== MATH (vật lý bất biến — Gốc A) =====
