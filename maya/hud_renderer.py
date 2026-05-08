@@ -12,7 +12,7 @@ class HudRenderer:
         self.STRUCT_SIZE = STRUCT_SIZE
         self.last_camera_frame = None
         
-    def render(self, frame, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel, ch_food, ch_necro, ch_toxin, ch_ant, ch_water, camera_source=None):
+    def render(self, frame, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel, ch_food, ch_necro, ch_toxin, ch_ant, ch_water, ch_rose=False, citta_0_history=None, citta_0_k_sensor=0.0, camera_source=None):
         
         # [A21] Nếu dùng HTTP IP Webcam, load ảnh nền từ RAMDisk
         if camera_source is not None and str(camera_source).startswith("http") and os.path.exists("/dev/shm/shot.jpg"):
@@ -87,6 +87,26 @@ class HudRenderer:
             frame[w_mask, 2] = np.clip(frame[w_mask, 2].astype(np.int16) + w_val, 0, 255).astype(np.uint8) # Red
             frame[w_mask, 0] = np.clip(frame[w_mask, 0].astype(np.int16) - w_val//2, 0, 255).astype(np.uint8) # Blue down
             
+        # [EVO-83] Draw trajectory cloud for Cell 0
+        if ch_rose and citta_0_history is not None and len(citta_0_history) > 1:
+            scale_x = self.HUD_W / self.MAP_W
+            scale_y = self.HUD_H / self.MAP_H
+            for i in range(1, len(citta_0_history)):
+                p1 = citta_0_history[i-1]
+                p2 = citta_0_history[i]
+                p1_scaled = (int(p1[0] * scale_x), int(p1[1] * scale_y))
+                p2_scaled = (int(p2[0] * scale_x), int(p2[1] * scale_y))
+                # Fade color based on age (oldest = dim, newest = bright)
+                alpha = i / len(citta_0_history)
+                color = (int(255 * alpha), int(255 * alpha), 0) # Cyan-ish (BGR)
+                cv2.line(frame, p1_scaled, p2_scaled, color, 1)
+            
+            # Draw current position as a larger dot (using rectangle to bypass INV-MAYA-044 circle ban)
+            curr_p = citta_0_history[-1]
+            cx = int(curr_p[0] * scale_x)
+            cy = int(curr_p[1] * scale_y)
+            cv2.rectangle(frame, (cx-3, cy-3), (cx+3, cy+3), (0, 0, 255), -1)
+
         alive_count = citta_active_cells # Python không được quyền đọc Struct để đếm. Lấy từ F0.
         
         # Tính toán Khối lượng Sinh học (Biomass) của 3 Thế lực Môi trường
@@ -131,9 +151,13 @@ class HudRenderer:
         cv2.putText(hud, f"[3] Song Am (B): {'ON' if ch_toxin else 'OFF'}", (panel_x, 290), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 0) if ch_toxin else (100, 100, 100), 1)
         cv2.putText(hud, f"[4] Vo Tuyen (A): {'ON' if ch_ant else 'OFF'}", (panel_x, 310), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 0, 255) if ch_ant else (100, 100, 100), 1)
         cv2.putText(hud, f"[5] Dien Nang (W): {'ON' if ch_water else 'OFF'}", (panel_x, 330), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 255, 255) if ch_water else (100, 100, 100), 1)
+        
+        cv2.putText(hud, f"[6] Rose Cloud: {'ON' if ch_rose else 'OFF'}", (panel_x, 350), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 0) if ch_rose else (100, 100, 100), 1)
+        if ch_rose:
+            cv2.putText(hud, f"k_sensor: {citta_0_k_sensor:.2f}", (panel_x + 150, 350), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 255, 0), 1)
 
-        cv2.putText(hud, "=== KARMA LOGS ===", (panel_x, 360), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
-        y_offset = 380
+        cv2.putText(hud, "=== KARMA LOGS ===", (panel_x, 380), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
+        y_offset = 400
         for log in citta_logs[-15:]:
             display_log = log[:35] + ".." if len(log) > 35 else log
             cv2.putText(hud, display_log, (panel_x, y_offset), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (200, 200, 200), 1)

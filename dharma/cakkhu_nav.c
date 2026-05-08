@@ -36,6 +36,10 @@ void kamma_execute_movement(int cell_idx, int amplitude, int internal_force) {
   int gen = (int)alaya_get_gen(cell_idx);
   int v_q4 = (int)alaya_get_last_step(cell_idx);
   int k_q4 = citta_formula_k_genetic_drag(reserve, v_q4, gen, 2);
+  // [EVO-83] Dead Zone Breaker (Symmetry Breaking):
+  // Khi k quá lớn (trên 64 ~ hình tròn 8 cánh), sinh vật rơi vào Mode Collapse đứng im.
+  // Cần ép k rớt về mốc bất đối xứng (16 ~ 2 cánh) để mọc mũi giáo giả thoát lầy.
+  k_q4 = citta_formula_cascade_select(k_q4 > 64, 16, k_q4);
   k_q4 = citta_clamp(k_q4, 16, 2048);
 
   // ==== RADAR QUÉT ====
@@ -52,8 +56,7 @@ void kamma_execute_movement(int cell_idx, int amplitude, int internal_force) {
   uint16_t scan_theta = theta;
 
   #define ROSE_SCAN_ONE do { \
-    scan_dx = (int32_t)((((int64_t)amplitude * (int64_t)citta_q16_sin_fast(scan_theta + 16384)) + 32768) >> 16); \
-    scan_dy = (int32_t)((((int64_t)amplitude * (int64_t)citta_q16_sin_fast(scan_theta)) + 32768) >> 16); \
+    citta_rose_point(&scan_dx, &scan_dy, scan_theta, k_q4, amplitude); \
     int sx = (int)cx + scan_dx; \
     int sy = (int)cy + scan_dy; \
     sx = citta_formula_coord_clamp(sx, CAKKHU_W); \
@@ -71,9 +74,36 @@ void kamma_execute_movement(int cell_idx, int amplitude, int internal_force) {
     scan_theta += theta_step; \
   } while(0)
 
+  #define CARDINAL_SCAN_ONE do { \
+    scan_dx = (int32_t)((((int64_t)amplitude * (int64_t)citta_q16_sin_fast(scan_theta + 16384)) + 32768) >> 16); \
+    scan_dy = (int32_t)((((int64_t)amplitude * (int64_t)citta_q16_sin_fast(scan_theta)) + 32768) >> 16); \
+    int sx = (int)cx + scan_dx; \
+    int sy = (int)cy + scan_dy; \
+    sx = citta_formula_coord_clamp(sx, CAKKHU_W); \
+    sy = citta_formula_coord_clamp(sy, CAKKHU_H); \
+    int s_ojas = indriya_cakkhu_read_ojas_exported(sx, sy, dynamic_salt); \
+    int is_b_ojas = (s_ojas > best_ojas); \
+    best_ojas = citta_formula_cascade_select(is_b_ojas, s_ojas, best_ojas); \
+    best_ojas_dx = citta_formula_cascade_select(is_b_ojas, scan_dx, best_ojas_dx); \
+    best_ojas_dy = citta_formula_cascade_select(is_b_ojas, scan_dy, best_ojas_dy); \
+    int s_phero = indriya_cakkhu_read_phero_exported(sx, sy, dynamic_salt); \
+    int is_b_phero = (s_phero > best_phero); \
+    best_phero = citta_formula_cascade_select(is_b_phero, s_phero, best_phero); \
+    best_phero_dx = citta_formula_cascade_select(is_b_phero, scan_dx, best_phero_dx); \
+    best_phero_dy = citta_formula_cascade_select(is_b_phero, scan_dy, best_phero_dy); \
+    scan_theta += 16384; \
+  } while(0)
+
+  // 8 điểm quét Rose Curve
   ROSE_SCAN_ONE; ROSE_SCAN_ONE; ROSE_SCAN_ONE; ROSE_SCAN_ONE;
   ROSE_SCAN_ONE; ROSE_SCAN_ONE; ROSE_SCAN_ONE; ROSE_SCAN_ONE;
+  
+  // 4 điểm quét Cardinal (Tránh Blind Wedge Collapse)
+  scan_theta = theta;
+  CARDINAL_SCAN_ONE; CARDINAL_SCAN_ONE; CARDINAL_SCAN_ONE; CARDINAL_SCAN_ONE;
+
   #undef ROSE_SCAN_ONE
+  #undef CARDINAL_SCAN_ONE
   #undef ROSE_SCAN_STEPS
 
   // ==== CHỌN HƯỚNG ====

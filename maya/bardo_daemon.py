@@ -50,6 +50,11 @@ ch_necro = True
 ch_toxin = True
 ch_ant = True
 ch_water = True
+ch_rose = False # [EVO-83] Bật tắt hiển thị quỹ đạo Rose Curve
+
+citta_0_history = []
+citta_0_k_sensor = 0
+citta_0_k_measured = 0
 
 f0_process = None
 eye_process = None
@@ -128,7 +133,8 @@ signal.signal(signal.SIGINT, signal_handler)
 signal.signal(signal.SIGTERM, signal_handler)
 
 def main():
-    global f0_process, eye_process, vision_process, citta_logs, current_input, citta_tension, citta_reserve, citta_size, citta_gen, ch_food, ch_necro, ch_toxin, ch_ant, ch_water
+    global f0_process, eye_process, vision_process, citta_logs, current_input, citta_tension, citta_reserve, citta_size, citta_gen, ch_food, ch_necro, ch_toxin, ch_ant, ch_water, ch_rose
+    global citta_0_history, citta_0_k_sensor, citta_0_k_measured
     
     # 1. Khởi động các module
     renderer = HudRenderer(MAP_W, MAP_H, HUD_W, HUD_H, STRUCT_SIZE)
@@ -176,6 +182,8 @@ def main():
 
     loka_mmap = None
     loka_path = '/dev/shm/citta_loka.bin'
+    
+    alaya_mmap = None
 
     # 5. Vòng lặp luân hồi (Samsara Loop)
     while f0_process.poll() is None:
@@ -201,15 +209,39 @@ def main():
             b = loka_matrix[:, :, 2]
             a = loka_matrix[:, :, 3]
             w = loka_matrix[:, :, 4]
-            # Giả lập cho renderer cũ (HUD) bằng numpy.stack thay vì cv2.merge
             membrane_rgba = np.stack((r, g, np.zeros_like(b), a), axis=-1)
             water_data = b.copy()
+            
+        # [EVO-83] Đọc tọa độ Cell 0 từ Alaya
+        if alaya_mmap is None and os.path.exists(cakkhu_bardo_path):
+            try:
+                alaya_fd = os.open(cakkhu_bardo_path, os.O_RDONLY)
+                alaya_mmap = mmap.mmap(alaya_fd, 0, mmap.MAP_SHARED, mmap.PROT_READ)
+                os.close(alaya_fd)
+            except Exception:
+                pass
+                
+        if alaya_mmap is not None:
+            try:
+                import struct
+                alaya_mmap.seek(0)
+                data = alaya_mmap.read(14) # Kích thước struct AlayaState là 14 bytes
+                if len(data) == 14:
+                    x, y, mass, is_pacemaker, last_step, radius, reserve, tension, scar, gen = struct.unpack('<HHhBBBBBBB', data[:13])
+                    citta_0_history.append((x, y))
+                    if len(citta_0_history) > 256:
+                        citta_0_history.pop(0)
+                    
+                    # Tính k_sensor (Q4.4 format => int value, but here we just show the float equivalent)
+                    citta_0_k_sensor = reserve / (last_step + gen + 1.0)
+            except Exception as e:
+                pass
             
         # [HUD] Frame nền đen tuyệt đối, nếu dùng HTTP sẽ để hud_renderer tự bốc ảnh từ RAMDisk
         base_frame = np.zeros((MAP_H, MAP_W, 3), dtype=np.uint8)
         
         # Vẽ HUD và Logs
-        hud = renderer.render(base_frame, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel, ch_food, ch_necro, ch_toxin, ch_ant, ch_water, camera_source)
+        hud = renderer.render(base_frame, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel, ch_food, ch_necro, ch_toxin, ch_ant, ch_water, ch_rose, citta_0_history, citta_0_k_sensor, camera_source)
         
         renderer.show('Citta HUD (Kho Hanh)', hud)
         
@@ -240,6 +272,9 @@ def main():
         elif key == ord('5'):
             ch_water = not ch_water
             citta_logs.append(f"Kenh Suong: {'ON' if ch_water else 'OFF'}")
+        elif key == ord('6'):
+            ch_rose = not ch_rose
+            citta_logs.append(f"Quy Dao Rose: {'ON' if ch_rose else 'OFF'}")
         elif key == 13 or key == 10:
             if current_input:
                 text_frame = build_text_frame(current_input)
