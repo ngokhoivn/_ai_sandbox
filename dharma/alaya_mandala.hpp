@@ -4,10 +4,10 @@
 
 // KARMA internal header
 
-#include "khandha/karma_enums.hpp"
+#include "dharma/ssot_karma_enums.hpp"
 #include "dharma/alaya_prana.hpp"
 #include "dharma/pratitya_samutpada.hpp"
-#include "khandha/khandha_structs.hpp"
+#include "dharma/ssot_structs.hpp"
 #include "bardo/zen_math_bridge.h"
 // BARD FIRE: gguf.h burned
 
@@ -536,7 +536,7 @@ struct karma_object *karma_new_object(struct karma_context *ctx,
 // 
 #ifndef RUPA_KHANDHA_H
 #define RUPA_KHANDHA_H
-#include "khandha/khandha_constants.hpp"
+#include "dharma/ssot_constants.hpp"
 
 // ☸️ CẮT ĐỨT STD LỤC CĂN (BARE METAL TYPEDEFS)
 

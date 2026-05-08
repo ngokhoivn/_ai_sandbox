@@ -5,9 +5,9 @@
 #ifndef KAYA_STRUCTS_HPP
 #define KAYA_STRUCTS_HPP
 
-#include "khandha/khandha_constants.hpp"
-#include "khandha/karma_enums.hpp"
-#include "khandha/karma_macros.hpp"
+#include "dharma/ssot_constants.hpp"
+#include "dharma/ssot_karma_enums.hpp"
+#include "dharma/ssot_karma_macros.hpp"
 
 // ============================================================================
 // ĐẠI TẠNG KINH VẬT LÝ (KAYA STRUCTS - SINGLE SOURCE OF TRUTH)

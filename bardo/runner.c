@@ -1,4 +1,4 @@
-#include "khandha/khandha_constants.hpp"
+#include "dharma/ssot_constants.hpp"
 /* runner.c — Citta viveka_gabhira() Probe v3
  * ============================================================
  * Dùng antara_setu.h làm SSOT cho toàn bộ syscall layer.

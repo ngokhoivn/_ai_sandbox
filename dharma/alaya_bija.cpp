@@ -378,7 +378,7 @@ short alaya_s_inp_mel_arena[80 * 3000];
 
 } // extern "C"
 
-#include "khandha/khandha_structs.hpp"
+#include "dharma/ssot_structs.hpp"
 srota_bhava alaya_s_global_bhava;
 
 

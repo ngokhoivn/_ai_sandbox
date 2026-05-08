@@ -1,9 +1,9 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế
 // giới vật lý.
-#include "khandha/khandha_constants.hpp"
+#include "dharma/ssot_constants.hpp"
 #include "srota_citta_ganita.h"
-#include "khandha/khandha_structs.hpp"
-#include "khandha/karma_macros.hpp"
+#include "dharma/ssot_structs.hpp"
+#include "dharma/ssot_karma_macros.hpp"
 #include "bardo/zen_math_bridge.h"
 
 

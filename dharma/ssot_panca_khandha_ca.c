@@ -6,8 +6,8 @@ extern "C" {
 #include "antara_setu.h"
 #include "bardo/ssot_constants.h"
 #include "bardo/zen_math_bridge.h"
-#include "khandha/khandha_mmap_bridge.h"
-#include "khandha/khandha_ganita.h"          // [GA-001..004] Toán học Khí quyển Nhiệt động
+#include "dharma/ssot_mmap_bridge.h"
+#include "dharma/ssot_ganita.h"          // [GA-001..004] Toán học Khí quyển Nhiệt động
 #include "khandha/vijnana/cytoplasm_dich_bao.h"
 extern void *memset(void *dest, int val, unsigned long len);
 
@@ -36,13 +36,14 @@ void kamma_render_membrane(int active_cells) {
         int map_idx = (py * CAKKHU_W + px) * LOKA_CHANNELS;
         zen_u8* pixel = (zen_u8 *)(((long)(g_loka_map + map_idx) & valid_mem) | ((long)dummy & ~valid_mem));
         
-        pixel[LOKA_G_RUPA] = citta_formula_loka_render_mask(is_alive_mask, 255, pixel[LOKA_G_RUPA]);
+        // [EVO-77 Ontology Lock] Sinh vật sống chiếm không gian vật lý mỏng (32). Xác chết đặc (255).
+        zen_u8 g_alive = citta_formula_loka_render_mask(is_alive_mask, 32, pixel[LOKA_G_RUPA]);
+        pixel[LOKA_G_RUPA] = citta_formula_loka_render_mask(is_dead_mask, 255, g_alive);
+        
         pixel[LOKA_A_PHERO] = citta_formula_loka_render_mask(is_alive_mask, (zen_u8)tension, pixel[LOKA_A_PHERO]);
         
         int pacemaker_mask = -(is_pacemaker >= 1);
         pixel[LOKA_W_SPAWN] = citta_formula_loka_render_mask(pacemaker_mask, 255, pixel[LOKA_W_SPAWN]);
-        
-        pixel[LOKA_B_WATER] = citta_formula_loka_render_mask(is_dead_mask, 255, pixel[LOKA_B_WATER]);
     }
 }
 
@@ -159,8 +160,12 @@ void kamma_ca_step() {
             // ----------------------------------------------------
             // PHA 2: CHUỖI THỨC ĂN (TROPHIC CASCADE V2)
             // ----------------------------------------------------
-            // [CŨ] B ăn G, B dập R, A diệt B
-            int b_eats_g = diff_g >> PATHOGEN_INCUBATION_SHIFT;
+            // [EVO-77 Ontology Lock] Tách Cõi Vô Cơ (Môi trường) và Cõi Hữu Cơ (Xác chết)
+            // Chỉ G > 128 mới được coi là Biomass phân hủy được. G <= 128 là Môi trường/Cơ thể sống.
+            int is_organic_mask = -(g_c > 128); // 0xFFFFFFFF nếu xác chết, 0 nếu vô cơ
+            
+            // Tảo (B) ăn G nhưng chỉ kích hoạt nếu đó là Xác chết
+            int b_eats_g = (diff_g >> PATHOGEN_INCUBATION_SHIFT) & is_organic_mask;
             int b_dampens_r = diff_b >> 2; 
             int a_neutralizes_b = diff_a >> MACROPHAGE_EAT_SHIFT;
             int exothermic_heat = a_neutralizes_b;
@@ -170,7 +175,8 @@ void kamma_ca_step() {
             int r_dries_b = diff_r >> 2;      // R diệt B (Mặt trời thiêu rụi Tảo)
 
             // [MỚI] 2. PHÂN HỦY SINH NHIỆT 
-            int g_decay_total = diff_g >> 4;  // Lượng Xác ủ bị phân hủy
+            // Phân hủy sinh nhiệt chỉ xảy ra với xác chết hữu cơ
+            int g_decay_total = (diff_g >> 4) & is_organic_mask;  // Lượng Xác ủ bị phân hủy
             int g_decays_r = g_decay_total >> 1; // Chỉ 50% biến thành Nhiệt, 50% thất thoát vào cõi Hư Vô (Entropy Sink)
 
             // [MỚI] 3. XUNG ĐỘNG & BÙN LẦY

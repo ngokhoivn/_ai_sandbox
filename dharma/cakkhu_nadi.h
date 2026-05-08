@@ -3,7 +3,7 @@
 // giới vật lý.
 #ifndef NADI_CAKKHU_H
 #define NADI_CAKKHU_H
-#include "khandha/khandha_constants.hpp"
+#include "dharma/ssot_constants.hpp"
 
 #ifdef __cplusplus
 extern "C" {
@@ -23,7 +23,7 @@ void *indriya_alloc(size_t size);
 
 // Toàn bộ xương tủy (Structs) đã được rút gọn và quy về Bảng Tu Thư SSOT nội
 // bộ:
-#include "khandha/khandha_structs.hpp"
+#include "dharma/ssot_structs.hpp"
 
 // Khối Quang Hợp Điểm Ảnh Nét (Phototropism) - Bị phế bỏ Blob Tracking
 int32_t citta_ema_filter(int32_t current_val, int32_t *last_val,

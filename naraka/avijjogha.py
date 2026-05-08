@@ -16,6 +16,7 @@ class AvijjoghaSweeperGate(AuditGate):
         ("INV-MAYA-016", "HOẠI TỬ", lambda p: p.startswith('maya/') and p.endswith('.html'), re.compile(r'ZONE_COLORS'), "Phát hiện gán cứng Dải Màu tại Màng Maya. Màu sắc phải quy về Lực Căng/Ojas từ CittaCore!", None),
         ("INV-MAYA-017", "HOẠI TỬ", lambda p: p.startswith('maya/') and p.endswith('.py') and not p.endswith('hud_renderer.py'), re.compile(r'import cv2|from cv2'), "ẢO GIÁC! Python không được phép sử dụng OpenCV (cv2) ngoại trừ hud_renderer.py. Phải chuyển giao quyền năng Nhãn Căn cho C++ Native (V4L2)!", None),
         ("INV-KHANDHA-001", "HOẠI TỬ", lambda p: p.startswith('kaya/'), re.compile(r'.*'), "ẢO GIÁC! Thân xác (Kaya) đã chết. Kiến trúc mới là Ngũ Uẩn (Khandha). Không được phép tạo file trong kaya/!", None),
+        ("INV-EARTH-032", "HOẠI TỬ", lambda p: p in ('maya/hud_renderer.py', 'maya/native_vision.cpp', 'maya/bardo_daemon.py'), re.compile(r'cv2\.flip|sod_flip_image'), "VI PHẠM SSOT! Cấm lật hình ảo (Flip) trong bộ não (Maya/Citta). Hướng của vũ trụ phải do Camera quyết định!", None),
     ]
 
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
@@ -169,7 +170,7 @@ class ZeroTypedefDuplication(AuditGate):
     _pattern = re.compile(r'typedef\s+.*?\b(u?int(?:8|16|32|64)_t|size_t|u?intptr_t|bool)\s*;')
     
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
-        if file_path == "khandha/khandha_constants.hpp":
+        if file_path == "dharma/ssot_constants.hpp":
             return []
             
         if file_path.startswith("citta/"):
@@ -183,7 +184,7 @@ class ZeroTypedefDuplication(AuditGate):
             if self._pattern.search(line) or "typedef unsigned long size_t;" in line:
                 violations.append(Violation(
                     self.gate_id, "VẤY BẨN", file_path, i + 1,
-                    "Nghiêm cấm khai báo typedef phân tán. Toàn bộ Primitive Types phải quy về Một Nguồn Chân Lý duy nhất: khandha/khandha_constants.hpp!"
+                    "Nghiêm cấm khai báo typedef phân tán. Toàn bộ Primitive Types phải quy về Một Nguồn Chân Lý duy nhất: dharma/ssot_constants.hpp!"
                 ))
         return violations
 
@@ -302,7 +303,7 @@ class ThermodynamicPDEGate(AuditGate):
     _has_laplacian = re.compile(r'laplacian')
 
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
-        if file_path != "khandha/panca_khandha_ca.c":
+        if file_path != "dharma/ssot_panca_khandha_ca.c":
             return []
             
         violations = []

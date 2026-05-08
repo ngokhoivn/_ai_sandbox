@@ -63,7 +63,7 @@ out = f"""// @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện c
 #endif // KAYA_STRUCTS_HPP
 """
 
-with open("khandha/khandha_structs.hpp", "w") as f:
+with open("dharma/ssot_structs.hpp", "w") as f:
     f.write(out)
 
 print("Merged successfully!")

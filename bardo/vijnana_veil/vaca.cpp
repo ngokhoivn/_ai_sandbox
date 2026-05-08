@@ -8,7 +8,7 @@
 // Đây là cách CEI "nói chuyện như Doraemon" mà không vi phạm Axiom.
 // =====================================================================
 
-#include "khandha/khandha_constants.hpp"
+#include "dharma/ssot_constants.hpp"
 
 // Kích thước tĩnh — KHÔNG được thay đổi runtime
 

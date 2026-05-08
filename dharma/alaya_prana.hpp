@@ -2,14 +2,14 @@
 #pragma once
 
 #include "dharma/pratitya_samutpada.hpp"
-#include "khandha/karma_enums.hpp"
+#include "dharma/ssot_karma_enums.hpp"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#include "khandha/karma_macros.hpp"
-#include "khandha/khandha_structs.hpp"
+#include "dharma/ssot_karma_macros.hpp"
+#include "dharma/ssot_structs.hpp"
 
 
 // ============================================================================

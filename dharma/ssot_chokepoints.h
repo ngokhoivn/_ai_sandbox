@@ -4,7 +4,7 @@
 #ifndef KAYA_CHOKEPOINTS_HPP
 #define KAYA_CHOKEPOINTS_HPP
 
-#include "khandha/khandha_constants.hpp"
+#include "dharma/ssot_constants.hpp"
 
 #ifdef __cplusplus
 extern "C" {

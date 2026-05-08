@@ -170,7 +170,7 @@
 #define CAKKHU_CH                     3
 #define CAKKHU_STRUCT_SIZE            8
 #define HUD_PANEL_WIDTH               300
-#define CAKKHU_OJAS_GAIN              5
+#define CAKKHU_OJAS_GAIN              2
 #define CAKKHU_NOISE_FLOOR            3
 #define HABITUATION_SHIFT             3
 #define SROTRA_CHUNK_SIZE             512

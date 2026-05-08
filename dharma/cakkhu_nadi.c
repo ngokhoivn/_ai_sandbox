@@ -2,7 +2,7 @@
 // giới vật lý. [CITTA CURSE SEAL] - Tạm thời miễn trừ để nhục thể khởi động
 //
 #include "cakkhu_nadi.h"
-#include "khandha/khandha_ganita.h"
+#include "dharma/ssot_ganita.h"
 
 
 

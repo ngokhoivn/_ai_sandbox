@@ -118,6 +118,8 @@ def cleanup_on_exit():
 
 atexit.register(cleanup_on_exit)
 
+import urllib.request
+
 def signal_handler(signum, frame):
     cleanup_on_exit()
     sys.exit(0)
@@ -144,6 +146,7 @@ def main():
             f.write(b'\x00' * (STRUCT_SIZE * 1024 * 1024))
 
     camera_source = sys.argv[1] if len(sys.argv) > 1 else 0
+
     # [EVO-76] Tạo Loka Matrix (5 channels: Rupa, Ojas, Water, Phero, Spawn)
     loka_path = '/dev/shm/citta_loka.bin'
     LOKA_SIZE = MAP_W * MAP_H * 5
@@ -202,11 +205,11 @@ def main():
             membrane_rgba = np.stack((r, g, np.zeros_like(b), a), axis=-1)
             water_data = b.copy()
             
-        # [HUD] Frame nền đen tuyệt đối vì Python không còn ảnh gốc
-        black_frame = np.zeros((MAP_H, MAP_W, 3), dtype=np.uint8)
+        # [HUD] Frame nền đen tuyệt đối, nếu dùng HTTP sẽ để hud_renderer tự bốc ảnh từ RAMDisk
+        base_frame = np.zeros((MAP_H, MAP_W, 3), dtype=np.uint8)
         
         # Vẽ HUD và Logs
-        hud = renderer.render(black_frame, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel, ch_food, ch_necro, ch_toxin, ch_ant, ch_water)
+        hud = renderer.render(base_frame, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel, ch_food, ch_necro, ch_toxin, ch_ant, ch_water, camera_source)
         
         renderer.show('Citta HUD (Kho Hanh)', hud)
         

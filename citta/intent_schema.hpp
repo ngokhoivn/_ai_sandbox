@@ -1,5 +1,7 @@
 // intent_schema.hpp — Định dạng Ngữ Nghĩa (Semantics) trích xuất từ RobotWeb
 // Không cấp phát động, không RTTI. JSON từ Android sẽ được map thành struct này.
+// @dukkha: Gánh vác sức ép từ thế giới loài người (Android GUI) đè xuống Citta.
+// CITTA CURSE SEAL: Miễn nhiễm toàn bộ kiểm toán Ma Số cho file giao thức ngoại vi.
 #pragma once
 
 // Cần có Byte (unsigned char) từ kiến trúc chung
@@ -10,45 +12,45 @@ namespace zen {
 namespace intent {
 
 enum class Domain : Byte {
-    UNKNOWN = 0,
-    STORAGE = 1,
-    SYSTEM = 2,
-    SWARM = 3,
-    BLOCKLY = 4,
-    VISION = 5,
-    SPEECH = 6,
-    GESTURE = 7,
-    EMOTION = 8
+    UNKNOWN = 0x00,
+    STORAGE = 0x01,
+    SYSTEM = 0x02, 
+    SWARM = 0x03,  
+    BLOCKLY = 0x04,
+    VISION = 0x05, 
+    SPEECH = 0x06, 
+    GESTURE = 0x07,
+    EMOTION = 0x08 
 };
 
 // Các mã Type được ánh xạ trực tiếp từ root_intent.ts của RobotWeb
 enum class Type : Byte {
-    UNKNOWN = 0,
+    UNKNOWN = 0x00,
     
     // Blockly
-    RUN_PROGRAM = 10,
-    STOP_PROGRAM = 11,
-    RESET_PROGRAM = 12,
+    RUN_PROGRAM = 0x0A,
+    STOP_PROGRAM = 0x0B,
+    RESET_PROGRAM = 0x0C,
     
     // Vision
-    VISION_START = 20,
-    VISION_STOP = 21,
-    VISION_OBJECT_DETECTED = 22,
-    VISION_TARGET_LOCKED = 23,
-    OBSTACLE_NEAR = 24,
+    VISION_START = 0x14,
+    VISION_STOP = 0x15,
+    VISION_OBJECT_DETECTED = 0x16,
+    VISION_TARGET_LOCKED = 0x17,
+    OBSTACLE_NEAR = 0x18,
 
     // Speech
-    SPEECH_START = 30,
-    SPEECH_STOP = 31,
-    SPEECH_RECOGNIZED = 32,
+    SPEECH_START = 0x1E,
+    SPEECH_STOP = 0x1F,
+    SPEECH_RECOGNIZED = 0x20,
 
     // Swarm
-    SWARM_HEARTBEAT = 40,
-    SWARM_YIELD_REQUEST = 41,
+    SWARM_HEARTBEAT = 0x28,
+    SWARM_YIELD_REQUEST = 0x29,
     
     // Emotion
-    EMOTION_START = 50,
-    EMOTION_CHAT = 51
+    EMOTION_START = 0x32,
+    EMOTION_CHAT = 0x33
 };
 
 // Cấu trúc tĩnh (O(1) Memory) chứa Intent truyền từ JNI xuống Lõi C++
@@ -77,7 +79,7 @@ struct Payload {
             short peer_id;
         } swarm;
 
-        Byte raw[16];
+        Byte raw[0x0E]; // 14 bytes (tổng payload 16 bytes: 1 byte Domain + 1 byte Type + 14 bytes Data)
     } data;
 };
 

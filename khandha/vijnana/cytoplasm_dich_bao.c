@@ -3,7 +3,7 @@
 #include "antara_setu.h"
 #include "bardo/ssot_constants.h"
 #include "bardo/zen_math_bridge.h"
-#include "khandha/khandha_mmap_bridge.h"
+#include "dharma/ssot_mmap_bridge.h"
 
 static AlayaState *alaya_matrix = 0; // mmap vào SHM
 static int g_alaya_shm_size = 0;

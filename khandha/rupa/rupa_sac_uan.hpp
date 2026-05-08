@@ -2,7 +2,7 @@
 #pragma once
 
 #include "dharma/pratitya_samutpada.hpp"
-#include "khandha/khandha_structs.hpp"
+#include "dharma/ssot_structs.hpp"
 
 #ifdef __cplusplus
 extern "C" {

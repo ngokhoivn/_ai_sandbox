@@ -89,11 +89,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
     int crush_pressure = crush / zen::matrix::topology::PISTON_FACTOR;
     int cur_t = zen::genome::current_dna
                     .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
-    int nxt_t = cur_t + crush_pressure;
-    zen::genome::current_dna
-        .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] =
-        (zen::Byte)citta_select(nxt_t > zen::matrix::topology::VOID_FILLED,
-                                zen::matrix::topology::VOID_FILLED, nxt_t);
+    int net_tension = cur_t + crush_pressure; // [EVO-78] Khai báo Accumulator ở scope ngoài cùng
 
     // ════════════════════════════════════════════════════════
     // [S1 — RESERVE POUCH] Tầng 1: Dự trữ Đơn bào
@@ -147,9 +143,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
           cur_radius < (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
           (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, cur_radius);
 
-      int cur_t =
-          zen::genome::current_dna
-              .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION];
+      int cur_t = citta_clamp(net_tension, 0, (int)zen::matrix::topology::VOID_FILLED);
       int cur_scar =
           zen::genome::current_dna
               .shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR];
@@ -175,7 +169,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // 1. Ngột Ngạt (Crowding Panic)
       int crowding_panic = t6_density
                            << zen::matrix::physiology::DENSITY_PANIC_SHIFT;
-      zen::genome::dna_punish_tension(crowding_panic);
+      net_tension += crowding_panic;
 
       // 2. Cân bằng động lực học Sẹo: +Crush +Mutilation -Healing
       int crush_damage =
@@ -240,11 +234,10 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // vẫn có thể gọi hàm giảm Tension. Rất may `is_feeding = 0` khi cạn
       // Reserve nên logic tự triệt tiêu an toàn. Đứng trong ánh sáng và ăn no →
       // căng thẳng xoa dịu.
-      int calm_amount =
-          0; // [EVO-76] Xóa bỏ giảm Tension khi ăn
+      int calm_amount = effective_ojas_absorbed >> 1; // [EVO-77 FIX] Phục hồi xoa dịu Tension để phá băng
       // [EVO-63] Ojas XOR: Sốc năng lượng hoặc Xoa dịu - ĐÃ BÃI BỎ, chuyển sang
       // SUB
-      zen::genome::dna_punish_tension(-calm_amount);
+      net_tension -= calm_amount;
 
       // [EVO-13 §FOSSIL] BƯỚC 3: GHI SỔ NỢ/CÓ VÀO DẠ DÀY (Reserve Record)
       // [EVO-66 §Pillar1] Tuyệt đối không cộng METABOLISM_FEED_RATE.
@@ -438,7 +431,13 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // [M-8: Vel×Ten] Kinetic Friction (Ma sát động năng)
       int kinetic_friction = citta_formula_kinetic_friction(
           internal_force, zen::matrix::physiology::KINETIC_FRICTION_SHIFT);
-      zen::genome::dna_punish_tension(kinetic_friction);
+      net_tension += kinetic_friction;
+
+      // [EVO-78] Áp dụng Clamp duy nhất một lần ở cuối chu kỳ
+      // Phá vỡ Cạm bẫy toán học (Numerical Prison)
+      zen::genome::current_dna
+          .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION] =
+          (zen::Byte)citta_clamp(net_tension, 0, (int)zen::matrix::topology::VOID_FILLED);
 
       // [BẢO TOÀN KHÔNG GIAN] Trả lại vật lý: Kích thước mới là thứ chiếm chỗ
       // Mật Độ

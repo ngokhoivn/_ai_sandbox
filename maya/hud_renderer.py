@@ -10,9 +10,22 @@ class HudRenderer:
         self.HUD_W = HUD_W
         self.HUD_H = HUD_H
         self.STRUCT_SIZE = STRUCT_SIZE
+        self.last_camera_frame = None
         
-    def render(self, frame, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel, ch_food, ch_necro, ch_toxin, ch_ant, ch_water):
+    def render(self, frame, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel, ch_food, ch_necro, ch_toxin, ch_ant, ch_water, camera_source=None):
         
+        # [A21] Nếu dùng HTTP IP Webcam, load ảnh nền từ RAMDisk
+        if camera_source is not None and str(camera_source).startswith("http") and os.path.exists("/dev/shm/shot.jpg"):
+            try:
+                img = cv2.imread("/dev/shm/shot.jpg")
+                if img is not None:
+                    self.last_camera_frame = cv2.resize(img, (self.MAP_W, self.MAP_H))
+            except Exception:
+                pass
+                
+        if self.last_camera_frame is not None:
+            frame = self.last_camera_frame.copy()
+
         # [A21] Tối ưu: Chỉ resize nếu kích thước thực tế khác HUD_W/H
         if frame.shape[1] != self.HUD_W or frame.shape[0] != self.HUD_H:
             frame = cv2.resize(frame, (self.HUD_W, self.HUD_H))

@@ -2,6 +2,7 @@
 // ⛩️ TẠNG SANKHARA (HÀNH) - BẢN THỂ HỢP NHẤT
 
 #include "dharma/alaya_mandala.hpp"
+#include "khandha/vedana/vedana_tho_uan.hpp"
 
 // ============================================================================
 // PHÂN KHU 1: ANICCA SANTI - VIJNANA THITI (TEMPORAL FILTER)
@@ -66,11 +67,13 @@ RupaKalapa sankhara_rupa_agga(
         int32_t thita_limit = thita_gate * thita_multiplier;
         int32_t phassa = dhutanga_graph[i];
 
-        int32_t is_vedana = -(phassa > thita_gate);
+        struct VedanaSensation v = vedana_evaluate_phassa(phassa, thita_gate);
+        int32_t is_vedana = -(v.is_painful);
+        
         int32_t is_birth = -(pathavi_start == -1) & is_vedana;
         pathavi_start = (is_birth & i) | (~is_birth & pathavi_start);
         
-        current_bala += (is_vedana & phassa);
+        current_bala += (is_vedana & v.dukkha_weight);
         last_vaca_idx = (is_vedana & i) | (~is_vedana & last_vaca_idx);
 
         int32_t is_solid = -(phassa > thita_limit);

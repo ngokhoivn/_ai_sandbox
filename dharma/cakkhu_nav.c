@@ -6,7 +6,7 @@ extern "C" {
 #include "antara_setu.h"
 #include "bardo/ssot_constants.h"
 #include "bardo/zen_math_bridge.h"
-#include "khandha/khandha_mmap_bridge.h"
+#include "dharma/ssot_mmap_bridge.h"
 #include "khandha/vijnana/cytoplasm_dich_bao.h"
 #include "cakkhu_nadi.h"
 

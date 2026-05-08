@@ -11,7 +11,7 @@ extern "C" {
 #include "bardo/ssot_constants.h"
 #include "bardo/zen_math_bridge.h"
 #include "khandha/vijnana/cytoplasm_dich_bao.h"
-#include "khandha/khandha_mmap_bridge.h"
+#include "dharma/ssot_mmap_bridge.h"
 
 // Biến toàn cục MMAP dùng chung cho toàn bộ Lục Căn và Cơ Bắp
 unsigned char *g_loka_map = (unsigned char *)-1;

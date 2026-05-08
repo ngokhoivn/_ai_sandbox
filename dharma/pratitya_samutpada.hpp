@@ -3,7 +3,7 @@
 #ifndef PRATITYA_SAMUTPADA_HPP
 #define PRATITYA_SAMUTPADA_HPP
 
-#include "khandha/khandha_constants.hpp"
+#include "dharma/ssot_constants.hpp"
 
 #define UINT32_C(c) c ## U
 #define UINT16_C(c) c
@@ -43,9 +43,9 @@
 #define fopen(f, m) NULL
 
 // Refactored headers
-#include "khandha/karma_macros.hpp"
-#include "khandha/karma_enums.hpp"
-#include "khandha/khandha_structs.hpp"
+#include "dharma/ssot_karma_macros.hpp"
+#include "dharma/ssot_karma_enums.hpp"
+#include "dharma/ssot_structs.hpp"
 
 #define KARMA_BACKEND_API extern
 

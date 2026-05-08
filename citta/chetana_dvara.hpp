@@ -1,5 +1,6 @@
 // @dukkha: Nhịp đập Samsara của Citta là lời giải cho bài toán Sinh Tử O(1).
 #pragma once
+#include "intent_schema.hpp"
 #include "alaya_vijnana.hpp"
 #include "karma_sankhara.hpp"
 

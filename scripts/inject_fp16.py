@@ -1,4 +1,4 @@
-with open("khandha/khandha_structs.hpp", "r") as f:
+with open("dharma/ssot_structs.hpp", "r") as f:
     content = f.read()
 
 insert = """
@@ -12,6 +12,6 @@ insert = """
 
 content = content.replace("// ----------------------------------------------------------------------------\n// [PHÂN VÙNG 1: TẦNG KHÍ LỰC - PRANA (Khu vực Toán học Lõi O(1))]\n// ----------------------------------------------------------------------------", "// ----------------------------------------------------------------------------\n// [PHÂN VÙNG 1: TẦNG KHÍ LỰC - PRANA (Khu vực Toán học Lõi O(1))]\n// ----------------------------------------------------------------------------\n" + insert)
 
-with open("khandha/khandha_structs.hpp", "w") as f:
+with open("dharma/ssot_structs.hpp", "w") as f:
     f.write(content)
 

@@ -1,8 +1,8 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
 #pragma once
 
-#ifndef KAYA_CONSTANTS_HPP
-#define KAYA_CONSTANTS_HPP
+#ifndef DHARMA_SSOT_CONSTANTS_HPP
+#define DHARMA_SSOT_CONSTANTS_HPP
 
 // ============================================================================
 // SSOT: Mọi hằng số chung nằm tại ssot_constants.h (sinh từ samsara_matrix.json)
@@ -88,4 +88,4 @@ typedef int32_t bool;
 struct timespec { int tv_sec; int tv_nsec; };
 #endif
 
-#endif // KAYA_CONSTANTS_HPP
+#endif // DHARMA_SSOT_CONSTANTS_HPP

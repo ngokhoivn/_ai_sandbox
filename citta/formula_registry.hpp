@@ -21,9 +21,9 @@ static inline int32_t citta_formula_loka_render_mask(int32_t mask, int32_t true_
 // 1. Ojas Attraction (Chỉ nhận Ojas, Cấm trộn Phero)
 #define CITTA_FORMULA_DENSITY_WEIGHT 4
 
-// Bitwise multiply by 5 (CAKKHU_OJAS_GAIN) = (ojas << 2) + ojas
+// Bitwise multiply by 2 (CAKKHU_OJAS_GAIN) = (ojas << 1)
 static inline int32_t citta_formula_ojas_weighted(int32_t ojas) {
-  return (ojas << 2) + ojas;
+  return ojas << 1;
 }
 
 // 2. Density Crush (eff_ojas)
