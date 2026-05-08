@@ -29,6 +29,14 @@ static inline uint8_t clamp_u8(int val) {
     return val;
 }
 
+// [MỚI] Hàm Parabola nội bộ của Maya (Tôn trọng INV-BARDO-004)
+// Tích hợp Virtual Cap (Bình Nguyên Ảo) - Đỉnh tự phẳng ở 255
+static inline int maya_parabola_cap(int x, int K, int shift) {
+    if (x < 0 || x > K) return 0; // Đột tử ngoài biên
+    int val = (x * (K - x)) >> shift;
+    return val > 255 ? 255 : val; // Cap ảo tạo Bình Nguyên
+}
+
 // Tính Hue tốc độ cao (0-255) giữ trọn Topology Vòng
 static inline uint8_t fast_hue_u8(uint8_t r, uint8_t g, uint8_t b) {
     uint8_t max_val = (r > g) ? ((r > b) ? r : b) : ((g > b) ? g : b);
@@ -226,8 +234,8 @@ int main(int argc, char **argv) {
                 uint8_t cmin = (r < g) ? ((r < b) ? r : b) : ((g < b) ? g : b);
                 uint8_t sat = cmax - cmin;
                 
-                // Ép Hue về 0 nếu vùng xám/thiếu sáng (sat thấp) để tránh nhiễu Hue
-                uint8_t current_hue = (sat > 15) ? fast_hue_u8(r, g, b) : 0;
+                // Tính Hue trực tiếp, không cắt gắt
+                uint8_t current_hue = fast_hue_u8(r, g, b);
 
                 // Cập nhật Temporal EMA Hue (Fixed-Point Circular)
                 int ema_val = ema_hue[ema_idx] >> 8;
@@ -235,8 +243,8 @@ int main(int argc, char **argv) {
                 if (diff_to_ema > 128) diff_to_ema -= 256;
                 else if (diff_to_ema < -128) diff_to_ema += 256;
                 
-                // Alpha = 1/4 (Shift left 6 equivalent to (diff * 256)/4 )
-                ema_hue[ema_idx] += (diff_to_ema << 6);
+                // Alpha = 1/16 (Lưu ảnh võng mạc dài hơn 4 lần)
+                ema_hue[ema_idx] += (diff_to_ema << 4);
                 uint8_t updated_ema = ema_hue[ema_idx] >> 8;
 
                 // 1. RUPA: Tính Spatial Sobel trên Hue (Ma sát tĩnh)
@@ -248,30 +256,38 @@ int main(int argc, char **argv) {
                     uint8_t r_r = (uint8_t)(frame.data[0 * c_size + idx_r] * 255.0f);
                     uint8_t g_r = (uint8_t)(frame.data[1 * c_size + idx_r] * 255.0f);
                     uint8_t b_r = (uint8_t)(frame.data[2 * c_size + idx_r] * 255.0f);
-                    uint8_t cmax_r = (r_r > g_r) ? ((r_r > b_r) ? r_r : b_r) : ((g_r > b_r) ? g_r : b_r);
-                    uint8_t cmin_r = (r_r < g_r) ? ((r_r < b_r) ? r_r : b_r) : ((g_r < b_r) ? g_r : b_r);
-                    uint8_t sat_r = cmax_r - cmin_r;
-                    hue_right = (sat_r > 15) ? fast_hue_u8(r_r, g_r, b_r) : 0;
+                    hue_right = fast_hue_u8(r_r, g_r, b_r);
                 }
                 if (y + 1 < out_h) {
                     int idx_b = (y + 1) * out_w + x;
                     uint8_t r_b = (uint8_t)(frame.data[0 * c_size + idx_b] * 255.0f);
                     uint8_t g_b = (uint8_t)(frame.data[1 * c_size + idx_b] * 255.0f);
                     uint8_t b_b = (uint8_t)(frame.data[2 * c_size + idx_b] * 255.0f);
-                    uint8_t cmax_b = (r_b > g_b) ? ((r_b > b_b) ? r_b : b_b) : ((g_b > b_b) ? g_b : b_b);
-                    uint8_t cmin_b = (r_b < g_b) ? ((r_b < b_b) ? r_b : b_b) : ((g_b < b_b) ? g_b : b_b);
-                    uint8_t sat_b = cmax_b - cmin_b;
-                    hue_bottom = (sat_b > 15) ? fast_hue_u8(r_b, g_b, b_b) : 0;
+                    hue_bottom = fast_hue_u8(r_b, g_b, b_b);
                 }
                 
                 int diff_x = circular_diff(hue_right, current_hue);
                 int diff_y = circular_diff(hue_bottom, current_hue);
                 int diff_t = circular_diff(current_hue, updated_ema); // Temporal difference (Ma sát động)
 
-                // [MỚI] Lớp 2: Temporal Mask (Khóa tường tĩnh)
-                // Cạnh biên không gian chỉ xuất hiện khi có chuyển động đủ mạnh (diff_t > 8)
-                int spatial_edge = diff_x + diff_y;
-                int current_edge = (diff_t > 8) ? clamp_u8((spatial_edge + diff_t) * 2) : 0; 
+                // [MỚI] V4.2: Tích hợp Vùng Chết (Deadzone)
+                // Đạo hàm của Parabola tại x=0 là cực đại. Cần dời đồ thị sang phải.
+                // Nếu sat < 15 hoặc diff_t < 8 -> Input vào Parabola < 0 -> Bị giết chết tại chốt (x < 0).
+                int sat_weight = maya_parabola_cap(sat - 15, 255, 2);
+                int temp_weight = maya_parabola_cap(diff_t - 8, 255, 2);
+                
+                // Cạnh biên gộp tĩnh & động
+                int raw_edge = (diff_x + diff_y + diff_t) * 2;
+                
+                // Mờ ban đầu -> Sáng giữ lâu -> Đột tử chết
+                int filtered_edge = (raw_edge * sat_weight) >> 8;
+                filtered_edge = (filtered_edge * temp_weight) >> 8;
+
+                // [MỚI] V5: ISO / Digital Gain (Khuếch đại tín hiệu sau màng lọc)
+                int iso_gain = 3;
+                filtered_edge = filtered_edge * iso_gain;
+                
+                int current_edge = clamp_u8(filtered_edge);
 
                 uint8_t prev_edge = loka_mmap[dest_idx + 1]; 
                 uint8_t smooth_edge;
