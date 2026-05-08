@@ -51,11 +51,11 @@ Vì Citta chạy được trên Termux/Android, ta cũng phải rút ống thở
 --- a/scripts/consolidate_defines.py
 +++ b/scripts/consolidate_defines.py
 @@ -6,7 +6,6 @@
-     "kaya/kamma/kamma_ca.c": ["LOKA_W_SPAWN", "HEAT_DECAY", "PHERO_DECAY", "LOKA_R_OJAS", "LOKA_G_RUPA", "LOKA_A_PHERO", "CAKKHU_W", "CAKKHU_H"],
-     "kaya/indriya/cakkhu_bardo.c": ["MMAP_OJAS", "LOKA_R_OJAS"],
-     "kaya/indriya/cakkhu_nadi.c": ["CAKKHU_W", "CAKKHU_H", "LOKA_R_OJAS", "LOKA_G_RUPA", "LOKA_B_WATER", "LOKA_A_PHERO"],
--    "kaya/kamma/kamma_vata_seed.c": ["PROTOCOL_SPEED", "SYNC_0", "SYNC_1"],
-     "kaya/kamma/kamma_phero.c": ["PHERO_ATTRACT", "LOKA_A_PHERO"],
+     "khandha/panca_khandha_ca.c": ["LOKA_W_SPAWN", "HEAT_DECAY", "PHERO_DECAY", "LOKA_R_OJAS", "LOKA_G_RUPA", "LOKA_A_PHERO", "CAKKHU_W", "CAKKHU_H"],
+     "khandha/indriya/cakkhu_bardo.c": ["MMAP_OJAS", "LOKA_R_OJAS"],
+     "khandha/indriya/cakkhu_nadi.c": ["CAKKHU_W", "CAKKHU_H", "LOKA_R_OJAS", "LOKA_G_RUPA", "LOKA_B_WATER", "LOKA_A_PHERO"],
+-    "khandha/kamma/kamma_vata_seed.c": ["PROTOCOL_SPEED", "SYNC_0", "SYNC_1"],
+     "khandha/sankhara/kamma_phero.c": ["PHERO_ATTRACT", "LOKA_A_PHERO"],
  }
 ```
 

@@ -37,21 +37,21 @@ g++ -std=c++2b -nostdlib -static -O2 -mno-sse -s \
     -I . \
     -I citta \
     citta/citta_vithi.cpp \
-    kaya/alaya/bija_chung_tu.cpp \
-    kaya/alaya/rupa_sac_uan.cpp \
-    kaya/alaya/cytoplasm_dich_bao.c \
-    kaya/alaya/sankhara_hanh_uan.cpp \
-    kaya/indriya/cakkhu_nadi.c \
-    kaya/indriya/cakkhu_stub.c \
-    kaya/indriya/cakkhu_nav.c \
-    kaya/indriya/cakkhu_ojas.c \
-    kaya/indriya/ghana_phero.c \
-    kaya/kamma/kamma_phero.c \
-    kaya/kamma/kamma_ca.c \
-    kaya/indriya/srota_rakta.cpp \
-    kaya/indriya/srota_yantra.cpp \
-    kaya/indriya/srota_citta_topology.cpp \
-    kaya/kamma/vaca_udana.cpp \
+    khandha/alaya/bija_chung_tu.cpp \
+    khandha/rupa/rupa_sac_uan.cpp \
+    khandha/vijnana/cytoplasm_dich_bao.c \
+    khandha/sankhara/sankhara_hanh_uan.cpp \
+    khandha/indriya/cakkhu_nadi.c \
+    khandha/indriya/cakkhu_stub.c \
+    khandha/indriya/cakkhu_nav.c \
+    khandha/samjna/cakkhu_ojas.c \
+    khandha/sankhara/ghana_phero.c \
+    khandha/sankhara/kamma_phero.c \
+    khandha/panca_khandha_ca.c \
+    khandha/indriya/srota_rakta.cpp \
+    khandha/indriya/srota_yantra.cpp \
+    khandha/indriya/srota_citta_topology.cpp \
+    khandha/kamma/vaca_udana.cpp \
     bardo/viveka_gabhira_v2.c \
     -o build/f0
 
@@ -69,8 +69,8 @@ g++ -std=c++2b -nostdlib -static -O2 -mno-sse -s \
     -fno-unwind-tables -fno-asynchronous-unwind-tables \
     -Wall -Wextra \
     -I . -I citta \
-    kaya/indriya/cakkhu_bardo.c \
-    kaya/indriya/cakkhu_nadi.c \
+    khandha/indriya/cakkhu_bardo.c \
+    khandha/indriya/cakkhu_nadi.c \
     -o build/cakkhu_eye
 
 if [ $? -eq 0 ]; then

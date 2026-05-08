@@ -1,10 +1,10 @@
 import os
 
-with open("kaya/karma_structs.hpp", "r") as f:
+with open("khandha/karma_structs.hpp", "r") as f:
     karma = f.read()
-with open("kaya/indriya/srota_structs.hpp", "r") as f:
+with open("khandha/indriya/srota_structs.hpp", "r") as f:
     srota = f.read()
-with open("kaya/indriya/cakkhu_structs.hpp", "r") as f:
+with open("khandha/indriya/cakkhu_structs.hpp", "r") as f:
     cakkhu = f.read()
 
 # Lọc bỏ pragma once, ifndef, endif, include bardo, include karma
@@ -63,7 +63,7 @@ out = f"""// @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện c
 #endif // KAYA_STRUCTS_HPP
 """
 
-with open("kaya/kaya_structs.hpp", "w") as f:
+with open("khandha/khandha_structs.hpp", "w") as f:
     f.write(out)
 
 print("Merged successfully!")

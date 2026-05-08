@@ -1,4 +1,4 @@
-with open("kaya/alaya/kaya_alaya_bija.cpp", "r") as f:
+with open("khandha/alaya/kaya_alaya_bija.cpp", "r") as f:
     c = f.read()
 
 # Replace struct members
@@ -17,6 +17,6 @@ c = c.replace(".type", ".jsmn.type")
 c = c.replace("SatiTensionNode dummy;", "SatiTensionNode dummy = {0};")
 c = c.replace("SatiTensionNode dummy_parent;", "SatiTensionNode dummy_parent = {0};")
 
-with open("kaya/alaya/kaya_alaya_bija.cpp", "w") as f:
+with open("khandha/alaya/kaya_alaya_bija.cpp", "w") as f:
     f.write(c)
 

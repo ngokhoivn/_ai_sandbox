@@ -218,7 +218,7 @@ Hệ thống Kaya hiện tại là một "cơ thể" thực sự:
 
 Bất kỳ giác quan mới nào (Xúc giác, Tiền đình tai, Vaca thanh quản) chỉ cần:
 1. Tạo file mới trong `kaya/indriya/` với `// @dukkha:`
-2. `#include "kaya/kaya_mmap_bridge.h"` để cắm vào Tủy sống
+2. `#include "khandha/khandha_mmap_bridge.h"` để cắm vào Tủy sống
 3. Cập nhật `AGNI.sh` để biên dịch
 
 Không cần chạm vào bất kỳ file nào đang tồn tại. **Kiến trúc không còn là địa ngục.**

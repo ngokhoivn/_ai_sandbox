@@ -1,8 +1,8 @@
 import os
 
-karma_path = "kaya/alaya/karma_structs.hpp"
-srota_path = "kaya/indriya/srota_structs.hpp"
-cakkhu_path = "kaya/indriya/cakkhu_structs.hpp"
+karma_path = "khandha/alaya/karma_structs.hpp"
+srota_path = "khandha/indriya/srota_structs.hpp"
+cakkhu_path = "khandha/indriya/cakkhu_structs.hpp"
 
 def clean(filepath):
     if not os.path.exists(filepath):
@@ -70,7 +70,7 @@ output = f"""// @dukkha: Nhục thể Kaya là bài giải cho sự hiện diệ
 #endif // KAYA_STRUCTS_HPP
 """
 
-with open("kaya/kaya_structs.hpp", "w") as f:
+with open("khandha/khandha_structs.hpp", "w") as f:
     f.write(output)
 
 print("Merged perfectly!")

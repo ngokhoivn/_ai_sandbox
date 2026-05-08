@@ -2,7 +2,7 @@
 
 # Kịch bản Audit C++ (Dò tìm Gãy Đổ Xương Cốt)
 
-VACA_DIR="kaya/vaca"
+VACA_DIR="khandha/vaca"
 
 INCLUDES="-I${VACA_DIR} \
           -I${VACA_DIR}/prajna \

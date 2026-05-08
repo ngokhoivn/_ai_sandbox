@@ -70,7 +70,7 @@ def main():
     print("[1] Rửa tội Nhục thể (Read Phase I/O)...")
     file_index = {}
     
-    target_dirs = [ROOT_DIR / "citta", ROOT_DIR / "docs", ROOT_DIR / "bardo", ROOT_DIR / "kaya", ROOT_DIR / "maya", ROOT_DIR / "naraka"]
+    target_dirs = [ROOT_DIR / "citta", ROOT_DIR / "docs", ROOT_DIR / "bardo", ROOT_DIR / "khandha", ROOT_DIR / "maya", ROOT_DIR / "naraka"]
     target_dirs.append(ROOT_DIR)
     
     for d in target_dirs:

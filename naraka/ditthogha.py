@@ -461,13 +461,13 @@ class FrictionFieldAuditGate(AuditGate):
     
     def check_global(self, file_index: dict) -> List[Violation]:
         v = []
-        nadi = file_index.get("kaya/indriya/cakkhu_nadi.c", "")
+        nadi = file_index.get("khandha/indriya/cakkhu_nadi.c", "")
         if "citta_extract_pheromone_map_native" not in nadi:
-            v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_nadi.c", 0, "Chưa thiết kế Lưỡi dao trích xuất Trường Ma Sát Native Resolution!"))
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "khandha/indriya/cakkhu_nadi.c", 0, "Chưa thiết kế Lưỡi dao trích xuất Trường Ma Sát Native Resolution!"))
             
-        bardo = file_index.get("kaya/indriya/cakkhu_bardo.c", "")
+        bardo = file_index.get("khandha/indriya/cakkhu_bardo.c", "")
         if "citta_loka.bin" not in bardo:
-            v.append(Violation(self.gate_id, "HOẠI TỬ", "kaya/indriya/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Loka (citta_loka.bin) qua mmap!"))
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "khandha/indriya/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Loka (citta_loka.bin) qua mmap!"))
             
         gateway = file_index.get("maya/bardo_daemon.py", "")
         if 'citta_loka.bin' not in gateway:
@@ -527,7 +527,7 @@ class SSOTRegistryAuditGate(AuditGate):
                     v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, 
                         "Phá vỡ SSOT! Hardcode các chỉ số Pheromone (255.0, 31, >> 2). Bắt buộc phải đọc từ MATRIX['BARDO']."))
         
-        if file_path == "kaya/indriya/cakkhu_stub.c":
+        if file_path == "khandha/indriya/cakkhu_stub.c":
             for i, line in enumerate(content_lines):
                 stripped = line.strip()
                 if stripped.startswith('//'): continue
@@ -548,7 +548,7 @@ class IndriyaSpacialPurityGate(AuditGate):
     
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         v = []
-        if file_path.startswith("kaya/indriya/") and file_path.endswith((".c", ".h")):
+        if file_path.startswith("khandha/indriya/") and file_path.endswith((".c", ".h")):
             for i, line in enumerate(content_lines):
                 # Phát hiện khai báo trạng thái x, y, mass bên trong Lục Căn
                 if re.search(r'\b(short|int|unsigned\s+short|unsigned\s+char|float|double)\s+(x|y|mass|is_pacemaker|last_step)\s*;', line) and not line.strip().startswith("//"):
@@ -565,7 +565,7 @@ class DeathPacemakerAuditGate(AuditGate):
 
     def check_file(self, file_path, content, content_lines):
         v = []
-        if file_path != "kaya/alaya/cytoplasm_dich_bao.c":
+        if file_path != "khandha/alaya/cytoplasm_dich_bao.c":
             return v
 
         # Kiểm tra 3 hàm phải reset is_pacemaker
@@ -606,7 +606,7 @@ class IndriyaOjasPurityGate(AuditGate):
         v = []
         
         # === GATE F2 + F8: Kiểm tra cakkhu_nadi.c ===
-        if file_path == "kaya/indriya/cakkhu_nadi.c":
+        if file_path == "khandha/indriya/cakkhu_nadi.c":
             for i, line in enumerate(content_lines):
                 stripped = line.strip()
                 if stripped.startswith('//'): continue
@@ -635,7 +635,7 @@ class IndriyaOjasPurityGate(AuditGate):
                         "trực tiếp vào Ojas. BẮT BUỘC dùng masked_gray = bitwise_and(raw_gray, face_mask)."))
         
         # === GATE SB-E: Chặn thoái hóa — CẤM đọc kênh R (face) làm Ojas trực tiếp ===
-        if file_path == "kaya/indriya/cakkhu_nadi.c":
+        if file_path == "khandha/indriya/cakkhu_nadi.c":
             for i, line in enumerate(content_lines):
                 stripped = line.strip()
                 if stripped.startswith('//'): continue
@@ -654,7 +654,7 @@ class IndriyaPoliticalPurityGate(AuditGate):
     
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         v = []
-        if file_path.startswith("kaya/indriya/") and file_path.endswith(".c"):
+        if file_path.startswith("khandha/indriya/") and file_path.endswith(".c"):
             for i, line in enumerate(content_lines):
                 if line.strip().startswith("//"): continue
                 if "save_retina" in line or "load_retina" in line:
@@ -673,7 +673,7 @@ class IndriyaKammaSeparationGate(AuditGate):
     
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         v = []
-        if file_path.startswith("kaya/indriya/") and file_path.endswith(".c"):
+        if file_path.startswith("khandha/indriya/") and file_path.endswith(".c"):
             for i, line in enumerate(content_lines):
                 if line.strip().startswith("//"): continue
                 if "kaya_cakkhu_set_" in line or "kaya_cakkhu_decay_" in line:
@@ -697,7 +697,7 @@ class IndriyaPhysicalSeparationGate(AuditGate):
     
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         v = []
-        if file_path == "kaya/indriya/cakkhu_stub.c":
+        if file_path == "khandha/indriya/cakkhu_stub.c":
             if len(content_lines) > 200:
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, len(content_lines),
                     "Khối u God Object phát tác! File cakkhu_stub.c quá 200 dòng. "
@@ -759,7 +759,7 @@ class MembraneOjasDecouplingGate(AuditGate):
 
     def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
         v = []
-        if file_path == "kaya/indriya/cakkhu_stub.c":
+        if file_path == "khandha/indriya/cakkhu_stub.c":
             lines = content.split('\n')
             for i, line in enumerate(lines):
                 # Nếu ch0 (Kênh R - Ojas) bị ném vào DECAY_LUT thì chém!
@@ -818,7 +818,7 @@ class CakkhuAntiMatterParadoxGate(AuditGate):
 
     def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
         v = []
-        if file_path == "kaya/indriya/cakkhu_stub.c":
+        if file_path == "khandha/indriya/cakkhu_stub.c":
             lines = content.split('\n')
             for i, line in enumerate(lines):
                 # Phát hiện lỗi trộn kênh
@@ -847,7 +847,7 @@ class MathFormalizationGate(AuditGate):
     def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
         v = []
         # Chỉ chém file .c và .cpp trong kaya/indriya/ và kaya/kamma/ (KHÔNG chém .hpp — Float Emulation)
-        if (file_path.startswith("kaya/indriya/") or file_path.startswith("kaya/kamma/")) and file_path.endswith((".c", ".cpp")):
+        if (file_path.startswith("khandha/indriya/") or file_path.startswith("khandha/kamma/")) and file_path.endswith((".c", ".cpp")):
             for i, line in enumerate(content_lines):
                 if line.strip().startswith("//"): continue
                 if "citta_select" not in line: continue
@@ -858,7 +858,7 @@ class MathFormalizationGate(AuditGate):
                     "Mọi công thức phải được đăng ký và gọi thông qua `citta_formula_...` trong SSOT Registry."))
         
         # Chém Macro lậu (mọi file trong kaya/ trừ alaya_mandala.hpp và karma_macros.hpp — Float Emulation + Vaca hợp pháp)
-        if file_path.startswith("kaya/") and file_path.endswith((".h", ".hpp", ".c", ".cpp")):
+        if file_path.startswith("khandha/") and file_path.endswith((".h", ".hpp", ".c", ".cpp")):
             if "alaya_mandala.hpp" in file_path: return v  # Miễn trừ Float Emulation
             if "karma_macros.hpp" in file_path: return v   # Miễn trừ Vaca Engine macros (Phase 2)
             for i, line in enumerate(content_lines):
@@ -947,7 +947,7 @@ class DeadFormulaSweeperGate(AuditGate):
                     if content.count(formula) > 1:
                         is_used = True
                         break
-                elif file_path.startswith("citta/") or file_path.startswith("kaya/") or file_path.startswith("bardo/"):
+                elif file_path.startswith("citta/") or file_path.startswith("khandha/") or file_path.startswith("bardo/"):
                     if formula in content:
                         is_used = True
                         break

@@ -13,8 +13,8 @@ for d in dirs:
                 
                 original = content
                 # Replace includes
-                content = content.replace('"kaya/karma_structs.hpp"', '"kaya/kaya_structs.hpp"')
-                content = content.replace('<kaya/karma_structs.hpp>', '"kaya/kaya_structs.hpp"')
+                content = content.replace('"khandha/karma_structs.hpp"', '"khandha/khandha_structs.hpp"')
+                content = content.replace('<khandha/karma_structs.hpp>', '"khandha/khandha_structs.hpp"')
                 content = content.replace('"../srota_structs.hpp"', '"../../kaya_structs.hpp"')
                 content = content.replace('"../cakkhu_structs.hpp"', '"../../kaya_structs.hpp"')
                 content = content.replace('"srota_structs.hpp"', '"../../kaya_structs.hpp"')

@@ -214,14 +214,14 @@ Giữ nguyên hiệu năng O(1) (Static Inline). Dùng script `ditthogha.py` là
 ```python
 # naraka/ditthogha.py — Rule mới cho EVO-49
 KAYA_BANNED_PATTERNS = [
-    ("citta_select", "kaya/indriya/*.c"),
-    ("citta_select", "kaya/kamma/*.c"),
-    ("citta_select_ull", "kaya/indriya/*.c"),
-    ("citta_select_ull", "kaya/kamma/*.c"),
-    ("CITTA_MIN", "kaya/"),
-    ("CITTA_MAX", "kaya/"),
-    ("#define MIN", "kaya/"),
-    ("#define MAX", "kaya/"),
+    ("citta_select", "khandha/indriya/*.c"),
+    ("citta_select", "khandha/kamma/*.c"),
+    ("citta_select_ull", "khandha/indriya/*.c"),
+    ("citta_select_ull", "khandha/kamma/*.c"),
+    ("CITTA_MIN", "khandha/"),
+    ("CITTA_MAX", "khandha/"),
+    ("#define MIN", "khandha/"),
+    ("#define MAX", "khandha/"),
 ]
 # Ngoại lệ: kaya/alaya/alaya_mandala.hpp (Float Emulation — cần citta_select_ull cho bit manipulation)
 ```
