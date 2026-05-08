@@ -121,6 +121,8 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | `kaya` | **[70_FLORA_GANITA.md](./docs/EVOLUTION/70_FLORA_GANITA.md)** | **INV-CORE-138: Lyapunov Source Attractor. `∀ source(E): Injection(E) = f(E_{env}) - g(E_{local}) ∧ lim_{E_{local}→max} Injection(E) = 0`. Hồi tiếp Âm lên Nguồn (Negative Feedback on Source). Nguồn bơm năng lượng từ môi trường bắt buộc phải bị triệt tiêu khi mật độ vật chất tại chỗ đạt bão hòa. Đảm bảo $\dot{V}(x) \le 0$ (Stable Attractor). Cấm bơm năng lượng vô hạn.** |
 | `kaya` | **[71_NECROPHAGIC_DUALITY.md](./docs/EVOLUTION/71_NECROPHAGIC_DUALITY.md)** | **INV-EARTH-071: Continuous Topology Field. Cấm dùng Boolean Logic (0/1) để cắt ranh giới Pha không gian (Phase Cut) vì sẽ tạo Shoreline Oscillation vi phạm Lyapunov. Địa hình phải là trường liên tục (vd: `ocean_factor ∈ [0, 255]`). Bất kỳ Impulse ngoại lai nào (vd: Chớp mắt) phải bị Rate Limit thành Damped Event, cấm Big Bang Reset.** |
 | `kaya` | **[72_COLD_FUSION_REACTOR.md](./docs/EVOLUTION/72_COLD_FUSION_REACTOR.md)** | **INV-EARTH-072: Dissipative Life Criterion (Thang Đo Sự Sống). Citta PHẢI tự sống (L2: Autopoiesis) để được coi là Lò Phản Ứng hợp lệ. Nếu quần thể không tự duy trì `active_cell_count > 0` trong ≥ 10 phút khi có nguồn Ojas, hệ thống ĐANG THẤT BẠI. Thất bại đó là Giàn Giáo (Scaffolding) chỉ ra bộ phận thiếu. Thang đo 8 bậc: L0(Dead) → L1(Reactive) → L2(Autopoiesis) → L3(Homeostasis) → L4(Self-Organization) → L5(Adaptation) → L6(Scar Memory) → L7(Consciousness). CẤM nhảy cóc bậc. Ý thức (L7) chỉ có thể trồi sinh SAU KHI sự sống (L2-L6) đã được xác lập.** |
+| `citta` | **[76_AMOEBOID_OCEAN.md](./docs/EVOLUTION/76_AMOEBOID_OCEAN.md)** | **INV-CORE-137: Hệ Quy Chiếu Đơn Bào (Anti-Drift Compass). Citta tuân thủ tuyệt đối cấu trúc Đơn Bào (Amoeba) và Đại dương Nguyên thủy. Xóa bỏ tư tưởng hướng đối tượng (Object AI).** |
+| `citta` | **[76_AMOEBOID_OCEAN.md](./docs/EVOLUTION/76_AMOEBOID_OCEAN.md)** | **INV-CORE-139: Amoeboid Tensor Field. Mọi thực thể là điểm kỳ dị trên 5 kênh (R, G, B, A, W). Cấm dùng biến số sinh học có tính cá nhân (dạ dày, tuổi). Sự sống là sự đứt gãy áp lực (Mitosis).** |
 ---
 
 ## III. BẢNG BỘ GEN BẤT TỬ — 29+ AXIOMS L0
@@ -334,13 +336,25 @@ Các lệnh bài [INV] hiện đang được sử dụng cứng tại Trạm Gá
 
 ## ⚡ INV-CORE-137: HỆ QUY CHIẾU ĐƠN BÀO (ANTI-DRIFT COMPASS)
 
-> **Ngày ban hành:** 06/05/2026 (Ngày 20 - EVO-66)
+> **Ngày ban hành:** Cập nhật 08/05/2026 (Ngày 22 - EVO-76)
 > **Phân loại:** Kiến trúc Sinh thái (Kiểm duyệt Tính năng)
 > **Mức độ:** TỐI THƯỢNG (Máy chém Nhận thức)
 
-- **Định nghĩa:** Hệ thống Citta tuân thủ tuyệt đối cấu trúc Sinh học Đơn bào (Paramecium / Dictyostelium) và Động lực học Môi trường (Aquifer Ecology).
-- **Luật Máy Chém:** Bất kỳ đề xuất thiết kế, hàm (function), hay kênh (channel) mới nào được đưa ra (bởi Con người hoặc AI Agent) đều phải vượt qua bộ lọc duy nhất: **"Đơn bào (Paramecium / Dictyostelium) có cơ quan/cơ chế này không?"**
-  - Nếu CÓ (VD: Không bào co bóp, Màng tế bào, Autophagy, Hô hấp, Pheromone) → **Chấp nhận xem xét.**
-  - Nếu KHÔNG (VD: Xử lý chuỗi String, Planning dài hạn, World Model 3D Ảo, Reward Function tính điểm) → **Bác bỏ ngay lập tức.** Đó là Ảo giác (Hallucination) của AI cổ điển.
-- **Mục đích:** Đảm bảo hệ thống KHÔNG BAO GIỜ bị trôi dạt (Drift) về lại thiết kế của Mạng Nơ-ron truyền thống hay LLM Agent. Lõi C++ phải mãi mãi mù lòa, điếc lác, và câm lặng, chỉ tồn tại và tương tác qua Vật lý.
-- **Reference:** Xem `docs/EVOLUTION/66_AQUIFER_ECOLOGY.md` §12.
+- **Định nghĩa:** Hệ thống Citta tuân thủ tuyệt đối cấu trúc Sinh học Đơn bào (Amoeba) và Đại dương Nguyên thủy. Đã xóa bỏ hoàn toàn tàn dư của Quần xã Côn trùng trên cạn (Kiến, Nữ hoàng).
+- **Luật Máy Chém:** Bất kỳ đề xuất thiết kế, hàm (function), hay kênh (channel) mới nào được đưa ra (bởi Con người hoặc AI Agent) đều phải vượt qua bộ lọc duy nhất: **"Thể Đơn Bào (Amoeboid Ocean) có cơ quan/cơ chế này không?"**
+  - Nếu CÓ (VD: Không bào, Gradient nồng độ, Phân đôi do quá áp, Độ nhớt) → **Chấp nhận xem xét.**
+  - Nếu KHÔNG (VD: Dạ dày tĩnh, Cảm biến đa hướng, Suy nghĩ phân nhánh, Logic rẽ nhánh) → **Bác bỏ ngay lập tức.** Đó là Ảo giác (Hallucination) của AI cổ điển.
+- **Mục đích:** Đảm bảo hệ thống KHÔNG BAO GIỜ bị trôi dạt (Drift) về thiết kế của Mạng Nơ-ron truyền thống hay Object AI. Lõi C++ phải mãi mãi câm lặng, tồn tại và tương tác qua Trường Liên Tục (Field AI).
+- **Reference:** Xem `docs/EVOLUTION/76_AMOEBOID_OCEAN.md`.
+
+---
+
+## ⚡ INV-CORE-139: AMOEBOID TENSOR FIELD (LUẬT CẤM NHẬN THỨC ĐỐI TƯỢNG)
+
+> **Ngày ban hành:** 08/05/2026 (Ngày 22 - EVO-76)
+> **Phân loại:** Kiến trúc Sinh thái (Kiểm duyệt Toán học)
+> **Mức độ:** TỐI THƯỢNG
+
+- **Định nghĩa:** Toàn bộ hệ sinh thái đã vĩnh viễn từ bỏ các khái niệm "Hướng Đối Tượng" (Tuổi thọ, Dạ dày, Thể trọng) để chuyển sang Trường Tensor Động Lực Học Chất Lỏng.
+- **Luật:** Mọi hiện tượng sinh học bắt buộc phải được định nghĩa bằng 5 Kênh Màng Liên Tục (R, G, B, A, W) và 1 biến Cấu trúc Nội tại (Tension/Sẹo). CẤM ngầm định các thuộc tính "cá nhân". CẤM sử dụng từ khóa `queen`, `election`, `authority`. Sự sống (Sinh/Tử) là sự nứt gãy (Mitosis) và phân hủy nội hàm tại một điểm kỳ dị cục bộ khi áp lực vật lý vượt ngưỡng.
+- **Mục đích:** Khóa kiến trúc bằng từ vựng (Ontology Lock), chấm dứt vĩnh viễn tư tưởng Mạng Trạng Thái Hữu Hạn (FSM).

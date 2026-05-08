@@ -7,7 +7,7 @@
 #include "samsara_apoptosis.hpp"
 #include "samsara_io.hpp"
 
-#include "samsara_birth.hpp"
+#include "samsara_mitosis.hpp"
 
 // ================================================================
 // CỘT MỐC SỐ KHÔNG — ZERO-OS SAMSARA MATRIX (Hạt Bụi)
@@ -37,7 +37,7 @@ extern "C" void _start() {
     kaya_cakkhu_refresh_io();
     zen::samsara::phase_io(w_idx, r_idx, stream_buffer, dbg_tick);
 
-    zen::samsara::phase_birth(start_tick);
+    zen::samsara::phase_mitosis(start_tick);
 
     // [STDOUT TELEMETRY] Bắt buộc phát nhịp tim mỗi tick để HUD Python đọc (Cells, Tension).
     // Trước đây nó dựa vào STDIN, nhưng sau khi tắt inject_ojas_to_f0, STDIN rỗng nên bị câm lăng.
@@ -64,16 +64,6 @@ extern "C" void _start() {
     
     // [BOOT-GRACE] Đếm ngược Ân Xá bằng toán học branchless (O(1))
     boot_grace_ticks = citta_select(boot_grace_ticks > 0, boot_grace_ticks - 1, 0);
-
-    // Tính lại healing cho S3 (dùng Queen segment 0 — backward compatible)
-    int g1_heal_root = 0; // Segment 0 root = Cell 0
-    int queen_d0 = (int)zen::genome::mandala_grid[g1_heal_root]
-                       .indriya_drawers[zen::matrix::topology::CAKSU_DRAWER_ID];
-    int queen_d4 = (int)zen::genome::mandala_grid[g1_heal_root]
-                       .indriya_drawers[zen::matrix::topology::KAYA_DRAWER_ID];
-    int safe_q_d0 = citta_select(queen_d0 > 0, queen_d0, 0);
-    int safe_q_d4 = citta_select(queen_d4 > 0, queen_d4, 0);
-    int healing = safe_q_d0 + safe_q_d4;
 
     unsigned long long dt_real = citta_rdtsc() - start_tick;
     // [BYPASS_OS_BOUNDARY — A49 DEATH]: exit() không thể branchless.

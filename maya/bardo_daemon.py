@@ -151,6 +151,7 @@ def main():
     with open(loka_path, 'wb') as f:
         f.write(b'\x00' * LOKA_SIZE)
 
+    vision.initialize_camera(camera_source)
     vision.pre_scan_seed()
 
     # 4. Spawn CittaCore (F0)

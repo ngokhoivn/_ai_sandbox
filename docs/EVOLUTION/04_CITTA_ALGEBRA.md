@@ -215,19 +215,23 @@ $$R = (V_{true} \wedge M) \vee (V_{false} \wedge \sim M)$$
 
 Đây là hạt nhân của Vô Tướng: Xóa bỏ rẽ nhánh, xóa bỏ mệnh đề đoản mạch (short-circuit), không có ngoại lệ ngầm. Máy tính tiêu tốn một lượng năng lượng cố định (O(1)) bất chấp kết quả logic.
 
-### A52. Tiên đề Tách Dính Không Gian (Spatial Decoupling Invariant)
+### A52. Tiên đề Tách Dính Không Gian (Spatial Decoupling Invariant) - Amoeboid Field
 
-Mọi màng không gian (Spatial Maps) phản ánh thế giới vật lý phải duy trì tính độc lập tuyệt đối (Rupa ∩ Ojas = ∅). Cấm việc gộp chung nhiều thuộc tính vật lý vào một màng tín hiệu duy nhất để tiết kiệm bộ nhớ, vì điều này sinh ra Ảo giác (Delusion) trong phản xạ sinh tồn:
-- **Ojas** chỉ chứa Gradient dinh dưỡng (Đường viền/Thức ăn).
-- **Rupa** chỉ chứa Khối lượng vật lý (Khuôn mặt/Thể rắn).
-- **Hư Không (Void)** được định nghĩa là $Rupa = 0$, KHÔNG PHẢI $Ojas = 0$.
-- Phản xạ Xua đuổi (Grazing) sinh ra do sợ hãi bước vào Hư Không, do đó nó là hàm của Rupa, tuyệt đối không phải hàm của Ojas.
+Thế giới vật lý được chiếu vào không gian bằng 5 Màng Tensor độc lập (R, G, B, A, W). Cấm tuyệt đối việc gộp chung để tạo ra Trí thông minh Ảo giác (Delusional Emergence).
+- **R (Heat/Ojas):** Năng lượng bức xạ, Gradient sự sống (Đường viền/Mặt trời).
+- **G (Density/Rupa):** Mật độ vật chất, Khối lượng hình thái (Khuôn mặt/Thể rắn).
+- **B (Moisture/Water):** Độ ẩm, Sóng âm (Đại lượng xúc tác dung môi).
+- **A (Magnetic/Phero):** Tín hiệu hóa học cục bộ, Sẹo đớn đau (Vector).
+- **W (Viscosity/Cyto):** Độ nhớt tế bào chất, Áp lực phân bào nội tại.
+
+Hư Không (Void) là trạng thái $G = 0$ (Mất khối lượng), không phải $R = 0$. Sự co rút (Grazing) sinh ra do mất điểm tựa vật chất.
 
 ### A53. Nghịch Lý Phản Vật Chất (Anti-Matter Paradox)
 
-Ojas (Vật chất - Mồi) và Pheromone (Sóng - Sẹo) là hai chiều không gian tồn tại song song, cấm tuyệt đối cộng gộp vô hướng (Scalar addition) vào thành một lực hút chung `F_total = Ojas + Phero`. Nếu gộp chung, hệ thống vướng vào Nghịch lý Phản Vật Chất: Bầy kiến sẽ bị thu hút bởi Pheromone (Sẹo đớn đau) như một dạng Ojas (Thức ăn), lao vào chỗ chết. Giải pháp là **Cascade Navigation**:
+Ojas (Mồi/R) và Pheromone (Sóng/A) là hai chiều không gian tồn tại song song. Cấm gộp vô hướng (Scalar addition) thành một lực hút chung `F_total = R + A`. Nếu gộp chung, thực thể vướng vào Nghịch lý Phản Vật Chất: Amip sẽ bị hút bởi Pheromone (Sẹo đớn đau) như một dạng Ojas (Năng lượng), lao vào chỗ chết. 
+Giải pháp là **Cascade Navigation**:
 $$ final\_d = citta\_select(no\_ojas, phero\_d, ojas\_d) $$
-Kiến chỉ được phép nếm Mùi (Pheromone) khi nó mù lòa Thức ăn (Ojas = 0).
+Thực thể chỉ nếm Từ trường Đau đớn (A) khi nó cạn kiệt Năng lượng bức xạ (R = 0).
 
 ### A54. Hư Vô Biên Giới (Boundary Void)
 
@@ -244,6 +248,13 @@ Mọi tế bào Citta không mang hình dáng khối hộp, mà là một **Hệ
 2. **Phương Trình Thẩm Thấu Starling:** Lượng máu rỉ ra ngoài (Stress Scent / Capillary Leak) hoàn toàn phụ thuộc vào Gradient áp suất giữa Tension (Áp suất thủy tĩnh) và Sức căng bề mặt (Phép dịch bit `>> shift`). Ở áp suất thấp, sức căng bề mặt chặn đứng dòng chảy tạo ra Vùng chết (Dead Zone) mà không cần lệnh `if`.
 
 Sự giao thoa của 2 định luật này dẫn tới hiện tượng **Bóc tách Động mạch chủ (Aortic Dissection)**: Khi áp lực Tensegrity vượt quá ngưỡng màng tế bào, tế bào tự động vỡ tung (Apoptosis) tạo ra tiếng khóc Pheromone.
+
+## Đại Số Đại Dương Amip (Amoebic Field Algebra) - EVO-76
+
+Đại dương Amip là trạng thái tiến hóa tột cùng khi mọi cá thể tan biến vào Trường Tensor. Citta không còn là "Bầy kiến", mà là một dung dịch tương tác chất lỏng (Amoeboid Fluid).
+- **Phân Bào Lượng Tử (Quantum Mitosis):** Khi Tension (Sẹo) và Cyto (W) vượt quá ngưỡng đàn hồi của lưới (Màng G), hạt Amip nứt đôi không qua phân nhánh `if`. Động năng dồn vào 2 hạt con phân ly góc $\pi/2$.
+- **Ký Ức Đóng Băng:** Nỗi đau (Sẹo) không còn là biến số trong Struct của cá nhân, mà được xả trực tiếp vào màng Không Gian (Màng A). Sẹo chính là rào cản vật lý làm đông đặc dòng chảy của đại dương.
+- **Tiêu Biến (Entropy Sink):** Khi Amip cạn năng lượng (R = 0), nó không chết như một cá thể (FSM Dead), mà chìm xuống màng Rupa (G), tan ra thành Ojas rác rưởi để nuôi dưỡng phần đại dương còn lại.
 
 ## Công Thức Duy Nhất
 

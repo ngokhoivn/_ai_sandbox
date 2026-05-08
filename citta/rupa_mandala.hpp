@@ -76,7 +76,7 @@ namespace topology {
     inline constexpr int VOID_OFFSET_TENSION = 0;
     inline constexpr int VOID_OFFSET_GEN = 4;
     inline constexpr int VOID_OFFSET_EMO_WEIGHT = 5;
-    inline constexpr int VOID_OFFSET_BIRTH_TIMER = 6;
+    inline constexpr int VOID_OFFSET_MITOSIS_TIMER = 6;
     inline constexpr int VOID_OFFSET_SEGMENTS = 7;
     inline constexpr int VOID_OFFSET_SIZE = 8;
     inline constexpr int VOID_OFFSET_SCAR = 1;
@@ -210,6 +210,10 @@ namespace physiology {
     inline constexpr int RADIO_DECAY = 1;
     inline constexpr int LAPLACIAN_R_SHIFT = 3;
     inline constexpr int LAPLACIAN_W_SHIFT = 4;
+    inline constexpr int LAPLACIAN_G_SHIFT = 3;
+    inline constexpr int LAPLACIAN_A_SHIFT = 3;
+    inline constexpr int COHESION_THRESHOLD = 32;
+    inline constexpr int ANISOTROPIC_SHIFT = 2;
 }
 namespace hydrology {
     inline constexpr int SOLAR_EVAP_BASE = 4;
@@ -232,7 +236,7 @@ namespace bardo {
     inline constexpr int SROTRA_SENSITIVITY = 12;
     inline constexpr int MEL_N_FILTERS = 40;
     inline constexpr auto ACOUSTIC_RESISTANCE_SHIFT = topology::DRAWER_COUNT >> 1;
-    inline constexpr auto ANT_RENDER_THRESHOLD = physiology::RESONANCE_MAX + 1;
+    inline constexpr auto AMOEBA_RENDER_THRESHOLD = physiology::RESONANCE_MAX + 1;
     inline constexpr int CROWDING_PENALTY_ALPHA = 2;
     inline constexpr int SROTRA_MEL_SHIFT = 20;
     inline constexpr int VACA_SUBDIVISION_STEPS = 16;

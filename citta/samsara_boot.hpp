@@ -30,7 +30,7 @@ extern "C" void kaya_alaya_init(int max_cells);
 
 extern "C" int kaya_alaya_get_mass(int cell_idx);
 extern "C" void kaya_alaya_unregister(int cell_idx);
-extern "C" int kaya_spawn_from_shm(int max_cells); // [G8] Spawn Queen từ SHM
+extern "C" int kaya_spawn_from_shm(int max_cells); // [G8] Spawn Amoeba_Seed từ SHM
 extern "C" int kaya_get_spawn_count(void);
 extern "C" void kaya_cakkhu_noop(int cell_idx);
 extern "C" void kaya_cakkhu_noop_spawn(int child_idx, int parent_idx);
@@ -179,7 +179,7 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
   zen::syscall::write(zen::matrix::system::SYS_STDERR, "[B2] CAKKHU OK\n",
                       zen::matrix::debug::BEACON_LEN_B2);
 
-  // [CP-3 — QUEEN GENESIS] Nạp DNA + Retina từ EEPROM
+  // [CP-3 — AMOEBA GENESIS] Nạp DNA + Retina từ EEPROM
   // Retina scatter trong kaya_cakkhu_init sẽ bị đè bởi data EEPROM cũ.
   // [EVO-53] Ưu tiên Tỉnh Giấc từ Hibernate trước
   int awaken = hibernate_restore();
@@ -205,7 +205,7 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
   }
   int eeprom_empty = !eeprom_has_life;
 
-  // [G8] Spawn Queens từ MediaPipe landmarks (nếu SHM tồn tại)
+  // [G8] Spawn Amoeba Seeds từ MediaPipe landmarks (nếu SHM tồn tại)
   // CHỈ spawn khi EEPROM trống (lần đầu). A33: function pointer dispatch.
   // Đọc segments từ cell sống đầu tiên (không nhất thiết cell 0)
   int eeprom_segments = (int)zen::genome::mandala_grid[first_alive_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_SEGMENTS];

@@ -2,7 +2,7 @@
 #pragma once
 namespace zen::samsara {
 extern "C" void kaya_alaya_set_pacemaker(int cell_idx, int is_pacemaker);
-inline void phase_birth(unsigned long long start_tick) {
+inline void phase_mitosis(unsigned long long start_tick) {
   (void)start_tick;
   // ═══════════════════════════════════════════════════════════════
   // [S1] SINH SẢN HỮU TÍNH (SEXUAL REPRODUCTION)
@@ -45,7 +45,7 @@ inline void phase_birth(unsigned long long start_tick) {
       // Kiểm tra Timer (Chỉ đẻ 1 lần mỗi GESTATION_TICKS)
       int m_timer =
           (int)zen::genome::mandala_grid[i]
-              .shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER];
+              .shunyata_void[zen::matrix::topology::VOID_OFFSET_MITOSIS_TIMER];
       int timer_ok = -(m_timer == 0);
 
       int q_can_birth = birth_gate_ok & timer_ok & is_alive;
@@ -68,14 +68,20 @@ inline void phase_birth(unsigned long long start_tick) {
             best_empty_slot = citta_select(is_empty, scan, best_empty_slot);
         }
 
-        int ci_append = (int)zen::genome::active_cell_count;
-        int valid = -(ci_append < (int)zen::genome::max_cell_capacity);
-        int do_birth = valid & q_can_birth;
-
-        // Chọn Tái Chế hoặc Mở Rộng
         int ci_reuse = best_empty_slot;
         int do_reuse = -(best_empty_slot != -1);
-        int ci = citta_select(do_reuse, ci_reuse, ci_append);
+        int ci_append = (int)zen::genome::active_cell_count;
+
+        // [FIX 1] Bẻ gãy Deadlock: Mở cửa nếu Append HOẶC Reuse hợp lệ
+        int valid = -(ci_append < (int)zen::genome::max_cell_capacity) | do_reuse;
+        int do_birth = valid & q_can_birth;
+
+        // Định tuyến Slot
+        int raw_ci = citta_select(do_reuse, ci_reuse, ci_append);
+
+        // [FIX 2] KẸP DUMMY INDEX: Ngăn chặn Segfault Out-of-bounds của Branchless
+        // Nếu do_birth = 0, ép ci = 0 để thực hiện thao tác ảo lên F0 (vốn sẽ bị ghi đè lại chính nó)
+        int ci = citta_select(do_birth, raw_ci, 0);
 
         // [EVO-76] Khởi tạo Sinh Sản Phân Đôi
         zen::intercellular::birth_mitosis_init(ci, i, do_birth);
@@ -120,11 +126,11 @@ inline void phase_birth(unsigned long long start_tick) {
 
         // [PB-7] Reset birth_timer của Mẹ khi đẻ
         zen::genome::mandala_grid[i]
-            .shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER] =
+            .shunyata_void[zen::matrix::topology::VOID_OFFSET_MITOSIS_TIMER] =
             (zen::Byte)citta_select(
                 do_birth, zen::matrix::physiology::GESTATION_TICKS,
                 (int)zen::genome::mandala_grid[i].shunyata_void
-                    [zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER]);
+                    [zen::matrix::topology::VOID_OFFSET_MITOSIS_TIMER]);
       }
     }
   }

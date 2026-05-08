@@ -94,7 +94,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
     // Lý do: Phase 0.5 ghim Scar ở 63 (ZENO_SCAR_FLOOR) — đây
     // chính xác là ngưỡng Birth Gate yêu cầu để sinh con mới.
     // → Tế bào ở RÌA vụ nổ nhận sẹo qua wave = đủ 63 = có thể
-    //   làm Queen sinh con vào vùng trống vừa nổ = REBIRTH.
+    //   làm Amip gốc (Root) phân bào lượng tử (Mitosis) vào vùng trống = REBIRTH.
     // → "Sẹo lan truyền theo Pheromone" + "vẫn có thể reset".
     // ─────────────────────────────────────────────────────────
     int dying_scar = zen::genome::mandala_grid[i].shunyata_void[1] * explode;

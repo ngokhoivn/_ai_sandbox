@@ -301,21 +301,22 @@ Màng thực thi giới luật tử trễ thông qua việc giám sát nhịp xu
 
 ## §A52 — Tiên đề Tách Dính Không Gian (Góc Nhìn Màng)
 
-$$Rupa \cap Ojas = \emptyset$$
+$$ \bigcap_{i \in \{R,G,B,A,W\}} Màng_i = \emptyset $$
 
-Từ góc nhìn của Màng, Không gian 2D trên màn hình không phải là một bức tranh phẳng (Flat Image), mà là sự xếp chồng của **4 Màng Vật Lý độc lập**:
-- `Pheromone`: Vết máu sẹo xanh lam.
-- `Ojas`: Dinh dưỡng màu xanh lá.
-- `Grazing`: Vết xua đuổi màu trắng.
-- `Rupa`: Cấu trúc vật lý của khuôn mặt (Vô hình trên HUD, nhưng là Màng Khóa An Toàn).
+Từ góc nhìn của Màng, Không gian 2D trên màn hình không phải là một bức tranh phẳng (Flat Image), mà là sự xếp chồng của **5 Màng Tensor độc lập (EVO-76)**:
+- `R (Heat/Ojas)`: Kênh Đỏ - Năng lượng bức xạ / Nhiệt độ mặt trời.
+- **G (Density/Rupa):** Kênh Xanh Lá - Mật độ vật chất / Khuôn mặt người.
+- **B (Moisture/Water):** Kênh Xanh Dương - Dung môi / Sóng âm kích thích.
+- **A (Magnetic/Phero):** Kênh Alpha - Từ trường Sẹo / Dấu vết đớn đau.
+- **W (Viscosity/Cyto):** Kênh Trắng - Độ nhớt tế bào / Áp lực phân bào.
 
-Maya chịu trách nhiệm Bóc Tách (Decouple) các khái niệm này từ đầu vào. Hàm `MediaPipe` / `YOLO` không được phép gộp chung Rupa và Ojas để gửi cho Core, mà phải tách xuất thành 2 luồng riêng biệt: Rupa (từ Mask) và Ojas (từ Gradient viền).
+Maya chịu trách nhiệm Bóc Tách (Decouple) các khái niệm này từ đầu vào. Hàm `MediaPipe` / `YOLO` không được phép gộp chung G (Rupa) và R (Ojas) để gửi cho Core. Chúng là 5 mảng vật lý rời rạc.
 
 ## §A53 — Anti-Matter Paradox (Góc Nhìn Màng)
 
-$$ Ojas\_Map \oplus Phero\_Map = \text{Phân Tách Tuyệt Đối} $$
+$$ R\_Map \oplus A\_Map = \text{Phân Tách Tuyệt Đối} $$
 
-Từ góc nhìn của Màng Maya, việc Render các kênh màu lên WebGL/HUD không được trộn lẫn Kênh Đỏ (Ojas) và Kênh Xanh (Pheromone) thành một màu lai để tính Gradient. Các lớp màng phải được giữ độ tinh khiết riêng rẽ, không một hàm xử lý hình ảnh nào được quyền Blur chéo giữa Mồi và Xác chết.
+Từ góc nhìn của Màng Maya, việc Render các kênh lên WebGL/HUD không được trộn lẫn Kênh Đỏ (Năng lượng R) và Kênh Alpha (Từ trường A) thành một màu lai để tính Gradient. Các lớp màng Tensor phải được giữ độ tinh khiết riêng rẽ, không một hàm xử lý hình ảnh nào được quyền Blur chéo giữa Năng lượng nuôi dưỡng và Sẹo phá hủy.
 
 ## §A54 — Boundary Void (Góc Nhìn Màng)
 
@@ -391,10 +392,10 @@ $$\forall agent: memory(agent) = \emptyset \qquad \forall learning: learning = \
 
 Từ góc nhìn của Màng Maya, **toàn bộ Grid MMAP chính là Bộ Nhớ Dài Hạn** của hệ thống. Maya không bao giờ cần inject "kiến thức" hay "lệnh" vào agent. Maya chỉ cần thay đổi hình dạng địa hình:
 
-- **Dạy đường đi:** Đặt khuôn mặt (Camera/Ojas) ở vị trí mong muốn → Gradient kéo kiến về.
-- **Dạy sợ hãi:** Vùng chết (Phe_B cao) tự động đẩy kiến ra → Bài học "nguy hiểm" được khắc lên Membrane.
-- **Dạy khai hoang:** Bật nguồn nước (grid_W) ở rìa → Đầm lầy → Cỏ um → Kiến dồn về.
-- **Xóa trí nhớ:** Nước rửa trôi Phe_B, Solar thiêu rụi Ojas → Quên tự nhiên.
+- **Dạy đường đi:** Đặt khuôn mặt người (Rupa G) để phát xạ nguồn nhiệt (Ojas R) → Gradient kéo Amip về.
+- **Dạy sợ hãi:** Vùng chết có từ trường (Phero A) tự động đẩy Amip ra → Bài học "nguy hiểm" được khắc lên cấu trúc Màng.
+- **Dạy khai hoang:** Bơm dung môi (Water B) làm giảm độ nhớt (Cyto W) → Amip di chuyển dễ dàng và phân đôi nhanh hơn.
+- **Xóa trí nhớ:** Sóng âm (Water B) hòa tan Phero A, Nhiệt bức xạ (Ojas R) thiêu rụi Cyto W → Quên tự nhiên.
 
 **Hệ quả cho Maya Renderer:**
 - `hibernate.bin` = Snapshot toàn bộ Membrane = **File trí nhớ dài hạn**.

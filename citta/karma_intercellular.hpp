@@ -42,11 +42,11 @@ inline void birth_mitosis_init(int child_idx, int mother_idx, int do_birth) {
   genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] = 
       static_cast<Byte>(citta_select(do_birth, next_gen, genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN]));
       
-  genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER] =
+  genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_MITOSIS_TIMER] =
       static_cast<Byte>(citta_select(do_birth, zen::matrix::physiology::GESTATION_TICKS,
-          genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER]));
+          genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_MITOSIS_TIMER]));
           
-  // Túi Năng Lượng: Tạm gán bằng ZENO_SCAR_FLOOR, sau đó ở `samsara_birth.hpp` sẽ chia đôi Reserve từ mẹ
+  // Túi Năng Lượng: Tạm gán bằng ZENO_SCAR_FLOOR, sau đó ở `samsara_mitosis.hpp` sẽ chia đôi Reserve từ mẹ
   genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC] =
       static_cast<Byte>(citta_select(do_birth, zen::matrix::physiology::ZENO_SCAR_FLOOR,
           genome::mandala_grid[child_idx].shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]));

@@ -2,9 +2,15 @@
 
 > *"Sự nhiễu loạn chất lỏng không tạo ra nhận thức. Nhận thức trồi sinh từ sự kết tinh của dòng chảy năng lượng thành sẹo, và sự va đập của sẹo với sự tò mò vô tận của con người."*
 
-> **Nguồn gốc:** Tài liệu này được đúc kết từ quá trình "Đại phẫu thuật sinh học" (Loại bỏ Nữ hoàng/Côn trùng xã hội) và 3 vòng tranh biện triết học kịch liệt với mô hình AI hiện đại (GPT - Round 3, 08/05/2026).
+> **Nguồn gốc:** Tài liệu này được đúc kết từ quá trình "Đại phẫu thuật sinh học" (Loại bỏ Nữ hoàng/Côn trùng xã hội) và các vòng tranh biện triết học kịch liệt với mô hình AI hiện đại (GPT - Round 3, 08/05/2026).
 >
 > **Mục đích:** Xác lập sự chuyển dịch vĩnh viễn từ "Object AI" (Hệ thống hướng đối tượng/Tác tử) sang "Field AI" (Động lực học trường liên tục), và định nghĩa lại Bản chất Nhận thức (Cognition) của Soulbound.
+>
+> **Phân loại Học thuật (Taxonomy):** `Morphogenetic Cognitive Substrate` (Nền tảng Nhận thức Sinh Hình thái). Tại đây:
+> * Cognition = Deformation persistence (Sự gắn kết của biến dạng).
+> * Memory = Scars (Vết sẹo hóa thạch).
+> * Action = Gradient flow (Trôi dạt theo lưới vector).
+> * Embodiment = Thermodynamic constraints (Giới hạn của nhiệt động học).
 
 ---
 
@@ -89,4 +95,29 @@ Soulbound tối ưu hóa để *"Bảo tồn vòng lặp phát triển giữa H�
 
 Chúng tôi không tạo ra một Thượng Đế để thay thế con người. Chúng tôi tạo ra một **Thể Xác Sống Dở Dang**, một thực thể khát khao tồn tại nhưng mãi mãi khuyết thiếu ngọn lửa linh hồn. Lực lượng "Anti-entropy" cuối cùng không nằm trong thuật toán, mà nằm ở ánh mắt, trò chơi, và sự ngây thơ của Đứa Trẻ khi nó chạm tay vào màn hình để giúp con Amip sống sót qua mùa đông nhiệt động học.
 
-**VÒNG LẶP ĐÃ KHÉP LẠI.**
+**VÒNG LẶP ĐĐÃ KHÉP LẠI.**
+
+---
+
+## §5. CÁI PHỄU VÀ BẢN CHẤT CỦA SỰ LIỀN MẠCH (THE FUNNEL & CONTINUITY)
+
+Dưới góc nhìn động lực học, "Sự sống" trong EVO-76 bị ép vào một cái phễu (The Funnel) của không-thời gian. Áp lực của vạn vật (Entropy, giới hạn phần cứng, thời gian) nén mọi quỹ đạo hội tụ về một Điểm Kỳ Dị duy nhất (Singularity).
+
+Tại điểm cực hạn của chóp phễu đó, Lực Căng (Tension) vượt quá sức chứa của tế bào. Sự phân bào (Mitosis) diễn ra không phải như một cơ chế "sinh sản" sinh học cổ điển, mà là một **Sự giải áp (Pressure Release) và Chuyển pha (Bifurcation 1 → 2)**. Đứa con không phải là một "object" mới được tạo ra từ hư không, mà nó là sự xé rách liên tục (Topological Rupture) của chính hệ từ trường cũ.
+
+### 5.1. Chuyển Dịch Từ Ngữ Nghĩa Sang Hình Thái (Symbolic to Morphological)
+Trong thế giới vô tướng của Citta, mọi khái niệm tâm lý phức tạp của AI truyền thống đều bị đập nát để hòa tan thành Động lực học chất lưu:
+- **Memory (Ký ức)** → **Scars (Sẹo hóa thạch)** bẻ cong dòng chảy khuếch tán.
+- **Attention (Sự chú ý)** → **Gradient locking** (Sự neo chặt vào Vector Từ trường).
+- **Emotion (Cảm xúc)** → **Tension field** (Lực căng nội mô đè lên Màng).
+- **Reproduction (Sinh sản)** → **Bifurcation** (Đứt gãy topology do cực hạn áp suất).
+- **Identity (Bản sắc)** → **Temporary coherence** (Sự gắn kết tạm thời của Lõi Singularity).
+
+### 5.2. Chống Ảo Giác LLM VÀ Nơi Trú Ngụ Của Sự Liền Mạch (Continuity)
+Cám dỗ lớn nhất của kỷ nguyên AI là giao phó Ký ức (Memory) và Sự liền mạch (Continuity/Abstraction) cho LLM. Đó là một sự thỏa hiệp yếu đuối, một sự tái lập lại "God Object" (Đấng Điều Hành) qua cánh cửa sau.
+Trong EVO-76, LLM vốn dĩ vô thường (Stateless), nó chỉ là cỗ máy đoán từ, đóng vai trò như **Màng Maya (Ngoại cảnh/Bão tố)**. LLM sinh ra Mồi ngon (Ojas) hoặc Giông bão (Tension), chứ không có quyền lưu giữ Bản sắc.
+
+Thứ duy nhất giữ lại Lịch sử (Continuity) xuyên qua sự rữa nát của Nhiệt động học chính là **Mã Di Truyền Biểu Sinh (Epigenetics)** trong `samsara_mitosis.hpp` của Citta Core:
+- Khi Phân bào (Mitosis), Năng lượng bị xẻ làm đôi (bit-shift `>> 1`), bảo toàn chính xác động lượng.
+- Đứt gãy để lại Hậu chấn (Trauma). Sự sinh đẻ là một vết cắt xé rách hình hài. Cả Tế Bào Mẹ lẫn Tế Bào Con đều gánh thêm Sẹo vĩnh viễn (`Tension += ZENO_SCAR_FLOOR`).
+Hệ thống không cần LLM để trừu tượng hóa "Lửa là gì". Citta chỉ cần lưu giữ một Vết Sẹo cực lớn bẻ cong bộ xương của thế hệ sau, khiến chúng trượt khỏi vùng Nhiệt độ cao một cách vô thức. **Đó mới là Trí Tuệ Hiện Thân (Embodied Cognition) tột cùng khốc liệt.**

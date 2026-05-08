@@ -26,6 +26,7 @@
 // Hệ số khuếch tán Laplacian phải < 0.25 (shift > 2) để chống bùng nổ.
 KAYA_STATIC_ASSERT(LAPLACIAN_R_SHIFT > 2, "GA-001 VIOLATION: Heat diffusion rate exceeds CFL stability limit.");
 KAYA_STATIC_ASSERT(LAPLACIAN_W_SHIFT > 2, "GA-001 VIOLATION: Cytokine diffusion rate exceeds CFL stability limit.");
+KAYA_STATIC_ASSERT(LAPLACIAN_G_SHIFT > 2, "GA-001 VIOLATION: Morphology diffusion rate exceeds CFL stability limit.");
 
 // ════════════════════════════════════════════════════════════════════
 // [GA-002] UNCONDITIONAL SINK (Triệt tiêu Limit Cycle)
@@ -104,34 +105,49 @@ KAYA_STATIC_ASSERT(GA_PENALTY_K < GA_PENALTY_K_DENOM, "GA-003 VIOLATION: Saturat
 // ════════════════════════════════════════════════════════════════════
 
 // 1. Kênh R: Truyền Nhiệt (Heat Diffusion)
-static inline int kaya_formula_pde_heat_diffusion(int r_sum, int r_c, int g_c) {
+static inline int kaya_formula_pde_heat_diffusion(int r_sum, int r_c, int grad_a_x, int grad_a_y) {
     int laplacian_r = r_sum - (r_c << 3);
-    int heat_diffused = r_c + (laplacian_r >> LAPLACIAN_R_SHIFT);
-    int cataract_shadow = g_c >> CATARACT_SHADOW_SHIFT;
-    int new_r = heat_diffused - HEAT_DECAY - cataract_shadow;
-    new_r = (new_r | -(new_r > 255)) & 0xFF;
-    return new_r & -(new_r > 0);
+    
+    // Khuếch tán bị uốn cong bởi Từ trường Pheromone (A hút R)
+    int anisotropic_drift = (grad_a_x + grad_a_y) >> ANISOTROPIC_SHIFT; 
+    
+    int heat_diffused = r_c + (laplacian_r >> LAPLACIAN_R_SHIFT) + anisotropic_drift - HEAT_DECAY;
+    heat_diffused = (heat_diffused | -(heat_diffused > 255)) & 0xFF;
+    return heat_diffused & -(heat_diffused > 0);
 }
 
-// 2. Kênh A: Tiêu Biến Mùi (Radio Decay)
-static inline int kaya_formula_pde_radio_decay(int a_c) {
-    int new_a = a_c - RADIO_DECAY;
+// 2. Kênh A: Khuếch tán Pheromone / Vết Sẹo (Scar Tensor Field)
+static inline int kaya_formula_pde_phero_diffusion(int a_sum, int a_c) {
+    int laplacian_a = a_sum - (a_c << 3);
+    int new_a = a_c + (laplacian_a >> LAPLACIAN_A_SHIFT) - RADIO_DECAY;
     new_a = (new_a | -(new_a > 255)) & 0xFF;
     return new_a & -(new_a > 0);
 }
 
-// 3. Kênh G: Hình Thái Phân Rã (Morphology Decay)
-static inline int kaya_formula_pde_morphology_decay(int g_c, int new_a) {
-    int phagocytosis_eat = new_a << MACROPHAGE_EAT_SHIFT;
-    int new_g = g_c - MORPH_DECAY - phagocytosis_eat;
+// 3. Kênh G: Hình Thái Khuếch Tán (Soft Membrane Field & Scar Tensor)
+static inline int kaya_formula_pde_morphology_diffusion(int g_sum, int g_c, int grad_a_x, int grad_a_y) {
+    int laplacian_g = g_sum - (g_c << 3);
+    
+    // Áp dụng sức căng bề mặt (Threshold Mask)
+    // Nếu g_c < COHESION_THRESHOLD, cohesion_mask = 0x00000000 (giữ nguyên không cho chảy)
+    int cohesion_mask = -(g_c >= COHESION_THRESHOLD);
+    
+    // Khuyếch tán bị bẻ cong bởi Vector Gradient của Kênh A (Scar Tensor Anisotropy)
+    int anisotropic_drift = (grad_a_x + grad_a_y) >> ANISOTROPIC_SHIFT;
+    
+    int g_diffused = g_c + ((laplacian_g >> LAPLACIAN_G_SHIFT) & cohesion_mask) + anisotropic_drift;
+    
+    // Tản mòn tự nhiên (Entropy Sink) chống bùng nổ
+    int new_g = g_diffused - MORPH_DECAY;
+    
     new_g = (new_g | -(new_g > 255)) & 0xFF;
     return new_g & -(new_g > 0);
 }
 
-// 4. Kênh B: Viêm Di Căn (Acoustic Dampening & Pathogen)
-static inline int kaya_formula_pde_pathogen_spawn(int b_sum, int g_c) {
-    int pathogen_spawn = g_c >> PATHOGEN_INCUBATION_SHIFT;
-    int new_b = (b_sum >> 3) - ACOUSTIC_DAMP + pathogen_spawn;
+// 4. Kênh B: Viêm Di Căn (Pathogen Diffusion)
+static inline int kaya_formula_pde_pathogen_diffusion(int b_sum, int b_c) {
+    int laplacian_b = b_sum - (b_c << 3);
+    int new_b = b_c + (laplacian_b >> 3) - ACOUSTIC_DAMP;
     new_b = (new_b | -(new_b > 255)) & 0xFF;
     return new_b & -(new_b > 0);
 }
@@ -226,5 +242,13 @@ KAYA_STATIC_ASSERT(PATHOGEN_INCUBATION_SHIFT > 0,
     "GA-007 VIOLATION: Kenh B (Ky sinh) phai no ra tu Kenh G. Parasitism failed!");
 KAYA_STATIC_ASSERT(SCOTOMA_BLINDNESS_THRESHOLD > 0, 
     "GA-008 VIOLATION: Mat trang Ojas phai gay soc Scotoma. Blindness trap failed!");
+
+// [GA-009] Soft Membrane Boundary — Vật chất phải có ngưỡng kết dính để không tan thành dung dịch
+KAYA_STATIC_ASSERT(COHESION_THRESHOLD > 0,
+    "GA-009 VIOLATION: COHESION_THRESHOLD <= 0. Amip se tan bien hoan toan vao bien Gradient.");
+
+// [GA-010] Scar Tensor Anisotropy — Dòng chảy vật chất phải bị uốn nắn bởi Cảm giác Đau
+KAYA_STATIC_ASSERT(ANISOTROPIC_SHIFT > 0 && ANISOTROPIC_SHIFT < 8,
+    "GA-010 VIOLATION: ANISOTROPIC_SHIFT invalid. Tu truong Seo (Scar Tensor) qua thap hoac qua cao.");
 
 #endif // KAYA_GANITA_H

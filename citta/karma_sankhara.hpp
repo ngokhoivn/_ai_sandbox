@@ -254,7 +254,7 @@ inline void tick_axis_0(Weight emotional_weight) {
        static_cast<Byte>(zen::matrix::physiology::SHUNYATA_VOID_200));
   // ════════════════════════════════════════════════════════
   // [S5 — STARVATION ACCELERATION]
-  // Đói thật (ojas<0 AND reserve=0 AND not Queen):
+  // Đói thật (ojas<0 AND reserve=0 AND not Amoeba_Root):
   //   tension += VOID_INC × INVARIANT_PILLARS (= 48/tick → nổ trong 5 tick)
   // Bình thường: tension += VOID_INC (= 12/tick → nổ trong 17 tick)
   // Axiom: A45 (Homeostasis), A33 (branchless), A40 (t_c tăng khi đói)

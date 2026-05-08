@@ -519,10 +519,10 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
     {
       int bt =
           (int)zen::genome::current_dna
-              .shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER];
+              .shunyata_void[zen::matrix::topology::VOID_OFFSET_MITOSIS_TIMER];
       int nxt_bt = citta_select(bt > 0, bt - 1, 0);
       zen::genome::current_dna
-          .shunyata_void[zen::matrix::topology::VOID_OFFSET_BIRTH_TIMER] =
+          .shunyata_void[zen::matrix::topology::VOID_OFFSET_MITOSIS_TIMER] =
           (zen::Byte)nxt_bt;
     }
 
