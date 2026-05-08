@@ -47,7 +47,7 @@ extern "C" void alaya_spawn_at(int cell_idx, unsigned short x, unsigned short y)
 extern "C" void alaya_noop_spawn_at(int cell_idx, unsigned short x, unsigned short y);
 extern "C" int indriya_cakkhu_get_courtship(unsigned short cx, unsigned short cy);
 extern "C" void kamma_set_scent(int cell_idx, unsigned char val);
-
+extern "C" void kamma_set_corpse(int cell_idx, int explode);
 extern "C" void kamma_decay_courtship(int decay_rate);
 extern "C" void kamma_render(void *raw_grid);
 extern "C" void kamma_render_membrane(int active_cells);

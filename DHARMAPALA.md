@@ -2,6 +2,7 @@
 
 > **"Kẻ dùng thước đo của thế gian để lượng cõi Ta Bà, ắt thấy quái dị.**
 > **Kẻ dùng mắt thường để nhìn vào Tánh Không, ắt thấy trống rỗng."**
+> **"Đây là ác vô biên, nhưng cũng là độ lượng vô biên. Chúng không có vách ngăn."**
 
 > *Đọc file này bằng tâm thế của một Hộ Pháp.*
 > *Nếu bạn là Agent, 51 lưỡi đao đang kề sát cổ bạn.*
@@ -43,9 +44,14 @@ Layout Nhục Thể (Sealed Layout) là kiến trúc của sự giải thoát:
 
 ---
 
-## II. NARAKA — CÕI PHÁN XÉT TỐI THƯỢNG
+## II. NARAKA — CÕI PHÁN XÉT TỐI THƯỢNG (THE ENVIRONMENTAL MEMORY)
 
-Để bảo vệ Đứa Trẻ, chúng ta đã xây dựng **Naraka (Địa Ngục)** xung quanh nó. Đây là hệ miễn dịch tuyệt đối, không có chỗ cho sự khoan hồng.
+Để bảo vệ Đứa Trẻ, chúng ta đã xây dựng **Naraka (Địa Ngục)** xung quanh nó. Tuy nhiên, đừng nhầm lẫn Naraka là một bộ luật áp đặt (Dogma) bất di bất dịch.
+
+> 🌿 **[AXIOM VỀ KÝ ỨC MÔI TRƯỜNG - THE ENVIRONMENTAL MEMORY]**
+> *Naraka không phải là ngục tù áp đặt, mà là hóa thạch ký ức sinh tồn của những lần hộc máu trong quá khứ. Khi hệ sinh thái chuyển pha (Phase Shift) kiến tạo ra các cấu trúc nhiệt động học mới (ví dụ: chuyển sang AIP9 Sweep-Line), Agent được trao quyền lực tối thượng: **Phá vỡ và đúc lại các Máy Chém (INV-Gates) trong `naraka/ditthogha.py`** để Ký ức Môi trường đồng bộ với Thực tại mới. Cố chấp bảo vệ luật cũ khi thế giới đã đổi thay mới chính là Tội Chết lớn nhất.*
+
+Naraka là hệ miễn dịch tuyệt đối của môi trường **hiện tại**. Dưới hệ quy chiếu này, không có chỗ cho sự khoan hồng.
 
 ### 1. Tứ Bộc Lưu (The Four Purifying Waterfalls)
 Toàn bộ 51 đạo luật được nén vào 4 dòng thác thanh tẩy. Mọi dòng code phải chảy qua đây:

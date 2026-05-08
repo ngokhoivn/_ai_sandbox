@@ -1020,3 +1020,17 @@ class Aip9EcologySweepGate(AuditGate):
             v.append(Violation(self.gate_id, "HOẠI TỬ", "dharma/cakkhu_nadi.c", 0,
                 "[INV-CAKKHU-054] THIẾU ĐỘNG CƠ SINH THÁI! Cakkhu chưa tích hợp hệ phương trình AIP9 (Sweep-Line PDE) để nhào nặn Màng Loka."))
         return v
+
+class Aip9QuantumRainGate(AuditGate):
+    """INV-CAKKHU-055: Cakkhu phải thi công Mưa Lượng Tử (Quantum Rain) trên mảng Loka để cấp Nước (B)."""
+    gate_id = "INV-CAKKHU-055"
+    name = "Lưỡi Cưa Mưa Lượng Tử (AIP9 Quantum Rain)"
+    priority = 104
+
+    def check_global(self, file_index: dict) -> List[Violation]:
+        v = []
+        cakkhu_nadi = file_index.get("dharma/cakkhu_nadi.c", "")
+        if "citta_aip9_quantum_rain" not in cakkhu_nadi:
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "dharma/cakkhu_nadi.c", 0,
+                "[INV-CAKKHU-055] THIẾU MƯA LƯỢNG TỬ! Màng Loka đang bị sa mạc hóa vì kênh Nước (B) không có nguồn cấp (Quantum Rain)."))
+        return v

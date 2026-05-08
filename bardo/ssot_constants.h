@@ -62,6 +62,8 @@
 #define VOID_OFFSET_SHADOW_D0         2
 #define VOID_OFFSET_EPIGENETIC        3
 #define VOID_OFFSET_MEMBRANE          9
+#define VOID_OFFSET_SHADOW_VEDANA     10
+#define VOID_OFFSET_SHADOW_TIMER      11
 #define PISTON_FACTOR                 3
 #define DORMANT_SLOT_GATE_LOOP        1
 #define DORMANT_SLOT_SOCIAL           2

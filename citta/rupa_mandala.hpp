@@ -83,6 +83,8 @@ namespace topology {
     inline constexpr int VOID_OFFSET_SHADOW_D0 = 2;
     inline constexpr int VOID_OFFSET_EPIGENETIC = 3;
     inline constexpr int VOID_OFFSET_MEMBRANE = 9;
+    inline constexpr int VOID_OFFSET_SHADOW_VEDANA = 10;
+    inline constexpr int VOID_OFFSET_SHADOW_TIMER = 11;
     inline constexpr auto VOID_FILLED = 0xFF;
     inline constexpr int PISTON_FACTOR = 3;
     inline constexpr int DORMANT_SLOT_GATE_LOOP = 1;

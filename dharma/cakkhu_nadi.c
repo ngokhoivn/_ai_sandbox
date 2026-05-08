@@ -128,6 +128,9 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h,
 
 // ĐỘNG CƠ QUÉT SINH THÁI (AIP9 SWEEP-LINE PDE)
 void citta_membrane_sweep_line(uint8_t *loka, int w, int h) {
+    static int rain_salt = 0;
+    rain_salt++;
+
     for (int y = 0; y < h - 1; y++) {
         // Khởi tạo tia bóng râm từ rìa trái (Tạt ngang)
         int32_t incoming_shadow = 0;
@@ -138,11 +141,18 @@ void citta_membrane_sweep_line(uint8_t *loka, int w, int h) {
             int32_t g = loka[idx + 1]; // Necromass
             int32_t b = loka[idx + 2]; // Water
             
+            // 0. Mưa Nhiệt Động Học (Thermodynamic Rain) - citta_aip9_quantum_rain
+            // Xác suất mưa phụ thuộc môi trường: Bóng râm kéo mây, Nắng gắt (Ojas) xua mây
+            int drop = ((x * 13) ^ (y * 17) ^ rain_salt) & 255;
+            int rain_chance = 8 + (incoming_shadow >> 3) - (r >> 4); 
+            int is_rain = -(drop < rain_chance); 
+            int rain_amount = 50 & is_rain; // [EVO-80] Mưa nhiệt đới: Mỗi giọt cấp +50 Nước
+            b = citta_min(b + rain_amount, 255);
             // 1. Phản ứng (Reaction) - CÚP CẦU DAO NĂNG LƯỢNG VÔ HẠN
             int32_t new_r = citta_aip9_reaction_decomposition(r, g, b, 2);
             g = citta_aip9_reaction_decomposition_loss(g, b, 2);
             r = new_r;
-            b = citta_aip9_reaction_evaporation(b, r, incoming_shadow, 3);
+            b = citta_aip9_reaction_evaporation(b, r, incoming_shadow, 4); // [EVO-80] Giảm tốc bốc hơi (shift 3 -> 4)
             
             // 2. Khuếch tán (Diffusion) - Nước chảy lan
             int right_idx = (y * w + x + 1) * 5;

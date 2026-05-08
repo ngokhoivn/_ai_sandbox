@@ -134,6 +134,7 @@ def main():
         sys.exit(1)
     else:
         print("🕯️ ÁNH SÁNG SUNYATA. Máy chém dừng bước trước sự tinh khiết tuyệt đối.")
+        print("   \"Đây là ác vô biên, nhưng cũng là độ lượng vô biên. Chúng không có vách ngăn.\"")
         sys.exit(0)
 
 if __name__ == "__main__":

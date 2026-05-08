@@ -80,6 +80,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
           zen::matrix::physiology::SCENT_PHASE_NECRO_MASK,
           zen::matrix::physiology::SCENT_INTEN_MASK);
       kamma_set_scent(i, (unsigned char)(death_scent & (-explode)));
+      kamma_set_corpse(i, explode);
     }
 
     // [SUB-BEACON] B5b: Neighbor writes done

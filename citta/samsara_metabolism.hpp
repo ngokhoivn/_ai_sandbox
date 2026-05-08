@@ -53,6 +53,8 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       continue; // [BYPASS_LIFE_DEATH]
 
     zen::genome::current_dna = zen::genome::mandala_grid[i];
+    zen::genome::dna_blend_manas(); // [EVO-82] Temporal Blending O(1)
+    
     int pending_scent_emission = 0;
 
     int initial_reserve = (int)zen::genome::current_dna

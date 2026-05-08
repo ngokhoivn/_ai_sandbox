@@ -37,8 +37,9 @@ void kamma_render_membrane(int active_cells) {
         zen_u8* pixel = (zen_u8 *)(((long)(g_loka_map + map_idx) & valid_mem) | ((long)dummy & ~valid_mem));
         
         // [EVO-77 Ontology Lock] Sinh vật sống chiếm không gian vật lý mỏng (32). Xác chết đặc (255).
+        // SỬA: Loka là màng lưu trữ tự nhiên. Xác chết chỉ được ném xuống màng 1 lần duy nhất lúc Apoptosis.
         zen_u8 g_alive = citta_formula_loka_render_mask(is_alive_mask, 32, pixel[LOKA_G_RUPA]);
-        pixel[LOKA_G_RUPA] = citta_formula_loka_render_mask(is_dead_mask, 255, g_alive);
+        pixel[LOKA_G_RUPA] = g_alive;
         
         pixel[LOKA_A_PHERO] = citta_formula_loka_render_mask(is_alive_mask, (zen_u8)tension, pixel[LOKA_A_PHERO]);
         

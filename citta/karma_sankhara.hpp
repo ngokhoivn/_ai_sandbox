@@ -61,7 +61,8 @@ inline void dna_temper_gravity() {
   current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] += cond;
 }
 
-inline void dna_write_manas(Byte v) {
+// [EVO-82] Ngõ 1: Fast Path (Cho Prosodic Engine)
+inline void dna_write_prosodic_manas(Byte v) {
   int is_invalid =
       (v < zen::matrix::opcode::VEDANA_CALM) | (v > zen::matrix::opcode::VEDANA_APOPTOSIS);
   vipaka::scars_increment(
@@ -69,6 +70,52 @@ inline void dna_write_manas(Byte v) {
       is_invalid);
   current_dna.indriya_drawers[1] =
       (Byte)citta_select(is_invalid, current_dna.indriya_drawers[1], v);
+}
+
+// [EVO-82] Ngõ 2: Slow Path (Cho LLM Cortex) - V2 Cortical Bias Latch
+inline void dna_write_llm_manas(Byte v) {
+  int is_invalid =
+      (v < zen::matrix::opcode::VEDANA_CALM) | (v > zen::matrix::opcode::VEDANA_APOPTOSIS);
+  vipaka::scars_increment(
+      &current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION],
+      is_invalid);
+
+  Byte safe_v = (Byte)citta_select(is_invalid, current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SHADOW_VEDANA], v);
+  Byte old_shadow = current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SHADOW_VEDANA];
+  Byte current_drawer = current_dna.indriya_drawers[1];
+  
+  // V2 Latch: LLM Starvation Prevention
+  int is_conflict = (safe_v != current_drawer);
+  int was_idle = (old_shadow == 0);
+  int should_latch = was_idle & is_conflict; 
+  
+  current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SHADOW_VEDANA] = 
+      (Byte)citta_select(should_latch, safe_v, old_shadow);
+      
+  Byte old_timer = current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SHADOW_TIMER];
+  current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SHADOW_TIMER] = 
+      (Byte)citta_select(should_latch, 18, old_timer); // 18 ticks ~ 600ms
+}
+
+// [EVO-82] Temporal Blending O(1) - V2 Cortical Bias Field
+inline void dna_blend_manas() {
+  Byte shadow = current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SHADOW_VEDANA];
+  Byte timer = current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SHADOW_TIMER];
+  
+  int has_shadow = (shadow != 0);
+  Byte dec_mask = (Byte)-(timer > 0);
+  Byte next_timer = timer - (dec_mask & 1);
+  
+  int is_ready = has_shadow & (next_timer == 0);
+  
+  Byte current_drawer = current_dna.indriya_drawers[1];
+  int diff = (int)shadow - (int)current_drawer;
+  int sign_diff = (diff > 0) - (diff < 0);
+  Byte blended_vedana = current_drawer + (Byte)(sign_diff);
+  
+  current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SHADOW_TIMER] = next_timer;
+  current_dna.indriya_drawers[1] = (Byte)citta_select(is_ready, blended_vedana, current_drawer);
+  current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_SHADOW_VEDANA] = (Byte)citta_select(is_ready, 0, shadow);
 }
 
 inline Byte evaluate_nuance_state() {

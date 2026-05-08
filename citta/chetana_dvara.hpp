@@ -205,7 +205,7 @@ namespace medulla::kriya {
         const Byte safe_sub = citta_select(sub_type < 8u, sub_type, 0);
         const Byte response = TOPOLOGY_ROUTING_MATRIX[idx][weight_sign][safe_sub];
 
-        genome::dna_write_manas(response);
+        genome::dna_write_llm_manas(response);
 
         const Byte bitmask = BITMASK_JALA[idx][weight_sign];
         ShunyataAction final_act = {true, true, zen::matrix::opcode::MANAS_FIREWALL, bitmask};
@@ -230,7 +230,7 @@ namespace medulla::kriya {
         const Byte current_manas = genome::dna_read_manas();
         bool is_reflect = (current_manas > zen::matrix::opcode::VEDANA_CALM);
         
-        genome::dna_write_manas(current_manas - static_cast<Byte>(is_reflect & discharge_cond));
+        genome::dna_write_llm_manas(current_manas - static_cast<Byte>(is_reflect & discharge_cond));
         
         bool temp_cap2 = (genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] < zen::matrix::topology::VOID_FILLED);
         genome::current_dna.shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN] += (is_reflect & temp_cap2 & discharge_cond);

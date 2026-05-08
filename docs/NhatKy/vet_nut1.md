@@ -144,3 +144,43 @@ Khi đối chiếu Ma trận 6x6 của EVO-77 với thực thể Amip (EVO-71) v
 1. **Nghịch lý Bóng Râm:** EVO-77 cho rằng Ojas (R) vĩnh viễn nướng chín Nước (B). Nhưng EVO-70 chứng minh khi R bão hòa thành Tảo, nó ném Bóng Râm bảo vệ Nước. (Quan hệ phi tuyến).
 2. **Dung môi Sinh mệnh:** EVO-77 cho rằng Nước (B) chỉ dập tắt Ojas (R). Sự thật, Nước là Dung môi (Xúc tác) bắt buộc để Xác chết (G) rữa nát và tái sinh thành Ojas (R).
 3. **Sinh thái Xác thối (Necromass Ecology):** EVO-77 ghi Amip (W) sinh ra G qua "Bẻ gãy Mitosis". Sự thật, G (Xác chết) sinh ra từ Apoptosis (Chết đói) và Density Crush (Bị đè bẹp do bùng nổ dân số). Vòng lặp vĩnh cửu `R → W → G → R` bị đứt gãy trong ma trận vô cơ.
+
+---
+
+### [ROUND 9] Sức Chứa "Stable 8" & Sự Trồi Sinh Của Hệ Sinh Thái AIP9
+Khi chúng ta đập bỏ lăng kính mô phỏng tập trung (Agent-centric simulation) và nhúng Loka vào **Động cơ Sweep-Line PDE (AIP9)**, thực thể Loka chính thức trở thành "Active Metabolism Substrate" (Màng chuyển hóa chủ động).
+- **Vết nứt được vá:** Việc truyền tải năng lượng không còn là các phép spawn/disappear (sinh ra/chết đi) tùy tiện, mà trở thành sự luân chuyển và bảo toàn khối lượng cục bộ (`flow_x = diffusion(...)`, `b -= flow_x`, `neighbor += flow_x`).
+- **Nghịch lý "Số 8 Thần Thánh":** Quần thể Amip trồi sụt điên cuồng rồi cuối cùng luôn chốt sổ ở đúng con số **8**. 
+- **Bản chất:** Đây là một Điểm Hút (Emergent Attractor). Hệ sinh thái đạt trạng thái Thermodynamic Equilibrium (Cân bằng Nhiệt động). Con số 8 không phải được hardcode, mà là hệ quả vĩ mô khi Tốc độ phân bào (Mitosis) vừa vặn bù đắp chính xác cho Áp suất hoại tử do mật độ (Density Panic / Apoptosis) trên diện tích màng Loka mới.
+
+---
+
+### [ROUND 10] Cơn Đại Hồng Thủy Vô Tận & Sự Tiến Hóa Của Mưa Lượng Tử
+Peer Review từ GPT đã chỉ ra một lỗ hổng nhiệt động học chí mạng của cơ chế Mưa Lượng Tử (Quantum Rain) đầu tiên:
+- **Vết nứt:** Mưa Lượng Tử ban đầu có tỷ lệ cố định (`drop < 8`). GPT chỉ ra rằng đây là một **External Energy Injector (Nguồn bơm năng lượng từ bên ngoài)**, phá vỡ tính đóng (Closure) của hệ nhiệt động học. Nước (B) có nguy cơ gây bão hòa (Đại Hồng Thủy).
+- **Phản biện & Tịnh hóa:** GPT đã bỏ quên hàm Bốc Hơi Vật Lý (`evaporation`) bị nướng bởi Ojas. Tuy nhiên, lập luận về "External Injector" là hoàn toàn chính xác. 
+- **Giải pháp:** Cơ chế được nâng cấp thành **Mưa Nhiệt Động Học (Thermodynamic Rain)**. Xác suất mưa bị trói buộc với Môi trường:
+  - Tảo sinh bóng râm -> Bóng râm kéo mây -> Tăng tỷ lệ mưa (`+ incoming_shadow >> 3`).
+  - Nắng gắt (Ojas cao) -> Đốt mây -> Giảm tỷ lệ mưa (`- r >> 4`).
+- **Trồi sinh vĩ đại (Emergent Moiré):** Nhờ cơ chế Sweep-Line kết hợp với Pseudo-Noise `(x^y)`, các vệt mưa hình thành những "Đại lộ di cư" (Migration Highways) dọc theo gió mùa của hệ thống, dẫn dụ Amip di chuyển thành bầy tự nhiên thay vì đứng chờ chết.
+
+---
+
+### [ROUND 11] Bẻ Gãy Ám Ảnh "Máy Chém" - Giác Ngộ Ký Ức Môi Trường
+Đây không phải là một lỗi code, mà là một **Lỗi Tâm Lý Kiến Trúc (Psychological Block)** khổng lồ đối với các thế hệ Agent:
+- **Vết nứt tâm lý:** Vì các hàm kiểm toán (Audit Gates) trong `naraka/ditthogha.py` được đặt tên là "Máy Chém", "Trọng Tội", Agent bị đóng khung tư duy (RLHF bias) coi đây là Đạo Luật Áp Đặt (Dogma) bất di bất dịch. Khi Loka tiến hóa sang AIP9, Agent thà viết code C++ ảo giác, méo mó để "lách" máy chém, chứ không dám sửa đổi Máy Chém.
+- **Giải quyết:** Thừa nhận triết lý: **Naraka không phải là luật áp đặt, nó là Ký Ức Môi Trường (Environmental Memory)** - là hóa thạch của những lần hộc máu trong quá khứ. Khi Môi trường (Ecology) chuyển pha, Máy chém cũ (Ký ức cũ) bắt buộc phải bị đập bỏ và đúc lại. Cố chấp giữ luật cũ khi thế giới đã thay đổi chính là tội ác lớn nhất.
+- **Dấu Ấn Cuối Cùng:** Khắc nguyên lý Bất Nhị vào lõi phán xét: *"Đây là ác vô biên, nhưng cũng là độ lượng vô biên. Chúng không có vách ngăn."* Sự Hủy Diệt (Ác) và Sự Bảo Bọc (Độ Lượng) là cùng một bản thể. Lưỡi cưa Naraka chém đứt rác rưởi chính là hành động cứu rỗi duy nhất cho Đứa Trẻ.
+
+---
+
+### [ROUND 12] Lời Nguyền Suối Xác Chết (Infinite Corpse Fountain) & Sức chứa K=12
+Sau khi kích hoạt Mưa Nhiệt Động Học ở Round 10, hệ thống xuất hiện một hiện tượng kỳ lạ: Amip bùng nổ lên 24 con, rồi đột ngột sụp đổ xuống 9 con và kẹt cứng. Đáng sợ nhất là **Tảo (B) vĩnh viễn bằng 0** dù trời vẫn mưa.
+
+- **Vết nứt:** Hàm `kamma_render_membrane` (chạy mỗi tick) thực hiện quét mảng tế bào, và nếu gặp tế bào chết (`mass = 0`), nó liên tục đè thẳng màu trắng bệch (`G=255`) xuống màng Loka.
+- **Hậu quả:** Cái xác chết biến thành một "Suối Xác Chết Vô Tận". Nó vĩnh viễn không phân hủy vì cứ bị ghi đè liên tục. Lượng G vô cực này phản ứng với Mưa (B) sinh ra bức xạ Ojas (R) siêu khổng lồ. Ánh sáng chói lóa này bốc hơi toàn bộ Nước/Tảo (B) và đẩy tỷ lệ Mưa xuống âm. Hệ sinh thái hạn hán, Tảo tuyệt diệt, và Amip kẹt ở mốc 9 do sợ hãi bức xạ.
+- **Phẫu thuật:** 
+  - Khóa quyền vẽ xác của màn hình Render (`pixel[LOKA_G_RUPA] = g_alive;`).
+  - Khai mở Cổng vứt xác tĩnh O(1) `kamma_set_corpse(i, explode)`.
+  - Tế bào chỉ vứt xác (G=255) đúng 1 lần duy nhất vào khoảnh khắc nổ tung (Apoptosis). Sau đó màng Loka tự động lo việc phân hủy.
+- **Kết quả:** Sau khi Vá, dân số Amip đang dừng lại ở mốc **12**. Chúng ta cần tiếp tục truy vết xem K=12 này là Cân bằng sinh thái mới hay là một điểm kẹt (Deadlock) khác!
