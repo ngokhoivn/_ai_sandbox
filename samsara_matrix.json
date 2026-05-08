@@ -217,8 +217,6 @@
     "CAKKHU_W": 416,
     "CAKKHU_H": 416,
     "CAKKHU_CH": 3,
-    "HUD_W": 416,
-    "HUD_H": 416,
     "CAKKHU_STRUCT_SIZE": 8,
     "HUD_PANEL_WIDTH": 300,
     "CAKKHU_OJAS_GAIN": 5,

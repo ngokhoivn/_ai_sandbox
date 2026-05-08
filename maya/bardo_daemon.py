@@ -32,8 +32,10 @@ MATRIX = load_matrix()
 # Cấu hình
 MAP_W = MATRIX['BARDO']['CAKKHU_W']
 MAP_H = MATRIX['BARDO']['CAKKHU_H']
-HUD_W = MATRIX['BARDO']['HUD_W']
-HUD_H = MATRIX['BARDO']['HUD_H']
+HUD_CAM_W = MAP_W * 2
+HUD_CAM_H = MAP_H * 3 // 2
+HUD_W = HUD_CAM_W + MATRIX['BARDO'].get('HUD_PANEL_WIDTH', 300)
+HUD_H = HUD_CAM_H
 STRUCT_SIZE = MATRIX['BARDO']['CAKKHU_STRUCT_SIZE']
 
 # Biến toàn cục cho IPC
@@ -263,10 +265,7 @@ def main():
     gc.collect() # Force garbage collection để giải phóng toàn bộ memory views
         
     vision.cleanup()
-    if membrane_mmap:
-        membrane_mmap.close()
-    if rupa_mmap:
-        rupa_mmap.close()
+
     cv2.destroyAllWindows()
 
 if __name__ == "__main__":

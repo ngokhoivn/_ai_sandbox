@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout 
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212"
+    tools:context=".MainActivity">
+
+    <!-- KHU VỰC 1: KÍNH HIỂN VI (INSPECTOR) -->
+    <com.zen.citta.InspectorView
+        android:id="@+id/inspectorView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_margin="16dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/controlPanel"
+        app:layout_constraintHorizontal_weight="2"/>
+
+    <!-- KHU VỰC 2: CAMERA VISION GATEWAY (Lớp Semantic) -->
+    <androidx.camera.view.PreviewView
+        android:id="@+id/cameraPreview"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_margin="16dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- KHU VỰC 3: GAMEPAD (CONTROL PANEL) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/controlPanel"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp"
+        app:layout_constraintTop_toBottomOf="@+id/cameraPreview"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/inspectorView"
+        app:layout_constraintHorizontal_weight="1">
+
+        <Button
+            android:id="@+id/btnUp"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:text="▲"
+            android:backgroundTint="#444444"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toTopOf="@+id/btnDown"/>
+
+        <Button
+            android:id="@+id/btnLeft"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:text="◀"
+            android:backgroundTint="#444444"
+            app:layout_constraintEnd_toStartOf="@+id/btnDown"
+            app:layout_constraintTop_toTopOf="@+id/btnDown"
+            app:layout_constraintBottom_toBottomOf="@+id/btnDown"
+            android:layout_marginEnd="8dp"/>
+
+        <Button
+            android:id="@+id/btnDown"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:text="▼"
+            android:backgroundTint="#444444"
+            app:layout_constraintTop_toBottomOf="@+id/btnUp"
+            app:layout_constraintBottom_toTopOf="@+id/btnCustom"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="8dp"/>
+
+        <Button
+            android:id="@+id/btnRight"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:text="▶"
+            android:backgroundTint="#444444"
+            app:layout_constraintStart_toEndOf="@+id/btnDown"
+            app:layout_constraintTop_toTopOf="@+id/btnDown"
+            app:layout_constraintBottom_toBottomOf="@+id/btnDown"
+            android:layout_marginStart="8dp"/>
+
+        <Button
+            android:id="@+id/btnCustom"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CUSTOM (INTENT)"
+            android:backgroundTint="#880000"
+            app:layout_constraintTop_toBottomOf="@+id/btnDown"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="16dp"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
