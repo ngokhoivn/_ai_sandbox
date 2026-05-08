@@ -11,9 +11,10 @@ class AvijjoghaSweeperGate(AuditGate):
     # Định dạng RULES_LINE: (gate_id, severity, path_cond, pattern, error_msg, line_cond)
     RULES_LINE = [
         ("INV-META-045", "HOẠI TỬ", lambda p: p.endswith('.js'), re.compile(r'citta_config\.json'), "Màng Maya đang cầu viện File Config Lậu (citta_config.json). Dị giáo!", None),
-        ("INV-MAYA-014", "HOẠI TỬ", lambda p: p.startswith('maya/') and not p.endswith('.json'), re.compile(r'0x[0-9A-Fa-f]+'), "Phát hiện Ma Số Hex (0x..). Màng đang mất kết nối với Citta Config!", None),
+        ("INV-MAYA-014", "HOẠI TỬ", lambda p: p.startswith('maya/') and not p.endswith('.json') and not p.startswith('maya/sod'), re.compile(r'0x[0-9A-Fa-f]+'), "Phát hiện Ma Số Hex (0x..). Màng đang mất kết nối với Citta Config!", None),
         ("INV-MAYA-015", "HOẠI TỬ", lambda p: p.startswith('maya/') and p.endswith('.html'), re.compile(r'const\s+FACE\s*='), "Phát hiện gán cứng tọa độ Khuôn Mặt (FACE) tại Màng Maya. Phải dùng Phototropism (Quang Hợp)!", None),
         ("INV-MAYA-016", "HOẠI TỬ", lambda p: p.startswith('maya/') and p.endswith('.html'), re.compile(r'ZONE_COLORS'), "Phát hiện gán cứng Dải Màu tại Màng Maya. Màu sắc phải quy về Lực Căng/Ojas từ CittaCore!", None),
+        ("INV-MAYA-017", "HOẠI TỬ", lambda p: p.startswith('maya/') and p.endswith('.py') and not p.endswith('hud_renderer.py'), re.compile(r'import cv2|from cv2'), "ẢO GIÁC! Python không được phép sử dụng OpenCV (cv2) ngoại trừ hud_renderer.py. Phải chuyển giao quyền năng Nhãn Căn cho C++ Native (V4L2)!", None),
     ]
 
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:

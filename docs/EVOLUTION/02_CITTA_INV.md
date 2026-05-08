@@ -75,6 +75,7 @@ C₅(x, y, z, w, t_c) — Không gian Pha 5 Chiều của Citta (A40)
 | `citta` | [INV_ANTI_QUANTUM_DELUSION.md](./docs/INVARIANTS/citta/INV_ANTI_QUANTUM_DELUSION.md) | Đập tan ảo giác chồng chập Lượng tử phá vỡ O(1). |
 | `bardo` | [INV_RUNTIME.md](./docs/INVARIANTS/bardo/INV_RUNTIME.md) | Các vòng lặp kiểm tra runtime tại ranh giới C-ABI / UDS Socket. |
 | `maya` | [INV_ABSOLUTE_DI.md](./docs/INVARIANTS/maya/INV_ABSOLUTE_DI.md) | A42: Cuống Rốn — Cấm tự tìm dependency. Gateway duy nhất inject. |
+| `maya` | **[INV_SEMANTIC_BARRIER.md](./docs/INVARIANTS/maya/INV_SEMANTIC_BARRIER.md)** | **INV-MAYA-018: Ranh Giới Phân Lập Ngữ Nghĩa. Maya xử lý String/Label nhưng BẮT BUỘC phải băm nát thành Vật Lý (Nhiệt/Căng) trước khi bơm vào Lõi Citta.** |
 | `earth` | [INV_EARTH.md](./docs/INVARIANTS/earth/INV_EARTH.md) | Absolute Zero-String, ranh giới C++ với môi trường ngoại vi. |
 
 ### Trục w — Quần Thể / Trách Nhiệm

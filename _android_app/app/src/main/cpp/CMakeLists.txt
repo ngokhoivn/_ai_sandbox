@@ -26,7 +26,6 @@ set(CITTA_SRC
     ../../../../../../kaya/indriya/srota_yantra.cpp
     ../../../../../../kaya/indriya/srota_citta_topology.cpp
     ../../../../../../kaya/kamma/vaca_udana.cpp
-    ../../../../../../kaya/kamma/kamma_vata_seed.c
     ../../../../../../bardo/viveka_gabhira_v2.c
 )
 

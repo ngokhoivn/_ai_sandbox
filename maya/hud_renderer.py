@@ -133,3 +133,15 @@ class HudRenderer:
         cv2.putText(hud, f"{current_input}_", (panel_x, box_y + 40), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255), 2)
         
         return hud
+
+    def show(self, window_name, hud):
+        cv2.imshow(window_name, hud)
+        
+    def waitKey(self, delay=1):
+        return cv2.waitKey(delay) & 255
+        
+    def save_image(self, filename, image):
+        cv2.imwrite(filename, image)
+        
+    def destroy_all(self):
+        cv2.destroyAllWindows()

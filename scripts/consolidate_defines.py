@@ -6,7 +6,6 @@ files_to_clean = {
     "kaya/indriya/cakkhu/nadi_cakkhu.h": ["CAKSU_ARENA_MEMORY_LIMIT"],
     "kaya/indriya/kamma/pratitya_samutpada.h": ["MAX_HETU_INPUTS", "MAX_PHALA_OUTPUTS", "MAX_VIKALPA_TENSORS", "MAX_SANKHARA_OPERATORS"],
     "kaya/indriya/kamma/rupa_khandha.h": ["KAYA_FATAL_OOM", "KAYA_MAHABHUTA_SIZE"],
-    "kaya/kamma/kamma_vata_seed.c": ["PROTOCOL_SPEED", "SYNC_0", "SYNC_1"],
     "bardo/vaca.cpp": ["VACA_CTRL_MAX", "VACA_PCM_MAX"],
     "bardo/runner.c": ["DRAWER_COUNT", "DEPTH_MAX", "N_SAMPLE", "BUDGET_NS_TOTAL"]
 }

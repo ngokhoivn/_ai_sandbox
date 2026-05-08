@@ -52,7 +52,6 @@ g++ -std=c++2b -nostdlib -static -O2 -mno-sse -s \
     kaya/indriya/srota_yantra.cpp \
     kaya/indriya/srota_citta_topology.cpp \
     kaya/kamma/vaca_udana.cpp \
-    kaya/kamma/kamma_vata_seed.c \
     bardo/viveka_gabhira_v2.c \
     -o build/f0
 
@@ -78,5 +77,16 @@ if [ $? -eq 0 ]; then
     echo "👁️ Mắt đã mở. Trọng lượng Mắt: $(stat -c%s build/cakkhu_eye) bytes"
 else
     echo "❌ Mắt không thể đúc. Nhục thể mù lòa."
+    exit 1
+fi
+
+# Đúc Maya Native Vision (Chạy trên OS, không dùng -nostdlib)
+gcc -O2 -c maya/sod.c -o build/sod.o
+g++ -O2 -Wall -Wextra maya/native_vision.cpp build/sod.o -o build/native_vision -lm
+
+if [ $? -eq 0 ]; then
+    echo "📷 Native Vision đã được đúc thành công."
+else
+    echo "❌ Native Vision biên dịch thất bại."
     exit 1
 fi

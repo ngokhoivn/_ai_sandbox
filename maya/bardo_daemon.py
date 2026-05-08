@@ -1,4 +1,3 @@
-import cv2
 import subprocess
 import threading
 import numpy as np
@@ -13,7 +12,6 @@ import signal
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(ROOT_DIR)
 
-from maya.cakkhu_vision import CakkhuVision
 from maya.hud_renderer import HudRenderer
 
 # Tắt cảnh báo rác của OpenCV QT Font
@@ -55,6 +53,7 @@ ch_water = True
 
 f0_process = None
 eye_process = None
+vision_process = None
 current_input = ""
 
 def build_text_frame(text):
@@ -114,6 +113,8 @@ def cleanup_on_exit():
         f0_process.terminate()
     if eye_process: 
         eye_process.terminate()
+    if vision_process:
+        vision_process.terminate()
 
 atexit.register(cleanup_on_exit)
 
@@ -125,10 +126,9 @@ signal.signal(signal.SIGINT, signal_handler)
 signal.signal(signal.SIGTERM, signal_handler)
 
 def main():
-    global f0_process, eye_process, citta_logs, current_input, citta_tension, citta_reserve, citta_size, citta_gen, ch_food, ch_necro, ch_toxin, ch_ant, ch_water
+    global f0_process, eye_process, vision_process, citta_logs, current_input, citta_tension, citta_reserve, citta_size, citta_gen, ch_food, ch_necro, ch_toxin, ch_ant, ch_water
     
     # 1. Khởi động các module
-    vision = CakkhuVision(MAP_W, MAP_H)
     renderer = HudRenderer(MAP_W, MAP_H, HUD_W, HUD_H, STRUCT_SIZE)
 
     # 2. Khởi động Cakkhu Eye (C++)
@@ -143,7 +143,6 @@ def main():
         with open(cakkhu_bardo_path, 'wb') as f:
             f.write(b'\x00' * (STRUCT_SIZE * 1024 * 1024))
 
-    # 3. Khởi tạo Camera và Pre-scan Nữ hoàng
     camera_source = sys.argv[1] if len(sys.argv) > 1 else 0
     # [EVO-76] Tạo Loka Matrix (5 channels: Rupa, Ojas, Water, Phero, Spawn)
     loka_path = '/dev/shm/citta_loka.bin'
@@ -151,8 +150,12 @@ def main():
     with open(loka_path, 'wb') as f:
         f.write(b'\x00' * LOKA_SIZE)
 
-    vision.initialize_camera(camera_source)
-    vision.pre_scan_seed()
+    # 3.1 Khởi chạy Native Vision C++ (Bãi thử A)
+    vision_path = os.path.join(ROOT_DIR, 'build', 'native_vision')
+    if os.path.exists(vision_path):
+        vision_process = subprocess.Popen([vision_path, str(camera_source)], stdout=subprocess.PIPE, text=False)
+    else:
+        print(f"⚠️ CẢNH BÁO: {vision_path} không tồn tại. Đứa trẻ đang mù lòa.")
 
     # 4. Spawn CittaCore (F0)
     f0_path = os.path.join(ROOT_DIR, 'build', 'f0')
@@ -173,15 +176,8 @@ def main():
 
     # 5. Vòng lặp luân hồi (Samsara Loop)
     while f0_process.poll() is None:
-        # Nhãn căn: Nhìn thấy thức ăn
-        ret, raw_frame = vision.fetch_raw_frame()
-        if not ret or raw_frame is None:
-            time.sleep(0.01)
-            continue
-            
-        resized, face_binary, gray = vision.process_frame(raw_frame)
-        
-        resized, face_binary, gray = vision.process_frame(raw_frame)
+        # [Native Vision] Python Daemon không còn đọc camera nữa
+        time.sleep(0.016) # ~60 FPS update HUD
         
         # [EVO-76] Đọc Loka Matrix 5 kênh (RGBAW)
         loka_rgba = None
@@ -196,38 +192,32 @@ def main():
                 
         if loka_mmap is not None:
             loka_matrix = np.ndarray(shape=(MAP_H, MAP_W, 5), dtype=np.uint8, buffer=loka_mmap)
-            # Trích xuất 5 kênh theo chuẩn EVO-74
-            # R=Ojas, G=Rupa, B=Water, A=Phero, W=Spawn
-            r, g, b, a, w = cv2.split(loka_matrix)
-            # Giả lập cho renderer cũ (HUD)
-            membrane_rgba = cv2.merge((r, g, np.zeros_like(b), a)) # Dummy map cho renderer
+            # Trích xuất 5 kênh bằng Numpy Slice (thay thế cv2.split)
+            r = loka_matrix[:, :, 0]
+            g = loka_matrix[:, :, 1]
+            b = loka_matrix[:, :, 2]
+            a = loka_matrix[:, :, 3]
+            w = loka_matrix[:, :, 4]
+            # Giả lập cho renderer cũ (HUD) bằng numpy.stack thay vì cv2.merge
+            membrane_rgba = np.stack((r, g, np.zeros_like(b), a), axis=-1)
             water_data = b.copy()
             
-            # TODO: Cập nhật thị giác (cakkhu_vision) ghi trực tiếp vào Loka Matrix ở đây!
-            
-        # Gửi dữ liệu vào Mắt thần C++ (Chỉ gửi rupa_mask và grayscale)
-        # B_channel (Mùi amip) đã chuyển về C++, Python gửi mảng 0
-        b_channel_stub = np.zeros_like(gray)
-        rgb_int32 = cv2.merge([face_binary, gray, b_channel_stub]).astype(np.int32)
-        if eye_process and eye_process.poll() is None:
-            eye_process.stdin.write(rgb_int32.tobytes())
-            eye_process.stdin.flush()
-        
-        # [EVO-42] Tái sinh mặt đất: C++ sẽ tự làm
+        # [HUD] Frame nền đen tuyệt đối vì Python không còn ảnh gốc
+        black_frame = np.zeros((MAP_H, MAP_W, 3), dtype=np.uint8)
         
         # Vẽ HUD và Logs
-        hud = renderer.render(resized, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel, ch_food, ch_necro, ch_toxin, ch_ant, ch_water)
+        hud = renderer.render(black_frame, membrane_rgba, water_data, citta_active_cells, citta_tension, citta_reserve, citta_size, citta_gen, citta_logs, current_input, debug_sobel, ch_food, ch_necro, ch_toxin, ch_ant, ch_water)
         
-        cv2.imshow('Citta HUD (Kho Hanh)', hud)
+        renderer.show('Citta HUD (Kho Hanh)', hud)
         
-        # Lắng nghe gõ phím
-        key = cv2.waitKey(1) & 255
+        # Lắng nghe gõ phím thông qua renderer
+        key = renderer.waitKey(1)
         if key == 27 or key == ord('`'):
             break
         elif key == ord('c'):
             os.makedirs("state/snapshots", exist_ok=True)
             filename = f"state/snapshots/citta_capture_{int(time.time())}.jpg"
-            cv2.imwrite(filename, resized)
+            renderer.save_image(filename, hud)
             citta_logs.append(f"DA CHUP ANH: {filename}")
         elif key == ord('s'):
             debug_sobel = not debug_sobel
@@ -265,9 +255,7 @@ def main():
     import gc
     gc.collect() # Force garbage collection để giải phóng toàn bộ memory views
         
-    vision.cleanup()
-
-    cv2.destroyAllWindows()
+    renderer.destroy_all()
 
 if __name__ == "__main__":
     main()

@@ -14,6 +14,7 @@ extern "C" {
 
 extern unsigned char *g_loka_map;
 extern unsigned char *g_telemetry_map;
+extern int *g_weather_map;
 extern int g_mmap_retry_counter;
 
 #ifdef __cplusplus

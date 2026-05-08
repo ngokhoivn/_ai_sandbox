@@ -13,6 +13,7 @@ extern "C" {
 // Biến toàn cục MMAP dùng chung cho toàn bộ Lục Căn và Cơ Bắp
 unsigned char *g_loka_map = (unsigned char *)-1;
 unsigned char *g_telemetry_map = 0;
+int *g_weather_map = 0;
 int g_mmap_retry_counter = 0;
 
 #define MMAP_RETRY_INTERVAL 1000
@@ -37,6 +38,15 @@ static void init_telemetry_actual(int fd) {
     zen_abi_close(fd);
 }
 
+static void init_weather_noop(int fd) {}
+static void init_weather_actual(int fd) {
+    zen_abi_ftruncate(fd, 8); // 2 int32_t = 8 bytes
+    g_weather_map = (int *)zen_abi_mmap(0, 8,
+                        ZEN_PROT_READ | ZEN_PROT_WRITE,
+                        ZEN_MAP_SHARED, fd, 0);
+    zen_abi_close(fd);
+}
+
 void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
   (void)max_cells;
   (void)retina_ptr;
@@ -55,6 +65,11 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
   int tele_fd = zen_abi_open("/dev/shm/citta_telemetry.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
   void (*fns[2])(int) = { init_telemetry_noop, init_telemetry_actual };
   fns[(tele_fd > 0) & 1](tele_fd);
+
+  // [NEW] Weather SHM (Động Đất)
+  int weather_fd = zen_abi_open("/dev/shm/citta_weather.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
+  void (*wfns[2])(int) = { init_weather_noop, init_weather_actual };
+  wfns[(weather_fd > 0) & 1](weather_fd);
 }
 
 int kaya_cakkhu_get_mass(int cell_idx) {

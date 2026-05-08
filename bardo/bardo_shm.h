@@ -32,6 +32,10 @@
 #define LOKA_A_PHERO 3  // Mùi (Bức Xạ)
 #define LOKA_W_SPAWN 4  // Hạt phân bào (Điện)
 
+#ifdef __cplusplus
+static_assert(LOKA_CHANNELS == 5, "[INV-MAYA-018] TRONG TOI: Ranh Gioi Ngu Nghia bi pha vo! Cấm thêm kênh Label/String. Loka chỉ được phép có 5 kênh Nhiệt Động Học.");
+#endif
+
 // ============================================================================
 // 2. COMPUTED MACROS (tính từ hằng số SSOT — không hard-code)
 // ============================================================================

@@ -87,6 +87,16 @@ void kaya_kamma_ca_step() {
     int flow_x = kaya_formula_oculomotor_flow(saccade_dx);
     int flow_y = kaya_formula_oculomotor_flow(saccade_dy);
 
+    // [MỚI] CỘNG HƯỞNG ĐỘNG ĐẤT TỪ GIA TỐC KẾ NGOẠI VI (Scale Normalization O(1))
+    static int dummy_weather[2] = {0, 0};
+    long valid_weather = -((long)g_weather_map != 0);
+    int* weather = (int*)(((long)g_weather_map & valid_weather) | ((long)dummy_weather & ~valid_weather));
+    
+    int weather_drift_x = weather[0] >> 4; // Chuẩn hóa tỷ lệ: Gió tạt không đè bẹp Mắt
+    int weather_drift_y = weather[1] >> 4;
+    flow_x += weather_drift_x;
+    flow_y += weather_drift_y;
+
     // ════════════════════════════════════════════════════════════
     // PHA 1: TRƯỜNG NHIỆT ĐỘNG (PDEs SOLVER O(1))
     // ════════════════════════════════════════════════════════════

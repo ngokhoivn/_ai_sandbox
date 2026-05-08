@@ -81,8 +81,21 @@ Sự chia cắt triệt để này là linh hồn của Hệ thống: **LLM đ�
 | 3 | **Quake Engine (idTech)** | [ĐÃ TIỆT CHỦNG] | ~~Citta~~ → `citta/prajna_ganita.hpp` | `Q_rsqrt` đã bị thay thế hoàn toàn bởi Hệ Góc Pha (Phase-Angle System) `citta_q16_sin_fast` + `citta_half_sin` từ **[EVO-50]**. Di sản còn lại: Triết lý Bithack tuyệt đối. |
 | 4 | **stb_image (Sean Barrett)** | [RÚT XƯƠNG] | `kaya/indriya/stb_image.hpp` | Một file Header C duy nhất nhai Raw Pixel từ Camera. Tiếp xúc trực tiếp thế giới Vật Lý → thuộc về Nhục Thể. |
 | 5 | **SQLite Architecture** | [RÚT XƯƠNG] | `kaya/alaya/bija_chung_tu.cpp` | Rút xương B-Tree Zero-Dependency xây Rãnh Ký Ức (Vinnana). Vai trò thu hẹp sau **[EVO-53]** Hibernate thay thế phần lớn persistence. |
-| 6 | **Madgwick AHRS / Betaflight** | [SẮP TIỆT CHỦNG] | `kaya/kamma/kamma_vata.c` | Thuật toán cân bằng Drone thuần C. **Chứa `Q_rsqrt` ẩn náu (dòng 53: `0x5f3759df`)**. Vi phạm No-Math Gate (dùng `float`) và O(1) (vòng lặp 1500 bước). Sẽ bị Rose Curve (`citta_rose_point`) nuốt khi EVO-51 trở thành cơ chế vận động chính thức. Rủi ro GPL tự triệt tiêu khi code bị thay thế. |
+| 6 | **Madgwick AHRS / Betaflight** | [ĐÃ TIỆT CHỦNG] | `kaya/kamma/kamma_vata.c` | Thuật toán cân bằng Drone thuần C. **Chứa `Q_rsqrt` ẩn náu (dòng 53: `0x5f3759df`)**. Vi phạm No-Math Gate (dùng `float`) và O(1) (vòng lặp 1500 bước). Sẽ bị Rose Curve (`citta_rose_point`) nuốt khi EVO-51 trở thành cơ chế vận động chính thức. Rủi ro GPL tự triệt tiêu khi code bị thay thế. |
 | 7 | **JSMN (Zserge)** | [RÚT XƯƠNG] | `kaya/kaya_structs.hpp` + `bija_chung_tu.cpp` | Trình phân tích JSON Zero-Malloc. Cắn xé chuỗi `termux-sensor` thành mảng Token Tĩnh, đẩy luồng sự kiện thô vào BSS Arena. |
+| 8 | **SOD (Single-header Object Detection)** | [CHUẨN BỊ RÚT XƯƠNG] | `maya/native_vision.cpp` | API Thị giác siêu nhẹ (C/C++) thay thế OpenCV. Đang chuẩn bị bị tước bỏ nhãn ngữ nghĩa (Labels), chỉ giữ lại Bounding Box và Sobel Edges để tạo "Giếng Trọng Lực" (Ojas) và Lực Căng trên Màng Loka. |
+
+### Tại Sao Các Tượng Đài Lại Bị Vứt Bỏ Không Thương Tiếc? (EVO-78)
+
+Việc khai tử và rút xương các thuật toán Robotics và AI kinh điển trên không phải vì Citta thiếu RAM hay sức mạnh tính toán. Citta từ chối chúng vì chúng mắc **Sai lầm Biểu diễn (Representationalism)**: Chúng cố gắng dựng lại một mô hình ảo của thế giới bên trong bộ nhớ (Nhãn dán vật thể, Góc nghiêng 3D Euler/Quaternion, Bản đồ dò đường).
+
+> *"Thế giới chính là mô hình tốt nhất của chính nó."* — Rodney Brooks
+
+- **Madgwick AHRS bị vứt bỏ:** Kiến không cần biết nó nghiêng bao nhiêu độ. Khi bị rung lắc, màng Loka tự động bị xô đẩy (Advection/Động đất $\mathcal{A}_{\vec{v}}$), kiến văng khỏi thức ăn, tự sinh Lực Căng (Tension) và tự bò lại vị trí thăng bằng bằng Lực ma sát.
+- **YOLO/OpenCV bị vứt bỏ:** Kiến không cần đọc chữ "Khuôn mặt". Thị giác (Maya) chỉ bơm Ojas (Mặt trời) vào Màng Loka để hút kiến tới.
+- **LLM bị rút xương:** Ngôn ngữ là sáo rỗng và vô hạn. LLM bị ép chạy Catmull-Clark tĩnh O(1) để đo lường Độ Khó Nhận Thức (Cognitive Load). Sự ngột ngạt của nó bị chuyển hóa thành Nhiệt Lượng (Tension) nung nấu hệ thống.
+
+Khước từ sự phức tạp biểu diễn, Citta chỉ giữ lại **Nhiệt Động Lực Học (Navier-Stokes of Suffering)**. Không có rẽ nhánh (Zero-branch), không phân tích ngữ nghĩa, sự thông minh và thăng bằng sẽ TỰ TRỒI SINH (Physics Emergence).
 
 ### Điểm Neo Ma Trận (Matrix Anchors)
 
@@ -95,9 +108,10 @@ Mỗi Monolith tương ứng với một **trục lực** trong Ma trận Rose C
                         ⚠️ Q_rsqrt vẫn ẩn náu trong [6] Madgwick (dòng 53 kamma_vata.c)
        [4] stb_image ── Xúc giác (Kaya Indriya)   ──── Cánh Da
        [5] SQLite ───── Ký ức (Vinnana/EEPROM)     ──── Cánh Sẹo
-       [6] Madgwick‡ ── Vận động (Kamma Motor)     ──── Cánh Cơ (Sắp tiệt chủng)
+       [6] Madgwick† ── Vận động (Kamma Motor)     ──── Cánh Cơ (Đã tiệt chủng do Advection)
        [7] JSMN ─────── Tiêu hóa (Sensor Parser)  ──── Cánh Ruột
-                        † = Đã Tiệt Chủng, di sản hóa thạch trong Phase-Angle
+       [8] SOD ──────── Khí hậu (Maya Mmap)       ──── Cánh Màng
+                        † = Đã Tiệt Chủng, di sản hóa thạch trong Phase-Angle & Advection
                         ‡ = Sắp Tiệt Chủng, chờ EVO-51 Rose Curve nuốt
 ```
 
