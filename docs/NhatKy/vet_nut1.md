@@ -138,3 +138,9 @@ Khi đọc EVO-78, GPT tiếp tục tung ra 3 mũi dùi phản biện về "Trư
    - **Bác bỏ:** GPT không hiểu Toán học C++! 4 "nguồn" đó không phải phép Cộng, chúng là một chuỗi **phép Nhân bị Clamp** (`filtered = raw * sat * temp * ISO`). Tín hiệu có bơm đến đâu cũng bị chém tại 128. Trong khi đó, nguồn Rút (Decay) là **Hàm Mũ (Geometric Progression)** trừ đi 25% khối lượng mỗi tick. Loka vĩnh viễn là một hệ Tản Nhiệt (Dissipative System), tuyệt đối không bao giờ dương năng lượng!
 
 Hệ thống đã chính thức thoát khỏi trạng thái "Giả chết giả sống". Entropy đã được bảo toàn và bảo vệ chặt chẽ!
+
+#### 8. Lỗ Hổng Ma Trận EVO-77 (Vật lý vô cơ vs Sinh thái trồi sinh)
+Khi đối chiếu Ma trận 6x6 của EVO-77 với thực thể Amip (EVO-71) và Tảo (EVO-70), hệ thống lộ ra 3 vết nứt lớn vì chỉ mô phỏng lực vật lý tuyến tính mà bỏ qua Hóa học Sinh thái:
+1. **Nghịch lý Bóng Râm:** EVO-77 cho rằng Ojas (R) vĩnh viễn nướng chín Nước (B). Nhưng EVO-70 chứng minh khi R bão hòa thành Tảo, nó ném Bóng Râm bảo vệ Nước. (Quan hệ phi tuyến).
+2. **Dung môi Sinh mệnh:** EVO-77 cho rằng Nước (B) chỉ dập tắt Ojas (R). Sự thật, Nước là Dung môi (Xúc tác) bắt buộc để Xác chết (G) rữa nát và tái sinh thành Ojas (R).
+3. **Sinh thái Xác thối (Necromass Ecology):** EVO-77 ghi Amip (W) sinh ra G qua "Bẻ gãy Mitosis". Sự thật, G (Xác chết) sinh ra từ Apoptosis (Chết đói) và Density Crush (Bị đè bẹp do bùng nổ dân số). Vòng lặp vĩnh cửu `R → W → G → R` bị đứt gãy trong ma trận vô cơ.

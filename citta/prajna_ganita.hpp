@@ -8,7 +8,10 @@
 #pragma GCC diagnostic ignored "-Wunused-variable"
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 #ifdef __cplusplus
+  #define CITTA_CONSTEXPR constexpr
 extern "C" {
+#else
+  #define CITTA_CONSTEXPR
 #endif
 
 typedef signed char int8_t;
@@ -24,7 +27,7 @@ typedef unsigned long long uint64_t;
 // AXIOM 51: SAMATA EQUATION (Phương Trình Nhất Nguyên / The Isomorphic Mask)
 // Mọi sự rẽ nhánh (If/Else) đều bị cắn nuốt bởi Mạng Che Đại Số.
 // =========================================================================
-static inline int32_t citta_select(int32_t condition, int32_t true_val,
+static inline CITTA_CONSTEXPR int32_t citta_select(int32_t condition, int32_t true_val,
                                    int32_t false_val) {
   int32_t mask =
       -(condition != 0); // O(1) Mask-based select (0xFFFFFFFF or 0x00000000)
@@ -159,7 +162,7 @@ static inline unsigned long long citta_void_padding_ull(unsigned long long x) {
 static inline int32_t citta_max(int32_t a, int32_t b) {
   return citta_select(a >= b, a, b);
 }
-static inline int32_t citta_min(int32_t a, int32_t b) {
+static inline CITTA_CONSTEXPR int32_t citta_min(int32_t a, int32_t b) {
   return citta_select(a <= b, a, b);
 }
 
@@ -505,8 +508,76 @@ static inline void citta_advection_1d(int32_t dest_pos, int32_t velocity, int32_
     *safe_src = citta_min(clamped_left, max_pos - 1);
 }
 
+// =========================================================================
+// AIP9: UNIVERSAL MEMBRANE EQUATION (Phương Trình Màng Phổ Quát - Mở rộng Sinh thái)
+// =========================================================================
+
+// 2. R_lambda (Hóa Sinh / Reaction Tensor)
+// 2.1. Phân hủy Sinh mệnh (G x B -> R). Nước B làm xúc tác.
+// [INV-CORE-123 Fix] Sử dụng citta_min thay vì nhân phi tuyến để giới hạn phản ứng.
+static inline CITTA_CONSTEXPR int32_t citta_aip9_reaction_decomposition(int32_t current_r, int32_t g_necro, int32_t b_water, int32_t shift) {
+    int32_t catalyst = citta_min(g_necro, b_water) >> shift;
+    int32_t sum = current_r + catalyst;
+    return citta_select(sum > 0xFF, 0xFF, sum); // [ALGEBRA_CONST] Bão hòa Ojas
+}
+
+// Hàm bổ trợ Bảo Toàn Khối Lượng (Mass Conservation) cho Xác Thối (G)
+static inline CITTA_CONSTEXPR int32_t citta_aip9_reaction_decomposition_loss(int32_t current_g, int32_t b_water, int32_t shift) {
+    int32_t catalyst = citta_min(current_g, b_water) >> shift;
+    int32_t next_g = current_g - catalyst;
+    return citta_select(next_g < 0, 0, next_g);
+}
+
+// 2.2. Bốc hơi (R đốt B). Tia Bóng Râm cản trở R.
+static inline CITTA_CONSTEXPR int32_t citta_aip9_reaction_evaporation(int32_t current_b, int32_t r_heat, int32_t shadow_ray, int32_t shift) {
+    int32_t net_heat = r_heat - shadow_ray;
+    int32_t is_hot = -(net_heat > 0);
+    int32_t burn = (net_heat >> shift) & is_hot;
+    int32_t next_b = current_b - burn;
+    return citta_select(next_b < 0, 0, next_b);
+}
+
+// 3. A_v (Dịch Chuyển / Advection Tensor)
+// Trượt Tia Bóng Râm (Shadow Ray). Ánh sáng chiếu tạt ngang ném bóng râm của Tảo đi xa.
+// Trả về shadow_ray mang sang pixel tiếp theo.
+static inline CITTA_CONSTEXPR int32_t citta_aip9_advection_shadow(int32_t incoming_shadow, int32_t local_r, int32_t shadow_decay) {
+    int32_t is_dense_algae = -(local_r > incoming_shadow);
+    int32_t decaying_shadow = incoming_shadow - shadow_decay;
+    int32_t safe_decay = citta_select(decaying_shadow < 0, 0, decaying_shadow);
+    return (local_r & is_dense_algae) | (safe_decay & ~is_dense_algae);
+}
+
 #ifdef __cplusplus
 }
+
+// =========================================================================
+// [COMPILE-TIME PHYSICS AUDIT] - Toán học Màng Phổ Quát AIP9
+// Kiểm toán bằng Static Assert (Luật R.2)
+// =========================================================================
+
+// Kiểm toán 1: Lực Cản Bốc Hơi (Shadow Ray cản r_heat)
+constexpr int32_t TEST_EVAP_R = 100; // [ALGEBRA_CONST]
+constexpr int32_t TEST_EVAP_H = 80;  // [ALGEBRA_CONST]
+static_assert(citta_aip9_reaction_evaporation(TEST_EVAP_R, TEST_EVAP_H, TEST_EVAP_H, 0) == TEST_EVAP_R, "Bóng râm phải triệt tiêu 100% Nhiệt");
+
+// Kiểm toán 2: Bão Hòa Sinh Mệnh (Capped Ojas)
+constexpr int32_t TEST_DECOMP_R = 200; // [ALGEBRA_CONST]
+constexpr int32_t TEST_DECOMP_G = 128;  // [ALGEBRA_CONST]
+constexpr int32_t TEST_DECOMP_SHIFT = 0; // [ALGEBRA_CONST]
+constexpr int32_t TEST_DECOMP_MAX = 0xFF; // [ALGEBRA_CONST]
+static_assert(citta_aip9_reaction_decomposition(TEST_DECOMP_R, TEST_DECOMP_G, TEST_DECOMP_G, TEST_DECOMP_SHIFT) == TEST_DECOMP_MAX, "Ojas phải bị bão hòa ở mức 255 (0xFF)");
+
+// Kiểm toán 3: Khởi tạo lại Bóng Râm (Mật độ Tảo ném bóng)
+constexpr int32_t TEST_MOTHER_TREE = 255; // [ALGEBRA_CONST]
+constexpr int32_t TEST_SHADOW_IN = 50; // [ALGEBRA_CONST]
+constexpr int32_t TEST_DECAY = 10; // [ALGEBRA_CONST]
+static_assert(citta_aip9_advection_shadow(TEST_SHADOW_IN, TEST_MOTHER_TREE, TEST_DECAY) == TEST_MOTHER_TREE, "Bóng râm phải bị tái khởi tạo bởi Mother Tree (Tảo Bão Hòa)");
+
+// Kiểm toán 4: Suy hao Bóng râm khi không gặp Tảo
+constexpr int32_t TEST_EMPTY = 0; // [ALGEBRA_CONST]
+constexpr int32_t TEST_SHADOW_OUT = 40; // [ALGEBRA_CONST]
+static_assert(citta_aip9_advection_shadow(TEST_SHADOW_IN, TEST_EMPTY, TEST_DECAY) == TEST_SHADOW_OUT, "Bóng râm trượt qua khoảng không phải bị suy hao");
+
 #endif
 
 #endif // ZEN_ALGEBRA_HPP

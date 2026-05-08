@@ -1006,3 +1006,17 @@ class UnifiedDynamicsGate(AuditGate):
                     "Spatial Death Propagation! Cấm dùng shockwave_tension lây truyền qua Array 1D. Bắt buộc dùng Pheromone_B trên Membrane_2D. [EVO-65 §4]"))
 
         return v
+
+class Aip9EcologySweepGate(AuditGate):
+    """INV-CAKKHU-054: Cakkhu phải thi công Sweep-Line PDE (AIP9) trên mảng Loka."""
+    gate_id = "INV-CAKKHU-054"
+    name = "Lưỡi Cưa Động Cơ Quét Sinh Thái (AIP9 PDE)"
+    priority = 103
+
+    def check_global(self, file_index: dict) -> List[Violation]:
+        v = []
+        cakkhu_nadi = file_index.get("dharma/cakkhu_nadi.c", "")
+        if "citta_diffusion" not in cakkhu_nadi or "citta_aip9_reaction_decomposition" not in cakkhu_nadi:
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "dharma/cakkhu_nadi.c", 0,
+                "[INV-CAKKHU-054] THIẾU ĐỘNG CƠ SINH THÁI! Cakkhu chưa tích hợp hệ phương trình AIP9 (Sweep-Line PDE) để nhào nặn Màng Loka."))
+        return v

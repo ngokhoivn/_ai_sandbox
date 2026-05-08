@@ -126,11 +126,53 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h,
   }
 }
 
+// ĐỘNG CƠ QUÉT SINH THÁI (AIP9 SWEEP-LINE PDE)
+void citta_membrane_sweep_line(uint8_t *loka, int w, int h) {
+    for (int y = 0; y < h - 1; y++) {
+        // Khởi tạo tia bóng râm từ rìa trái (Tạt ngang)
+        int32_t incoming_shadow = 0;
+        
+        for (int x = 0; x < w - 1; x++) {
+            int idx = (y * w + x) * 5;
+            int32_t r = loka[idx + 0]; // Ojas
+            int32_t g = loka[idx + 1]; // Necromass
+            int32_t b = loka[idx + 2]; // Water
+            
+            // 1. Phản ứng (Reaction) - CÚP CẦU DAO NĂNG LƯỢNG VÔ HẠN
+            int32_t new_r = citta_aip9_reaction_decomposition(r, g, b, 2);
+            g = citta_aip9_reaction_decomposition_loss(g, b, 2);
+            r = new_r;
+            b = citta_aip9_reaction_evaporation(b, r, incoming_shadow, 3);
+            
+            // 2. Khuếch tán (Diffusion) - Nước chảy lan
+            int right_idx = (y * w + x + 1) * 5;
+            int32_t flow_x = citta_diffusion(b, loka[right_idx + 2], 2);
+            b -= flow_x;
+            loka[right_idx + 2] += flow_x;
+
+            int down_idx = ((y + 1) * w + x) * 5;
+            int32_t flow_y = citta_diffusion(b, loka[down_idx + 2], 2);
+            b -= flow_y;
+            loka[down_idx + 2] += flow_y;
+            
+            // 3. Dịch chuyển tia Bóng râm (Advection)
+            incoming_shadow = citta_aip9_advection_shadow(incoming_shadow, r, 5);
+            
+            // Lưu trạng thái
+            loka[idx + 0] = (uint8_t)r;
+            loka[idx + 1] = (uint8_t)g;
+            loka[idx + 2] = (uint8_t)b;
+        }
+    }
+}
+
 // 4. HÀM CHỦ QUANG HỢP ĐIỂM ẢNH
 void citta_phototropism_sense(int32_t *vision_buffer, int w, int h,
                               uint8_t *out_loka_matrix) {
   // Luôn gọi — caller BẮT BUỘC truyền buffer hợp lệ. Không rẽ nhánh.
   citta_extract_pheromone_map_native(vision_buffer, w, h, out_loka_matrix);
+  // Khởi động cuồng phong sinh thái
+  citta_membrane_sweep_line(out_loka_matrix, w, h);
 }
 
 // [EVO-77 §9] Bounded Instability - Cổng xả STDOUT với Double Sync
