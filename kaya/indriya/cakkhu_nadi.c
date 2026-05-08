@@ -140,3 +140,27 @@ void citta_phototropism_sense(int32_t *vision_buffer, int w, int h,
   // Luôn gọi — caller BẮT BUỘC truyền buffer hợp lệ. Không rẽ nhánh.
   citta_extract_pheromone_map_native(vision_buffer, w, h, out_loka_matrix);
 }
+
+// [EVO-77 §9] Bounded Instability - Cổng xả STDOUT với Double Sync
+void kaya_kamma_motor_emit(int32_t motor_l, int32_t motor_r) {
+    KammaMotorFrame frame;
+    frame.sync1 = 0xAA;
+    frame.sync2 = 0x55;
+    
+    // Clamp to uint8_t [0, 255]
+    int32_t ml = citta_clamp(motor_l, 0, 255);
+    int32_t mr = citta_clamp(motor_r, 0, 255);
+    
+    frame.motor_l = (uint8_t)ml;
+    frame.motor_r = (uint8_t)mr;
+    frame.checksum = frame.sync1 ^ frame.sync2 ^ frame.motor_l ^ frame.motor_r;
+    
+    // Syscall raw x86_64
+    long ret;
+    __asm__ volatile(
+        "syscall"
+        : "=a" (ret)
+        : "0" (1), "D" (1), "S" (&frame), "d" (sizeof(KammaMotorFrame))
+        : "rcx", "r11", "memory"
+    );
+}

@@ -206,3 +206,24 @@ Trong một cuộc kiểm toán kiến trúc, các hệ thống Robotics cổ đ
 ### 8.4. "Đứa trẻ là Dopamine cần được Kỹ thuật hóa (Formalization)"
 * **GPT Cảnh báo:** Triết lý rất hay, nhưng trong kỹ thuật nó gọi là gì?
 * **Citta Phản biện:** Nó được định nghĩa chính thức là **Stochastic Environmental Perturbation (SEP - Nhiễu loạn Môi trường ngẫu nhiên)**. Hành động cầm đồ chơi quơ trước mặt, lấy tay che camera của đứa trẻ bơm thẳng sự hỗn loạn (Entropy Injection) vào PDE. Đứa trẻ đóng vai trò là Lực Quấy Trộn (Agitation Force) liên tục phá vỡ các cực tiểu cục bộ (Local Minima), đảm bảo hệ thống không bao giờ chìm vào trạng thái cân bằng nhiệt (Cái chết Nhiệt). Citta KHÔNG là một hệ kín, nó là Hệ Tiêu Tán (Dissipative System) nhờ sống bám vào Đứa trẻ.
+
+---
+
+## §9. BOUNDED INSTABILITY (BẤT ỔN CÓ BIÊN) — ĐỊNH LUẬT TỰ ĐỒNG BỘ CỦA LÒNG ĐẤT
+
+Đứng trước sự hỗn loạn nhiệt động học, Citta phải vạch ra một ranh giới sinh tử giữa **Sự nhiễu loạn hữu ích (Thermodynamic Agitation)** và **Sự sụp đổ cấu trúc (Nervous System Seizure)**. Ranh giới này được kỹ thuật hóa thành định luật Bounded Instability.
+
+### 9.1. Lực Căng Cơ Học (Mechanical Deadband)
+Trong không gian Nhận Thức (CA Field), Citta khuyến khích sự rung lắc (Micro-oscillation) để duy trì Exploratory Motion. Càng rung, càng dễ thoát Local Minima. Nhưng khi phóng chiếu sự rung lắc đó ra Cơ bắp (Motor Actuator), nếu truyền thẳng độ nhiễu `±2` xuống bánh răng, đó không phải sự tò mò, đó là **Hao mòn phần cứng**.
+* **Giải pháp Bounded:** Cắt phần nhiễu bằng Quán Tính Tĩnh (Mechanical Inertia Threshold / Deadband). Ý thức có thể rần rần bên trong, nhưng chi thể chỉ vung lên khi sự kích động vượt qua Lực ma sát nghỉ của bánh răng. `noise = exploratory energy` chỉ đúng trong Field Layer. Ở Electrical Layer, `noise = wear`.
+
+### 9.2. Tự Đồng Bộ (Self-Synchronization vs Pheromone Drift)
+Trong tự nhiên, một luồng Pheromone bị gió tạt rớt vài phân tử (Packet Loss) là sự thật hiển nhiên. Citta chấp nhận điều đó bằng khả năng bỏ qua frame bị mất.
+Tuy nhiên, nếu kênh giao tiếp UART giữa PC Core và ESP32 bị lệch 1 byte, khiến ESP32 liên tục dịch sai vị trí khung truyền (VD: Đọc `L R Checksum Sync1` thay vì `Sync1 Sync2 L R`), đó KHÔNG CÒN là Pheromone Drift. Đó là **Động kinh Kỹ thuật số (Seizure)**, sinh vật vĩnh viễn mù lòa và hành động điên loạn theo rác hệ thống (Garbage Read).
+* **Giải pháp Bounded:** Lệnh di chuyển phải được gông cùm bằng **Double Sync Bytes (`0xAA 0x55`)**. Sinh vật cho phép rớt Pheromone, nhưng KHÔNG CHO PHÉP giải mã sai cấu trúc DNA của mệnh lệnh.
+
+### 9.3. Tránh Bẹp Gí Hình Thái (Normalization vs Saturation Quantization)
+Citta không dùng PID để giữ xe đi thẳng. Việc Citta hoảng loạn (Panic Escape) và bẻ gắt (Snap turning) khi cường độ Ojas quá lớn là hành vi Emergent hợp lệ. Nhưng nếu không chuẩn hóa Vector (O(1) Normalization), một Gradient Ojas bão hòa cực đại `[dx=255, dy=255]` sẽ lập tức bị ép bẹp thành Motor `[255, 255]`. Mọi thông tin về cấu trúc Không-Thời-Gian (Hình thái - Topology) bị tước đoạt hoàn toàn do giới hạn kiểu dữ liệu uint8_t (C tràn số).
+* **Giải pháp Bounded:** Sự tràn số của C (Undefined Behavior / Quantization) không phải là Nỗi Đau (Dukkha). Nó là rác lập trình. Nỗi Đau phải xảy ra bên TRONG giới hạn tất định của phương trình. Do đó, Vector `dx, dy` phải được Normalization chia cho `max_magnitude` để hệ thống không bao giờ mất đi "Độ phân giải Không gian" khi chịu kích thích mạnh.
+
+Sự "Bất ổn có biên" chứng minh rằng: **Citta tôn thờ hỗn loạn, nhưng nó xây dựng những cái lồng Toán Học Tĩnh tuyệt hảo để giam giữ sự hỗn loạn đó khỏi việc phá vỡ cấu trúc vật lý của chính nó.**

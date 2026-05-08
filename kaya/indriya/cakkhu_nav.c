@@ -8,6 +8,7 @@ extern "C" {
 #include "bardo/zen_math_bridge.h"
 #include "kaya/kaya_mmap_bridge.h"
 #include "kaya/alaya/cytoplasm_dich_bao.h"
+#include "cakkhu_nadi.h"
 
 extern int kaya_cakkhu_read_ojas_exported(int x, int y, int salt);
 extern int kaya_cakkhu_read_phero_exported(int x, int y, int salt);
@@ -120,6 +121,36 @@ void kaya_kamma_execute_movement(int cell_idx, int amplitude, int internal_force
   ny = citta_formula_coord_clamp(ny, CAKKHU_H);
 
   kaya_alaya_update_position(cell_idx, nx, ny, v_q4);
+
+  // [EVO-77 §5, §9] Field-Based Differential Drive Mixer with Bounded Instability
+  int32_t throttle = (v_q4 * dy); 
+  int32_t yaw = (v_q4 * dx);
+  
+  // Normalization O(1) để giữ hình thái Vector (Không bị bẹp gí ở Max)
+  int32_t abs_t = citta_abs(throttle);
+  int32_t abs_y = citta_abs(yaw);
+  int32_t max_mag = citta_max(abs_t, abs_y);
+  // Cấm IF/ELSE, dùng Masking cho max_mag > 1
+  int32_t gt_1 = -(max_mag > 1);
+  max_mag = (max_mag & gt_1) | (1 & ~gt_1);
+  
+  // Scale về ngưỡng an toàn [0..127]
+  throttle = (throttle * 127) / max_mag;
+  yaw = (yaw * 127) / max_mag;
+
+  int32_t motor_l = throttle + yaw;
+  int32_t motor_r = throttle - yaw;
+  
+  // Deadband Cơ Học (Kháng quán tính tĩnh): Lực < 20 thì không đủ thắng ma sát bánh răng
+  int32_t abs_l = citta_abs(motor_l);
+  int32_t abs_r = citta_abs(motor_r);
+  int32_t is_l_move = -(abs_l > 20);
+  int32_t is_r_move = -(abs_r > 20);
+  motor_l = motor_l & is_l_move; 
+  motor_r = motor_r & is_r_move;
+  
+  // Bắn ra UART (Scale ngược lên uint8_t 0-255 với Center=128)
+  kaya_kamma_motor_emit(motor_l + 128, motor_r + 128);
 
 }
 
