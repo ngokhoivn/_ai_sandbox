@@ -461,13 +461,13 @@ class FrictionFieldAuditGate(AuditGate):
     
     def check_global(self, file_index: dict) -> List[Violation]:
         v = []
-        nadi = file_index.get("khandha/indriya/cakkhu_nadi.c", "")
+        nadi = file_index.get("dharma/cakkhu_nadi.c", "")
         if "citta_extract_pheromone_map_native" not in nadi:
-            v.append(Violation(self.gate_id, "HOẠI TỬ", "khandha/indriya/cakkhu_nadi.c", 0, "Chưa thiết kế Lưỡi dao trích xuất Trường Ma Sát Native Resolution!"))
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "dharma/cakkhu_nadi.c", 0, "Chưa thiết kế Lưỡi dao trích xuất Trường Ma Sát Native Resolution!"))
             
-        bardo = file_index.get("khandha/indriya/cakkhu_bardo.c", "")
+        bardo = file_index.get("dharma/cakkhu_bardo.c", "")
         if "citta_loka.bin" not in bardo:
-            v.append(Violation(self.gate_id, "HOẠI TỬ", "khandha/indriya/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Loka (citta_loka.bin) qua mmap!"))
+            v.append(Violation(self.gate_id, "HOẠI TỬ", "dharma/cakkhu_bardo.c", 0, "Cửa Ngõ chưa mở mảng Loka (citta_loka.bin) qua mmap!"))
             
         gateway = file_index.get("maya/bardo_daemon.py", "")
         if 'citta_loka.bin' not in gateway:
@@ -527,7 +527,7 @@ class SSOTRegistryAuditGate(AuditGate):
                     v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1, 
                         "Phá vỡ SSOT! Hardcode các chỉ số Pheromone (255.0, 31, >> 2). Bắt buộc phải đọc từ MATRIX['BARDO']."))
         
-        if file_path == "khandha/indriya/cakkhu_stub.c":
+        if file_path == "dharma/cakkhu_stub.c":
             for i, line in enumerate(content_lines):
                 stripped = line.strip()
                 if stripped.startswith('//'): continue
@@ -548,7 +548,7 @@ class IndriyaSpacialPurityGate(AuditGate):
     
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         v = []
-        if file_path.startswith("khandha/indriya/") and file_path.endswith((".c", ".h")):
+        if (file_path.startswith("dharma/") and not file_path.startswith("dharma/alaya_") and not file_path.startswith("dharma/pratitya_")) and file_path.endswith((".c", ".h")):
             for i, line in enumerate(content_lines):
                 # Phát hiện khai báo trạng thái x, y, mass bên trong Lục Căn
                 if re.search(r'\b(short|int|unsigned\s+short|unsigned\s+char|float|double)\s+(x|y|mass|is_pacemaker|last_step)\s*;', line) and not line.strip().startswith("//"):
@@ -570,9 +570,9 @@ class DeathPacemakerAuditGate(AuditGate):
 
         # Kiểm tra 3 hàm phải reset is_pacemaker
         targets = [
-            ("kaya_alaya_unregister", "Tế bào chết KHÔNG bị tước vương miện"),
-            ("kaya_alaya_spawn_child", "Tế bào đầu thai KHÔNG bị tẩy vương miện"),
-            ("kaya_alaya_init", "Init KHÔNG gán is_pacemaker=0, SHM persist giữ rác"),
+            ("alaya_unregister", "Tế bào chết KHÔNG bị tước vương miện"),
+            ("alaya_spawn_child", "Tế bào đầu thai KHÔNG bị tẩy vương miện"),
+            ("alaya_init", "Init KHÔNG gán is_pacemaker=0, SHM persist giữ rác"),
         ]
         for func_name, msg in targets:
             in_func = False
@@ -606,7 +606,7 @@ class IndriyaOjasPurityGate(AuditGate):
         v = []
         
         # === GATE F2 + F8: Kiểm tra cakkhu_nadi.c ===
-        if file_path == "khandha/indriya/cakkhu_nadi.c":
+        if file_path == "dharma/cakkhu_nadi.c":
             for i, line in enumerate(content_lines):
                 stripped = line.strip()
                 if stripped.startswith('//'): continue
@@ -635,7 +635,7 @@ class IndriyaOjasPurityGate(AuditGate):
                         "trực tiếp vào Ojas. BẮT BUỘC dùng masked_gray = bitwise_and(raw_gray, face_mask)."))
         
         # === GATE SB-E: Chặn thoái hóa — CẤM đọc kênh R (face) làm Ojas trực tiếp ===
-        if file_path == "khandha/indriya/cakkhu_nadi.c":
+        if file_path == "dharma/cakkhu_nadi.c":
             for i, line in enumerate(content_lines):
                 stripped = line.strip()
                 if stripped.startswith('//'): continue
@@ -654,7 +654,7 @@ class IndriyaPoliticalPurityGate(AuditGate):
     
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         v = []
-        if file_path.startswith("khandha/indriya/") and file_path.endswith(".c"):
+        if (file_path.startswith("dharma/") and not file_path.startswith("dharma/alaya_") and not file_path.startswith("dharma/pratitya_")) and file_path.endswith(".c"):
             for i, line in enumerate(content_lines):
                 if line.strip().startswith("//"): continue
                 if "save_retina" in line or "load_retina" in line:
@@ -666,27 +666,27 @@ class IndriyaPoliticalPurityGate(AuditGate):
         return v
 
 class IndriyaKammaSeparationGate(AuditGate):
-    """INV-INDRIYA-003: Lục Căn (Indriya) cấm dùng tiền tố kaya_cakkhu_ cho hàm Ghi (set/decay/ca_step)."""
+    """INV-INDRIYA-003: Lục Căn (Indriya) cấm dùng tiền tố indriya_cakkhu_ cho hàm Ghi (set/decay/ca_step)."""
     gate_id = "INV-INDRIYA-003"
     name = "Chống Lấn Quyền Cơ Bắp của Lục Căn"
     priority = 47
     
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         v = []
-        if file_path.startswith("khandha/indriya/") and file_path.endswith(".c"):
+        if (file_path.startswith("dharma/") and not file_path.startswith("dharma/alaya_") and not file_path.startswith("dharma/pratitya_")) and file_path.endswith(".c"):
             for i, line in enumerate(content_lines):
                 if line.strip().startswith("//"): continue
-                if "kaya_cakkhu_set_" in line or "kaya_cakkhu_decay_" in line:
+                if "indriya_cakkhu_set_" in line or "indriya_cakkhu_decay_" in line:
                     v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
-                        "Giác quan (Indriya) cấm dùng tiền tố kaya_cakkhu_ cho hàm GHI! "
-                        "Mọi hàm GHI (set/decay) phải dùng tiền tố kaya_kamma_ (Cơ bắp). [EVO-48]"))
+                        "Giác quan (Indriya) cấm dùng tiền tố indriya_cakkhu_ cho hàm GHI! "
+                        "Mọi hàm GHI (set/decay) phải dùng tiền tố kamma_ (Cơ bắp). [EVO-48]"))
         if file_path.startswith("citta/") and file_path.endswith((".hpp", ".cpp")):
             for i, line in enumerate(content_lines):
                 if line.strip().startswith("//"): continue
-                if "kaya_cakkhu_set_" in line or "kaya_cakkhu_decay_" in line or "citta_membrane_ca_step" in line:
+                if "indriya_cakkhu_set_" in line or "indriya_cakkhu_decay_" in line or "citta_membrane_ca_step" in line:
                     v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
-                        "Lõi Citta đang gọi hàm GHI bằng tên cũ (kaya_cakkhu_set_/decay_/citta_membrane_ca_step)! "
-                        "BẮT BUỘC đổi sang kaya_kamma_set_/kaya_kamma_decay_/kaya_kamma_ca_step. [EVO-48]"))
+                        "Lõi Citta đang gọi hàm GHI bằng tên cũ (indriya_cakkhu_set_/decay_/citta_membrane_ca_step)! "
+                        "BẮT BUỘC đổi sang kamma_set_/kamma_decay_/kamma_ca_step. [EVO-48]"))
         return v
 
 class IndriyaPhysicalSeparationGate(AuditGate):
@@ -697,14 +697,14 @@ class IndriyaPhysicalSeparationGate(AuditGate):
     
     def check_file(self, file_path: str, content: str, content_lines: List[str]) -> List[Violation]:
         v = []
-        if file_path == "khandha/indriya/cakkhu_stub.c":
+        if file_path == "dharma/cakkhu_stub.c":
             if len(content_lines) > 200:
                 v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, len(content_lines),
                     "Khối u God Object phát tác! File cakkhu_stub.c quá 200 dòng. "
                     "BẮT BUỘC khởi chạy EVO-48: Tách thành cakkhu_ojas.c, ghana_phero.c, kamma_phero.c và xây dựng Nadi Bus."))
             for i, line in enumerate(content_lines):
                 if line.strip().startswith("//"): continue
-                if "kaya_kamma_" in line and "void" in line and "{" in line:
+                if "kamma_" in line and "void" in line and "{" in line:
                     v.append(Violation(self.gate_id, "HOẠI TỬ", file_path, i+1,
                         "Cấm chứa code thân hàm Cơ bắp (Kamma) trong file Giác quan! Phải tách file vật lý sang kaya/kamma/."))
         return v
@@ -759,7 +759,7 @@ class MembraneOjasDecouplingGate(AuditGate):
 
     def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
         v = []
-        if file_path == "khandha/indriya/cakkhu_stub.c":
+        if file_path == "dharma/cakkhu_stub.c":
             lines = content.split('\n')
             for i, line in enumerate(lines):
                 # Nếu ch0 (Kênh R - Ojas) bị ném vào DECAY_LUT thì chém!
@@ -818,7 +818,7 @@ class CakkhuAntiMatterParadoxGate(AuditGate):
 
     def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
         v = []
-        if file_path == "khandha/indriya/cakkhu_stub.c":
+        if file_path == "dharma/cakkhu_stub.c":
             lines = content.split('\n')
             for i, line in enumerate(lines):
                 # Phát hiện lỗi trộn kênh
@@ -847,7 +847,7 @@ class MathFormalizationGate(AuditGate):
     def check_file(self, file_path: str, content: str, content_lines: List[str] = None) -> List[Violation]:
         v = []
         # Chỉ chém file .c và .cpp trong kaya/indriya/ và kaya/kamma/ (KHÔNG chém .hpp — Float Emulation)
-        if (file_path.startswith("khandha/indriya/") or file_path.startswith("khandha/kamma/")) and file_path.endswith((".c", ".cpp")):
+        if ((file_path.startswith("dharma/") and not file_path.startswith("dharma/alaya_") and not file_path.startswith("dharma/pratitya_")) or file_path.startswith("khandha/kamma/")) and file_path.endswith((".c", ".cpp")):
             for i, line in enumerate(content_lines):
                 if line.strip().startswith("//"): continue
                 if "citta_select" not in line: continue
@@ -859,7 +859,7 @@ class MathFormalizationGate(AuditGate):
         
         # Chém Macro lậu (mọi file trong kaya/ trừ alaya_mandala.hpp và karma_macros.hpp — Float Emulation + Vaca hợp pháp)
         if file_path.startswith("khandha/") and file_path.endswith((".h", ".hpp", ".c", ".cpp")):
-            if "alaya_mandala.hpp" in file_path: return v  # Miễn trừ Float Emulation
+            if "dharma/alaya_mandala.hpp" in file_path: return v  # Miễn trừ Float Emulation
             if "karma_macros.hpp" in file_path: return v   # Miễn trừ Vaca Engine macros (Phase 2)
             for i, line in enumerate(content_lines):
                 if line.strip().startswith("//"): continue

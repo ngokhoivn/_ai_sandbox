@@ -23,7 +23,7 @@ static void init_alaya_actual(int fd) {
   zen_abi_close(fd);
 }
 
-void kaya_alaya_init(int max_cells) {
+void alaya_init(int max_cells) {
   // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   g_alaya_shm_size = max_cells * sizeof(AlayaState);
   int fd = zen_abi_open("/dev/shm/citta_alaya.bin", ZEN_O_RDWR | ZEN_O_CREAT, 0666);
@@ -54,7 +54,7 @@ void kaya_alaya_init(int max_cells) {
   }
 }
 
-void kaya_alaya_register(int cell_idx) {
+void alaya_register(int cell_idx) {
   // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid_d = -((long)g_density_map > 0);
   long valid_r = -((long)alaya_matrix > 0);
@@ -75,7 +75,7 @@ void kaya_alaya_register(int cell_idx) {
   *den_ptr = citta_clamp_density((int)*den_ptr + mass);
 }
 
-void kaya_alaya_unregister(int cell_idx) {
+void alaya_unregister(int cell_idx) {
   // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid_d = -((long)g_density_map > 0);
   long valid_r = -((long)alaya_matrix > 0);
@@ -99,7 +99,7 @@ void kaya_alaya_unregister(int cell_idx) {
   cell->is_pacemaker = 0;
 }
 
-void kaya_alaya_update_position(int cell_idx, int nx, int ny, int v_q4) {
+void alaya_update_position(int cell_idx, int nx, int ny, int v_q4) {
   // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid_d = -((long)g_density_map > 0);
   long valid_r = -((long)alaya_matrix > 0);
@@ -131,7 +131,7 @@ void kaya_alaya_update_position(int cell_idx, int nx, int ny, int v_q4) {
   *den_ptr_new = citta_clamp_density((int)*den_ptr_new + mass);
 }
 
-int kaya_alaya_get_density(int x, int y) {
+int alaya_get_density(int x, int y) {
   // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid_d = -((long)g_density_map > 0);
   int map_idx = y * CAKKHU_W + x;
@@ -189,13 +189,13 @@ int kaya_spawn_from_shm(int max_cells) {
   return citta_formula_loka_render_mask(valid_loka, safe_n, 0);
 }
 
-void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y) {
+void alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y) {
   long valid = -((long)alaya_matrix > 0);
   *x = (unsigned short)(((long)alaya_matrix[cell_idx].x & valid) | (0 & ~valid));
   *y = (unsigned short)(((long)alaya_matrix[cell_idx].y & valid) | (0 & ~valid));
 }
 
-void kaya_alaya_set_coords(int cell_idx, unsigned short x, unsigned short y, unsigned char last_step) {
+void alaya_set_coords(int cell_idx, unsigned short x, unsigned short y, unsigned char last_step) {
   // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid = -((long)alaya_matrix > 0);
   static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
@@ -205,16 +205,16 @@ void kaya_alaya_set_coords(int cell_idx, unsigned short x, unsigned short y, uns
   cell->last_step = last_step;
 }
 
-unsigned char kaya_alaya_get_last_step(int cell_idx) {
+unsigned char alaya_get_last_step(int cell_idx) {
   return alaya_matrix[cell_idx].last_step;
 }
 
-short kaya_alaya_get_mass(int cell_idx) {
+short alaya_get_mass(int cell_idx) {
   long valid = -((long)alaya_matrix > 0);
   return (short)(((long)alaya_matrix[cell_idx].mass & valid) | (0 & ~valid));
 }
 
-void kaya_alaya_set_mass(int cell_idx, short mass) {
+void alaya_set_mass(int cell_idx, short mass) {
   // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid = -((long)alaya_matrix > 0);
   static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
@@ -237,7 +237,7 @@ void kaya_alaya_set_mass(int cell_idx, short mass) {
   cell->mass = mass;
 }
 
-void kaya_alaya_set_pacemaker(int cell_idx, int is_pacemaker) {
+void alaya_set_pacemaker(int cell_idx, int is_pacemaker) {
   // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid = -((long)alaya_matrix > 0);
   static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
@@ -245,18 +245,18 @@ void kaya_alaya_set_pacemaker(int cell_idx, int is_pacemaker) {
   cell->is_pacemaker = (unsigned char)is_pacemaker;
 }
 
-int kaya_alaya_is_pacemaker(int cell_idx) {
+int alaya_is_pacemaker(int cell_idx) {
   long valid = -((long)alaya_matrix > 0);
   return (int)(((long)alaya_matrix[cell_idx].is_pacemaker & valid) | (0 & ~valid));
 }
 
 // [EVO-11 §FOSSIL] Getter/Setter cho Trục 9: Kích thước
-unsigned char kaya_alaya_get_radius(int cell_idx) {
+unsigned char alaya_get_radius(int cell_idx) {
   long valid = -((long)alaya_matrix > 0);
   return (unsigned char)(((long)alaya_matrix[cell_idx].radius & valid) | (CELL_RADIUS_DEFAULT & ~valid));
 }
 
-void kaya_alaya_set_radius(int cell_idx, unsigned char radius) {
+void alaya_set_radius(int cell_idx, unsigned char radius) {
   long valid = -((long)alaya_matrix > 0);
   static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
@@ -269,14 +269,14 @@ static void clear_pacemakers_actual(void) {
     alaya_matrix[i].is_pacemaker = 0;
   }
 }
-void kaya_alaya_clear_all_pacemakers(void) {
+void alaya_clear_all_pacemakers(void) {
   // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid = ((long)alaya_matrix > 0);
   void (*fns[2])(void) = { clear_pacemakers_noop, clear_pacemakers_actual };
   fns[valid & 1]();
 }
 
-void kaya_alaya_spawn_at(int cell_idx, unsigned short x, unsigned short y) {
+void alaya_spawn_at(int cell_idx, unsigned short x, unsigned short y) {
   // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid = -((long)alaya_matrix > 0);
   unsigned int hash_x = (unsigned int)cell_idx * 2654435761U;
@@ -294,13 +294,13 @@ void kaya_alaya_spawn_at(int cell_idx, unsigned short x, unsigned short y) {
   cell->radius = CELL_RADIUS_DEFAULT;
 }
 
-void kaya_alaya_noop_spawn_at(int cell_idx, unsigned short x, unsigned short y) {
+void alaya_noop_spawn_at(int cell_idx, unsigned short x, unsigned short y) {
   (void)cell_idx;
   (void)x;
   (void)y;
 }
 
-void kaya_alaya_spawn_child(int child_idx, int parent_idx) {
+void alaya_spawn_child(int child_idx, int parent_idx) {
   // [EVO-12 §FOSSIL] Tịnh hóa Branchless
   long valid = -((long)alaya_matrix > 0);
 
@@ -331,60 +331,60 @@ void kaya_alaya_spawn_child(int child_idx, int parent_idx) {
   child_cell->radius = CELL_RADIUS_DEFAULT;
 }
 
-void kaya_alaya_save_matrix(int fd, int max_cells, long offset) {
+void alaya_save_matrix(int fd, int max_cells, long offset) {
     int safe_fd = citta_select(fd > 0, fd, -1);
     long size = (long)(max_cells * sizeof(AlayaState));
     zen_abi_pwrite64(safe_fd, alaya_matrix, size, offset);
 }
 
-void kaya_alaya_load_matrix(int fd, int max_cells, long offset) {
+void alaya_load_matrix(int fd, int max_cells, long offset) {
     int safe_fd = citta_clamp(fd, -1, fd);
     long size = (long)(max_cells * sizeof(AlayaState));
     zen_abi_pread64(safe_fd, alaya_matrix, size, offset);
 }
 
-unsigned char kaya_alaya_get_reserve(int cell_idx) {
+unsigned char alaya_get_reserve(int cell_idx) {
   long valid = -((long)alaya_matrix > 0);
   return (unsigned char)(((long)alaya_matrix[cell_idx].reserve & valid) | (0 & ~valid));
 }
 
-void kaya_alaya_set_reserve(int cell_idx, unsigned char reserve) {
+void alaya_set_reserve(int cell_idx, unsigned char reserve) {
   long valid = -((long)alaya_matrix > 0);
   static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
   cell->reserve = reserve;
 }
 
-unsigned char kaya_alaya_get_tension(int cell_idx) {
+unsigned char alaya_get_tension(int cell_idx) {
   long valid = -((long)alaya_matrix > 0);
   return (unsigned char)(((long)alaya_matrix[cell_idx].tension & valid) | (0 & ~valid));
 }
 
-void kaya_alaya_set_tension(int cell_idx, unsigned char tension) {
+void alaya_set_tension(int cell_idx, unsigned char tension) {
   long valid = -((long)alaya_matrix > 0);
   static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
   cell->tension = tension;
 }
 
-unsigned char kaya_alaya_get_scar(int cell_idx) {
+unsigned char alaya_get_scar(int cell_idx) {
   long valid = -((long)alaya_matrix > 0);
   return (unsigned char)(((long)alaya_matrix[cell_idx].scar & valid) | (0 & ~valid));
 }
 
-void kaya_alaya_set_scar(int cell_idx, unsigned char scar) {
+void alaya_set_scar(int cell_idx, unsigned char scar) {
   long valid = -((long)alaya_matrix > 0);
   static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));
   cell->scar = scar;
 }
 
-unsigned char kaya_alaya_get_gen(int cell_idx) {
+unsigned char alaya_get_gen(int cell_idx) {
   long valid = -((long)alaya_matrix > 0);
   return (unsigned char)(((long)alaya_matrix[cell_idx].gen & valid) | (0 & ~valid));
 }
 
-void kaya_alaya_set_gen(int cell_idx, unsigned char gen) {
+void alaya_set_gen(int cell_idx, unsigned char gen) {
   long valid = -((long)alaya_matrix > 0);
   static AlayaState dummy_cell = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   AlayaState* cell = (AlayaState*)(((long)&alaya_matrix[cell_idx] & valid) | ((long)&dummy_cell & ~valid));

@@ -78,15 +78,15 @@ inline Byte evaluate_nuance_state() {
 }
 
 // [EXTERN C] Cầu nối sang cakkhu_stub.c (Retina sống trong SHM riêng)
-extern "C" void kaya_alaya_save_matrix(int fd, int max_cells, long offset);
-extern "C" void kaya_alaya_load_matrix(int fd, int max_cells, long offset);
+extern "C" void alaya_save_matrix(int fd, int max_cells, long offset);
+extern "C" void alaya_load_matrix(int fd, int max_cells, long offset);
 
 inline void dna_load_from_eeprom() {
   // Pha 1: Nạp DNA từ EEPROM vào Arena
   unsigned long dna_bytes = zen::matrix::topology::CELL_ALIGNMENT_SIZE * active_cell_count;
   eeprom_load_mandala(&mandala_grid[0], dna_bytes);
   // Pha 2: Nạp Retina từ EEPROM vào SHM (offset = sau DNA)
-  kaya_alaya_load_matrix(mandala_eeprom_fd, active_cell_count, (long)dna_bytes);
+  alaya_load_matrix(mandala_eeprom_fd, active_cell_count, (long)dna_bytes);
 }
 
 inline void dna_commit_to_eeprom() {
@@ -94,7 +94,7 @@ inline void dna_commit_to_eeprom() {
   unsigned long dna_bytes = zen::matrix::topology::CELL_ALIGNMENT_SIZE * active_cell_count;
   eeprom_commit_mandala(&mandala_grid[0], dna_bytes);
   // Pha 2: Lưu Retina từ SHM xuống EEPROM (offset = sau DNA)
-  kaya_alaya_save_matrix(mandala_eeprom_fd, active_cell_count, (long)dna_bytes);
+  alaya_save_matrix(mandala_eeprom_fd, active_cell_count, (long)dna_bytes);
 }
 
 // [EVO-57 §FOSSIL] Không còn VITAL_SAP_MIN (-95). Sử dụng đáy vật lý tuyệt đối TRAUMA_MIN (-127).

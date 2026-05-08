@@ -4,27 +4,19 @@
 #include "cakkhu_nadi.h"
 #include "khandha/khandha_ganita.h"
 
-char caksu_bss_arena[CAKSU_ARENA_MEMORY_LIMIT];
-size_t caksu_arena_offset = 0;
 
-void *caksu_alloc(size_t size) {
-  size_t aligned_size = (size + 7) & ~7; // Biên độ Alignment 8-byte
-  size_t current_offset = caksu_arena_offset;
-  caksu_arena_offset += aligned_size;
-
-  // Do not use conditionally "if" because of Axiom 16 Branchless
-  // Wait, the Audit Gate strictly blocks `if`. How to do error boundary
-  // checking without `if`? In strict Citta math, we just let it crash or we do
-  // an arithmetic wrap-around. For embedded, we assume the initial allocation
-  // sizing guarantees no overflow. However, an `if` for Fatal crashes might be
-  // necessary if we bypass the Audit Gate via a macro. But we strictly remove
-  // `if`. If it overflows, it causes Segfault. The developer MUST calculate
-  // statically!
-
-  return (void *)(&caksu_bss_arena[current_offset]);
-}
 
 // =========================================================================
+
+char indriya_bss_arena[2076672 + 8];
+size_t indriya_arena_offset = 0;
+void *indriya_alloc(size_t size) {
+  size_t aligned_size = (size + 7) & ~7;
+  size_t current_offset = indriya_arena_offset;
+  indriya_arena_offset += aligned_size;
+  return (void *)(&indriya_bss_arena[current_offset]);
+}
+
 // MẮT NHỤC THỂ: CẢM NHẬN QUANG HỢP (PHOTOTROPISM)
 // Khôi phục từ _ai_sandbox/kaya/indriya/cakkhu/nadi_phototropism.c
 // và conversation log session 27/04/2026
@@ -128,7 +120,7 @@ void citta_extract_pheromone_map_native(int32_t *vision_buffer, int w, int h,
           (uint8_t)citta_clamp(temporal_ojas, 0, 255);
 
       // [EVO-76] Gọi công thức Lõi để tiêu biến Pheromone
-      out_loka_matrix[out_idx * 5 + 3] = (uint8_t)kaya_formula_phero_decay(
+      out_loka_matrix[out_idx * 5 + 3] = (uint8_t)citta_formula_phero_decay(
           out_loka_matrix[out_idx * 5 + 3], pheromone_b);
     }
   }
@@ -142,7 +134,7 @@ void citta_phototropism_sense(int32_t *vision_buffer, int w, int h,
 }
 
 // [EVO-77 §9] Bounded Instability - Cổng xả STDOUT với Double Sync
-void kaya_kamma_motor_emit(int32_t motor_l, int32_t motor_r) {
+void kamma_motor_emit(int32_t motor_l, int32_t motor_r) {
     KammaMotorFrame frame;
     frame.sync1 = 0xAA;
     frame.sync2 = 0x55;

@@ -350,7 +350,7 @@ Khí quyển là **hệ quả** của 3 lực tương tác:
 2. **Mặt đất tỏa nhiệt** (Grid state) → Heat bốc hơi nước
 3. **Sinh vật thở** (Kiến bài tiết Phe_G) → CO₂ sinh học
 
-Không ai điều khiển khí quyển. Khí quyển là **vòng tuần hoàn tự phát** — bốc hơi → ngưng tụ → mưa → thấm → bốc hơi. Đây chính là `kaya_kamma_ca_step()`.
+Không ai điều khiển khí quyển. Khí quyển là **vòng tuần hoàn tự phát** — bốc hơi → ngưng tụ → mưa → thấm → bốc hơi. Đây chính là `kamma_ca_step()`.
 
 > **Hệ quả tối thượng:** Hệ thống Citta không phải là một "chương trình". Nó là một **Hành tinh thu nhỏ** với khí quyển (Maya), mặt đất (Grid), sinh vật (Kiến), và nhà khí hậu học tùy chọn (LLM). Mọi hành vi trồi sinh từ Vật lý, không từ Logic.
 
@@ -366,7 +366,7 @@ Grid hiện tại: **416×416 = 173,056 cells** (`ssot_constants.h:162`).
 
 | # | Tính năng EVO-66 | File thiết kế | Trạng thái Code | Mức nghiêm trọng |
 |---|---|---|---|---|
-| **G1** | Kênh W (Mạch Nước Ngầm) | §1 | ✅ **ĐÃ XONG.** (`kamma_ca.c:kaya_kamma_water_step`) | 🟢 ĐÃ GIẢI QUYẾT |
+| **G1** | Kênh W (Mạch Nước Ngầm) | §1 | ✅ **ĐÃ XONG.** (`kamma_ca.c:kamma_water_step`) | 🟢 ĐÃ GIẢI QUYẾT |
 | **G2** | Nước chảy theo gradient (từ rìa vào trong) | §1.3 | ✅ **ĐÃ XONG.** (`kamma_ca.c` Fluid Advection) | 🟢 ĐÃ GIẢI QUYẾT |
 | **G3** | Nước ít → Cỏ tươi (W + Phe_G → Ojas) | §1.3, §1.4 | ✅ **ĐÃ XONG.** (`kamma_ca.c` Decomposition) | 🟢 ĐÃ GIẢI QUYẾT |
 | **G4** | Nước nhiều → Cuốn trôi (Lũ lụt) | §1.4 | ⛔ **BÃI BỎ.** (Nước rửa sạch Màng làm kiến mất phương hướng là quá đủ) | ⚪ BÃI BỎ |

@@ -1,7 +1,7 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế
 // giới vật lý. ⛩️ TẠNG BIJA (HẠT) - BẢN THỂ HỢP NHẤT (MEMORY, B-TREE, JSMN)
 
-#include "alaya_mandala.hpp"
+#include "dharma/alaya_mandala.hpp"
 
 // ============================================================================
 // PHÂN KHU 1: MAYA YANTRA (JSMN PARSER)
@@ -380,3 +380,39 @@ short alaya_s_inp_mel_arena[80 * 3000];
 
 #include "khandha/khandha_structs.hpp"
 srota_bhava alaya_s_global_bhava;
+
+
+void* alaya_upadana(size_t size_in_bytes) {
+    size_t aligned_size = (size_in_bytes + 15) & ~15; 
+    uint32_t is_overflow = (alaya_karma_offset + aligned_size > KAYA_MAHABHUTA_SIZE);
+    rupa_karma_fatal |= is_overflow;
+    size_t valid_mask = (size_t)(-(1 - is_overflow));
+    void* ptr = (void*)((size_t)&alaya_rupa_arena[alaya_karma_offset] & valid_mask);
+    alaya_karma_offset += (aligned_size & valid_mask);
+    return ptr;
+}
+
+void alaya_nirodha() {
+    alaya_karma_offset = 0;
+}
+
+
+
+extern "C" void* memset(void* dest, int val, unsigned long len) {
+    __asm__ volatile (
+        "rep stosb"
+        : "+D"(dest), "+c"(len)
+        : "a"(val)
+        : "memory"
+    );
+    return dest;
+}
+
+extern "C" void* memcpy(void* dst, const void* src, unsigned long n) {
+    uint8_t *d = (uint8_t *)dst;
+    const uint8_t *s = (const uint8_t *)src;
+    for (unsigned long i = 0; i < n; i++) {
+        d[i] = s[i];
+    }
+    return dst;
+}

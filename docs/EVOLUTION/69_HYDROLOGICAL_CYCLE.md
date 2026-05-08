@@ -284,7 +284,7 @@ int ocean_decomp = (g_val >> 1) & is_ocean;
 
 ## §7. VỊ TRÍ PHẪU THUẬT
 
-Tất cả logic trong `kaya_kamma_water_step()` tại `kaya/kamma/kamma_ca.c`.
+Tất cả logic trong `kamma_water_step()` tại `kaya/kamma/kamma_ca.c`.
 
 | Pha | Dòng hiện tại | Thay đổi |
 |---|---|---|

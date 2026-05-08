@@ -199,7 +199,7 @@ g_density_map[new_pos] += cakkhu_retina[cell_idx].mass;  // Chiếm vị trí m�
 // CODE CŨ TRƯỚC EVO-41 (ĐÃ XÓA):
 // int scar = current_dna.shunyata_void[1];
 // int mass = citta_select(scar > 0, -scar, 1);
-// kaya_cakkhu_set_mass(i, (short)mass);
+// indriya_cakkhu_set_mass(i, (short)mass);
 ```
 **Nguyên lý Einstein (Từng được kỳ vọng nhưng thất bại):**
 - Từng hy vọng Năng lượng (Sẹo) uốn cong Không gian (Mật độ) sinh ra Lực Hấp Dẫn ảo.
@@ -208,7 +208,7 @@ g_density_map[new_pos] += cakkhu_retina[cell_idx].mass;  // Chiếm vị trí m�
 ### 3.6. Death Gate Unregister — Xóa Hố Đen Khi Cell Chết
 **Dòng:** `citta_vithi.cpp:234-239 (Apoptosis)` và `citta_vithi.cpp:398-403 (A50 Self-Pruning)`
 ```cpp
-void (*unreg_table[2])(int) = {kaya_cakkhu_noop, kaya_cakkhu_unregister};
+void (*unreg_table[2])(int) = {indriya_cakkhu_noop, indriya_cakkhu_unregister};
 unreg_table[do_unregister](i);  // Branchless function pointer dispatch
 ```
 - Khi tế bào chết (Apoptosis hoặc bị A50 cắt bỏ), khối lượng sẹo của nó phải được xóa khỏi `g_density_map`.
@@ -218,7 +218,7 @@ unreg_table[do_unregister](i);  // Branchless function pointer dispatch
 ### 3.7. Death Gate Register — Đăng Ký Mật Độ Chọn Lọc
 **Dòng:** `citta_vithi.cpp:101-109` | **Axiom:** INV-A33 Ngoại lệ 2
 ```cpp
-if (is_alive) { kaya_cakkhu_register(i); }  // Chỉ cell sống mới chiếm mật độ
+if (is_alive) { indriya_cakkhu_register(i); }  // Chỉ cell sống mới chiếm mật độ
 ```
 - Tại thời điểm khởi tạo (Boot), chỉ các cell sống (`dna_or != 0`) mới được đăng ký vào Density Map.
 - Cell chết (DNA = 0) không chiếm Mật Độ → không gây nhiễu loạn bản đồ.
@@ -259,13 +259,13 @@ Sinh vật đốt cháy mọi tài nguyên phần cứng để ôm lấy từng 
 
 | Hàm | Chữ ký | Mô tả |
 |---|---|---|
-| `kaya_cakkhu_init` | `(int max_cells, void* retina_ptr)` | Khởi tạo Võng Mạc + Density Map + Pheromone Map |
-| `kaya_cakkhu_read` | `(int cell_idx) → int` | MCMC di chuyển + trả Ojas thực tế |
-| `kaya_cakkhu_register` | `(int cell_idx)` | Đăng ký mass vào Density Map (Boot) |
-| `kaya_cakkhu_unregister` | `(int cell_idx)` | Xóa mass khỏi Density Map (Death) |
-| `kaya_cakkhu_set_mass` | `(int cell_idx, short mass)` | Cập nhật Khối lượng Sẹo (branchless) |
-| `kaya_cakkhu_set_ojas` | `(int ojas)` | Stub (chưa sử dụng) |
-| `kaya_cakkhu_noop` | `(int cell_idx)` | Hàm rỗng cho function pointer dispatch |
+| `indriya_cakkhu_init` | `(int max_cells, void* retina_ptr)` | Khởi tạo Võng Mạc + Density Map + Pheromone Map |
+| `indriya_cakkhu_read` | `(int cell_idx) → int` | MCMC di chuyển + trả Ojas thực tế |
+| `indriya_cakkhu_register` | `(int cell_idx)` | Đăng ký mass vào Density Map (Boot) |
+| `indriya_cakkhu_unregister` | `(int cell_idx)` | Xóa mass khỏi Density Map (Death) |
+| `indriya_cakkhu_set_mass` | `(int cell_idx, short mass)` | Cập nhật Khối lượng Sẹo (branchless) |
+| `indriya_cakkhu_set_ojas` | `(int ojas)` | Stub (chưa sử dụng) |
+| `indriya_cakkhu_noop` | `(int cell_idx)` | Hàm rỗng cho function pointer dispatch |
 
 ---
 
@@ -367,8 +367,8 @@ Nhãn Căn (Cakkhu) mở mắt → Bầy kiến Physarum hội tụ trên viền
 
 | File | Dòng | Code |
 |---|---|---|
-| `kaya/alaya/kaya_alaya_rupa.hpp` | **502** | `karma_soft_max(...)` — declaration |
-| `kaya/alaya/kaya_alaya_rupa.hpp` | **510-515** | `karma_soft_max_ext(...)` — declaration |
+| `kaya/alaya/alaya_rupa.hpp` | **502** | `karma_soft_max(...)` — declaration |
+| `kaya/alaya/alaya_rupa.hpp` | **510-515** | `karma_soft_max_ext(...)` — declaration |
 
 ### 2.3. Nơi CẦN TẠO Softmax (Đã hoàn thành qua Sandbox S1)
 

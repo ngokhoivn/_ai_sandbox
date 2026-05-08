@@ -344,7 +344,7 @@ Con không cần mang sẹo mẹ. Ký ức quần thể sống trong MÔI TRƯ�
 // [DELETE] Code cũ tại samsara_metabolism.hpp (Kỷ nguyên 4.6)
 int scar = zen::genome::current_dna.shunyata_void[1];
 int mass = citta_select(scar > 0, -scar, 1);
-kaya_alaya_set_mass(i, (short)mass);
+alaya_set_mass(i, (short)mass);
 ```
 
 #### Hậu quả
@@ -437,7 +437,7 @@ eff_ojas (1 giá trị)
 | Kênh | Có AIP6? | Code Evidence |
 |---|---|---|
 | `scent_tax` (Thuế mùi → `effective_starve`) | ✅ CÓ | `samsara_metabolism.hpp:97-102` — `necro_shift` biến thiên theo `depth` |
-| `ojas` (Năng lượng ăn → `ojas_feed`) | ❌ KHÔNG | `kaya_cakkhu_read()` trả cùng giá trị cho mọi `depth` |
+| `ojas` (Năng lượng ăn → `ojas_feed`) | ❌ KHÔNG | `indriya_cakkhu_read()` trả cùng giá trị cho mọi `depth` |
 | `birth_threshold` (Ngưỡng đẻ) | ❌ KHÔNG | `samsara_birth.hpp:57-63` — dùng `NECRO_SHIFT_BASE` cố định |
 
 Hệ quả: Áp suất Kim Tự Tháp (Doc 34 §III) chỉ tồn tại trên trục Thuế Mùi. Cell ở tầng đáy (depth=5) và tầng đỉnh (depth=0) nhận **cùng một lượng thức ăn** và **cùng ngưỡng đẻ**. Nhịp tim hô hấp không có gradient năng lượng theo chiều sâu.
@@ -547,7 +547,7 @@ Frustration là **Mặt Cong Yên Ngựa (Saddle Surface)** trên không gian 2D
 +  int raw_ojas = food_energy + scent_nav;
 ```
 
-##### B. `kaya_cakkhu_read()` — Trả về 2 giá trị thay vì 1
+##### B. `indriya_cakkhu_read()` — Trả về 2 giá trị thay vì 1
 
 Hiện tại hàm trả `int` (1 giá trị). Cần trả thêm `food_only` cho Metabolism:
 
@@ -555,15 +555,15 @@ Hiện tại hàm trả `int` (1 giá trị). Cần trả thêm `food_only` cho 
 -  return ret_ojas;
 +  // Ghi food_energy vào mass (tạm dùng lại field, hoặc thêm field mới)
 +  // Metabolism sẽ đọc food_only để quyết định is_feeding
-+  kaya_alaya_set_food(cell_idx, food_only_at_new_pos);
++  alaya_set_food(cell_idx, food_only_at_new_pos);
 +  return ret_ojas;  // Giá trị tổng hợp vẫn dùng cho Drawer[0] và crush
 ```
 
 ##### C. `citta/samsara_metabolism.hpp` — Dùng `food_only` cho `is_feeding`
 
 ```diff
-       int ojas = kaya_cakkhu_read(i);
-+      int food_only = kaya_alaya_get_food(i);  // CHỈ từ Face Mesh
+       int ojas = indriya_cakkhu_read(i);
++      int food_only = alaya_get_food(i);  // CHỈ từ Face Mesh
        ...
 -      int is_feeding = -(ojas > 0);
 +      int is_feeding = -(food_only > 0);  // Mùi trail KHÔNG LÀ THỨC ĂN
@@ -602,7 +602,7 @@ Hiện tại hàm trả `int` (1 giá trị). Cần trả thêm `food_only` cho 
 Thức ăn (Ojas) hiện tại là **ảnh chụp tĩnh** từ camera. Kiến đè lên vùng sáng sẽ ăn mãi không hết.
 Quần thể đạt trạng thái cân bằng giả tạo — không tăng không giảm — vi phạm Axiom A21 (Bảo toàn).
 
-**Bằng chứng:** `kaya_cakkhu_get_ojas(cx, cy)` đọc thẳng `g_ojas_map[y*W+x]` → giá trị tĩnh [0..255].
+**Bằng chứng:** `indriya_cakkhu_get_ojas(cx, cy)` đọc thẳng `g_ojas_map[y*W+x]` → giá trị tĩnh [0..255].
 File: `kaya/indriya/cakkhu_stub.c:225-231`
 
 ### §1. Định Lý Phễu Cạn Kiệt
@@ -662,8 +662,8 @@ cakkhu_stub.c → effective_ojas = raw_ojas[x,y] - grazing[x,y]
 
 ##### [MODIFY] `kaya/indriya/cakkhu_stub.c`
 - Thêm `g_grazing_map` (mmap `citta_grazing.bin`, R/W)
-- `kaya_cakkhu_get_ojas()`: `return raw_ojas - grazing_pressure`
-- `kaya_cakkhu_read()`: Sau khi đọc ojas, tăng `g_grazing_map[idx] += GRAZING_INC`
+- `indriya_cakkhu_get_ojas()`: `return raw_ojas - grazing_pressure`
+- `indriya_cakkhu_read()`: Sau khi đọc ojas, tăng `g_grazing_map[idx] += GRAZING_INC`
 - Tái sinh: `g_grazing_map[idx] -= REGEN_RATE` khi density = 0
 
 ##### [MODIFY] `kaya/alaya/cytoplasm_dich_bao.c`
@@ -710,8 +710,8 @@ cakkhu_stub.c → effective_ojas = raw_ojas[x,y] - grazing[x,y]
 +      ZEN_PROT_READ | ZEN_PROT_WRITE, ZEN_MAP_SHARED, gfd, 0);
 +  if (gfd > 0) { zen_abi_close(gfd); }
 
- // kaya_cakkhu_get_ojas() SỬA:
- int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy) {
+ // indriya_cakkhu_get_ojas() SỬA:
+ int indriya_cakkhu_get_ojas(unsigned short cx, unsigned short cy) {
    int map_idx = cy * CAKKHU_W + cx;
    // ... (branchless valid check giữ nguyên) ...
 -  return *ptr_o;
@@ -728,14 +728,14 @@ cakkhu_stub.c → effective_ojas = raw_ojas[x,y] - grazing[x,y]
 #### `kaya/indriya/cakkhu_stub.c` — Phần metabolism (Grazing Tick)
 
 ```diff
- // Trong kaya_cakkhu_read(), SAU khi tính toán ojas:
+ // Trong indriya_cakkhu_read(), SAU khi tính toán ojas:
 +  // [EVO-42] Tăng áp lực chăn thả tại vị trí hiện tại
 +  {
 +    long valid_g = -(((long)g_grazing_map != -1) & ((long)g_grazing_map != 0));
 +    int graz_idx = (int)cy * CAKKHU_W + (int)cx;
 +    zen_u8 *graz_ptr = (zen_u8 *)(((long)(g_grazing_map + graz_idx) & valid_g) | ((long)&dummy & ~valid_g));
 +    int cur_g = *graz_ptr;
-+    int local_d = kaya_alaya_get_density((int)cx, (int)cy);
++    int local_d = alaya_get_density((int)cx, (int)cy);
 +    // Áp lực tăng theo mật độ: càng đông ăn càng nhanh cạn
 +    int inc = GRAZING_INC + (local_d >> 2);
 +    int new_g = cur_g + inc;

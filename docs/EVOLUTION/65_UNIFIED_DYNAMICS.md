@@ -357,7 +357,7 @@ Kiến sống cũng thải chất thải ra môi trường mỗi tick:
 int burned = basal_cost + kinetic_cost;
 reserve = citta_clamp(reserve - burned, 0, VOID_FILLED);
 // Thải chất thải lên kênh G tại vị trí hiện tại
-kaya_kamma_excrete(x, y, burned >> EXCRETE_SHIFT);
+kamma_excrete(x, y, burned >> EXCRETE_SHIFT);
 ```
 
 **Hệ quả trồi sinh từ Bài Tiết:**
@@ -441,7 +441,7 @@ Cái chết lan truyền qua không gian vật lý (Membrane 2D), không qua huy
 - [ ] Xóa `tension_tax`, `trauma_tax`, `frustration_tax`, `calm_amount`, `starvation_agony`, `t6_cannibalism`
 - [ ] Viết công thức Tension mới: EMA Low-pass filter (§9.1)
 - [ ] Viết phương trình Reserve mới: `ΔReserve = feed - basal_cost - kinetic_cost - surplus_tax`
-- [ ] Thêm Bài tiết: `kaya_kamma_excrete(x, y, burned >> EXCRETE_SHIFT)` ghi Phe_G lên Membrane
+- [ ] Thêm Bài tiết: `kamma_excrete(x, y, burned >> EXCRETE_SHIFT)` ghi Phe_G lên Membrane
 
 ### Phase 2: Đại Tu Vận Động (`cakkhu_nav.c`)
 - [ ] Xóa logic `completely_lost` Brownian Motion
@@ -587,8 +587,8 @@ int total_friction = BASE_FRICTION + satiation_drag;
 **Phán quyết: ✅ CHẤP NHẬN — Đã Tồn Tại Sẵn**
 
 Cơ chế này **đã có sẵn** trong hệ thống:
-- `kaya_kamma_ca_step()` trong `kaya/kamma/kamma_ca.c` — Cellular Automata diffusion
-- `kaya_kamma_decay_scent(decay_rate)` — Phân rã mùi theo thời gian
+- `kamma_ca_step()` trong `kaya/kamma/kamma_ca.c` — Cellular Automata diffusion
+- `kamma_decay_scent(decay_rate)` — Phân rã mùi theo thời gian
 - Kênh B (Pheromone) trong `citta_membrane.bin` đã có decay `245/256 ≈ 96%` mỗi frame (`cakkhu_nadi.c:173`)
 
 Không cần thêm code mới. Khi xác chết ghi Pheromone_B lên Membrane, CA sẽ tự lan tỏa và decay sẽ tự xóa dần. **Chỉ cần đảm bảo `corpse_emit` đủ mạnh (255) để lan xa trước khi decay triệt tiêu.**
@@ -623,7 +623,7 @@ Cập nhật ý nghĩa: Tension cao → (1) Mở rộng Amplitude/Radar, (2) Gi�
 | 2 | Reserve soft cap `λ*r²` | ⚠️ Thích ứng | `r²` vi phạm INV-CORE-123. Thay bằng `r >> SHIFT`. |
 | 3 | Normalize gradient `/` | ⚠️ Thích ứng | Division vi phạm A49. Thay bằng `citta_clamp`. |
 | 4 | Tension-dependent friction | ⚠️ Thích ứng | Dùng Reserve trực tiếp, tránh coupling Tension. |
-| 5 | Pheromone decay | ✅ Chấp nhận | Đã tồn tại sẵn (`kaya_kamma_ca_step` + `decay_scent`). |
+| 5 | Pheromone decay | ✅ Chấp nhận | Đã tồn tại sẵn (`kamma_ca_step` + `decay_scent`). |
 | 6 | Ten→Vel reclassify | ✅ Chấp nhận | Phân loại (C)→(P) chính xác hơn. |
 
 ### §9.8. Hằng Số SSOT Mới (Sinh Ra Từ Peer Review)

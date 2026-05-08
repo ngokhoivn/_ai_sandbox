@@ -105,7 +105,7 @@ KAYA_STATIC_ASSERT(GA_PENALTY_K < GA_PENALTY_K_DENOM, "GA-003 VIOLATION: Saturat
 // ════════════════════════════════════════════════════════════════════
 
 // 1. Kênh R: Truyền Nhiệt (Heat Diffusion)
-static inline int kaya_formula_pde_heat_diffusion(int r_sum, int r_c, int grad_a_x, int grad_a_y) {
+static inline int citta_formula_pde_heat_diffusion(int r_sum, int r_c, int grad_a_x, int grad_a_y) {
     int laplacian_r = r_sum - (r_c << 3);
     
     // Khuếch tán bị uốn cong bởi Từ trường Pheromone (A hút R)
@@ -117,7 +117,7 @@ static inline int kaya_formula_pde_heat_diffusion(int r_sum, int r_c, int grad_a
 }
 
 // 2. Kênh A: Khuếch tán Pheromone / Vết Sẹo (Scar Tensor Field)
-static inline int kaya_formula_pde_phero_diffusion(int a_sum, int a_c) {
+static inline int citta_formula_pde_phero_diffusion(int a_sum, int a_c) {
     int laplacian_a = a_sum - (a_c << 3);
     int new_a = a_c + (laplacian_a >> LAPLACIAN_A_SHIFT) - RADIO_DECAY;
     new_a = (new_a | -(new_a > 255)) & 0xFF;
@@ -125,7 +125,7 @@ static inline int kaya_formula_pde_phero_diffusion(int a_sum, int a_c) {
 }
 
 // 3. Kênh G: Hình Thái Khuếch Tán (Soft Membrane Field & Scar Tensor)
-static inline int kaya_formula_pde_morphology_diffusion(int g_sum, int g_c, int grad_a_x, int grad_a_y) {
+static inline int citta_formula_pde_morphology_diffusion(int g_sum, int g_c, int grad_a_x, int grad_a_y) {
     int laplacian_g = g_sum - (g_c << 3);
     
     // Áp dụng sức căng bề mặt (Threshold Mask)
@@ -145,7 +145,7 @@ static inline int kaya_formula_pde_morphology_diffusion(int g_sum, int g_c, int 
 }
 
 // 4. Kênh B: Viêm Di Căn (Pathogen Diffusion)
-static inline int kaya_formula_pde_pathogen_diffusion(int b_sum, int b_c) {
+static inline int citta_formula_pde_pathogen_diffusion(int b_sum, int b_c) {
     int laplacian_b = b_sum - (b_c << 3);
     int new_b = b_c + (laplacian_b >> 3) - ACOUSTIC_DAMP;
     new_b = (new_b | -(new_b > 255)) & 0xFF;
@@ -153,7 +153,7 @@ static inline int kaya_formula_pde_pathogen_diffusion(int b_sum, int b_c) {
 }
 
 // 5. Kênh W: Hóa Ứng Động Nhớt (Cytokine Diffusion)
-static inline int kaya_formula_pde_cytokine_diffusion(int w_sum, int w_c) {
+static inline int citta_formula_pde_cytokine_diffusion(int w_sum, int w_c) {
     int laplacian_w = w_sum - (w_c << 3);
     int new_w = w_c + (laplacian_w >> LAPLACIAN_W_SHIFT);
     new_w = (new_w | -(new_w > 255)) & 0xFF;
@@ -161,7 +161,7 @@ static inline int kaya_formula_pde_cytokine_diffusion(int w_sum, int w_c) {
 }
 
 // 6. Kênh A (Indriya): Bốc hơi mùi trong Cakkhu (Pheromone Decay)
-static inline int kaya_formula_phero_decay(int out_loka_phero, int incoming_b) {
+static inline int citta_formula_phero_decay(int out_loka_phero, int incoming_b) {
     int decayed_phero = (out_loka_phero * 245) >> 8;
     int new_phero = decayed_phero + incoming_b;
     new_phero = (new_phero | -(new_phero > 255)) & 0xFF;
@@ -169,7 +169,7 @@ static inline int kaya_formula_phero_decay(int out_loka_phero, int incoming_b) {
 }
 
 // 7. Oculomotor Torque (Quán Tính Dòng chảy)
-static inline int kaya_formula_oculomotor_flow(int saccade_d) {
+static inline int citta_formula_oculomotor_flow(int saccade_d) {
     return (saccade_d > 10) - (saccade_d < -10);
 }
 // Anti-Bloom:      GA-003 nghẹt Source khi bão hòa → Eigenvalue < 0

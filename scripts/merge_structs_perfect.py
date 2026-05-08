@@ -1,8 +1,8 @@
 import os
 
 karma_path = "khandha/alaya/karma_structs.hpp"
-srota_path = "khandha/indriya/srota_structs.hpp"
-cakkhu_path = "khandha/indriya/cakkhu_structs.hpp"
+srota_path = "dharma/srota_structs.hpp"
+cakkhu_path = "dharma/cakkhu_structs.hpp"
 
 def clean(filepath):
     if not os.path.exists(filepath):

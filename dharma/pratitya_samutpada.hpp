@@ -53,9 +53,10 @@
 extern "C" {
 #endif
 
-    extern void * kaya_upadana(size_t size);
-#define malloc(x) kaya_upadana(x)
-#define posix_memalign(p, a, s) (*(p) = kaya_upadana(s), 0)
+    extern void * alaya_upadana(size_t size);
+    extern void alaya_nirodha();
+#define malloc(x) alaya_upadana(x)
+#define posix_memalign(p, a, s) (*(p) = alaya_upadana(s), 0)
 
     typedef struct karma_backend_buffer_type * karma_backend_buffer_type_t;
     typedef struct karma_backend_buffer * karma_backend_buffer_t;

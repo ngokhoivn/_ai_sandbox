@@ -171,7 +171,7 @@ Necromone được XỊT RA khi cell nổ:
   Code: samsara_apoptosis.hpp:150-163
 
 Necromone được HÍT VÀO bởi cell sống (MỚI):
-  raw_scent = kaya_cakkhu_get_scent(sx, sy);           // Đọc mùi tại ô vật lý
+  raw_scent = indriya_cakkhu_get_scent(sx, sy);           // Đọc mùi tại ô vật lý
   is_death  = -(raw_scent & SCENT_DEATH_MASK) != 0);   // bit7 = 1?
   necro_intensity = (raw_scent & SCENT_INTEN_MASK)      // [0, 127]
                   & is_death;                            // 0 nếu mùi sống
@@ -284,7 +284,7 @@ int aging_tax = 3 - citta_select(vitality > 3, 3, vitality); // Invert [0,3]
 
 int stress_tax = t6_density >> 4;                    // density / 16
 
-int raw_scent = kaya_cakkhu_get_scent(t6_sx, t6_sy);
+int raw_scent = indriya_cakkhu_get_scent(t6_sx, t6_sy);
 int is_death_scent = -((raw_scent & zen::matrix::physiology::SCENT_DEATH_MASK) != 0);
 int necro_intensity = (raw_scent & zen::matrix::physiology::SCENT_INTEN_MASK)
                     & is_death_scent;
@@ -311,7 +311,7 @@ bit7 = Cực tính:  1 = Chết (Necromone),  0 = Sống (Trail)
 bit6..0 = Cường độ [0, 127]
 ```
 
-Hiện tại `kaya_cakkhu_set_scent()` **GHI ĐÈ** byte này. Thiết kế mới: **PHÉP TRỪ**.
+Hiện tại `indriya_cakkhu_set_scent()` **GHI ĐÈ** byte này. Thiết kế mới: **PHÉP TRỪ**.
 
 #### Cơ chế Chiến Trường Scent (Subtraction Battlefield)
 
@@ -331,16 +331,16 @@ Thêm cell sống tiếp tục xịt:
   → [bit7=0 | intensity=0+30=30]      // Thành vùng sống tích cực!
 ```
 
-#### Sửa `kaya_cakkhu_set_scent()` — Từ Overwrite Thành Subtract
+#### Sửa `indriya_cakkhu_set_scent()` — Từ Overwrite Thành Subtract
 
 ```c
 // TRƯỚC (Ghi đè):
-void kaya_cakkhu_set_scent(int cell_idx, unsigned char val) {
+void indriya_cakkhu_set_scent(int cell_idx, unsigned char val) {
     g_scent_map[map_idx] = val;
 }
 
 // SAU (Chiến trường — Phép trừ bipolar):
-void kaya_cakkhu_set_scent(int cell_idx, unsigned char val) {
+void indriya_cakkhu_set_scent(int cell_idx, unsigned char val) {
     // ...guard...
     int cur = g_scent_map[map_idx];
     int cur_polarity  = cur & SCENT_DEATH_MASK;   // bit7 hiện tại
@@ -393,7 +393,7 @@ Không cần vitality_tax VÀ necro_tax riêng nữa. Dùng `bipolar_scent` đã
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│  raw_scent = kaya_cakkhu_get_scent(sx, sy)                          │
+│  raw_scent = indriya_cakkhu_get_scent(sx, sy)                          │
 │  net_scent = bipolar_scent(raw_scent)   // âm = chết, dương = sống  │
 │                                                                      │
 │  ① aging_tax   = 3 - min(P(gen), 3)            // Bathtub [0, 3]    │
@@ -456,7 +456,7 @@ int aging_tax = 3 - citta_select(vitality > 3, 3, vitality); // Invert [0,3]
 int stress_tax = t6_density >> 4;                 // density / 16
 
 // ③ Scent (Bipolar: âm = chết, dương = sống)
-int raw_scent = kaya_cakkhu_get_scent(t6_sx, t6_sy);
+int raw_scent = indriya_cakkhu_get_scent(t6_sx, t6_sy);
 int net_scent = citta_formula_bipolar_scent(
     raw_scent,
     zen::matrix::physiology::SCENT_DEATH_MASK,
@@ -755,7 +755,7 @@ int aging_tax = zen::matrix::physiology::AGING_TAX_MAX
 int stress_tax = t6_density >> zen::matrix::physiology::DENSITY_STRESS_SHIFT;
 
 // ③ Scent + AIP₆ (giữ nguyên §2.5)
-int raw_scent = kaya_cakkhu_get_scent(t6_sx, t6_sy);
+int raw_scent = indriya_cakkhu_get_scent(t6_sx, t6_sy);
 int net_scent = citta_formula_bipolar_scent(raw_scent,
     zen::matrix::physiology::SCENT_DEATH_MASK,
     zen::matrix::physiology::SCENT_INTEN_MASK);
@@ -931,7 +931,7 @@ Election hiện tại đã quét per-segment root (dòng 22) và chọn winner t
 | **Shockwave** | Chết → Tension | Cell nổ → 4 hàng xóm | `shockwave_tension()` |
 | **Trophallaxis** | Sống → Reserve | Cell no → Cell đói | `trophallaxis_share()` |
 | **Wave Energy** | Chết → Scar | Cell nổ → Left + Right | `samsara_apoptosis.hpp:195-199` |
-| **Necromone** | Chết → Scent Map | Cell nổ → ô vật lý 2D | `kaya_cakkhu_set_scent()` |
+| **Necromone** | Chết → Scent Map | Cell nổ → ô vật lý 2D | `indriya_cakkhu_set_scent()` |
 
 #### Ma Trận Sinh Tử Khép Kín
 
@@ -1125,7 +1125,7 @@ int kaya_spawn_from_shm(int max_cells) {
 }
 ```
 - **Fallback chain:** SHM có → cụm landmark | SHM không có → Avalanche Hash scatter
-- **Boot order:** Chạy SAU `kaya_cakkhu_init` (mmap xong), TRƯỚC `dna_load_from_eeprom`
+- **Boot order:** Chạy SAU `indriya_cakkhu_init` (mmap xong), TRƯỚC `dna_load_from_eeprom`
 
 ##### G9 — Bản Đồ Ngư Trường (`camera_gateway.py`)
 ```python
@@ -1247,7 +1247,7 @@ F0 là **hạt giống duy nhất**. Nó gieo N hạt F1 và **cạnh tranh côn
 | Giai đoạn | Cơ chế | Code |
 |---|---|---|
 | **Gieo hạt** | F0 nạp EEPROM → đẻ N con F1 (A28) → cạnh tranh | `birth_zero_init` (G9v2: không tự hủy) |
-| **Cạnh tranh** | F1 tự sống bằng Ojas, tích sẹo | `kaya_cakkhu_read` + Birth Gate |
+| **Cạnh tranh** | F1 tự sống bằng Ojas, tích sẹo | `indriya_cakkhu_read` + Birth Gate |
 | **Di chúc** | Mỗi tick: Queen scar cao nhất → EEPROM | `S3v2 argmax` |
 | **Tái sinh** | Reboot: EEPROM → Cell 0 = F1 mạnh nhất | `dna_load_from_eeprom` |
 

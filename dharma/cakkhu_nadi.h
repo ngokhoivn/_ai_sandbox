@@ -12,14 +12,14 @@ extern "C" {
 // Xóa bỏ stddef.h, chọc thẳng vào Ultimate Dummy LibC
 #include "bardo/ssot_constants.h"
 #include "bardo/zen_math_bridge.h"
-#include "khandha/pratitya/pratitya_samutpada.hpp"
+#include "dharma/pratitya_samutpada.hpp"
 // =========================================================================
 // AXIOM 17: ZERO-HEAP BSS ARENA O(1)
 // =========================================================================
 extern char caksu_bss_arena[CAKSU_ARENA_MEMORY_LIMIT];
 extern size_t caksu_arena_offset;
 
-void *caksu_alloc(size_t size);
+void *indriya_alloc(size_t size);
 
 // Toàn bộ xương tủy (Structs) đã được rút gọn và quy về Bảng Tu Thư SSOT nội
 // bộ:
@@ -36,7 +36,7 @@ void citta_phototropism_sense(int32_t *vision_buffer, int w, int h,
                               uint8_t *out_loka_matrix);
 
 // Bridge Ouroboros (Bầu Cử Vật Lý)
-int kaya_cakkhu_read_pressure(int cell_idx);
+int indriya_cakkhu_read_pressure(int cell_idx);
 
 // [EVO-77 §9] Bounded Instability: Khung truyền Motor Cố Định
 #pragma pack(push, 1)
@@ -55,7 +55,7 @@ static_assert(sizeof(KammaMotorFrame) == 5,
                "for Double Sync Anchor");
 
 // Cổng phát Motor ra STDOUT
-void kaya_kamma_motor_emit(int32_t motor_l, int32_t motor_r);
+void kamma_motor_emit(int32_t motor_l, int32_t motor_r);
 
 #ifdef __cplusplus
 }

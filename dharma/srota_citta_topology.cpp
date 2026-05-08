@@ -2,7 +2,7 @@
 #include "khandha/khandha_structs.hpp"
 #include "srota_citta.h"
 // #include "ggml.h" (Giả định đã có Citta GGML)
-#include "khandha/alaya/alaya_mandala.hpp"
+#include "dharma/alaya_mandala.hpp"
 
 // ======================================================================
 // [AXIOM 43] CỖ MÁY ĐỊNH HÌNH KHÔNG GIAN RỖNG (TOPOLOGY ALLOCATOR)

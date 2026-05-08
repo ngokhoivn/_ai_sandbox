@@ -79,7 +79,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
           zen::matrix::physiology::VENOUS_TRAIL_COST_SHIFT - 1, // shift=1
           zen::matrix::physiology::SCENT_PHASE_NECRO_MASK,
           zen::matrix::physiology::SCENT_INTEN_MASK);
-      kaya_kamma_set_scent(i, (unsigned char)(death_scent & (-explode)));
+      kamma_set_scent(i, (unsigned char)(death_scent & (-explode)));
     }
 
     // [SUB-BEACON] B5b: Neighbor writes done
@@ -131,7 +131,7 @@ inline void phase_apoptosis(int &explode_count, int dbg_tick) {
     // (Ngăn Hố Đen Vĩnh Cửu — LH3)
     int do_unregister = apply_death;
     // Hack branchless: gọi unregister qua mảng function pointer
-    void (*unreg_table[2])(int) = {kaya_cakkhu_noop, kaya_alaya_unregister};
+    void (*unreg_table[2])(int) = {indriya_cakkhu_noop, alaya_unregister};
     unreg_table[do_unregister](i);
 
     // [SUB-BEACON] B5d: Unregister done

@@ -1,7 +1,7 @@
 // @dukkha: Máy chém Naraka bắt buộc khai báo nỗi đau.
 #pragma once
 namespace zen::samsara {
-extern "C" void kaya_alaya_set_pacemaker(int cell_idx, int is_pacemaker);
+extern "C" void alaya_set_pacemaker(int cell_idx, int is_pacemaker);
 inline void phase_mitosis(unsigned long long start_tick) {
   (void)start_tick;
   // ═══════════════════════════════════════════════════════════════
@@ -51,7 +51,7 @@ inline void phase_mitosis(unsigned long long start_tick) {
       int q_can_birth = birth_gate_ok & timer_ok & is_alive;
 
       // Bắn trạng thái pacemaker xuống màn hình HUD (Kaya)
-      kaya_alaya_set_pacemaker(i, is_pacemaker & 1);
+      alaya_set_pacemaker(i, is_pacemaker & 1);
 
       // 4. [EVO-56 §4] Cổng Quản Lý Bộ Nhớ (Slot Recycling vs Append Mode)
       // Quét tìm Slot Hư Không TRƯỚC vòng lặp Birth quyết định
@@ -115,10 +115,10 @@ inline void phase_mitosis(unsigned long long start_tick) {
             (zen::Byte)citta_clamp(nxt_parent_t, 0, (int)zen::matrix::topology::VOID_FILLED);
 
         // Đăng ký Density Map
-        void (*spawn[2])(int, int) = {kaya_cakkhu_noop_spawn,
-                                      kaya_alaya_spawn_child};
+        void (*spawn[2])(int, int) = {indriya_cakkhu_noop_spawn,
+                                      alaya_spawn_child};
         spawn[do_birth != 0](ci, i);
-        void (*reg[2])(int) = {kaya_cakkhu_noop, kaya_alaya_register};
+        void (*reg[2])(int) = {indriya_cakkhu_noop, alaya_register};
         reg[do_birth != 0](ci);
 
         // Mở rộng mảng CHỈ KHI append (không tái chế)

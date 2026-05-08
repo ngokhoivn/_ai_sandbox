@@ -114,7 +114,7 @@ To xác thì bay chậm. Kích thước bị ép trực tiếp vào trần tốc
 
 ```cpp
 // cakkhu_nav.c — [EVO-52] Size Drag
-int radius = (int)kaya_alaya_get_radius(cell_idx);
+int radius = (int)alaya_get_radius(cell_idx);
 int size_drag = radius << SIZE_DRAG_SHIFT;            // SIZE_DRAG_SHIFT = 3
 int effective_max_step = citta_clamp(
     MAX_STEP_Q4 - size_drag, 16, MAX_STEP_Q4);       // MAX_STEP_Q4 = 240
@@ -184,7 +184,7 @@ Trước khi merge mã vật lý, quy trình Audit First (G.1) phát hiện 5 l�
 
 | # | Lỗ hổng | Mức độ | Giải pháp |
 |---|---|:---:|---|
-| 1 | Thiếu khai báo `extern "C" kaya_alaya_set_radius` | 🔴 Linker | Thêm vào `samsara_boot.hpp` |
+| 1 | Thiếu khai báo `extern "C" alaya_set_radius` | 🔴 Linker | Thêm vào `samsara_boot.hpp` |
 | 2 | `effective_starve` bị ghi đè thay vì cộng thêm `size_tax` | 🔴 Logic | Cộng dồn yếu tố thứ 7 |
 | 3 | `MAX_STEP_Q4` truyền trực tiếp, không có `effective_max_step` | 🟡 Logic | Tạo biến trung gian `effective_max_step` |
 | 4 | Slot `void[8]` đã trống hay bị chiếm? | 🟡 Xác minh | Xác nhận trống (OK) |
@@ -212,7 +212,7 @@ Hệ thống Citta hiện thực hóa triết lý Neo-Lamarckian này một các
 | File | Thay đổi |
 |---|---|
 | `samsara_matrix.json` | Thêm `VOID_OFFSET_SIZE = 8`, `VOID_OFFSET_SCAR = 1` |
-| `citta/samsara_boot.hpp` | Thêm `extern "C" kaya_alaya_set_radius` |
+| `citta/samsara_boot.hpp` | Thêm `extern "C" alaya_set_radius` |
 | `kaya/alaya/cytoplasm_dich_bao.c` | `radius = CELL_RADIUS_DEFAULT` (tước Khả Hãn) |
 | `citta/karma_intercellular.hpp` | Init `VOID_OFFSET_SIZE = 1` tại cả `birth_zero_init` và `birth_sexual_init` |
 | `citta/samsara_metabolism.hpp` | Thuế Size + Động lực Phình/Rút + Fix magic `1` → `VOID_OFFSET_SCAR` |

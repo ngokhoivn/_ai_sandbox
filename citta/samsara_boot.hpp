@@ -8,50 +8,50 @@
 
 extern "C" long viveka_gabhira_v2(void **out_grid, int *out_fan_out,
                                   int *out_depth);
-extern "C" int kaya_cakkhu_read(int cell_idx);
-extern "C" int kaya_cakkhu_read_ojas(int cell_idx);
-extern "C" void kaya_kamma_execute_movement(int cell_idx, int amplitude, int internal_force);
-extern "C" void kaya_cakkhu_refresh_io(void);
-extern "C" void kaya_kamma_set_ojas(int ojas);
-extern "C" void kaya_cakkhu_init(int max_cells, void *retina_ptr);
-extern "C" void kaya_alaya_register(int cell_idx);
-extern "C" void kaya_alaya_unregister(int cell_idx);
-extern "C" void kaya_alaya_update_position(int cell_idx, int nx, int ny, int v_q4);
-extern "C" void kaya_alaya_set_mass(int cell_idx, short mass);
-extern "C" void kaya_alaya_set_reserve(int cell_idx, unsigned char reserve);
-extern "C" void kaya_alaya_set_tension(int cell_idx, unsigned char tension);
-extern "C" void kaya_alaya_set_scar(int cell_idx, unsigned char scar);
-extern "C" void kaya_alaya_set_gen(int cell_idx, unsigned char gen);
-extern "C" void kaya_alaya_set_radius(int cell_idx, unsigned char radius);
-extern "C" void kaya_alaya_set_pacemaker(int cell_idx, int is_pacemaker);
-extern "C" int kaya_alaya_is_pacemaker(int cell_idx);
-extern "C" void kaya_alaya_clear_all_pacemakers();
-extern "C" void kaya_alaya_init(int max_cells);
 
-extern "C" int kaya_alaya_get_mass(int cell_idx);
-extern "C" void kaya_alaya_unregister(int cell_idx);
+extern "C" int indriya_cakkhu_read_ojas(int cell_idx);
+extern "C" void kamma_execute_movement(int cell_idx, int amplitude, int internal_force);
+extern "C" void indriya_cakkhu_refresh_io(void);
+extern "C" void kamma_set_ojas(int ojas);
+extern "C" void indriya_cakkhu_init(int max_cells, void *retina_ptr);
+extern "C" void alaya_register(int cell_idx);
+extern "C" void alaya_unregister(int cell_idx);
+extern "C" void alaya_update_position(int cell_idx, int nx, int ny, int v_q4);
+extern "C" void alaya_set_mass(int cell_idx, short mass);
+extern "C" void alaya_set_reserve(int cell_idx, unsigned char reserve);
+extern "C" void alaya_set_tension(int cell_idx, unsigned char tension);
+extern "C" void alaya_set_scar(int cell_idx, unsigned char scar);
+extern "C" void alaya_set_gen(int cell_idx, unsigned char gen);
+extern "C" void alaya_set_radius(int cell_idx, unsigned char radius);
+extern "C" void alaya_set_pacemaker(int cell_idx, int is_pacemaker);
+extern "C" int alaya_is_pacemaker(int cell_idx);
+extern "C" void alaya_clear_all_pacemakers();
+extern "C" void alaya_init(int max_cells);
+
+extern "C" int alaya_get_mass(int cell_idx);
+extern "C" void alaya_unregister(int cell_idx);
 extern "C" int kaya_spawn_from_shm(int max_cells); // [G8] Spawn Amoeba_Seed từ SHM
 extern "C" int kaya_get_spawn_count(void);
-extern "C" void kaya_cakkhu_noop(int cell_idx);
-extern "C" void kaya_cakkhu_noop_spawn(int child_idx, int parent_idx);
-extern "C" void kaya_alaya_spawn_child(int child_idx, int parent_idx);
-extern "C" void kaya_kamma_set_scent(int cell_idx, unsigned char val);
-extern "C" int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy);
-extern "C" int kaya_cakkhu_get_phero(unsigned short cx, unsigned short cy);
-extern "C" int kaya_cakkhu_get_water(unsigned short cx, unsigned short cy);
-extern "C" int kaya_cakkhu_get_scent(unsigned short cx, unsigned short cy);
-extern "C" void kaya_kamma_decay_scent(int decay_rate);
-extern "C" int kaya_alaya_get_density(unsigned short cx, unsigned short cy);
-extern "C" void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y);
-extern "C" void kaya_alaya_spawn_at(int cell_idx, unsigned short x, unsigned short y);
-extern "C" void kaya_alaya_noop_spawn_at(int cell_idx, unsigned short x, unsigned short y);
-extern "C" int kaya_cakkhu_get_courtship(unsigned short cx, unsigned short cy);
-extern "C" void kaya_kamma_set_scent(int cell_idx, unsigned char val);
+extern "C" void indriya_cakkhu_noop(int cell_idx);
+extern "C" void indriya_cakkhu_noop_spawn(int child_idx, int parent_idx);
+extern "C" void alaya_spawn_child(int child_idx, int parent_idx);
+extern "C" void kamma_set_scent(int cell_idx, unsigned char val);
+extern "C" int indriya_cakkhu_get_ojas(unsigned short cx, unsigned short cy);
+extern "C" int indriya_cakkhu_get_phero(unsigned short cx, unsigned short cy);
+extern "C" int indriya_cakkhu_get_water(unsigned short cx, unsigned short cy);
+extern "C" int indriya_cakkhu_get_scent(unsigned short cx, unsigned short cy);
+extern "C" void kamma_decay_scent(int decay_rate);
+extern "C" int alaya_get_density(unsigned short cx, unsigned short cy);
+extern "C" void alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y);
+extern "C" void alaya_spawn_at(int cell_idx, unsigned short x, unsigned short y);
+extern "C" void alaya_noop_spawn_at(int cell_idx, unsigned short x, unsigned short y);
+extern "C" int indriya_cakkhu_get_courtship(unsigned short cx, unsigned short cy);
+extern "C" void kamma_set_scent(int cell_idx, unsigned char val);
 
-extern "C" void kaya_kamma_decay_courtship(int decay_rate);
-extern "C" void kaya_kamma_render(void *raw_grid);
-extern "C" void kaya_kamma_render_membrane(int active_cells);
-extern "C" void kaya_kamma_ca_step(void);
+extern "C" void kamma_decay_courtship(int decay_rate);
+extern "C" void kamma_render(void *raw_grid);
+extern "C" void kamma_render_membrane(int active_cells);
+extern "C" void kamma_ca_step(void);
 
 // [TH-001] KIỂM TOÁN TÓAN HỌC (Checksum Dấu Ấn Tự Sinh)
 static inline bool is_frame_intact(const zen::Byte *frame) {
@@ -83,15 +83,15 @@ inline void ignite_medulla() {
   register_route(static_cast<Byte>(D::VIKALPA), zen::matrix::opcode::KRIYA_INGEST,
                  kriya::kriya_vikalpa_rupture);
 
-  // [G9] Route Ojas STDIN đã bị xóa. Ojas đến từ Pheromone Map spatial (kaya_cakkhu_read).
+  // [G9] Route Ojas STDIN đã bị xóa. Ojas đến từ Pheromone Map spatial (indriya_cakkhu_read).
 }
 } // namespace zen::medulla
 
 namespace zen::samsara {
 
   // [EVO-53] Hibernate — C++ tự quản lý ghi đĩa
-  extern "C" void kaya_alaya_save_matrix(int fd, int max_cells, long offset);
-  extern "C" void kaya_alaya_load_matrix(int fd, int max_cells, long offset);
+  extern "C" void alaya_save_matrix(int fd, int max_cells, long offset);
+  extern "C" void alaya_load_matrix(int fd, int max_cells, long offset);
 
   inline void hibernate_snapshot() {
       // Layout: [8 bytes Cell Count] + [N × 32 bytes DNA] + [N × sizeof(AlayaState) Kaya]
@@ -112,7 +112,7 @@ namespace zen::samsara {
       zen::syscall::write(safe_fd, zen::genome::mandala_grid, dna_bytes);
       
       // Phần 3: Kaya State (Cytoplasm — tọa độ, mass, radius, v.v.)
-      kaya_alaya_save_matrix(safe_fd, (int)capacity, sizeof(long) + dna_bytes);
+      alaya_save_matrix(safe_fd, (int)capacity, sizeof(long) + dna_bytes);
       
       zen::syscall::close(safe_fd);
       zen::syscall::write(zen::matrix::system::SYS_STDERR, "[H] HIBERNATE OK\n", sizeof("[H] HIBERNATE OK\n") - 1);
@@ -135,7 +135,7 @@ namespace zen::samsara {
       zen::syscall::read(read_fd, zen::genome::mandala_grid, dna_bytes);
       
       // Phần 2: Kaya Cytoplasm
-      kaya_alaya_load_matrix(read_fd, (int)saved_capacity, sizeof(long) + dna_bytes);
+      alaya_load_matrix(read_fd, (int)saved_capacity, sizeof(long) + dna_bytes);
       
       zen::syscall::close(safe_fd);
       
@@ -174,13 +174,13 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
   void *retina_ptr = (void *)((zen::Byte *)zen::genome::mandala_grid +
                               (zen::genome::active_cell_count *
                                sizeof(zen::genome::SoulboundDNA)));
-  kaya_cakkhu_init(zen::genome::active_cell_count, retina_ptr);
-  kaya_alaya_init(zen::genome::active_cell_count);
+  indriya_cakkhu_init(zen::genome::active_cell_count, retina_ptr);
+  alaya_init(zen::genome::active_cell_count);
   zen::syscall::write(zen::matrix::system::SYS_STDERR, "[B2] CAKKHU OK\n",
                       zen::matrix::debug::BEACON_LEN_B2);
 
   // [CP-3 — AMOEBA GENESIS] Nạp DNA + Retina từ EEPROM
-  // Retina scatter trong kaya_cakkhu_init sẽ bị đè bởi data EEPROM cũ.
+  // Retina scatter trong indriya_cakkhu_init sẽ bị đè bởi data EEPROM cũ.
   // [EVO-53] Ưu tiên Tỉnh Giấc từ Hibernate trước
   int awaken = hibernate_restore();
   // Nếu không tỉnh giấc → Nạp từ EEPROM (Big Bang)
@@ -241,7 +241,7 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
   
   // [EVO-72 §Round 1] Khởi tạo mmap Đọc Ojas Tĩnh/Động từ SHM trước khi quét
   // (Ngăn chặn việc spawn Tế Bào Pacemaker vào giữa vùng Không có Ojas dẫn đến chết đói hàng loạt)
-  kaya_cakkhu_refresh_io();
+  indriya_cakkhu_refresh_io();
   
   int peak_ojas = 0;
   // [EVO-63 Round 10] Quét TOÀN BỘ bản đồ CAKKHU thay vì chỉ 128x128
@@ -249,7 +249,7 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
   
   for (unsigned short y = 0; y < (unsigned short)zen::matrix::bardo::CAKKHU_H; y += map_step) {
     for (unsigned short x = 0; x < (unsigned short)zen::matrix::bardo::CAKKHU_W; x += map_step) {
-      int o = kaya_cakkhu_get_ojas(x, y);
+      int o = indriya_cakkhu_get_ojas(x, y);
       int better = -(o > peak_ojas);
       peak_x = (unsigned short)citta_select(better, x, peak_x);
       peak_y = (unsigned short)citta_select(better, y, peak_y);
@@ -302,12 +302,12 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
 
     // [EVO-63 Round 13/14] Đánh thức nhục thể
     // Đồng bộ tọa độ cưỡng bức vào SHM để tránh bị dạt biên do scatter hash
-    kaya_alaya_set_mass(i, 1);
-    kaya_alaya_set_radius(i, (unsigned char)zen::matrix::physiology::BOOT_RADIUS_INIT); // Kích thước hạt để dễ quan sát
-    kaya_alaya_set_reserve(i, zen::matrix::physiology::HALF_RESERVE);
-    kaya_alaya_update_position(i, sx, sy, 0); 
+    alaya_set_mass(i, 1);
+    alaya_set_radius(i, (unsigned char)zen::matrix::physiology::BOOT_RADIUS_INIT); // Kích thước hạt để dễ quan sát
+    alaya_set_reserve(i, zen::matrix::physiology::HALF_RESERVE);
+    alaya_update_position(i, sx, sy, 0); 
     
-    void (*spawn[2])(int, unsigned short, unsigned short) = {kaya_alaya_noop_spawn_at, kaya_alaya_spawn_at};
+    void (*spawn[2])(int, unsigned short, unsigned short) = {alaya_noop_spawn_at, alaya_spawn_at};
     spawn[do_boot != 0](i, sx, sy);
   }
   
@@ -323,7 +323,7 @@ inline void boot(unsigned long long &w_idx, unsigned long long &r_idx, zen::Byte
     }
     int is_alive = (dna_or != 0);
     if (is_alive) { // [BYPASS_LIFE_DEATH] Death Gate đăng ký
-      kaya_alaya_register(i);
+      alaya_register(i);
     }
   }
   zen::syscall::write(zen::matrix::system::SYS_STDERR, "[B3] EEPROM OK\n",

@@ -109,6 +109,6 @@ Can thiệp vào `maya/hud_renderer.py` để tráo đổi các chỉ số Kênh
 ## 9. TÌNH TRẠNG HIỆN TẠI VÀ CHỜ ĐỢI
 - Lỗi Nổ Năng lượng (Trắng màn hình) đã được dập tắt hoàn toàn, trả lại màn đêm tĩnh lặng cho Bardo.
 - Membrane hoàn toàn trong sạch và vượt qua được 51 Máy Chém của Địa ngục Naraka (Độ tinh khiết 100%).
-- C++ Lõi Citta tự in hình mình (`kaya_kamma_render_membrane`) lên Màng, và tự mình loang mùi (`citta_membrane_ca_step`) mỗi chu kỳ nhịp đập Samsara.
+- C++ Lõi Citta tự in hình mình (`kamma_render_membrane`) lên Màng, và tự mình loang mùi (`citta_membrane_ca_step`) mỗi chu kỳ nhịp đập Samsara.
 - Đã xác lập ranh giới cứng: C++ bắt buộc phải tự tính toán Viền (Sobel), Màu sắc (HSV) và Đệ quy thời gian (EMA). Maya chỉ là màn chiếu vô tri.
 - Hệ thống đã sẵn sàng đón nhận những Đột biến hình học tiếp theo (Như Rose Curves) cho Phase Sinh thái tiếp theo.

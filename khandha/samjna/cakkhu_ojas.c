@@ -27,7 +27,7 @@ static int read_effective_ojas(int x, int y, int salt) {
   // [EVO-76] Đọc Nhiệt (Ojas) từ kênh R của Loka Matrix
   int eff_ojas = ptr_loka[LOKA_R_OJAS];
   
-  int density = kaya_alaya_get_density(cx, cy);
+  int density = alaya_get_density(cx, cy);
   int noise = ((cx * 13) ^ (cy * 17) ^ salt) & 3; // 0..3 noise
   int weighted_ojas = citta_formula_ojas_weighted(eff_ojas);
   return citta_formula_density_crush(weighted_ojas, density,
@@ -35,7 +35,7 @@ static int read_effective_ojas(int x, int y, int salt) {
 }
 
 // [EVO-76] Đọc Ojas từ kênh R của Loka
-int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy) {
+int indriya_cakkhu_get_ojas(unsigned short cx, unsigned short cy) {
   int map_idx = (cy * CAKKHU_W + cx) * LOKA_CHANNELS;
   long valid_loka =
       -(((long)g_loka_map != -1) & ((long)g_loka_map != 0));
@@ -46,7 +46,7 @@ int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy) {
   return ptr_loka[LOKA_R_OJAS];
 }
 
-int kaya_cakkhu_read_ojas_exported(int x, int y, int salt) {
+int indriya_cakkhu_read_ojas_exported(int x, int y, int salt) {
   return read_effective_ojas(x, y, salt);
 }
 

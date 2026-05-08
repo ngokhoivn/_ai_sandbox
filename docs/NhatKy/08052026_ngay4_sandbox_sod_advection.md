@@ -29,10 +29,10 @@ Sửa đổi hàm tính `flow_x` và `flow_y` ở Pha 0.
      int saccade_dy = cy - fovea_y;
      
      // [GA-005] GA_SACCADE_THRESHOLD = 10, GA_SACCADE_MAX_FLOW = 1
--    int saccade_flow_x = kaya_formula_oculomotor_flow(saccade_dx);
--    int saccade_flow_y = kaya_formula_oculomotor_flow(saccade_dy);
-+    int saccade_flow_x = kaya_formula_oculomotor_flow(saccade_dx);
-+    int saccade_flow_y = kaya_formula_oculomotor_flow(saccade_dy);
+-    int saccade_flow_x = citta_formula_oculomotor_flow(saccade_dx);
+-    int saccade_flow_y = citta_formula_oculomotor_flow(saccade_dy);
++    int saccade_flow_x = citta_formula_oculomotor_flow(saccade_dx);
++    int saccade_flow_y = citta_formula_oculomotor_flow(saccade_dy);
 +
 +    int flow_x = saccade_flow_x;
 +    int flow_y = saccade_flow_y;

@@ -10,7 +10,7 @@ Sửa đổi Kênh R (Truyền nhiệt) để hấp thụ Gradient từ Kênh A 
 ```c
 // [NEW] kaya_ganita.h
 // 1. Kênh R: Truyền Nhiệt (Heat Diffusion)
-static inline int kaya_formula_pde_heat_diffusion(int r_sum, int r_c, int grad_a_x, int grad_a_y) {
+static inline int citta_formula_pde_heat_diffusion(int r_sum, int r_c, int grad_a_x, int grad_a_y) {
     int laplacian_r = r_sum - (r_c << 3);
     
     // Lỗ hổng 6 (A hút R): Khuếch tán bị uốn cong bởi Từ trường Pheromone
@@ -31,11 +31,11 @@ Khởi tạo các phản ứng bạo liệt: Ánh sáng Thanh Tẩy và Nổ Cyt
             // PHA 1: KHUẾCH TÁN (DIFFUSION)
             // [INV-THERMO-074] Thermodynamics PDEs (laplacian & HEAT_DECAY) moved to kaya_ganita.h
             // ----------------------------------------------------
-            int diff_r = kaya_formula_pde_heat_diffusion(r_sum, r_c, grad_a_x, grad_a_y);
-            int diff_a = kaya_formula_pde_phero_diffusion(a_sum, a_c);
-            int diff_g = kaya_formula_pde_morphology_diffusion(g_sum, g_c, grad_a_x, grad_a_y);
-            int diff_b = kaya_formula_pde_pathogen_diffusion(b_sum, b_c);
-            int diff_w = kaya_formula_pde_cytokine_diffusion(w_sum, w_c);
+            int diff_r = citta_formula_pde_heat_diffusion(r_sum, r_c, grad_a_x, grad_a_y);
+            int diff_a = citta_formula_pde_phero_diffusion(a_sum, a_c);
+            int diff_g = citta_formula_pde_morphology_diffusion(g_sum, g_c, grad_a_x, grad_a_y);
+            int diff_b = citta_formula_pde_pathogen_diffusion(b_sum, b_c);
+            int diff_w = citta_formula_pde_cytokine_diffusion(w_sum, w_c);
 
             // ----------------------------------------------------
             // PHA 2: CHUỖI THỨC ĂN (TROPHIC CASCADE V2)

@@ -319,7 +319,7 @@ zen::medulla::ShunyataAction act =
 ```cpp
 // citta_vithi.cpp:316-319 — Cakkhu Ojas chỉ nạp qua Cell[0]
 int caksu_ojas_raw = static_cast<int>(processed_frame.payload[PL_SUB_TYPE]);
-kaya_cakkhu_set_ojas(citta_select(is_caksu & frame_intact, caksu_ojas, kaya_cakkhu_read(0)));
+indriya_cakkhu_set_ojas(citta_select(is_caksu & frame_intact, caksu_ojas, indriya_cakkhu_read(0)));
 ```
 **→** [citta_vithi.cpp:316-319](file:///home/ngokhoi/Documents/Soulbound/citta/citta_vithi.cpp#L316-L319)
 

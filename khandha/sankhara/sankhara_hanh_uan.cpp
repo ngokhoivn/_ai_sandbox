@@ -1,7 +1,7 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
 // ⛩️ TẠNG SANKHARA (HÀNH) - BẢN THỂ HỢP NHẤT
 
-#include "khandha/alaya/alaya_mandala.hpp"
+#include "dharma/alaya_mandala.hpp"
 
 // ============================================================================
 // PHÂN KHU 1: ANICCA SANTI - VIJNANA THITI (TEMPORAL FILTER)

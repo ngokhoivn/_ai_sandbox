@@ -20,7 +20,7 @@ extern "C" {
 
 // --- 1. NHÃN CĂN (CAKKHU - THỊ GIÁC / YOLO) ---
 // Quét quang sai không gian, băm nát ma trận hình ảnh thành Dukkha ngột ngạt.
-int32_t kaya_cakkhu_extract_dukkha(void);
+int32_t indriya_cakkhu_extract_dukkha(void);
 
 // --- 2. NHĨ CĂN (SROTA - THÍNH GIÁC / WHISPER) ---
 // Lắng nghe nhiễu loạn sóng âm, băm nát ma trận tần số thành Dukkha giật mình.
@@ -33,7 +33,7 @@ int32_t kaya_indriya_extract_physical_dukkha(void);
 // --- 4. NGHIỆP LỰC (KAMMA - ĐỘNG CƠ / MOTOR) ---
 // Nhận tọa độ Lực Căng 1 chiều từ Citta và khuếch đại thành xung điều khiển 4 Động cơ.
 // Bắt buộc tuân thủ Zero-Branching O(1) Matrix Mixer.
-void kaya_kamma_apply_tension(const int32_t motor_tension_q16[MAX_MOTORS]);
+void kamma_apply_tension(const int32_t motor_tension_q16[MAX_MOTORS]);
 
 
 #ifdef __cplusplus

@@ -30,7 +30,7 @@ Màng này được khởi tạo 1 lần duy nhất bởi `bardo_daemon.py` lúc
 
 ### File: `kaya/kamma/kamma_ca.c`
 ```diff
-  void kaya_kamma_ca_step() {
+  void kamma_ca_step() {
       long valid_mem = -(((long)g_membrane_map != -1) & ((long)g_membrane_map != 0));
       long valid_w = -(((long)g_water_map != -1) & ((long)g_water_map != 0));
 +     long valid_bhumi = -(((long)g_bhumi_map != -1) & ((long)g_bhumi_map != 0));

@@ -1,4 +1,4 @@
-with open("khandha/alaya/kaya_alaya_bija.cpp", "r") as f:
+with open("khandha/alaya/alaya_bija.cpp", "r") as f:
     c = f.read()
 
 c = c.replace("SmritiChakra::DbPage", "DbPage")
@@ -21,6 +21,6 @@ char_lut_str += "};"
 import re
 c = re.sub(r'static const uint8_t CHAR_LUT\[256\].*?ACT_COMMA\};', char_lut_str, c, flags=re.DOTALL)
 
-with open("khandha/alaya/kaya_alaya_bija.cpp", "w") as f:
+with open("khandha/alaya/alaya_bija.cpp", "w") as f:
     f.write(c)
 

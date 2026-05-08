@@ -1,5 +1,5 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
-#include "pratitya_samutpada.hpp"
+#include "dharma/pratitya_samutpada.hpp"
 #include "khandha/alaya/alaya_mandala.h"
 
 #define _CRT_SECURE_NO_DEPRECATE // Disables "unsafe" warnings on Windows

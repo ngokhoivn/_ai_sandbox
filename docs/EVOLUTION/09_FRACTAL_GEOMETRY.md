@@ -820,7 +820,7 @@ cakkhu_stub.c:200-219:
 BƯỚC 3: Ojas thấp → Drawer[0] (Caksu) giảm
 ────────────────────────────────────────────
 citta_vithi.cpp:182-183:
-  int ojas = kaya_cakkhu_read(i);   // Ojas thấp vì không bám viền
+  int ojas = indriya_cakkhu_read(i);   // Ojas thấp vì không bám viền
   zen::tension::feed_ojas(0, ojas); // Bơm giá trị thấp vào Drawer[0]
   
 karma_sankhara.hpp:221-225:
@@ -919,7 +919,7 @@ Bạn quan sát đúng: kiến đổ dồn theo gradient Ojas (viền sáng came
 
 **Nguyên lý:** Khi 2 kiến đứng cùng 1 ô trên density_map, con có tension CAO HƠN ăn con có tension THẤP HƠN. Đây là chọn lọc tự nhiên thuần túy — kẻ mạnh sống, kẻ yếu chết.
 
-**Vị trí cài đặt:** Trong `kaya_cakkhu_read()` (`cakkhu_stub.c:159-268`), sau khi tính vị trí mới `(nx, ny)`:
+**Vị trí cài đặt:** Trong `indriya_cakkhu_read()` (`cakkhu_stub.c:159-268`), sau khi tính vị trí mới `(nx, ny)`:
 
 ```
 Pseudo-code T6:
@@ -1125,7 +1125,7 @@ Kiến ăn từ camera qua Ojas. Nhưng có bao nhiêu nguồn thức ăn khác?
 **F1 — Quang hợp (NGUỒN CHÍNH):**
 ```cpp
 // citta_vithi.cpp:182-183
-int ojas = kaya_cakkhu_read(i);       // Đọc Ojas từ density_map + pheromone SHM
+int ojas = indriya_cakkhu_read(i);       // Đọc Ojas từ density_map + pheromone SHM
 zen::tension::feed_ojas(0, ojas);     // Nạp vào Drawer[0] = Caksu (Mắt)
 ```
 → Camera bật = Ojas dương = kiến sống. Camera tắt = Ojas = 0 = kiến đói.

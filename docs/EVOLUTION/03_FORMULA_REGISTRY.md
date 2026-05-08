@@ -270,7 +270,7 @@ if (is_alive):  // [BYPASS_BRANCH] Death Gate
   density_map[retina[i].y × W + retina[i].x] += (valid & 1)
 ```
 - **Axiom:** INV-A33 ngoại lệ 2 (Death Gate Branch — rẽ nhánh hợp pháp cho sinh tử), A34 (Locality)
-- **Evidence:** `citta_vithi.cpp:100-109`, `cakkhu_stub.c:kaya_cakkhu_register()`
+- **Evidence:** `citta_vithi.cpp:100-109`, `cakkhu_stub.c:indriya_cakkhu_register()`
 - **Tính chất:** Gọi 1 lần duy nhất tại boot. Cell chết (dna_or == 0) không đăng ký → mật độ ban đầu chính xác 100%.
 
 ### 26. Scar Mass Gravity — Khối Lượng Sẹo (Thuyết Tương Đối Tự Sinh) [BỊ BÃI BỎ TỪ EVO-41]
@@ -280,7 +280,7 @@ if (is_alive):  // [BYPASS_BRANCH] Death Gate
 // CODE CŨ (ĐÃ BỊ XÓA BỎ TRONG EVO-41):
 // scar = dna.shunyata_void[1]
 // mass = citta_select(scar > 0, -scar, 1)
-// kaya_cakkhu_set_mass(cell_idx, mass)
+// indriya_cakkhu_set_mass(cell_idx, mass)
 ```
 - **Axiom:** (Từng là) A34 (Locality), A33 (Zero-Branching)
 - **Evidence:** `citta_vithi.cpp:142-146` (Đã bị xóa), `cakkhu_stub.c:64-68` (Đã bị xóa). Mọi tế bào sinh ra nay BẮT BUỘC có `mass = 1`.
@@ -288,7 +288,7 @@ if (is_alive):  // [BYPASS_BRANCH] Death Gate
 
 ### 27. Death Gate Unregister — Xóa Hố Đen Khi Cell Chết
 ```
-void (*unreg_table[2])(int) = {kaya_cakkhu_noop, kaya_cakkhu_unregister}
+void (*unreg_table[2])(int) = {indriya_cakkhu_noop, indriya_cakkhu_unregister}
 unreg_table[explode](cell_idx)
 // Gọi tại 2 điểm giết: Apoptosis Cascade + Self-Pruning A50
 ```
@@ -382,7 +382,7 @@ healing_force = max(0, Drawer[0]) + max(0, Drawer[4])  // Ánh sáng + Bầy đ�
 decay_delta = (mass * healing_force) >> 10              // Chia 1024
 new_mass = mass - decay_delta
 Drawer[5] += decay_delta                                // A21: Không bốc hơi
-kaya_cakkhu_set_mass(cell_idx, new_mass)
+indriya_cakkhu_set_mass(cell_idx, new_mass)
 // sunyata_breathe() tự kéo Drawer[5] về 0
 ```
 - **Axiom:** AIP₃ = A21 ∩ A34 ∩ A45 ∩ A44 (Tứ Diện Ổn Định)

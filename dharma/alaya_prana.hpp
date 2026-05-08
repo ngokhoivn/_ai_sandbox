@@ -1,7 +1,7 @@
 // @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
 #pragma once
 
-#include "khandha/pratitya/pratitya_samutpada.hpp"
+#include "dharma/pratitya_samutpada.hpp"
 #include "khandha/karma_enums.hpp"
 
 #ifdef __cplusplus

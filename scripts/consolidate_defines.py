@@ -2,10 +2,10 @@ import os
 import re
 
 files_to_clean = {
-    "khandha/indriya/srota/srota_rakta.cpp": ["SROTA_N_FFT", "SROTA_SAMPLE_RATE", "SROTA_HOP_LENGTH"],
-    "khandha/indriya/cakkhu/nadi_cakkhu.h": ["CAKSU_ARENA_MEMORY_LIMIT"],
-    "khandha/indriya/kamma/pratitya_samutpada.h": ["MAX_HETU_INPUTS", "MAX_PHALA_OUTPUTS", "MAX_VIKALPA_TENSORS", "MAX_SANKHARA_OPERATORS"],
-    "khandha/indriya/kamma/rupa_khandha.h": ["KAYA_FATAL_OOM", "KAYA_MAHABHUTA_SIZE"],
+    "dharma/srota/srota_rakta.cpp": ["SROTA_N_FFT", "SROTA_SAMPLE_RATE", "SROTA_HOP_LENGTH"],
+    "dharma/cakkhu/nadi_cakkhu.h": ["CAKSU_ARENA_MEMORY_LIMIT"],
+    "dharma/kamma/pratitya_samutpada.h": ["MAX_HETU_INPUTS", "MAX_PHALA_OUTPUTS", "MAX_VIKALPA_TENSORS", "MAX_SANKHARA_OPERATORS"],
+    "dharma/kamma/rupa_khandha.h": ["KAYA_FATAL_OOM", "KAYA_MAHABHUTA_SIZE"],
     "bardo/vaca.cpp": ["VACA_CTRL_MAX", "VACA_PCM_MAX"],
     "bardo/runner.c": ["DRAWER_COUNT", "DEPTH_MAX", "N_SAMPLE", "BUDGET_NS_TOTAL"]
 }

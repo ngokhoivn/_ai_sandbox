@@ -2,6 +2,9 @@
 // cakkhu_stub.c — Trạm thu phát MMAP và Điều hướng Cascade
 #ifdef __cplusplus
 extern "C" {
+
+
+
 #endif
 
 #include "antara_setu.h"
@@ -18,16 +21,7 @@ int g_mmap_retry_counter = 0;
 
 #define MMAP_RETRY_INTERVAL 1000
 
-// [Băng bịt Linker Errors] Cấm C Stdlib nên tự tạo memset
-void* memset(void* dest, int val, unsigned long len) {
-    __asm__ volatile (
-        "rep stosb"
-        : "+D"(dest), "+c"(len)
-        : "a"(val)
-        : "memory"
-    );
-    return dest;
-}
+
 
 static void init_telemetry_noop(int fd) {}
 static void init_telemetry_actual(int fd) {
@@ -47,7 +41,7 @@ static void init_weather_actual(int fd) {
     zen_abi_close(fd);
 }
 
-void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
+void indriya_cakkhu_init(int max_cells, void *retina_ptr) {
   (void)max_cells;
   (void)retina_ptr;
 
@@ -72,12 +66,12 @@ void kaya_cakkhu_init(int max_cells, void *retina_ptr) {
   wfns[(weather_fd > 0) & 1](weather_fd);
 }
 
-int kaya_cakkhu_get_mass(int cell_idx) {
-  return (int)kaya_alaya_get_mass(cell_idx);
+int indriya_cakkhu_get_mass(int cell_idx) {
+  return (int)alaya_get_mass(cell_idx);
 }
 
-void kaya_cakkhu_noop(int cell_idx) { (void)cell_idx; }
-void kaya_cakkhu_noop_spawn(int child_idx, int parent_idx) { (void)child_idx; (void)parent_idx; }
+void indriya_cakkhu_noop(int cell_idx) { (void)cell_idx; }
+void indriya_cakkhu_noop_spawn(int child_idx, int parent_idx) { (void)child_idx; (void)parent_idx; }
 
 static void io_noop(void) {}
 
@@ -100,7 +94,7 @@ static void io_retry_all(void) {
   loka_fns[bad_loka & 1]();
 }
 
-void kaya_cakkhu_refresh_io(void) {
+void indriya_cakkhu_refresh_io(void) {
   long cond_bad1 = (long)(g_loka_map == (unsigned char *)-1);
   long cond_bad2 = (long)(g_loka_map == (unsigned char *)0);
   long is_bad = cond_bad1 | cond_bad2;
@@ -113,7 +107,7 @@ void kaya_cakkhu_refresh_io(void) {
   retry_fns[do_retry & 1]();
 }
 // [EVO-66 §Trụ3] Đọc lượng nước tại tọa độ (Stateless, INV-EARTH-001)
-int kaya_cakkhu_get_water(unsigned short cx, unsigned short cy) {
+int indriya_cakkhu_get_water(unsigned short cx, unsigned short cy) {
   int map_idx = (cy * CAKKHU_W + cx) * LOKA_CHANNELS;
   long valid = -(((long)g_loka_map != -1) & ((long)g_loka_map != 0));
   static zen_u8 dummy[LOKA_CHANNELS] = {0};

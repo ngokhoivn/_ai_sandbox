@@ -53,7 +53,7 @@ static int read_effective_phero(int x, int y, int salt) {
 ```
 
 ### 2.2 Cây Quyết Định Tầng (Cascade Navigation)
-Trong `kaya_cakkhu_read()`, kiến sử dụng Não Trạng Đa Tầng hoàn toàn Branchless:
+Trong `indriya_cakkhu_read()`, kiến sử dụng Não Trạng Đa Tầng hoàn toàn Branchless:
 
 ```
 Tầng 1 — MẮT (Ojas Gradient):
@@ -129,8 +129,8 @@ static inline int32_t citta_formula_ojas_weighted(int32_t ojas) {
 ## 5. THANH TRỪNG BYPASS BRANCH TOÀN HỆ THỐNG
 
 EVO-47 đã rà soát toàn bộ hệ thống và loại bỏ 3 lệnh `if (!valid_mem) return;` còn sót lại trong `cakkhu_stub.c`:
-- `kaya_kamma_render_membrane()` → Thay bằng Dummy Pointer Array `dummy[4]`
-- `kaya_cakkhu_set_scent()` → Thay bằng Dummy Pointer Array `dummy[4]`
+- `kamma_render_membrane()` → Thay bằng Dummy Pointer Array `dummy[4]`
+- `indriya_cakkhu_set_scent()` → Thay bằng Dummy Pointer Array `dummy[4]`
 - `citta_membrane_ca_step()` → Thay bằng Dummy Buffer `buffer[CAKKHU_W * CAKKHU_H]`
 
 Kỹ thuật: Khi `g_membrane_map` chưa sẵn sàng (giá trị `0` hoặc `-1`), con trỏ được Kẹp Bit sang mảng Dummy. CPU vẫn thực thi đủ số vòng lặp O(1) → `dt_real` (thời gian chạy) luôn hằng số → A49 (Latency Death) không bị nhiễu.

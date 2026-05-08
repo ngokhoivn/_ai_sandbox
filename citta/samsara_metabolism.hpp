@@ -26,7 +26,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
                      .shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN];
     int qi_alive = -(qi_gen > 0);
     unsigned short qx = 0, qy = 0;
-    kaya_alaya_get_coords(qi, &qx, &qy);
+    alaya_get_coords(qi, &qx, &qy);
     int safe_qx = citta_formula_coord_clamp(qx, zen::matrix::bardo::CAKKHU_W);
     int safe_qy = citta_formula_coord_clamp(qy, zen::matrix::bardo::CAKKHU_H);
     int q_idx = safe_qy * zen::matrix::bardo::CAKKHU_W + safe_qx;
@@ -64,12 +64,12 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
     // trên g_density_map và vô hiệu hóa hoàn toàn cơ chế Sin Speed di chuyển.
 
     // Pha 1: Cakkhu Quang Hợp (Chỉ Đọc, KHÔNG di chuyển)
-    int ojas = kaya_cakkhu_read_ojas(i);
+    int ojas = indriya_cakkhu_read_ojas(i);
     // [T6 — Cặp 3×8] Đói + Đông → ojas cực âm → tension↑ → nổ
     // Xác chết → pheromone → ánh sáng yếu cho survivor (Cặp 8→3→7)
     unsigned short t6_sx = 0, t6_sy = 0;
-    kaya_alaya_get_coords(i, &t6_sx, &t6_sy);
-    int t6_density = kaya_alaya_get_density((int)t6_sx, (int)t6_sy);
+    alaya_get_coords(i, &t6_sx, &t6_sy);
+    int t6_density = alaya_get_density((int)t6_sx, (int)t6_sy);
     zen::tension::feed_ojas(0, ojas); // Bơm Ojas vào Drawer 0
 
     // ════════════════════════════════════════════════════════
@@ -112,7 +112,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // [EVO-13 §FOSSIL] Kênh Thức Ăn thuần túy (CHỈ Face Mesh, không trộn
       // scent) Lấy thẳng tín hiệu quang học Ojas từ điểm (t6_sx, t6_sy). Ojas
       // này là Tuyến tính.
-      int raw_food = kaya_cakkhu_get_ojas(t6_sx, t6_sy);
+      int raw_food = indriya_cakkhu_get_ojas(t6_sx, t6_sy);
       // [EVO-66 §Trụ4] Quorum Fair Share: Chia đều cho đồng loại cùng ô
       int q_idx =
           citta_formula_coord_clamp(t6_sy, zen::matrix::bardo::CAKKHU_H) *
@@ -192,7 +192,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // [EVO-66 §Trụ3] ĐỘNG LỰC HỌC MÀNG (Membrane Dynamics)
       // Ma trận 14×14: Water→Mem(Repair), Phe_B→Mem(Ăn mòn), Heat→Mem(Khô)
       // ════════════════════════════════════════════════════════════
-      int water_val = kaya_cakkhu_get_water(t6_sx, t6_sy);
+      int water_val = indriya_cakkhu_get_water(t6_sx, t6_sy);
 
       // [EVO-66] Sửa lỗi Heat: Mặt trời (Heat) là Nghịch đảo của Bóng râm
       // (Ojas)
@@ -205,7 +205,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
               .shunyata_void[zen::matrix::topology::VOID_OFFSET_MEMBRANE];
 
       // Sát thương Màng: Độc + Nhiệt
-      int phero_val = kaya_cakkhu_get_phero(t6_sx, t6_sy);
+      int phero_val = indriya_cakkhu_get_phero(t6_sx, t6_sy);
       int toxic_dmg =
           phero_val >> zen::matrix::physiology::TOXIC_MEMBRANE_SHIFT;
       int heat_dmg = heat_val >> zen::matrix::physiology::HEAT_MEMBRANE_SHIFT;
@@ -298,7 +298,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
                           (int)zen::matrix::topology::VOID_FILLED);
 
       // [3. Siz ⬆️ Den] Đồng bộ xuống Density Map
-      kaya_alaya_set_mass(i, (short)next_size);
+      alaya_set_mass(i, (short)next_size);
 
       // [EVO-55 §3.5] Bẫy Hư Vô — Đóng băng mọi hành vi khi Reserve = 0
       // [EVO-66 §Trụ3] alive_mask = Reserve > 0 AND Membrane > 0
@@ -411,11 +411,11 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       // 🚀 CHUYỂN GIAO Ý ĐỊNH VẬT LÝ XUỐNG CƠ BẮP (INV-EARTH-001)
       // Cơ bắp chỉ nhận lệnh, không tự tính toán.
       // ========================================================
-      kaya_kamma_execute_movement(i, wing_amp, internal_force);
+      kamma_execute_movement(i, wing_amp, internal_force);
 
       // [EVO-76] Xóa bỏ Gió Động Năng (Wind Dilution). Scent = cường độ phát mùi cơ bản.
       int final_wind_scent = pending_scent_emission;
-      kaya_kamma_set_scent(i, (unsigned char)final_wind_scent);
+      kamma_set_scent(i, (unsigned char)final_wind_scent);
 
       // [6.Vel × 2.Res] Kinetic Metabolic Tax (Thuế Động Năng)
       int kinetic_tax = citta_formula_kinetic_metabolism(
@@ -445,17 +445,17 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
       cur_size = citta_select(
           cur_size < (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT,
           (int)zen::matrix::physiology::CELL_RADIUS_DEFAULT, cur_size);
-      kaya_alaya_set_mass(i, (short)cur_size);
-      kaya_alaya_set_reserve(
+      alaya_set_mass(i, (short)cur_size);
+      alaya_set_reserve(
           i, zen::genome::current_dna
                  .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]);
-      kaya_alaya_set_tension(
+      alaya_set_tension(
           i, zen::genome::current_dna
                  .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION]);
-      kaya_alaya_set_scar(
+      alaya_set_scar(
           i, zen::genome::current_dna
                  .shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR]);
-      kaya_alaya_set_gen(
+      alaya_set_gen(
           i, zen::genome::current_dna
                  .shunyata_void[zen::matrix::topology::VOID_OFFSET_GEN]);
 
@@ -470,7 +470,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
           cur_radius,
           (int)zen::genome::current_dna
               .shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR]);
-      kaya_alaya_set_radius(i, (unsigned char)display_size);
+      alaya_set_radius(i, (unsigned char)display_size);
 
       // [EVO-52] SIZE DYNAMICS (Phình to / Co rút theo Reserve)
       {
@@ -505,7 +505,7 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
         zen::genome::current_dna
             .shunyata_void[zen::matrix::topology::VOID_OFFSET_SIZE] =
             (zen::Byte)nxt_sz;
-        kaya_alaya_set_radius(i, (unsigned char)nxt_sz);
+        alaya_set_radius(i, (unsigned char)nxt_sz);
       }
 
       // [EVO-76] Xóa bỏ Lão Hóa Ngoại Di Truyền. Mũi tên thời gian hệ gen chỉ tịnh tiến khi phân bào.
@@ -535,13 +535,13 @@ inline void phase_metabolism(int &explode_count, int boot_grace_ticks,
     // [EVO-63 Round 14] ĐỒNG BỘ NHỤC THỂ (SHM SYNC)
     // f0 tính toán xong phải ghi ngược lại SHM để HUD và Kamma thấy được sự
     // sống Sử dụng current_dna để tránh lỗi scope biến
-    kaya_alaya_set_reserve(
+    alaya_set_reserve(
         i, zen::genome::current_dna
                .shunyata_void[zen::matrix::topology::VOID_OFFSET_EPIGENETIC]);
-    kaya_alaya_set_tension(
+    alaya_set_tension(
         i, zen::genome::current_dna
                .shunyata_void[zen::matrix::topology::VOID_OFFSET_TENSION]);
-    kaya_alaya_set_scar(
+    alaya_set_scar(
         i, zen::genome::current_dna
                .shunyata_void[zen::matrix::topology::VOID_OFFSET_SCAR]);
 

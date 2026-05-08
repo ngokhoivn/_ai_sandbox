@@ -14,7 +14,7 @@ GPT đã đưa ra một bản review cực kỳ sâu sắc dưới góc độ Ro
 GPT tưởng `flow_x` là một biến Toàn cục (Global State) lưu giữ Vận tốc (Velocity). 
 Thực tế trong code Citta (`kamma_ca.c`):
 ```c
-int flow_x = kaya_formula_oculomotor_flow(saccade_dx); // TÍNH LẠI TỪ ĐẦU MỖI TICK
+int flow_x = citta_formula_oculomotor_flow(saccade_dx); // TÍNH LẠI TỪ ĐẦU MỖI TICK
 flow_x += weather[0]; // Chỉ dịch chuyển Màng 1 khoảng Tĩnh trong Tick này
 ```
 Nó **không hề cộng dồn** qua các tick! `flow_x` là biến cục bộ (Local Variable). 

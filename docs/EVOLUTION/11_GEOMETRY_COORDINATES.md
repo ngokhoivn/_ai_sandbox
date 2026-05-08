@@ -104,7 +104,7 @@ các cặp có ý nghĩa vật lý và trạng thái hiện thực hóa:
 
 > **Định luật:** Đơn bào TO → chiếm nhiều pixel hơn trên Density Map → gây ra áp suất mật độ nhanh hơn.
 > Khi in hình lên Màng Membrane, diện tích phủ Pheromone tỉ lệ thuận với `(2*radius+1)²`.
-> Cơ chế: Hàm `kaya_kamma_render_membrane` phải vẽ vòng tròn bán kính `radius` thay vì 1 pixel.
+> Cơ chế: Hàm `kamma_render_membrane` phải vẽ vòng tròn bán kính `radius` thay vì 1 pixel.
 
 #### §2.5 Size × Ojas (Trục 9 × 7) — Diện Tích Quang Hợp
 
@@ -564,7 +564,7 @@ zen::intercellular::shockwave_tension(affinity, scar, apply);            // ~63
 int death_scent = citta_formula_death_excretion(
     dying_tension, 1, SCENT_DEATH_MASK, SCENT_INTEN_MASK);
 // → death_scent = 128 | 127 = 255 (cường độ tối đa)
-kaya_cakkhu_set_scent(i, (unsigned char)(death_scent & (-explode)));
+indriya_cakkhu_set_scent(i, (unsigned char)(death_scent & (-explode)));
 ```
 
 #### Hệ quả

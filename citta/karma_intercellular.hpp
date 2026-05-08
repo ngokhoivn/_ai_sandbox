@@ -13,8 +13,8 @@
 #pragma once
 
 extern "C" {
-  void kaya_alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y);
-  int kaya_cakkhu_get_ojas(unsigned short cx, unsigned short cy);
+  void alaya_get_coords(int cell_idx, unsigned short *x, unsigned short *y);
+  int indriya_cakkhu_get_ojas(unsigned short cx, unsigned short cy);
 }
 
 namespace zen {

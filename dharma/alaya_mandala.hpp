@@ -5,8 +5,8 @@
 // KARMA internal header
 
 #include "khandha/karma_enums.hpp"
-#include "khandha/alaya/prana_sinh_khi.hpp"
-#include "khandha/pratitya/pratitya_samutpada.hpp"
+#include "dharma/alaya_prana.hpp"
+#include "dharma/pratitya_samutpada.hpp"
 #include "khandha/khandha_structs.hpp"
 #include "bardo/zen_math_bridge.h"
 // BARD FIRE: gguf.h burned
@@ -22,23 +22,10 @@ static inline int citta_streq(const char *s1, const char *s2) {
     return (*s1 == *s2);
 }
 
-static inline void citta_memcpy(void *dst, const void *src, size_t n) {
-  uint8_t *d = (uint8_t *)dst;
-  const uint8_t *s = (const uint8_t *)src;
-  for (size_t i = 0; i < n; i++) {
-    d[i] = s[i];
-  }
-}
-static inline void citta_memset(void *dst, int val, size_t n) {
-  uint8_t *d = (uint8_t *)dst;
-  for (size_t i = 0; i < n; i++) {
-    d[i] = (uint8_t)val;
-  }
-}
 
-#define memcpy citta_memcpy
-#define memset citta_memset
-#define memmove citta_memcpy // Buloan cho GGML
+extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
+extern "C" void* memset(void* dest, int val, unsigned long len);
+#define memmove memcpy // Buloan cho GGML
 
 struct karma_object *karma_new_object(struct karma_context *ctx,
                                       enum karma_object_type type, size_t size);
@@ -495,16 +482,16 @@ static inline bool karma_can_fuse_subgraph(const struct karma_cgraph *cgraph,
 #ifdef __cplusplus
 extern "C" {
 #endif
-// extern void *kaya_upadana(size_t size_in_bytes); // Nhập môn Sắc Uẩn (moved to rupa_khandha.h)
+// extern void *alaya_upadana(size_t size_in_bytes); // Nhập môn Sắc Uẩn (moved to rupa_khandha.h)
 #ifdef __cplusplus
 }
 #endif
 
-inline static void *karma_malloc(size_t size) { return kaya_upadana(size); }
+inline static void *karma_malloc(size_t size) { return alaya_upadana(size); }
 inline static void *karma_calloc(size_t num, size_t size) {
-  void *ptr = kaya_upadana(num * size);
+  void *ptr = alaya_upadana(num * size);
   uint32_t is_valid = (ptr != NULL);
-  citta_memset(ptr, 0, num * size * is_valid);
+  memset(ptr, 0, num * size * is_valid);
   return ptr;
 }
 #define KARMA_MALLOC(size) karma_malloc(size)
@@ -545,3 +532,42 @@ struct karma_object *karma_new_object(struct karma_context *ctx,
                                       enum karma_object_type type, size_t size);
 struct karma_object *karma_new_object(struct karma_context *ctx,
                                       enum karma_object_type type, size_t size);
+// @dukkha: Nhục thể Kaya là bài giải cho sự hiện diện của thần thức trong thế giới vật lý.
+// 
+#ifndef RUPA_KHANDHA_H
+#define RUPA_KHANDHA_H
+#include "khandha/khandha_constants.hpp"
+
+// ☸️ CẮT ĐỨT STD LỤC CĂN (BARE METAL TYPEDEFS)
+
+// ☸️ TRẠNG THÁI TỬ VONG (THAY THẾ EXIT/PRINTF)
+#ifdef __cplusplus
+extern "C" {
+#endif
+extern unsigned char alaya_rupa_karma_fatal;
+#ifdef __cplusplus
+}
+#endif
+#define rupa_karma_fatal alaya_rupa_karma_fatal
+
+// ☸️ [KINH TẠNG] AXIOM 17: RŪPA-KHANDHA (SẮC UẨN) 
+// Bể Phóng Thích Dung Tích Cố Định - Pháp Môn Chống Lại Tràn Bộ Nhớ (Zero-Heap)
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+extern unsigned char alaya_rupa_arena[];
+extern unsigned long alaya_karma_offset;
+#ifdef __cplusplus
+}
+#endif
+#define alaya_rūpa_arena alaya_rupa_arena
+#define alaya_karma_offset alaya_karma_offset
+
+// ☸️ Lục Căn Tiếp Xúc (Upādāna - Nhiếp Thủ): 
+// Hàm phân bổ mù lòa: Chỉ tiến lên, không bao giờ thu hồi luyến tiếc (Zero GC).
+// Cuộc đời của một Vikalpa (Tensor) là một mũi tên Kịp Thời (O(1)).
+
+
+
+#endif

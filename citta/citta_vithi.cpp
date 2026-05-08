@@ -34,7 +34,7 @@ extern "C" void _start() {
     zen::samsara::phase_apoptosis(explode_count, dbg_tick);
     
     // [BOUNDARY IO] Cập nhật con trỏ Mmap (Thử lại nếu Python daemon sụp)
-    kaya_cakkhu_refresh_io();
+    indriya_cakkhu_refresh_io();
     zen::samsara::phase_io(w_idx, r_idx, stream_buffer, dbg_tick);
 
     zen::samsara::phase_mitosis(start_tick);
@@ -46,11 +46,11 @@ extern "C" void _start() {
     dbg_tick++;
     
     // [PB-8] Pheromone Decay (Cặp 7 Sáng/Tối)
-    kaya_kamma_decay_scent(1);
+    kamma_decay_scent(1);
     
     // [EVO-46] In hình lên Membrane và khuếch tán CA
-    kaya_kamma_render_membrane(zen::genome::alive_count);
-    kaya_kamma_ca_step();
+    kamma_render_membrane(zen::genome::alive_count);
+    kamma_ca_step();
     
     // [EVO-53] Hibernate — Nhịp Thở Sâu mỗi 60.000 tick
     static int tick_since_hibernate = 0;

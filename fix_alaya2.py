@@ -4,7 +4,7 @@ def replace_in_file(filepath):
     with open(filepath, 'r') as f:
         content = f.read()
     
-    new_content = content.replace('"../alaya/alaya_mandala.hpp"', '"khandha/alaya/alaya_mandala.hpp"')
+    new_content = content.replace('"../alaya/alaya_mandala.hpp"', '"dharma/alaya_mandala.hpp"')
     
     if new_content != content:
         with open(filepath, 'w') as f:

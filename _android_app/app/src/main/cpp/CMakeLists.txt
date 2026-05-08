@@ -11,21 +11,21 @@ include_directories(
 # Thu thập các source file của Lõi Citta và Kaya (giống hệt AGNI.sh)
 set(CITTA_SRC
     ../../../../../../citta/citta_vithi.cpp
-    ../../../../../../khandha/alaya/bija_chung_tu.cpp
+    ../../../../../../dharma/alaya_bija.cpp
     ../../../../../../khandha/rupa/rupa_sac_uan.cpp
     ../../../../../../khandha/vijnana/cytoplasm_dich_bao.c
     ../../../../../../khandha/sankhara/sankhara_hanh_uan.cpp
-    ../../../../../../khandha/indriya/cakkhu_nadi.c
-    ../../../../../../khandha/indriya/cakkhu_stub.c
-    ../../../../../../khandha/indriya/cakkhu_nav.c
+    ../../../../../../dharma/cakkhu_nadi.c
+    ../../../../../../dharma/cakkhu_stub.c
+    ../../../../../../dharma/cakkhu_nav.c
     ../../../../../../khandha/samjna/cakkhu_ojas.c
     ../../../../../../khandha/sankhara/ghana_phero.c
     ../../../../../../khandha/sankhara/kamma_phero.c
     ../../../../../../khandha/panca_khandha_ca.c
-    ../../../../../../khandha/indriya/srota_rakta.cpp
-    ../../../../../../khandha/indriya/srota_yantra.cpp
-    ../../../../../../khandha/indriya/srota_citta_topology.cpp
-    ../../../../../../khandha/kamma/vaca_udana.cpp
+    ../../../../../../dharma/srota_rakta.cpp
+    ../../../../../../dharma/srota_yantra.cpp
+    ../../../../../../dharma/srota_citta_topology.cpp
+    ../../../../../../dharma/kamma_vaca.cpp
     ../../../../../../bardo/viveka_gabhira_v2.c
 )
 

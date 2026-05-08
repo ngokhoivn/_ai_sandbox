@@ -15,7 +15,7 @@ Kiểm chứng cơ chế Hysteresis: Che camera đi, hệ thống không dừng 
 ```diff
 @@ -121,6 +121,17 @@
  
-   kaya_alaya_update_position(cell_idx, nx, ny, v_q4);
+   alaya_update_position(cell_idx, nx, ny, v_q4);
  
 +  // [EVO-77 §5] Field-Based Differential Drive Mixer
 +  // Biến ý định trượt dốc thành Motor xung O(1).
@@ -27,7 +27,7 @@ Kiểm chứng cơ chế Hysteresis: Che camera đi, hệ thống không dừng 
 +  int32_t motor_r = citta_formula_coord_clamp(throttle - yaw, 255);
 +  
 +  // Bắn ra UART (Không dùng String)
-+  kaya_kamma_motor_emit(motor_l, motor_r);
++  kamma_motor_emit(motor_l, motor_r);
  }
 ```
 
@@ -38,7 +38,7 @@ Kiểm chứng cơ chế Hysteresis: Che camera đi, hệ thống không dừng 
  }
  
 +// Cổng phát Pheromone Động Cơ ra thế giới vật lý
-+void kaya_kamma_motor_emit(int32_t motor_l, int32_t motor_r) {
++void kamma_motor_emit(int32_t motor_l, int32_t motor_r) {
 +    // Frame 4 byte Hex thô: [HEADER] [LEFT] [RIGHT] [CHECKSUM]
 +    uint8_t frame[4];
 +    frame[0] = 0xAA; // Khởi đầu Lệnh Motor

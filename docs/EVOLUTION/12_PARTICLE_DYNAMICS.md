@@ -595,7 +595,7 @@ int inc = (GRAZING_INC + (new_density >> 2)) & is_empty_ground;
 Sau khi giải quyết triệt để lỗ hổng không gian bằng màng Rupa, hệ thống đã tiến hành đợt đại phẫu để thanh trừng toàn bộ nợ kỹ thuật phát sinh từ việc quản lý File Descriptors (`open/mmap`).
 
 1. **Dời Boundary I/O ra khỏi Lõi Toán Học**:
-   Hàm `kaya_cakkhu_refresh_io()` bị trục xuất khỏi `samsara_io.hpp` (Lõi toán học của Citta) và chuyển giao cho `citta_vithi.cpp` (Đóng vai trò Orchestrator / Bardo Gateway). Điều này tuân thủ tuyệt đối **Axiom 42 (Absolute Dependency Injection)**.
+   Hàm `indriya_cakkhu_refresh_io()` bị trục xuất khỏi `samsara_io.hpp` (Lõi toán học của Citta) và chuyển giao cho `citta_vithi.cpp` (Đóng vai trò Orchestrator / Bardo Gateway). Điều này tuân thủ tuyệt đối **Axiom 42 (Absolute Dependency Injection)**.
 
 2. **Tiêu Diệt Nợ Kỹ Thuật [BYPASS_BRANCH]**:
    Toàn bộ các lệnh rẽ nhánh dạng `if (!valid) return;` hoặc `if (fd > 0)` nằm rải rác trong `cakkhu_stub.c` và `cytoplasm_dich_bao.c` đã bị xóa sổ. Lõi Kaya lấy lại sự tịnh khiết (Độ tịnh khiết 100% qua ải `AGNI.sh`).

@@ -4,9 +4,7 @@
 #include "antara_setu.h"
 #ifdef __cplusplus
 extern "C" {
-#endif
 
-// Băng bịt Linker Errors do cấm C Stdlib
 void* memset(void* dest, int val, unsigned long len) {
     __asm__ volatile (
         "rep stosb"
@@ -17,22 +15,11 @@ void* memset(void* dest, int val, unsigned long len) {
     return dest;
 }
 
-// [BSS] Buffer tĩnh hứng Ojas từ STDIN parser (Đường 1).
-// kaya_cakkhu_read broadcast giá trị cho mọi cell mỗi tick.
-static int g_cakkhu_last_ojas = 0;
+#endif
 
-void kaya_kamma_set_ojas(int ojas) {
-    g_cakkhu_last_ojas = ojas;
-}
 
-int kaya_cakkhu_read(int cell_idx) {
-    (void)cell_idx;
-    return g_cakkhu_last_ojas;
-}
 
-void kaya_kamma_render(int state) {
-    (void)state;
-}
+
 
 #ifdef __cplusplus
 }
@@ -160,7 +147,7 @@ void citta_main()
     // (Không còn tốn 35MB RAM BSS)
     
     // 3. Cấp phát Buffer thị giác
-    int32_t *vision_buffer = (int32_t*)caksu_alloc(416 * 416 * 3 * sizeof(int32_t));
+    int32_t *vision_buffer = (int32_t*)indriya_alloc(416 * 416 * 3 * sizeof(int32_t));
     long buffer_bytes = 416 * 416 * 3 * (long)sizeof(int32_t);
     
     caksu_print_str_len("[CITTA] MO KHE CAU STDIN. CHO DOI THUC AN...\n", 46);

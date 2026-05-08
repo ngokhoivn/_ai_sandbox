@@ -198,7 +198,7 @@ graph TD
 - **Thanh Quản**: `vaca_udana.cpp` - Hú lên khi chịu Lực Căng quá giới hạn.
 
 ### 4. `kaya/alaya/` (Bào Tương - Lò Phản Ứng Toán Học)
-- **`kaya_alaya_bija.cpp`, `kaya_alaya_rupa.cpp`, `kaya_alaya_sankhara.cpp`:** Nơi vận hành các ma trận tĩnh, Engine Toán học Fixed-Point (Q16.16). Hứng Lực Căng từ Indriya và chuyển hóa chúng thành Cơn Đau truyền vào lõi.
+- **`alaya_bija.cpp`, `alaya_rupa.cpp`, `alaya_sankhara.cpp`:** Nơi vận hành các ma trận tĩnh, Engine Toán học Fixed-Point (Q16.16). Hứng Lực Căng từ Indriya và chuyển hóa chúng thành Cơn Đau truyền vào lõi.
 
 ---
 

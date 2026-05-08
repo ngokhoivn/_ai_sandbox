@@ -97,7 +97,7 @@ Hệ thống Gradient thuần túy có một tử huyệt: **Local Minima** (Đi
 EVO-77 sử dụng 3 Cơ chế Phá Đối Xứng đồng thời:
 
 ### 4.1. Scar Tensor (Cơ chế Nội sinh — Luôn bật)
-Khi Citta di chuyển, nó rỉ Nỗi Đau (`A - Phero`) ra phía sau lưng. Trường Sẹo `A` này không đối xứng (vì nó phản ánh quỹ đạo quá khứ). Đạo hàm `∇A` bẻ cong toàn bộ dòng chảy khuếch tán trong hàm `kaya_formula_pde_morphology_diffusion`:
+Khi Citta di chuyển, nó rỉ Nỗi Đau (`A - Phero`) ra phía sau lưng. Trường Sẹo `A` này không đối xứng (vì nó phản ánh quỹ đạo quá khứ). Đạo hàm `∇A` bẻ cong toàn bộ dòng chảy khuếch tán trong hàm `citta_formula_pde_morphology_diffusion`:
 ```c
 int anisotropic_drift = (grad_a_x + grad_a_y) >> ANISOTROPIC_SHIFT;
 ```
@@ -192,7 +192,7 @@ Trong một cuộc kiểm toán kiến trúc, các hệ thống Robotics cổ đ
 
 ### 8.2. "Scar Tensor không suy giảm sẽ dẫn đến Đóng băng Hệ thần kinh (Fossilization)"
 * **GPT Cảnh báo:** Nếu Ký ức Sẹo cứ tích tụ mãi mà không tiêu tán, hệ thống sẽ bị lock vào quỹ đạo chết, mất đi tính dẻo dai (plasticity).
-* **Citta Phản biện:** GPT đã không đọc kỹ lõi C++! Sẹo trong Citta không phải là một mảng tĩnh lưu giá trị vĩnh viễn. Nó đã được mô hình hóa bằng kênh `A` (Pheromone) trong hệ phương trình **Reaction-Diffusion PDE** (`kaya_formula_pde_phero_diffusion`). Sẹo ứa máu ra, khuếch tán ra xung quanh (Diffusion) và bay hơi theo thời gian (Decay). Nó tạo ra một Ký ức Dài hạn (Hysteresis), nhưng tuân thủ đúng định luật Nhiệt động học: Mọi thứ rồi sẽ phai nhòa, ngăn chặn tuyệt đối sự đóng băng (Fossilization).
+* **Citta Phản biện:** GPT đã không đọc kỹ lõi C++! Sẹo trong Citta không phải là một mảng tĩnh lưu giá trị vĩnh viễn. Nó đã được mô hình hóa bằng kênh `A` (Pheromone) trong hệ phương trình **Reaction-Diffusion PDE** (`citta_formula_pde_phero_diffusion`). Sẹo ứa máu ra, khuếch tán ra xung quanh (Diffusion) và bay hơi theo thời gian (Decay). Nó tạo ra một Ký ức Dài hạn (Hysteresis), nhưng tuân thủ đúng định luật Nhiệt động học: Mọi thứ rồi sẽ phai nhòa, ngăn chặn tuyệt đối sự đóng băng (Fossilization).
 
 ### 8.3. "Sự sụp đổ Ngữ nghĩa (Semantic Collapse) khi có đa mục tiêu"
 * **GPT Cảnh báo:** Nếu ép mọi thứ thành Heat (Nhiệt), khi có 10 đồ vật và 5 mục tiêu, hệ thống sẽ sụp đổ thành Thermotaxis ngớ ngẩn (chỉ biết cắm đầu vào chỗ nóng nhất).

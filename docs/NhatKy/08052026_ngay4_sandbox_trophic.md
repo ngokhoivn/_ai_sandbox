@@ -12,7 +12,7 @@ Thay đổi hàm sinh mầm bệnh cũ thành hàm khuếch tán thuần túy:
 ```c
 // [NEW]
 // 4. Kênh B: Viêm Di Căn (Pathogen Diffusion)
-static inline int kaya_formula_pde_pathogen_diffusion(int b_sum, int b_c) {
+static inline int citta_formula_pde_pathogen_diffusion(int b_sum, int b_c) {
     int laplacian_b = b_sum - (b_c << 3);
     int new_b = b_c + (laplacian_b >> 3) - ACOUSTIC_DAMP;
     new_b = (new_b | -(new_b > 255)) & 0xFF;
@@ -28,11 +28,11 @@ Chia vòng lặp CA thành 2 pha, tính toán ăn thịt lẫn nhau dựa trên 
             // ----------------------------------------------------
             // PHA 1: KHUẾCH TÁN (DIFFUSION)
             // ----------------------------------------------------
-            int diff_r = kaya_formula_pde_heat_diffusion(r_sum, r_c, g_c);
-            int diff_a = kaya_formula_pde_phero_diffusion(a_sum, a_c);
-            int diff_g = kaya_formula_pde_morphology_diffusion(g_sum, g_c, grad_a_x, grad_a_y);
-            int diff_b = kaya_formula_pde_pathogen_diffusion(b_sum, b_c);
-            int diff_w = kaya_formula_pde_cytokine_diffusion(w_sum, w_c);
+            int diff_r = citta_formula_pde_heat_diffusion(r_sum, r_c, g_c);
+            int diff_a = citta_formula_pde_phero_diffusion(a_sum, a_c);
+            int diff_g = citta_formula_pde_morphology_diffusion(g_sum, g_c, grad_a_x, grad_a_y);
+            int diff_b = citta_formula_pde_pathogen_diffusion(b_sum, b_c);
+            int diff_w = citta_formula_pde_cytokine_diffusion(w_sum, w_c);
 
             // ----------------------------------------------------
             // PHA 2: CHUỖI THỨC ĂN (TROPHIC CASCADE)

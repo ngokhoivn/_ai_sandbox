@@ -87,9 +87,9 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
       zen::tension::tension_tick(true, handler_emits, false, true);
 
       // [S2] Manas Decay Healing (Cell 0)
-      int cur_mass_0 = kaya_alaya_get_mass(0);
+      int cur_mass_0 = alaya_get_mass(0);
       int nxt_mass_0 = zen::tension::manas_decay_healing(0, cur_mass_0);
-      kaya_alaya_set_mass(0, (short)nxt_mass_0);
+      alaya_set_mass(0, (short)nxt_mass_0);
 
       void (*heartbeat_fns[2])() = { zen::medulla::noop_commit, zen::shunyata::pheromone::emit_heartbeat };
       heartbeat_fns[act.emit_heartbeat]();
@@ -98,7 +98,7 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
       zen::genome::mandala_grid[0] = zen::genome::current_dna;
 
       // [CAKKHU BRIDGE] Persist CAKSU ojas vào BSS buffer
-      // để kaya_cakkhu_read broadcast cho mọi cell ở tick sau
+      // để indriya_cakkhu_read broadcast cho mọi cell ở tick sau
       int is_caksu = (processed_frame.domain_id ==
                       static_cast<zen::Byte>(zen::matrix::domain::CAKSU));
       int caksu_ojas_raw =
@@ -106,8 +106,8 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
       int caksu_ojas = citta_select(
           caksu_ojas_raw > zen::matrix::physiology::SIGNED_BYTE_PIVOT,
           caksu_ojas_raw - zen::matrix::physiology::SIGNED_BYTE_WRAP, caksu_ojas_raw);
-      kaya_kamma_set_ojas(citta_select(is_caksu & frame_intact, caksu_ojas,
-                                        kaya_cakkhu_read_ojas(0)));
+      kamma_set_ojas(citta_select(is_caksu & frame_intact, caksu_ojas,
+                                        indriya_cakkhu_read_ojas(0)));
 
       for (int i = 1; i < zen::genome::active_cell_count;
            ++i) { // A50: active cells only
@@ -131,9 +131,9 @@ inline void phase_io(unsigned long long &w_idx, unsigned long long &r_idx, zen::
             true);
 
         // [S2] Manas Decay Healing (Child Cell)
-        int cur_mass = kaya_alaya_get_mass(i);
+        int cur_mass = alaya_get_mass(i);
         int nxt_mass = zen::tension::manas_decay_healing(i, cur_mass);
-        kaya_alaya_set_mass(i, (short)nxt_mass);
+        alaya_set_mass(i, (short)nxt_mass);
 
         zen::genome::mandala_grid[i] = zen::genome::current_dna;
 

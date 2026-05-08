@@ -2,9 +2,9 @@ import os
 
 with open("khandha/karma_structs.hpp", "r") as f:
     karma = f.read()
-with open("khandha/indriya/srota_structs.hpp", "r") as f:
+with open("dharma/srota_structs.hpp", "r") as f:
     srota = f.read()
-with open("khandha/indriya/cakkhu_structs.hpp", "r") as f:
+with open("dharma/cakkhu_structs.hpp", "r") as f:
     cakkhu = f.read()
 
 # Lọc bỏ pragma once, ifndef, endif, include bardo, include karma

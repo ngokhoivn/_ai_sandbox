@@ -12,20 +12,20 @@ extern "C" {
 extern void *memset(void *dest, int val, unsigned long len);
 
 // §h.1 — CƠ BẮP (Vẽ thân xác lên Màng)
-void kaya_kamma_render(int state) { (void)state; }
+void kamma_render(int state) { (void)state; }
 
 // [EVO-76] Holographic Projection: Bơm Điểm Kỳ Dị (Singularity Pump)
-void kaya_kamma_render_membrane(int active_cells) {
+void kamma_render_membrane(int active_cells) {
     long valid_mem = -(((long)g_loka_map != -1) & ((long)g_loka_map != 0));
     static zen_u8 dummy[LOKA_CHANNELS] = {0}; 
     
     for (int i = 0; i < active_cells; i++) {
         unsigned short cx, cy;
-        kaya_alaya_get_coords(i, &cx, &cy);
+        alaya_get_coords(i, &cx, &cy);
         
-        int mass = kaya_alaya_get_mass(i);
-        int tension = kaya_alaya_get_tension(i);
-        int is_pacemaker = kaya_alaya_is_pacemaker(i);
+        int mass = alaya_get_mass(i);
+        int tension = alaya_get_tension(i);
+        int is_pacemaker = alaya_is_pacemaker(i);
         
         int is_alive_mask = -(mass > 0);
         int is_dead_mask = ~is_alive_mask;
@@ -48,7 +48,7 @@ void kaya_kamma_render_membrane(int active_cells) {
 
 
 // [EVO-74] The Dissipative Substrate: Pure C++ PDEs (Branchless)
-void kaya_kamma_ca_step() {
+void kamma_ca_step() {
     long valid_mem = -(((long)g_loka_map != -1) & ((long)g_loka_map != 0));
     
     static zen_u8 buffer_read[LOKA_SIZE];
@@ -84,8 +84,8 @@ void kaya_kamma_ca_step() {
     
     // [GA-005] GA_SACCADE_THRESHOLD = 10, GA_SACCADE_MAX_FLOW = 1
     // Branchless flow (1, 0, or -1)
-    int flow_x = kaya_formula_oculomotor_flow(saccade_dx);
-    int flow_y = kaya_formula_oculomotor_flow(saccade_dy);
+    int flow_x = citta_formula_oculomotor_flow(saccade_dx);
+    int flow_y = citta_formula_oculomotor_flow(saccade_dy);
 
     // [MỚI] CỘNG HƯỞNG ĐỘNG ĐẤT TỪ GIA TỐC KẾ NGOẠI VI (Scale Normalization O(1))
     static int dummy_weather[2] = {0, 0};
@@ -150,11 +150,11 @@ void kaya_kamma_ca_step() {
             // PHA 1: KHUẾCH TÁN (DIFFUSION)
             // [INV-THERMO-074] Thermodynamics PDEs (laplacian & HEAT_DECAY) moved to kaya_ganita.h
             // ----------------------------------------------------
-            int diff_r = kaya_formula_pde_heat_diffusion(r_sum, r_c, grad_a_x, grad_a_y);
-            int diff_a = kaya_formula_pde_phero_diffusion(a_sum, a_c);
-            int diff_g = kaya_formula_pde_morphology_diffusion(g_sum, g_c, grad_a_x, grad_a_y);
-            int diff_b = kaya_formula_pde_pathogen_diffusion(b_sum, b_c);
-            int diff_w = kaya_formula_pde_cytokine_diffusion(w_sum, w_c);
+            int diff_r = citta_formula_pde_heat_diffusion(r_sum, r_c, grad_a_x, grad_a_y);
+            int diff_a = citta_formula_pde_phero_diffusion(a_sum, a_c);
+            int diff_g = citta_formula_pde_morphology_diffusion(g_sum, g_c, grad_a_x, grad_a_y);
+            int diff_b = citta_formula_pde_pathogen_diffusion(b_sum, b_c);
+            int diff_w = citta_formula_pde_cytokine_diffusion(w_sum, w_c);
 
             // ----------------------------------------------------
             // PHA 2: CHUỖI THỨC ĂN (TROPHIC CASCADE V2)

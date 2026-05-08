@@ -53,7 +53,7 @@ Citta chỉ nhận những **biến động thực sự (Động đất)** chứ
 Gia tốc kế là lực tác động toàn cầu (Global Inertial Frame), Saccade là lực nội tại tinh tế. Ta phải dìm lực toàn cầu xuống bằng một hằng số chia tỷ lệ Bitwise (VD: `>> 4`), đảm bảo Weather chỉ đóng vai trò "Gió tạt" chứ không phải "Bão cuốn".
 ```c
 // Tại kamma_ca.c
-int saccade_flow_x = kaya_formula_oculomotor_flow(saccade_dx); // [-1, 0, 1]
+int saccade_flow_x = citta_formula_oculomotor_flow(saccade_dx); // [-1, 0, 1]
 int weather_drift_x = weather[0] >> 4; // Scale down 16 lần
 
 // Lực trôi tổng hợp = Nội lực + Ngoại lực (đã chuẩn hóa)
